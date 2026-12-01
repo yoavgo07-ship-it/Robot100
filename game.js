@@ -35,7 +35,7 @@ const shopCatalog = [
 const player = { x: 70, y: 220, speed: 4.5, radius: 17, aimAngle: 0, walkPhase: 0 };
 const startPad = { x: 70, y: 220, radius: 32 };
 const exitPad = { x: 720, y: 220, radius: 34 };
-const keys = {}, obstacles = [], fallingTiles = [], camels = [], cars = [], enemies = [], projectiles = [], enemyProjectiles = [], particles = [];
+const keys = {}, obstacles = [], fallingTiles = [], camels = [], cars = [], zooAnimals = [], enemies = [], projectiles = [], enemyProjectiles = [], particles = [];
 
 function seededRandom(seed) {
   let s = seed % 2147483647;
@@ -77,24 +77,41 @@ function buildThemeWorld(w, h, lvl) {
   fallingTiles.length = 0;
   camels.length = 0;
   cars.length = 0;
+  zooAnimals.length = 0;
 
   const minX = startPad.x + 88;
   const maxX = exitPad.x - 98;
-  const count = Math.min(9, 3 + (lvl % 5) + Math.floor(lvl / 4));
+  const count = Math.min(8, 3 + (lvl % 4) + Math.floor(lvl / 5));
 
   for (let i = 0; i < count; i++) {
-    const bw = 46 + Math.floor(rand() * 54);
-    const bh = 42 + Math.floor(rand() * 54);
+    const bw = state.theme === "mall" ? 64 + Math.floor(rand() * 44) : 52 + Math.floor(rand() * 48);
+    const bh = state.theme === "mall" ? 46 + Math.floor(rand() * 34) : 44 + Math.floor(rand() * 46);
     const bx = minX + rand() * Math.max(40, maxX - minX - bw);
-    const by = 44 + rand() * Math.max(40, h - 82 - bh);
+    const by = 44 + rand() * Math.max(40, h - 84 - bh);
     const kind =
-      state.theme === "zoo" ? (i % 2 === 0 ? "enclosure" : "habitat") :
-      state.theme === "mall" ? "shop" :
+      state.theme === "zoo" ? (i % 2 === 0 ? "cage" : "habitat") :
+      state.theme === "mall" ? (i % 2 === 0 ? "store" : "restaurant") :
       state.theme === "antarctica" ? "icewall" :
       state.theme === "desert" ? "tent" : "building";
-    const box = { x: bx, y: by, w: bw, h: bh, height3d: 18 + Math.floor(rand() * 12), kind, seed: Math.floor(rand() * 999) };
-    if (!circleHitsBox(startPad.x, startPad.y, startPad.radius + 20, box) && !circleHitsBox(exitPad.x, exitPad.y, exitPad.radius + 20, box)) {
+    const box = {
+      x: bx, y: by, w: bw, h: bh,
+      height3d: 18 + Math.floor(rand() * 12),
+      kind,
+      seed: Math.floor(rand() * 999),
+      variant: i % 3
+    };
+    if (!circleHitsBox(startPad.x, startPad.y, startPad.radius + 22, box) && !circleHitsBox(exitPad.x, exitPad.y, exitPad.radius + 22, box)) {
       obstacles.push(box);
+      if (state.theme === "zoo") {
+        zooAnimals.push({
+          box,
+          species: i % 3 === 0 ? "lion" : i % 3 === 1 ? "zebra" : "elephant",
+          offsetX: (rand() - 0.5) * Math.max(10, bw - 28),
+          offsetY: (rand() - 0.5) * Math.max(8, bh - 24),
+          phase: rand() * 6.28,
+          dir: rand() > 0.5 ? 1 : -1
+        });
+      }
     }
   }
 
@@ -189,13 +206,7 @@ function triggerLossAndResetLevel() {
   const palette = skins[state.skin] || skins.cyan;
   spawnBurst(player.x, player.y, palette.body, 28);
   spawnBurst(player.x, player.y, "#f43f5e", 22);
-  state.deathAnim = {
-    x: player.x,
-    y: player.y,
-    timer: 95,
-    maxTimer: 95,
-    failedLevel: state.level
-  };
+  state.deathAnim = { x: player.x, y: player.y, timer: 95, maxTimer: 95, failedLevel: state.level };
   updateHud();
 }
 
@@ -246,10 +257,7 @@ function spawnBurst(x, y, color, count = 12) {
 
 function shoot() {
   if (!el.canvas || state.deathAnim) return;
-  if (state.battery <= 0) {
-    triggerLossAndResetLevel();
-    return;
-  }
+  if (state.battery <= 0) { triggerLossAndResetLevel(); return; }
   state.battery = Math.max(0, state.battery - state.energyDrainPerShot);
   state.coins += state.coinGainPerShot;
   state.score += state.scorePerShot;
@@ -277,11 +285,15 @@ function updateSimulation() {
 
   if (state.deathAnim) {
     state.deathAnim.timer -= 1;
-    if (state.deathAnim.timer <= 0) {
-      const targetLevel = state.deathAnim.failedLevel;
-      configureLevel(targetLevel);
-    }
+    if (state.deathAnim.timer <= 0) configureLevel(state.deathAnim.failedLevel);
     return;
+  }
+
+  for (const an of zooAnimals) {
+    an.phase += 0.04;
+    const maxShiftX = Math.max(4, an.box.w * 0.25);
+    an.offsetX = Math.sin(an.phase) * maxShiftX;
+    an.dir = Math.cos(an.phase) >= 0 ? 1 : -1;
   }
 
   let moveX = 0, moveY = 0;
@@ -305,8 +317,7 @@ function updateSimulation() {
     if (car.x > w - 115) { car.x = w - 115; car.vx = -Math.abs(car.vx); }
     const box = { x: car.x - car.w * 0.5, y: car.y - car.h * 0.5, w: car.w, h: car.h };
     if (circleHitsBox(player.x, player.y, player.radius, box)) {
-      const pushDir = player.y < car.y ? -1 : 1;
-      player.y += pushDir * 22;
+      player.y += (player.y < car.y ? -1 : 1) * 22;
       spawnBurst(player.x, player.y, car.color, 10);
       applyDamage(10);
       if (state.deathAnim) return;
@@ -319,11 +330,7 @@ function updateSimulation() {
     else if (tile.state === "cracking" && --tile.timer <= 0) {
       tile.state = "fallen"; tile.timer = 150;
       spawnBurst(tile.x + tile.w * 0.5, tile.y + tile.h * 0.5, "#bae6fd", 14);
-      if (onTile) {
-        player.x = startPad.x; player.y = startPad.y;
-        applyDamage(10);
-        if (state.deathAnim) return;
-      }
+      if (onTile) { player.x = startPad.x; player.y = startPad.y; applyDamage(10); if (state.deathAnim) return; }
     } else if (tile.state === "fallen" && --tile.timer <= 0) tile.state = "solid";
   }
 
@@ -428,8 +435,8 @@ function updateSimulation() {
 function drawArenaGround(w, h) {
   if (!ctx) return;
   const g = ctx.createLinearGradient(0, 0, 0, h);
-  if (state.theme === "zoo") { g.addColorStop(0, "#166534"); g.addColorStop(1, "#052e16"); }
-  else if (state.theme === "mall") { g.addColorStop(0, "#3730a3"); g.addColorStop(1, "#1e1b4b"); }
+  if (state.theme === "zoo") { g.addColorStop(0, "#15803d"); g.addColorStop(1, "#052e16"); }
+  else if (state.theme === "mall") { g.addColorStop(0, "#312e81"); g.addColorStop(1, "#1e1b4b"); }
   else if (state.theme === "antarctica") { g.addColorStop(0, "#38bdf8"); g.addColorStop(1, "#0369a1"); }
   else if (state.theme === "desert") { g.addColorStop(0, "#d97706"); g.addColorStop(1, "#78350f"); }
   else { g.addColorStop(0, "#27303f"); g.addColorStop(1, "#111827"); }
@@ -438,36 +445,116 @@ function drawArenaGround(w, h) {
 
   ctx.save();
   if (state.theme === "street") {
-    ctx.fillStyle = "#334155";
-    ctx.fillRect(0, 0, w, 20);
-    ctx.fillRect(0, h - 20, w, 20);
-
+    ctx.fillStyle = "#334155"; ctx.fillRect(0, 0, w, 20); ctx.fillRect(0, h - 20, w, 20);
     ctx.fillStyle = "rgba(248, 250, 252, 0.22)";
-    for (let y = 28; y < h - 30; y += 12) {
-      ctx.fillRect(108, y, 16, 6);
-      ctx.fillRect(w - 124, y, 16, 6);
-    }
-
-    ctx.strokeStyle = "#facc15";
-    ctx.lineWidth = 3;
-    ctx.setLineDash([22, 16]);
+    for (let y = 28; y < h - 30; y += 12) { ctx.fillRect(108, y, 16, 6); ctx.fillRect(w - 124, y, 16, 6); }
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.setLineDash([22, 16]);
     ctx.beginPath(); ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5); ctx.stroke();
   } else if (state.theme === "zoo") {
-    ctx.strokeStyle = "rgba(187, 247, 208, 0.16)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(0, h * 0.5); ctx.quadraticCurveTo(w * 0.5, h * 0.38, w, h * 0.55); ctx.stroke();
+    ctx.strokeStyle = "rgba(217, 119, 6, 0.35)"; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(0, h * 0.5); ctx.quadraticCurveTo(w * 0.5, h * 0.42, w, h * 0.54); ctx.stroke();
+    ctx.strokeStyle = "rgba(254, 243, 199, 0.35)"; ctx.lineWidth = 2; ctx.setLineDash([12, 10]);
+    ctx.beginPath(); ctx.moveTo(0, h * 0.5); ctx.quadraticCurveTo(w * 0.5, h * 0.42, w, h * 0.54); ctx.stroke();
   } else if (state.theme === "mall") {
-    ctx.strokeStyle = "rgba(224, 231, 255, 0.13)"; ctx.lineWidth = 1;
-    for (let x = 0; x <= w; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    for (let y = 0; y <= h; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    ctx.fillStyle = "rgba(238, 242, 255, 0.05)";
+    ctx.fillRect(w * 0.16, 26, w * 0.68, h - 52);
+    ctx.strokeStyle = "rgba(224, 231, 255, 0.16)"; ctx.lineWidth = 1;
+    for (let x = 0; x <= w; x += 42) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y <= h; y += 42) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
   } else if (state.theme === "antarctica") {
     ctx.strokeStyle = "rgba(240, 249, 255, 0.25)"; ctx.lineWidth = 1.5;
-    for (let x = 30; x < w; x += 75) {
-      ctx.beginPath(); ctx.moveTo(x, 12); ctx.lineTo(x + 28, h * 0.45); ctx.lineTo(x + 12, h - 12); ctx.stroke();
-    }
+    for (let x = 30; x < w; x += 75) { ctx.beginPath(); ctx.moveTo(x, 12); ctx.lineTo(x + 28, h * 0.45); ctx.lineTo(x + 12, h - 12); ctx.stroke(); }
   } else if (state.theme === "desert") {
     ctx.strokeStyle = "rgba(254, 243, 199, 0.22)"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(0, h * 0.28); ctx.quadraticCurveTo(w * 0.5, h * 0.16, w, h * 0.32); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, h * 0.72); ctx.quadraticCurveTo(w * 0.5, h * 0.86, w, h * 0.68); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawZooEnclosure(box) {
+  if (!ctx) return;
+  const h3 = box.height3d;
+  ctx.save();
+  ctx.fillStyle = "rgba(2, 6, 23, 0.48)";
+  ctx.beginPath(); ctx.roundRect(box.x + 5, box.y + h3 + 4, box.w, box.h, 8); ctx.fill();
+
+  ctx.fillStyle = box.kind === "habitat" ? "#ca8a04" : "#15803d";
+  ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 8); ctx.fill();
+
+  ctx.fillStyle = "#451a03";
+  ctx.fillRect(box.x, box.y + box.h - 3, box.w, 6);
+
+  ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2;
+  ctx.strokeRect(box.x + 2, box.y + 2, box.w - 4, box.h - 4);
+  for (let gx = box.x + 10; gx < box.x + box.w - 6; gx += 10) {
+    ctx.beginPath(); ctx.moveTo(gx, box.y + 2); ctx.lineTo(gx, box.y + box.h - 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawZooAnimal(an) {
+  if (!ctx) return;
+  const ax = an.box.x + an.box.w * 0.5 + an.offsetX;
+  const ay = an.box.y + an.box.h * 0.55 + an.offsetY * 0.25;
+  ctx.save();
+  ctx.translate(ax, ay);
+  if (an.species === "lion") {
+    ctx.fillStyle = "#b45309"; ctx.beginPath(); ctx.arc(an.dir * 6, -2, 8.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.ellipse(-2, 0, 10, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(an.dir * 6, -2, 5.5, 0, Math.PI * 2); ctx.fill();
+  } else if (an.species === "zebra") {
+    ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(0, 0, 10, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-4, -5); ctx.lineTo(-4, 5); ctx.moveTo(2, -5); ctx.lineTo(2, 5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(an.dir * 8, -4, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.fillStyle = "#94a3b8"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, 11, 7.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(an.dir * 8, -2, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(an.dir * 12, -1); ctx.lineTo(an.dir * 15, 5); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawMallUnit(box) {
+  if (!ctx) return;
+  const h3 = box.height3d;
+  ctx.save();
+  ctx.fillStyle = "rgba(2, 6, 23, 0.52)";
+  ctx.beginPath(); ctx.roundRect(box.x + 5, box.y + h3 + 5, box.w, box.h, 6); ctx.fill();
+
+  if (box.kind === "restaurant") {
+    ctx.fillStyle = "#7c2d12"; ctx.fillRect(box.x, box.y + box.h, box.w, h3);
+    ctx.fillStyle = "#fde68a"; ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 7); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#ea580c";
+    ctx.fillRect(box.x + 6, box.y + 5, box.w - 12, 11);
+
+    const tx1 = box.x + box.w * 0.3, tx2 = box.x + box.w * 0.7, ty = box.y + box.h * 0.68;
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#92400e"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(tx1, ty, 6, 0, Math.PI * 2); ctx.arc(tx2, ty, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath(); ctx.arc(tx1, ty, 2.2, 0, Math.PI * 2); ctx.arc(tx2, ty, 2.2, 0, Math.PI * 2); ctx.fill();
+  } else {
+    const signColors = ["#ec4899", "#06b6d4", "#8b5cf6"];
+    const banner = signColors[box.variant % signColors.length];
+    ctx.fillStyle = "#1e1b4b"; ctx.fillRect(box.x, box.y + box.h, box.w, h3);
+    ctx.fillStyle = "#e0e7ff"; ctx.strokeStyle = "#c7d2fe"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 6); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = banner;
+    ctx.fillRect(box.x + 4, box.y + 4, box.w - 8, 12);
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(box.x + 8, box.y + 20, box.w - 16, Math.max(8, box.h - 26));
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2;
+    ctx.strokeRect(box.x + 8, box.y + 20, box.w - 16, Math.max(8, box.h - 26));
+
+    ctx.fillStyle = "#f43f5e"; ctx.fillRect(box.x + 14, box.y + 24, 6, 10);
+    ctx.fillStyle = "#fbbf24"; ctx.fillRect(box.x + 25, box.y + 24, 6, 10);
+    ctx.fillStyle = "#10b981"; ctx.fillRect(box.x + 36, box.y + 24, 6, 10);
   }
   ctx.restore();
 }
@@ -551,43 +638,23 @@ function drawIceBlockReal(box) {
 
 function drawObstacleIllustrated(box) {
   if (!ctx) return;
+  if (box.kind === "cage" || box.kind === "habitat") { drawZooEnclosure(box); return; }
+  if (box.kind === "store" || box.kind === "restaurant") { drawMallUnit(box); return; }
   if (box.kind === "tent") { drawTentReal(box); return; }
   if (box.kind === "icewall") { drawIceBlockReal(box); return; }
 
   const h3 = box.height3d;
   ctx.fillStyle = "rgba(2, 6, 23, 0.55)";
   ctx.beginPath(); ctx.roundRect(box.x + 6, box.y + h3 + 5, box.w, box.h, 6); ctx.fill();
-
-  if (box.kind === "enclosure" || box.kind === "habitat") {
-    ctx.fillStyle = "#14532d"; ctx.fillRect(box.x, box.y + box.h, box.w, h3);
-    ctx.fillStyle = box.kind === "habitat" ? "#16a34a" : "#22c55e";
-    ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 8); ctx.fill();
-    ctx.strokeStyle = "#bbf7d0"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.strokeStyle = "rgba(240, 253, 244, 0.65)"; ctx.lineWidth = 1.5;
-    for (let gx = box.x + 8; gx < box.x + box.w - 4; gx += 10) {
-      ctx.beginPath(); ctx.moveTo(gx, box.y + 4); ctx.lineTo(gx, box.y + box.h - 4); ctx.stroke();
-    }
-  } else if (box.kind === "shop") {
-    ctx.fillStyle = "#3b0764"; ctx.fillRect(box.x, box.y + box.h, box.w, h3);
-    ctx.fillStyle = "#7e22ce";
-    ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 6); ctx.fill();
-    ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 2; ctx.stroke();
-    const stripes = Math.max(3, Math.floor(box.w / 14)), sw = (box.w - 8) / stripes;
-    for (let s = 0; s < stripes; s++) {
-      ctx.fillStyle = s % 2 === 0 ? "#f43f5e" : "#fef08a";
-      ctx.fillRect(box.x + 4 + s * sw, box.y + 4, sw - 2, Math.min(12, box.h - 8));
-    }
-  } else {
-    ctx.fillStyle = "#1e293b"; ctx.fillRect(box.x, box.y + box.h, box.w, h3);
-    ctx.fillStyle = "#475569";
-    ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 5); ctx.fill();
-    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5; ctx.stroke();
-    const cols = Math.max(2, Math.floor((box.w - 10) / 13)), rows = Math.max(2, Math.floor((box.h - 10) / 13));
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        ctx.fillStyle = ((box.seed + r * 7 + c * 13) % 3) === 0 ? "#fde68a" : "#0f172a";
-        ctx.fillRect(box.x + 6 + c * 12, box.y + 6 + r * 12, 7, 7);
-      }
+  ctx.fillStyle = "#1e293b"; ctx.fillRect(box.x, box.y + box.h, box.w, h3);
+  ctx.fillStyle = "#475569";
+  ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 5); ctx.fill();
+  ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5; ctx.stroke();
+  const cols = Math.max(2, Math.floor((box.w - 10) / 13)), rows = Math.max(2, Math.floor((box.h - 10) / 13));
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      ctx.fillStyle = ((box.seed + r * 7 + c * 13) % 3) === 0 ? "#fde68a" : "#0f172a";
+      ctx.fillRect(box.x + 6 + c * 12, box.y + 6 + r * 12, 7, 7);
     }
   }
 }
@@ -671,29 +738,16 @@ function drawLevelLocationBadge(w) {
 function drawDeathOverlay(w, h) {
   if (!ctx || !state.deathAnim) return;
   const progress = 1 - Math.max(0, state.deathAnim.timer / state.deathAnim.maxTimer);
-  const ringR = 14 + progress * 75;
-
   ctx.save();
-  ctx.strokeStyle = `rgba(244, 63, 94, ${Math.max(0, 1 - progress)})`;
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.arc(state.deathAnim.x, state.deathAnim.y - 6, ringR, 0, Math.PI * 2);
-  ctx.stroke();
+  ctx.strokeStyle = `rgba(244, 63, 94, ${Math.max(0, 1 - progress)})`; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(state.deathAnim.x, state.deathAnim.y - 6, 14 + progress * 75, 0, Math.PI * 2); ctx.stroke();
 
-  ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
-  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.55)"; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#fecdd3"; ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 4;
+  ctx.font = "bold 40px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.strokeText("הפסדת", w * 0.5, h * 0.45); ctx.fillText("הפסדת", w * 0.5, h * 0.45);
 
-  ctx.fillStyle = "#fecdd3";
-  ctx.strokeStyle = "#e11d48";
-  ctx.lineWidth = 4;
-  ctx.font = "bold 40px sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.strokeText("הפסדת", w * 0.5, h * 0.45);
-  ctx.fillText("הפסדת", w * 0.5, h * 0.45);
-
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "600 16px sans-serif";
+  ctx.fillStyle = "#f8fafc"; ctx.font = "600 16px sans-serif";
   ctx.fillText(`מאפס את שלב ${state.deathAnim.failedLevel}...`, w * 0.5, h * 0.56);
   ctx.restore();
 }
@@ -724,6 +778,7 @@ function drawScene() {
   if (!state.boss) drawPad(exitPad, "rgba(34, 197, 94, 0.24)", "#22c55e", "יעד");
 
   for (const box of obstacles) drawObstacleIllustrated(box);
+  for (const an of zooAnimals) drawZooAnimal(an);
   for (const car of cars) drawCar(car);
   for (const cam of camels) drawCamel(cam);
 
