@@ -4,11 +4,15 @@ const state = {
   maxLevel: 1000,
   coins: 0,
   score: 0,
-  energyDrainPerShot: 5,
-  coinGainPerShot: 10,
+  energyDrainPerShot: 3,
+  coinGainPerShot: 8,
   scorePerShot: 15,
   skin: "cyan",
-  fireBoost: 0
+  fireBoost: 0,
+  waveKills: 0,
+  waveTarget: 6,
+  stageProgress: 0,
+  boss: null
 };
 
 const el = {
@@ -26,23 +30,23 @@ const el = {
 const ctx = el.canvas ? el.canvas.getContext("2d") : null;
 
 const skins = {
-  cyan: { primary: "#38bdf8", secondary: "#818cf8", glow: "#22d3ee" },
-  plasma: { primary: "#c084fc", secondary: "#f472b6", glow: "#e879f9" },
-  emerald: { primary: "#34d399", secondary: "#2dd4bf", glow: "#10b981" }
+  cyan: { top: "#38bdf8", side: "#0284c7", glow: "#22d3ee" },
+  plasma: { top: "#c084fc", side: "#9333ea", glow: "#e879f9" },
+  emerald: { top: "#34d399", side: "#059669", glow: "#10b981" }
 };
 
 const shopCatalog = [
   {
     id: "charge",
-    name: "טעינת סוללה (+40% אנרגיה)",
+    name: "טעינת סוללה (+45% אנרגיה)",
     cost: 15,
     action: () => {
-      state.battery = Math.min(100, state.battery + 40);
+      state.battery = Math.min(100, state.battery + 45);
     }
   },
   {
     id: "overdrive",
-    name: "שדרוג ליבה (+5 מטבעות לירייה)",
+    name: "שדרוג נשק (+5 מטבעות ופיצול ירי)",
     cost: 30,
     action: () => {
       state.coinGainPerShot += 5;
@@ -51,7 +55,7 @@ const shopCatalog = [
   },
   {
     id: "skin-plasma",
-    name: "סקין פלזמה סגול-ניאון",
+    name: "סקין רובוט פלזמה",
     cost: 25,
     action: () => {
       state.skin = "plasma";
@@ -59,7 +63,7 @@ const shopCatalog = [
   },
   {
     id: "skin-emerald",
-    name: "סקין אמרלד ירוק-טק",
+    name: "סקין רובוט אמרלד",
     cost: 25,
     action: () => {
       state.skin = "emerald";
@@ -67,10 +71,44 @@ const shopCatalog = [
   }
 ];
 
+const player = {
+  x: 140,
+  y: 220,
+  speed: 4.3,
+  radius: 16,
+  aimAngle: 0
+};
+
+const keys = {};
+const walls = [];
 const enemies = [];
 const projectiles = [];
+const enemyProjectiles = [];
 const particles = [];
 let spawnTimer = 0;
+
+function buildWalls(w, h) {
+  walls.length = 0;
+  const cols = 3;
+  const rows = 2;
+  const startX = w * 0.26;
+  const spanX = w * 0.52;
+  const startY = h * 0.24;
+  const spanY = h * 0.52;
+
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      const offsetY = (c % 2 === 0 ? -1 : 1) * 18;
+      walls.push({
+        x: startX + (c / Math.max(1, cols - 1)) * spanX - 24,
+        y: startY + (r / Math.max(1, rows - 1)) * spanY + offsetY - 22,
+        w: 48,
+        h: 44,
+        height3d: 22
+      });
+    }
+  }
+}
 
 function resizeCanvas() {
   if (!el.canvas || !ctx) return;
@@ -80,7 +118,76 @@ function resizeCanvas() {
   if (el.canvas.width !== width || el.canvas.height !== height) {
     el.canvas.width = width;
     el.canvas.height = height;
+    buildWalls(width, height);
+    player.x = Math.min(Math.max(40, player.x), width - 55);
+    player.y = Math.min(Math.max(40, player.y), height - 40);
   }
+}
+
+function circleHitsWall(cx, cy, r, wall) {
+  const closestX = Math.max(wall.x, Math.min(cx, wall.x + wall.w));
+  const closestY = Math.max(wall.y, Math.min(cy, wall.y + wall.h));
+  const dx = cx - closestX;
+  const dy = cy - closestY;
+  return dx * dx + dy * dy < r * r;
+}
+
+function resolveWallCollisions(entity) {
+  for (const wall of walls) {
+    if (!circleHitsWall(entity.x, entity.y, entity.radius, wall)) continue;
+    const closestX = Math.max(wall.x, Math.min(entity.x, wall.x + wall.w));
+    const closestY = Math.max(wall.y, Math.min(entity.y, wall.y + wall.h));
+    let dx = entity.x - closestX;
+    let dy = entity.y - closestY;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist > 0.0001) {
+      const overlap = entity.radius - dist;
+      entity.x += (dx / dist) * overlap;
+      entity.y += (dy / dist) * overlap;
+    } else {
+      entity.x += entity.radius;
+    }
+  }
+}
+
+function configureLevelWave() {
+  const isBossLevel = state.level % 10 === 0;
+  state.waveKills = 0;
+  state.stageProgress = 0;
+  state.waveTarget = isBossLevel ? 1 : Math.min(20, 5 + state.level);
+  enemies.length = 0;
+  enemyProjectiles.length = 0;
+
+  if (el.canvas) {
+    player.x = 56;
+    player.y = el.canvas.height * 0.5;
+  }
+
+  if (isBossLevel && el.canvas) {
+    const maxHp = 14 + state.level * 2;
+    state.boss = {
+      name: `בוס יחידה ${state.level}`,
+      x: el.canvas.width * 0.78,
+      y: el.canvas.height * 0.5,
+      vx: 0,
+      vy: 1.7 + Math.min(2.2, state.level * 0.03),
+      radius: 34,
+      hp: maxHp,
+      maxHp,
+      shootCooldown: 55
+    };
+  } else {
+    state.boss = null;
+  }
+}
+
+function advanceLevel() {
+  if (state.level >= state.maxLevel) return;
+  state.level += 1;
+  state.coins += 15;
+  state.battery = Math.min(100, state.battery + 15);
+  configureLevelWave();
 }
 
 function updateHud() {
@@ -89,42 +196,45 @@ function updateHud() {
   if (el.coins) el.coins.textContent = `${state.coins}`;
 }
 
-function spawnEnemy() {
-  if (!el.canvas) return;
+function spawnEnemyRobot() {
+  if (!el.canvas || state.boss) return;
   const w = el.canvas.width;
   const h = el.canvas.height;
-  const side = Math.floor(Math.random() * 3);
-  let x = w + 20;
-  let y = 50 + Math.random() * Math.max(60, h - 120);
-
-  if (side === 1) {
-    x = Math.random() * w;
-    y = -20;
-  } else if (side === 2) {
-    x = -20;
-    y = 50 + Math.random() * Math.max(60, h - 120);
-  }
+  const spawnX = w - 45 - Math.random() * Math.max(40, w * 0.35);
+  const spawnY = 45 + Math.random() * Math.max(40, h - 90);
 
   enemies.push({
-    x,
-    y,
-    radius: 14 + Math.random() * 6,
-    speed: 1.1 + Math.min(2.2, state.level * 0.08) + Math.random() * 0.6,
-    hp: 1 + Math.floor(state.level / 4)
+    x: spawnX,
+    y: spawnY,
+    radius: 15,
+    speed: 1.15 + Math.min(2.1, state.level * 0.06),
+    hp: 1 + Math.floor(state.level / 5),
+    shootCooldown: 65 + Math.floor(Math.random() * 45)
   });
 }
 
-function spawnBurst(x, y, color, count = 14) {
+function fireEnemyShot(fromX, fromY, angle, speed = 4.2, color = "#fb7185") {
+  enemyProjectiles.push({
+    x: fromX + Math.cos(angle) * 18,
+    y: fromY + Math.sin(angle) * 18,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
+    color,
+    life: 130
+  });
+}
+
+function spawnBurst(x, y, color, count = 12) {
   for (let i = 0; i < count; i++) {
     const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-    const speed = 1.5 + Math.random() * 4;
+    const speed = 1.5 + Math.random() * 3.8;
     particles.push({
       x,
       y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      life: 24 + Math.random() * 12,
-      maxLife: 36,
+      life: 20 + Math.random() * 12,
+      maxLife: 32,
       color
     });
   }
@@ -141,46 +251,27 @@ function shoot() {
   state.coins += state.coinGainPerShot;
   state.score += state.scorePerShot;
 
-  if (state.level < state.maxLevel && state.coins % 50 === 0) {
-    state.level += 1;
-  }
-
   const palette = skins[state.skin] || skins.cyan;
-  const robotX = el.canvas.width * 0.5;
-  const robotY = el.canvas.height * 0.52;
-
-  let target = enemies[0];
-  let bestDist = Infinity;
-  for (const e of enemies) {
-    const d = Math.hypot(e.x - robotX, e.y - robotY);
-    if (d < bestDist) {
-      bestDist = d;
-      target = e;
-    }
-  }
-
-  const angle = target
-    ? Math.atan2(target.y - robotY, target.x - robotX)
-    : -Math.PI / 2;
-
   const shotsCount = 1 + Math.min(2, Math.floor(state.fireBoost / 2));
+
   for (let i = 0; i < shotsCount; i++) {
     const spread = (i - (shotsCount - 1) / 2) * 0.14;
+    const angle = player.aimAngle + spread;
     projectiles.push({
-      x: robotX + Math.cos(angle + spread) * 26,
-      y: robotY + Math.sin(angle + spread) * 26,
-      vx: Math.cos(angle + spread) * 8.5,
-      vy: Math.sin(angle + spread) * 8.5,
+      x: player.x + Math.cos(angle) * (player.radius + 8),
+      y: player.y + Math.sin(angle) * (player.radius + 8),
+      vx: Math.cos(angle) * 9.5,
+      vy: Math.sin(angle) * 9.5,
       color: palette.glow,
-      life: 65
+      life: 75
     });
   }
 
   spawnBurst(
-    robotX + Math.cos(angle) * 24,
-    robotY + Math.sin(angle) * 24,
-    palette.primary,
-    8
+    player.x + Math.cos(player.aimAngle) * (player.radius + 6),
+    player.y + Math.sin(player.aimAngle) * (player.radius + 6),
+    palette.top,
+    6
   );
 
   updateHud();
@@ -191,27 +282,82 @@ function updateSimulation() {
   resizeCanvas();
   const w = el.canvas.width;
   const h = el.canvas.height;
-  const robotX = w * 0.5;
-  const robotY = h * 0.52;
 
-  spawnTimer += 1;
-  const targetEnemies = Math.min(8, 2 + Math.floor(state.level / 2));
-  if (enemies.length < targetEnemies && spawnTimer >= 45) {
-    spawnEnemy();
-    spawnTimer = 0;
+  let moveX = 0;
+  let moveY = 0;
+  if (keys["ArrowLeft"] || keys["KeyA"]) moveX -= 1;
+  if (keys["ArrowRight"] || keys["KeyD"]) moveX += 1;
+  if (keys["ArrowUp"] || keys["KeyW"]) moveY -= 1;
+  if (keys["ArrowDown"] || keys["KeyS"]) moveY += 1;
+
+  if (moveX !== 0 && moveY !== 0) {
+    const inv = 1 / Math.SQRT2;
+    moveX *= inv;
+    moveY *= inv;
   }
 
-  for (let i = enemies.length - 1; i >= 0; i--) {
-    const e = enemies[i];
-    const angle = Math.atan2(robotY - e.y, robotX - e.x);
-    e.x += Math.cos(angle) * e.speed;
-    e.y += Math.sin(angle) * e.speed;
+  player.x = Math.min(Math.max(player.radius + 12, player.x + moveX * player.speed), w - player.radius - 12);
+  player.y = Math.min(Math.max(player.radius + 12, player.y + moveY * player.speed), h - player.radius - 12);
+  resolveWallCollisions(player);
 
-    if (Math.hypot(e.x - robotX, e.y - robotY) < e.radius + 22) {
-      state.battery = Math.max(0, state.battery - 2);
-      spawnBurst(e.x, e.y, "#fb7185", 10);
-      enemies.splice(i, 1);
-      updateHud();
+  if (moveX !== 0 || moveY !== 0) {
+    player.aimAngle = Math.atan2(moveY, moveX);
+  }
+
+  const xProgress = Math.max(0, Math.min(1, (player.x - 56) / Math.max(1, w - 110)));
+  const killProgress = Math.max(0, Math.min(1, state.waveKills / Math.max(1, state.waveTarget)));
+  state.stageProgress = state.boss ? 1 : Math.max(xProgress, killProgress);
+
+  if (!state.boss && (xProgress >= 0.96 || state.waveKills >= state.waveTarget)) {
+    advanceLevel();
+    return;
+  }
+
+  if (state.boss) {
+    state.boss.y += state.boss.vy;
+    if (state.boss.y < state.boss.radius + 35 || state.boss.y > h - state.boss.radius - 35) {
+      state.boss.vy *= -1;
+    }
+    const pushAngle = Math.atan2(player.y - state.boss.y, player.x - state.boss.x);
+    state.boss.x += Math.cos(pushAngle) * 0.45;
+    state.boss.x = Math.min(Math.max(w * 0.45, state.boss.x), w - state.boss.radius - 25);
+    resolveWallCollisions(state.boss);
+
+    state.boss.shootCooldown -= 1;
+    if (state.boss.shootCooldown <= 0) {
+      const aimToPlayer = Math.atan2(player.y - state.boss.y, player.x - state.boss.x);
+      fireEnemyShot(state.boss.x, state.boss.y, aimToPlayer - 0.18, 4.6, "#f59e0b");
+      fireEnemyShot(state.boss.x, state.boss.y, aimToPlayer, 5.0, "#fb7185");
+      fireEnemyShot(state.boss.x, state.boss.y, aimToPlayer + 0.18, 4.6, "#f59e0b");
+      state.boss.shootCooldown = Math.max(28, 62 - Math.floor(state.level * 0.4));
+    }
+  } else {
+    spawnTimer += 1;
+    const maxActive = Math.min(7, 3 + Math.floor(state.level / 2));
+    if (enemies.length < maxActive && spawnTimer >= 48) {
+      spawnEnemyRobot();
+      spawnTimer = 0;
+    }
+
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i];
+      const angleToPlayer = Math.atan2(player.y - e.y, player.x - e.x);
+      e.x += Math.cos(angleToPlayer) * e.speed;
+      e.y += Math.sin(angleToPlayer) * e.speed;
+      resolveWallCollisions(e);
+
+      e.shootCooldown -= 1;
+      if (e.shootCooldown <= 0) {
+        fireEnemyShot(e.x, e.y, angleToPlayer, 3.8, "#fb7185");
+        e.shootCooldown = 85 + Math.floor(Math.random() * 40);
+      }
+
+      if (Math.hypot(e.x - player.x, e.y - player.y) < e.radius + player.radius) {
+        state.battery = Math.max(0, state.battery - 4);
+        spawnBurst(e.x, e.y, "#fb7185", 10);
+        enemies.splice(i, 1);
+        updateHud();
+      }
     }
   }
 
@@ -222,24 +368,76 @@ function updateSimulation() {
     p.life -= 1;
 
     let hit = false;
-    for (let j = enemies.length - 1; j >= 0; j--) {
-      const e = enemies[j];
-      if (Math.hypot(p.x - e.x, p.y - e.y) < e.radius + 8) {
-        e.hp -= 1;
-        spawnBurst(p.x, p.y, p.color, 12);
-        if (e.hp <= 0) {
-          state.coins += 5;
-          spawnBurst(e.x, e.y, "#fbbf24", 18);
-          enemies.splice(j, 1);
-          updateHud();
-        }
+    for (const wall of walls) {
+      if (circleHitsWall(p.x, p.y, 4, wall)) {
+        spawnBurst(p.x, p.y, "#94a3b8", 5);
         hit = true;
         break;
       }
     }
 
-    if (hit || p.life <= 0 || p.x < -30 || p.x > w + 30 || p.y < -30 || p.y > h + 30) {
+    if (!hit && state.boss && Math.hypot(p.x - state.boss.x, p.y - state.boss.y) < state.boss.radius + 6) {
+      state.boss.hp -= 1;
+      spawnBurst(p.x, p.y, "#fbbf24", 10);
+      hit = true;
+      if (state.boss.hp <= 0) {
+        state.coins += 50;
+        state.score += 200;
+        spawnBurst(state.boss.x, state.boss.y, "#fbbf24", 32);
+        state.boss = null;
+        updateHud();
+        advanceLevel();
+      }
+    }
+
+    if (!hit && !state.boss) {
+      for (let j = enemies.length - 1; j >= 0; j--) {
+        const e = enemies[j];
+        if (Math.hypot(p.x - e.x, p.y - e.y) < e.radius + 7) {
+          e.hp -= 1;
+          spawnBurst(p.x, p.y, p.color, 9);
+          if (e.hp <= 0) {
+            state.coins += 6;
+            state.waveKills += 1;
+            spawnBurst(e.x, e.y, "#fbbf24", 15);
+            enemies.splice(j, 1);
+            updateHud();
+          }
+          hit = true;
+          break;
+        }
+      }
+    }
+
+    if (hit || p.life <= 0 || p.x < -20 || p.x > w + 20 || p.y < -20 || p.y > h + 20) {
       projectiles.splice(i, 1);
+    }
+  }
+
+  for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
+    const ep = enemyProjectiles[i];
+    ep.x += ep.vx;
+    ep.y += ep.vy;
+    ep.life -= 1;
+
+    let blocked = false;
+    for (const wall of walls) {
+      if (circleHitsWall(ep.x, ep.y, 4, wall)) {
+        spawnBurst(ep.x, ep.y, "#64748b", 4);
+        blocked = true;
+        break;
+      }
+    }
+
+    if (!blocked && Math.hypot(ep.x - player.x, ep.y - player.y) < player.radius + 4) {
+      state.battery = Math.max(0, state.battery - 5);
+      spawnBurst(ep.x, ep.y, "#f43f5e", 10);
+      blocked = true;
+      updateHud();
+    }
+
+    if (blocked || ep.life <= 0 || ep.x < -20 || ep.x > w + 20 || ep.y < -20 || ep.y > h + 20) {
+      enemyProjectiles.splice(i, 1);
     }
   }
 
@@ -256,80 +454,141 @@ function updateSimulation() {
   }
 }
 
+function drawWall3D(wall) {
+  if (!ctx) return;
+  const h3 = wall.height3d;
+
+  ctx.fillStyle = "rgba(2, 6, 23, 0.55)";
+  ctx.fillRect(wall.x + 6, wall.y + h3 + 5, wall.w, wall.h);
+
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(wall.x, wall.y + wall.h, wall.w, h3);
+
+  const topGrad = ctx.createLinearGradient(wall.x, wall.y, wall.x, wall.y + wall.h);
+  topGrad.addColorStop(0, "#64748b");
+  topGrad.addColorStop(1, "#334155");
+  ctx.fillStyle = topGrad;
+  ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+
+  ctx.strokeStyle = "#94a3b8";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+}
+
+function drawRobot25D(x, y, radius, aimAngle, palette, isEnemy = false) {
+  if (!ctx) return;
+  const lift = 8;
+
+  ctx.fillStyle = "rgba(2, 6, 23, 0.55)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 6, radius * 0.95, radius * 0.55, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.shadowColor = palette.glow;
+  ctx.shadowBlur = isEnemy ? 12 : 18;
+
+  ctx.fillStyle = palette.side;
+  ctx.beginPath();
+  ctx.arc(x, y - lift + 5, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = palette.top;
+  ctx.beginPath();
+  ctx.arc(x, y - lift, radius * 0.92, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#f8fafc";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x, y - lift);
+  ctx.lineTo(x + Math.cos(aimAngle) * (radius + 9), y - lift + Math.sin(aimAngle) * (radius + 9));
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 function drawScene() {
   if (!ctx || !el.canvas) return;
   const w = el.canvas.width;
   const h = el.canvas.height;
   const palette = skins[state.skin] || skins.cyan;
 
-  const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-  bgGrad.addColorStop(0, "#070b19");
-  bgGrad.addColorStop(0.55, "#0f172a");
-  bgGrad.addColorStop(1, "#1e1b4b");
-  ctx.fillStyle = bgGrad;
+  const floorGrad = ctx.createLinearGradient(0, 0, 0, h);
+  floorGrad.addColorStop(0, "#1e293b");
+  floorGrad.addColorStop(0.5, "#0f172a");
+  floorGrad.addColorStop(1, "#090d16");
+  ctx.fillStyle = floorGrad;
   ctx.fillRect(0, 0, w, h);
 
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
   ctx.lineWidth = 1;
-  const gridSize = 36;
-  for (let x = 0; x <= w; x += gridSize) {
+  const step = 40;
+  for (let x = 0; x <= w; x += step) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, h);
     ctx.stroke();
   }
-  for (let y = 0; y <= h; y += gridSize) {
+  for (let y = 0; y <= h; y += step) {
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(w, y);
     ctx.stroke();
   }
 
-  const robotX = w * 0.5;
-  const robotY = h * 0.52;
+  ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+  ctx.fillRect(w - 28, 12, 16, h - 24);
 
-  ctx.save();
-  ctx.shadowColor = palette.glow;
-  ctx.shadowBlur = 22;
-
-  const orbGrad = ctx.createRadialGradient(robotX, robotY, 4, robotX, robotY, 26);
-  orbGrad.addColorStop(0, "#ffffff");
-  orbGrad.addColorStop(0.45, palette.primary);
-  orbGrad.addColorStop(1, palette.secondary);
-  ctx.fillStyle = orbGrad;
-  ctx.beginPath();
-  ctx.arc(robotX, robotY, 22, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.strokeStyle = palette.glow;
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.arc(robotX, robotY, 30, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
+  for (const wall of walls) {
+    drawWall3D(wall);
+  }
 
   for (const e of enemies) {
-    ctx.save();
-    ctx.shadowColor = "#f43f5e";
-    ctx.shadowBlur = 14;
-    const eGrad = ctx.createRadialGradient(e.x, e.y, 2, e.x, e.y, e.radius);
-    eGrad.addColorStop(0, "#fda4af");
-    eGrad.addColorStop(0.6, "#f43f5e");
-    eGrad.addColorStop(1, "#881337");
-    ctx.fillStyle = eGrad;
-    ctx.beginPath();
-    ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    const ang = Math.atan2(player.y - e.y, player.x - e.x);
+    drawRobot25D(e.x, e.y, e.radius, ang, { top: "#fb7185", side: "#be123c", glow: "#f43f5e" }, true);
   }
+
+  if (state.boss) {
+    const ang = Math.atan2(player.y - state.boss.y, player.x - state.boss.x);
+    drawRobot25D(
+      state.boss.x,
+      state.boss.y,
+      state.boss.radius,
+      ang,
+      { top: "#f59e0b", side: "#9f1239", glow: "#fb7185" },
+      true
+    );
+
+    const hpW = Math.min(260, w * 0.55);
+    const hpX = (w - hpW) * 0.5;
+    const hpY = 14;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.fillRect(hpX, hpY, hpW, 11);
+    ctx.fillStyle = "#f43f5e";
+    ctx.fillRect(hpX, hpY, hpW * Math.max(0, state.boss.hp / state.boss.maxHp), 11);
+  }
+
+  drawRobot25D(player.x, player.y, player.radius, player.aimAngle, palette, false);
 
   for (const p of projectiles) {
     ctx.save();
     ctx.shadowColor = p.color;
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 12;
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y - 6, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  for (const ep of enemyProjectiles) {
+    ctx.save();
+    ctx.shadowColor = ep.color;
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = ep.color;
+    ctx.beginPath();
+    ctx.arc(ep.x, ep.y - 6, 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -339,23 +598,18 @@ function drawScene() {
     ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
     ctx.fillStyle = pt.color;
     ctx.beginPath();
-    ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+    ctx.arc(pt.x, pt.y - 6, 3.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
   const barX = 24;
-  const barY = h - 24;
+  const barY = h - 18;
   const barW = Math.max(120, w - 48);
-  ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
-  ctx.fillRect(barX, barY, barW, 10);
-
-  const fillW = Math.max(0, (state.battery / 100) * barW);
-  const battGrad = ctx.createLinearGradient(barX, barY, barX + fillW, barY);
-  battGrad.addColorStop(0, "#22d3ee");
-  battGrad.addColorStop(1, "#a855f7");
-  ctx.fillStyle = battGrad;
-  ctx.fillRect(barX, barY, fillW, 10);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+  ctx.fillRect(barX, barY, barW, 8);
+  ctx.fillStyle = state.boss ? "#f43f5e" : "#22d3ee";
+  ctx.fillRect(barX, barY, barW * state.stageProgress, 8);
 }
 
 function renderShop() {
@@ -386,11 +640,26 @@ function loop() {
 }
 
 if (el.shootBtn) el.shootBtn.addEventListener("click", shoot);
+
+if (el.canvas) {
+  el.canvas.addEventListener("mousemove", (event) => {
+    const rect = el.canvas.getBoundingClientRect();
+    const mx = event.clientX - rect.left;
+    const my = event.clientY - rect.top;
+    player.aimAngle = Math.atan2(my - (player.y - 8), mx - player.x);
+  });
+}
+
 document.addEventListener("keydown", (event) => {
+  keys[event.code] = true;
   if (event.code === "Space") {
     event.preventDefault();
     shoot();
   }
+});
+
+document.addEventListener("keyup", (event) => {
+  keys[event.code] = false;
 });
 
 if (el.shopBtn && el.shopPanel) {
@@ -408,6 +677,7 @@ if (el.closeShopBtn && el.shopPanel) {
 }
 
 window.addEventListener("resize", resizeCanvas);
+configureLevelWave();
 updateHud();
 resizeCanvas();
 loop();
