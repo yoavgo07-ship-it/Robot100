@@ -15,21 +15,21 @@ const el = {
 const ctx = el.canvas ? el.canvas.getContext("2d") : null;
 const themes = ["street", "zoo", "mall", "antarctica", "desert"];
 const skins = {
-  cyan: { top: "#38bdf8", side: "#0284c7", glow: "#22d3ee" },
-  plasma: { top: "#c084fc", side: "#9333ea", glow: "#e879f9" },
-  emerald: { top: "#34d399", side: "#059669", glow: "#10b981" }
+  cyan: { body: "#38bdf8", shade: "#0284c7", visor: "#e0f2fe", accent: "#22d3ee" },
+  plasma: { body: "#c084fc", shade: "#7e22ce", visor: "#fae8ff", accent: "#e879f9" },
+  emerald: { body: "#34d399", shade: "#047857", visor: "#d1fae5", accent: "#10b981" }
 };
 
 const shopCatalog = [
   { id: "charge", name: "טעינת סוללה (+50% מקסימום)", cost: 15, action: () => { state.battery = Math.min(state.maxBattery, state.battery + Math.round(state.maxBattery * 0.5)); } },
   { id: "overdrive", name: "שדרוג נשק (+5 מטבעות ופיצול ירי)", cost: 30, action: () => { state.coinGainPerShot += 5; state.fireBoost += 1; } },
-  { id: "skin-plasma", name: "סקין פלזמה", cost: 25, action: () => { state.skin = "plasma"; } },
-  { id: "skin-emerald", name: "סקין אמרלד", cost: 25, action: () => { state.skin = "emerald"; } }
+  { id: "skin-plasma", name: "סקין רובוט פלזמה", cost: 25, action: () => { state.skin = "plasma"; } },
+  { id: "skin-emerald", name: "סקין רובוט אמרלד", cost: 25, action: () => { state.skin = "emerald"; } }
 ];
 
-const player = { x: 70, y: 220, speed: 4.5, radius: 16, aimAngle: 0 };
-const startPad = { x: 70, y: 220, radius: 34 };
-const exitPad = { x: 720, y: 220, radius: 36 };
+const player = { x: 70, y: 220, speed: 4.5, radius: 17, aimAngle: 0, walkPhase: 0 };
+const startPad = { x: 70, y: 220, radius: 32 };
+const exitPad = { x: 720, y: 220, radius: 34 };
 const keys = {}, obstacles = [], fallingTiles = [], camels = [], enemies = [], projectiles = [], enemyProjectiles = [], particles = [];
 
 function seededRandom(seed) {
@@ -77,8 +77,8 @@ function buildThemeWorld(w, h, lvl) {
   const count = Math.min(9, 3 + (lvl % 5) + Math.floor(lvl / 4));
 
   for (let i = 0; i < count; i++) {
-    const bw = 38 + Math.floor(rand() * 56);
-    const bh = 36 + Math.floor(rand() * 58);
+    const bw = 42 + Math.floor(rand() * 54);
+    const bh = 38 + Math.floor(rand() * 54);
     const bx = minX + rand() * Math.max(40, maxX - minX - bw);
     const by = 34 + rand() * Math.max(40, h - 68 - bh);
     const kind =
@@ -86,7 +86,7 @@ function buildThemeWorld(w, h, lvl) {
       state.theme === "mall" ? "shop" :
       state.theme === "antarctica" ? "icewall" :
       state.theme === "desert" ? "tent" : "building";
-    const box = { x: bx, y: by, w: bw, h: bh, height3d: 18 + Math.floor(rand() * 14), kind };
+    const box = { x: bx, y: by, w: bw, h: bh, height3d: 18 + Math.floor(rand() * 12), kind, seed: Math.floor(rand() * 999) };
     if (!circleHitsBox(startPad.x, startPad.y, startPad.radius + 20, box) && !circleHitsBox(exitPad.x, exitPad.y, exitPad.radius + 20, box)) {
       obstacles.push(box);
     }
@@ -112,7 +112,8 @@ function buildThemeWorld(w, h, lvl) {
         radius: 17,
         vx: (rand() > 0.5 ? 1 : -1) * (1.1 + rand() * 0.8),
         vy: (rand() > 0.5 ? 1 : -1) * (0.9 + rand() * 0.7),
-        hp: 2
+        hp: 2,
+        step: rand() * 6
       });
     }
   }
@@ -135,10 +136,11 @@ function spawnBotsForLevel(w, h, lvl) {
     const by = 45 + ((i * 73 + lvl * 29) % Math.max(60, h - 90));
     const enemy = {
       type: botType, x: bx, y: by,
-      radius: botType === "rapid" ? 13 : 16,
+      radius: botType === "rapid" ? 14 : 16,
       speed: botType === "rapid" ? 1.85 + Math.min(1.6, lvl * 0.04) : 1.05 + Math.min(1.5, lvl * 0.04),
       hp: botType === "burst" ? 2 + Math.floor(lvl / 4) : 1 + Math.floor(lvl / 6),
-      shootCooldown: 55 + ((i * 19) % 45)
+      shootCooldown: 55 + ((i * 19) % 45),
+      phase: i * 1.1
     };
     resolveBoxCollisions(enemy);
     enemies.push(enemy);
@@ -207,9 +209,9 @@ function shoot() {
   const shotsCount = 1 + Math.min(2, Math.floor(state.fireBoost / 2));
   for (let i = 0; i < shotsCount; i++) {
     const angle = player.aimAngle + (i - (shotsCount - 1) / 2) * 0.14;
-    projectiles.push({ x: player.x + Math.cos(angle) * (player.radius + 8), y: player.y + Math.sin(angle) * (player.radius + 8), vx: Math.cos(angle) * 9.5, vy: Math.sin(angle) * 9.5, color: palette.glow, life: 75 });
+    projectiles.push({ x: player.x + Math.cos(angle) * (player.radius + 8), y: player.y + Math.sin(angle) * (player.radius + 8), vx: Math.cos(angle) * 9.5, vy: Math.sin(angle) * 9.5, color: palette.accent, life: 75 });
   }
-  spawnBurst(player.x + Math.cos(player.aimAngle) * (player.radius + 6), player.y + Math.sin(player.aimAngle) * (player.radius + 6), palette.top, 6);
+  spawnBurst(player.x + Math.cos(player.aimAngle) * (player.radius + 6), player.y + Math.sin(player.aimAngle) * (player.radius + 6), palette.body, 6);
   updateHud();
 }
 
@@ -224,10 +226,13 @@ function updateSimulation() {
   if (keys["ArrowDown"] || keys["KeyS"]) moveY += 1;
   if (moveX !== 0 && moveY !== 0) { moveX *= Math.SQRT1_2; moveY *= Math.SQRT1_2; }
 
+  const moving = moveX !== 0 || moveY !== 0;
+  if (moving) player.walkPhase += 0.24;
+
   player.x = Math.min(Math.max(player.radius + 10, player.x + moveX * player.speed), w - player.radius - 10);
   player.y = Math.min(Math.max(player.radius + 10, player.y + moveY * player.speed), h - player.radius - 10);
   resolveBoxCollisions(player);
-  if (moveX !== 0 || moveY !== 0) player.aimAngle = Math.atan2(moveY, moveX);
+  if (moving) player.aimAngle = Math.atan2(moveY, moveX);
 
   for (const tile of fallingTiles) {
     const onTile = player.x > tile.x && player.x < tile.x + tile.w && player.y > tile.y && player.y < tile.y + tile.h;
@@ -241,7 +246,7 @@ function updateSimulation() {
 
   for (let c = camels.length - 1; c >= 0; c--) {
     const cam = camels[c];
-    cam.x += cam.vx; cam.y += cam.vy;
+    cam.x += cam.vx; cam.y += cam.vy; cam.step += 0.16;
     if (cam.x < 90 || cam.x > w - 110) cam.vx *= -1;
     if (cam.y < 35 || cam.y > h - 35) cam.vy *= -1;
     resolveBoxCollisions(cam);
@@ -275,7 +280,7 @@ function updateSimulation() {
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
       const ang = Math.atan2(player.y - e.y, player.x - e.x);
-      e.x += Math.cos(ang) * e.speed; e.y += Math.sin(ang) * e.speed;
+      e.x += Math.cos(ang) * e.speed; e.y += Math.sin(ang) * e.speed; e.phase += 0.18;
       resolveBoxCollisions(e);
       if (--e.shootCooldown <= 0) {
         if (e.type === "burst") { fireEnemyShot(e.x, e.y, ang - 0.14, 3.8, "#f59e0b"); fireEnemyShot(e.x, e.y, ang + 0.14, 3.8, "#f59e0b"); e.shootCooldown = 92; }
@@ -345,60 +350,197 @@ function updateSimulation() {
 function drawArenaGround(w, h) {
   if (!ctx) return;
   const g = ctx.createLinearGradient(0, 0, 0, h);
-  if (state.theme === "zoo") { g.addColorStop(0, "#14532d"); g.addColorStop(1, "#052e16"); }
-  else if (state.theme === "mall") { g.addColorStop(0, "#312e81"); g.addColorStop(1, "#1e1b4b"); }
-  else if (state.theme === "antarctica") { g.addColorStop(0, "#0c4a6e"); g.addColorStop(1, "#082f49"); }
-  else if (state.theme === "desert") { g.addColorStop(0, "#78350f"); g.addColorStop(1, "#451a03"); }
+  if (state.theme === "zoo") { g.addColorStop(0, "#166534"); g.addColorStop(1, "#052e16"); }
+  else if (state.theme === "mall") { g.addColorStop(0, "#3730a3"); g.addColorStop(1, "#1e1b4b"); }
+  else if (state.theme === "antarctica") { g.addColorStop(0, "#0284c7"); g.addColorStop(1, "#082f49"); }
+  else if (state.theme === "desert") { g.addColorStop(0, "#b45309"); g.addColorStop(1, "#451a03"); }
   else { g.addColorStop(0, "#1e293b"); g.addColorStop(1, "#090d16"); }
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
+
+  ctx.save();
+  if (state.theme === "street") {
+    ctx.fillStyle = "rgba(148, 163, 184, 0.14)";
+    ctx.fillRect(0, 0, w, 14);
+    ctx.fillRect(0, h - 14, w, 14);
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([20, 16]);
+    ctx.beginPath(); ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5); ctx.stroke();
+  } else if (state.theme === "mall") {
+    ctx.strokeStyle = "rgba(224, 231, 255, 0.11)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= w; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y <= h; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  } else if (state.theme === "desert") {
+    ctx.strokeStyle = "rgba(254, 243, 199, 0.14)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, h * 0.28); ctx.quadraticCurveTo(w * 0.5, h * 0.18, w, h * 0.32); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, h * 0.75); ctx.quadraticCurveTo(w * 0.5, h * 0.85, w, h * 0.72); ctx.stroke();
+  }
+  ctx.restore();
 }
 
-function drawObstacle25D(box) {
+function drawObstacleIllustrated(box) {
   if (!ctx) return;
   const h3 = box.height3d;
-  ctx.fillStyle = "rgba(2, 6, 23, 0.58)";
-  ctx.fillRect(box.x + 7, box.y + h3 + 5, box.w, box.h);
 
-  const colors =
-    box.kind === "enclosure" || box.kind === "habitat" ? { side: "#14532d", top: box.kind === "habitat" ? "#15803d" : "#22c55e", border: "#86efac" } :
-    box.kind === "shop" ? { side: "#4c1d95", top: "#7c3aed", border: "#ddd6fe" } :
-    box.kind === "icewall" ? { side: "#0369a1", top: "#38bdf8", border: "#e0f2fe" } :
-    box.kind === "tent" ? { side: "#92400e", top: "#d97706", border: "#fde68a" } :
-    { side: "#1e293b", top: "#475569", border: "#94a3b8" };
+  ctx.fillStyle = "rgba(2, 6, 23, 0.55)";
+  ctx.beginPath();
+  ctx.roundRect(box.x + 6, box.y + h3 + 5, box.w, box.h, 6);
+  ctx.fill();
 
-  ctx.fillStyle = colors.side;
-  ctx.fillRect(box.x, box.y + box.h, box.w, h3);
-  ctx.fillStyle = colors.top;
-  ctx.fillRect(box.x, box.y, box.w, box.h);
-  ctx.strokeStyle = colors.border;
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(box.x, box.y, box.w, box.h);
+  if (box.kind === "enclosure" || box.kind === "habitat") {
+    ctx.fillStyle = "#14532d";
+    ctx.fillRect(box.x, box.y + box.h, box.w, h3);
+    ctx.fillStyle = box.kind === "habitat" ? "#16a34a" : "#22c55e";
+    ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 8); ctx.fill();
+    ctx.strokeStyle = "#bbf7d0"; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.strokeStyle = "rgba(240, 253, 244, 0.65)";
+    ctx.lineWidth = 1.5;
+    for (let gx = box.x + 8; gx < box.x + box.w - 4; gx += 10) {
+      ctx.beginPath(); ctx.moveTo(gx, box.y + 4); ctx.lineTo(gx, box.y + box.h - 4); ctx.stroke();
+    }
+  } else if (box.kind === "shop") {
+    ctx.fillStyle = "#3b0764";
+    ctx.fillRect(box.x, box.y + box.h, box.w, h3);
+    ctx.fillStyle = "#7e22ce";
+    ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 6); ctx.fill();
+    ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 2; ctx.stroke();
+
+    const stripes = Math.max(3, Math.floor(box.w / 14));
+    const sw = (box.w - 8) / stripes;
+    for (let s = 0; s < stripes; s++) {
+      ctx.fillStyle = s % 2 === 0 ? "#f43f5e" : "#fef08a";
+      ctx.fillRect(box.x + 4 + s * sw, box.y + 4, sw - 2, Math.min(12, box.h - 8));
+    }
+  } else if (box.kind === "icewall") {
+    ctx.fillStyle = "#0369a1";
+    ctx.fillRect(box.x, box.y + box.h, box.w, h3);
+    ctx.fillStyle = "#7dd3fc";
+    ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 8); ctx.fill();
+    ctx.strokeStyle = "#f0f9ff"; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(box.x + 8, box.y + 10);
+    ctx.lineTo(box.x + box.w * 0.55, box.y + box.h * 0.55);
+    ctx.lineTo(box.x + box.w - 8, box.y + box.h - 10);
+    ctx.stroke();
+  } else if (box.kind === "tent") {
+    ctx.fillStyle = "#78350f";
+    ctx.fillRect(box.x, box.y + box.h, box.w, h3);
+    ctx.fillStyle = "#d97706";
+    ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 8); ctx.fill();
+    ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.strokeStyle = "#92400e";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(box.x + box.w * 0.5, box.y);
+    ctx.lineTo(box.x + box.w * 0.5, box.y + box.h);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(box.x, box.y + box.h, box.w, h3);
+    ctx.fillStyle = "#475569";
+    ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 5); ctx.fill();
+    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5; ctx.stroke();
+
+    const cols = Math.max(2, Math.floor((box.w - 10) / 13));
+    const rows = Math.max(2, Math.floor((box.h - 10) / 13));
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const lit = ((box.seed + r * 7 + c * 13) % 3) === 0;
+        ctx.fillStyle = lit ? "#fde68a" : "#0f172a";
+        ctx.fillRect(box.x + 6 + c * 12, box.y + 6 + r * 12, 7, 7);
+      }
+    }
+  }
 }
 
-function drawPadCircle(pad, fillColor, strokeColor, label) {
+function drawCuteRobot(x, y, radius, aimAngle, palette, bob = 0) {
+  if (!ctx) return;
+  const lift = 8 + bob;
+
+  ctx.fillStyle = "rgba(2, 6, 23, 0.52)";
+  ctx.beginPath(); ctx.ellipse(x, y + 7, radius * 0.9, radius * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.save();
+  ctx.translate(x, y - lift);
+
+  ctx.strokeStyle = palette.shade;
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, -radius * 0.75); ctx.lineTo(0, -radius - 8); ctx.stroke();
+  ctx.fillStyle = palette.accent;
+  ctx.beginPath(); ctx.arc(0, -radius - 10, 4.5, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = palette.shade;
+  ctx.beginPath(); ctx.roundRect(-radius * 1.15, -4, radius * 2.3, 9, 4); ctx.fill();
+
+  ctx.fillStyle = palette.body;
+  ctx.strokeStyle = "#f8fafc";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, 0, radius * 0.88, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  const lookX = Math.cos(aimAngle) * 5;
+  const lookY = Math.sin(aimAngle) * 4;
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath(); ctx.roundRect(-radius * 0.58 + lookX * 0.4, -radius * 0.34 + lookY * 0.4, radius * 1.16, radius * 0.58, 6); ctx.fill();
+
+  ctx.fillStyle = palette.visor;
+  ctx.beginPath();
+  ctx.arc(-5 + lookX, -2 + lookY, 3.3, 0, Math.PI * 2);
+  ctx.arc(5 + lookX, -2 + lookY, 3.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#f8fafc";
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(Math.cos(aimAngle) * (radius * 0.65), Math.sin(aimAngle) * (radius * 0.65));
+  ctx.lineTo(Math.cos(aimAngle) * (radius + 10), Math.sin(aimAngle) * (radius + 10));
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawCamel(cam) {
+  if (!ctx) return;
+  const legSwing = Math.sin(cam.step) * 4;
+  ctx.save();
+  ctx.fillStyle = "rgba(2, 6, 23, 0.48)";
+  ctx.beginPath(); ctx.ellipse(cam.x, cam.y + 8, cam.radius, cam.radius * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.strokeStyle = "#78350f"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cam.x - 7, cam.y + 2); ctx.lineTo(cam.x - 7 + legSwing, cam.y + 8);
+  ctx.moveTo(cam.x + 7, cam.y + 2); ctx.lineTo(cam.x + 7 - legSwing, cam.y + 8);
+  ctx.stroke();
+
+  ctx.fillStyle = "#d97706"; ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.ellipse(cam.x, cam.y - 4, cam.radius * 0.95, cam.radius * 0.62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = "#b45309";
+  ctx.beginPath(); ctx.arc(cam.x, cam.y - 11, 7, Math.PI, 0); ctx.fill();
+
+  const dir = cam.vx >= 0 ? 1 : -1;
+  ctx.fillStyle = "#f59e0b";
+  ctx.beginPath(); ctx.arc(cam.x + dir * (cam.radius * 0.85), cam.y - 11, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath(); ctx.arc(cam.x + dir * (cam.radius * 0.85) + dir * 2, cam.y - 12, 1.8, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawPad(pad, fillColor, strokeColor, label) {
   if (!ctx) return;
   ctx.save();
   ctx.fillStyle = fillColor; ctx.strokeStyle = strokeColor; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(pad.x, pad.y, pad.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#f8fafc"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(label, pad.x, pad.y);
-  ctx.restore();
-}
-
-function drawRobot25D(x, y, radius, aimAngle, palette, isEnemy = false) {
-  if (!ctx) return;
-  const lift = 8;
-  ctx.fillStyle = "rgba(2, 6, 23, 0.55)";
-  ctx.beginPath(); ctx.ellipse(x, y + 6, radius * 0.95, radius * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.save();
-  ctx.shadowColor = palette.glow; ctx.shadowBlur = isEnemy ? 12 : 18;
-  ctx.fillStyle = palette.side;
-  ctx.beginPath(); ctx.arc(x, y - lift + 5, radius, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = palette.top;
-  ctx.beginPath(); ctx.arc(x, y - lift, radius * 0.92, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(x, y - lift); ctx.lineTo(x + Math.cos(aimAngle) * (radius + 9), y - lift + Math.sin(aimAngle) * (radius + 9)); ctx.stroke();
   ctx.restore();
 }
 
@@ -410,50 +552,42 @@ function drawScene() {
 
   for (const tile of fallingTiles) {
     if (tile.state === "fallen") {
-      ctx.save(); ctx.strokeStyle = "rgba(186, 230, 253, 0.35)"; ctx.setLineDash([5, 5]);
+      ctx.save(); ctx.strokeStyle = "rgba(224, 242, 254, 0.45)"; ctx.setLineDash([5, 5]);
       ctx.strokeRect(tile.x, tile.y, tile.w, tile.h); ctx.restore();
     } else {
       ctx.save();
-      ctx.fillStyle = tile.state === "cracking" ? "rgba(251, 113, 133, 0.55)" : "rgba(125, 211, 252, 0.38)";
-      ctx.strokeStyle = tile.state === "cracking" ? "#fb7185" : "#bae6fd";
+      ctx.fillStyle = tile.state === "cracking" ? "rgba(251, 113, 133, 0.65)" : "rgba(186, 230, 253, 0.45)";
+      ctx.strokeStyle = tile.state === "cracking" ? "#fda4af" : "#f0f9ff";
       ctx.lineWidth = 1.5;
-      ctx.fillRect(tile.x, tile.y, tile.w, tile.h); ctx.strokeRect(tile.x, tile.y, tile.w, tile.h);
+      ctx.beginPath(); ctx.roundRect(tile.x, tile.y, tile.w, tile.h, 6); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
   }
 
-  drawPadCircle(startPad, "rgba(56, 189, 248, 0.16)", "#38bdf8", "התחלה");
-  if (!state.boss) drawPadCircle(exitPad, "rgba(34, 197, 94, 0.24)", "#22c55e", "יעד");
+  drawPad(startPad, "rgba(56, 189, 248, 0.16)", "#38bdf8", "התחלה");
+  if (!state.boss) drawPad(exitPad, "rgba(34, 197, 94, 0.24)", "#22c55e", "יעד");
 
-  for (const box of obstacles) drawObstacle25D(box);
-
-  for (const cam of camels) {
-    ctx.save();
-    ctx.fillStyle = "#d97706"; ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cam.x, cam.y - 6, cam.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#fffbeb"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("גמל", cam.x, cam.y - 6);
-    ctx.restore();
-  }
+  for (const box of obstacles) drawObstacleIllustrated(box);
+  for (const cam of camels) drawCamel(cam);
 
   for (const e of enemies) {
     const ang = Math.atan2(player.y - e.y, player.x - e.x);
     const botPalette =
-      e.type === "burst" ? { top: "#fbbf24", side: "#b45309", glow: "#f59e0b" } :
-      e.type === "rapid" ? { top: "#f472b6", side: "#be185d", glow: "#ec4899" } :
-      { top: "#fb7185", side: "#be123c", glow: "#f43f5e" };
-    drawRobot25D(e.x, e.y, e.radius, ang, botPalette, true);
+      e.type === "burst" ? { body: "#fbbf24", shade: "#b45309", visor: "#fef9c3", accent: "#f59e0b" } :
+      e.type === "rapid" ? { body: "#f472b6", shade: "#be185d", visor: "#fce7f3", accent: "#ec4899" } :
+      { body: "#fb7185", shade: "#be123c", visor: "#ffe4e6", accent: "#f43f5e" };
+    drawCuteRobot(e.x, e.y, e.radius, ang, botPalette, Math.sin(e.phase) * 2);
   }
 
   if (state.boss) {
     const ang = Math.atan2(player.y - state.boss.y, player.x - state.boss.x);
-    drawRobot25D(state.boss.x, state.boss.y, state.boss.radius, ang, { top: "#f59e0b", side: "#9f1239", glow: "#fb7185" }, true);
+    drawCuteRobot(state.boss.x, state.boss.y, state.boss.radius, ang, { body: "#f59e0b", shade: "#881337", visor: "#fef08a", accent: "#fb7185" }, Math.sin(Date.now() * 0.008) * 3);
     const hpW = Math.min(260, w * 0.55), hpX = (w - hpW) * 0.5;
     ctx.fillStyle = "rgba(15, 23, 42, 0.85)"; ctx.fillRect(hpX, 14, hpW, 11);
     ctx.fillStyle = "#f43f5e"; ctx.fillRect(hpX, 14, hpW * Math.max(0, state.boss.hp / state.boss.maxHp), 11);
   }
 
-  drawRobot25D(player.x, player.y, player.radius, player.aimAngle, palette, false);
+  drawCuteRobot(player.x, player.y, player.radius, player.aimAngle, palette, Math.sin(player.walkPhase) * 2.2);
 
   for (const p of projectiles) {
     ctx.save(); ctx.shadowColor = p.color; ctx.shadowBlur = 12; ctx.fillStyle = "#ffffff";
