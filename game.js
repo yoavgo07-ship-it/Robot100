@@ -1,4 +1,5 @@
 const state = {
+  maxBattery: 100,
   battery: 100,
   level: 1,
   maxLevel: 1000,
@@ -9,9 +10,6 @@ const state = {
   scorePerShot: 15,
   skin: "cyan",
   fireBoost: 0,
-  waveKills: 0,
-  waveTarget: 6,
-  stageProgress: 0,
   boss: null
 };
 
@@ -38,10 +36,10 @@ const skins = {
 const shopCatalog = [
   {
     id: "charge",
-    name: "טעינת סוללה (+45% אנרגיה)",
+    name: "טעינת סוללה (+50% מקסימום)",
     cost: 15,
     action: () => {
-      state.battery = Math.min(100, state.battery + 45);
+      state.battery = Math.min(state.maxBattery, state.battery + Math.round(state.maxBattery * 0.5));
     }
   },
   {
@@ -72,12 +70,15 @@ const shopCatalog = [
 ];
 
 const player = {
-  x: 140,
+  x: 70,
   y: 220,
-  speed: 4.3,
+  speed: 4.4,
   radius: 16,
   aimAngle: 0
 };
+
+const startPad = { x: 70, y: 220, radius: 34 };
+const exitPad = { x: 720, y: 220, radius: 36 };
 
 const keys = {};
 const walls = [];
@@ -85,29 +86,103 @@ const enemies = [];
 const projectiles = [];
 const enemyProjectiles = [];
 const particles = [];
-let spawnTimer = 0;
 
-function buildWalls(w, h) {
+function seededRandom(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function buildLevelLayout(w, h, lvl) {
+  const rand = seededRandom(lvl * 7919 + 101);
+  startPad.x = Math.max(54, Math.min(95, w * 0.1));
+  startPad.y = h * 0.5;
+
+  exitPad.x = Math.min(w - 64, Math.max(w - 110, w * 0.9));
+  exitPad.y = (0.25 + rand() * 0.5) * h;
+
+  player.x = startPad.x;
+  player.y = startPad.y;
+
   walls.length = 0;
-  const cols = 3;
-  const rows = 2;
-  const startX = w * 0.26;
-  const spanX = w * 0.52;
-  const startY = h * 0.24;
-  const spanY = h * 0.52;
+  const wallCount = Math.min(10, 3 + (lvl % 6) + Math.floor(lvl / 4));
+  const minX = startPad.x + 85;
+  const maxX = exitPad.x - 95;
 
-  for (let c = 0; c < cols; c++) {
-    for (let r = 0; r < rows; r++) {
-      const offsetY = (c % 2 === 0 ? -1 : 1) * 18;
-      walls.push({
-        x: startX + (c / Math.max(1, cols - 1)) * spanX - 24,
-        y: startY + (r / Math.max(1, rows - 1)) * spanY + offsetY - 22,
-        w: 48,
-        h: 44,
-        height3d: 22
-      });
+  for (let i = 0; i < wallCount; i++) {
+    const ww = 30 + Math.floor(rand() * 58);
+    const wh = 28 + Math.floor(rand() * 64);
+    const wx = minX + rand() * Math.max(40, maxX - minX - ww);
+    const wy = 32 + rand() * Math.max(40, h - 64 - wh);
+    const h3 = 16 + Math.floor(rand() * 14);
+
+    const candidate = { x: wx, y: wy, w: ww, h: wh, height3d: h3 };
+    if (
+      circleHitsWall(startPad.x, startPad.y, startPad.radius + 18, candidate) ||
+      circleHitsWall(exitPad.x, exitPad.y, exitPad.radius + 18, candidate)
+    ) {
+      continue;
     }
+    walls.push(candidate);
   }
+}
+
+function spawnBotsForLevel(w, h, lvl) {
+  enemies.length = 0;
+  enemyProjectiles.length = 0;
+
+  if (lvl % 10 === 0) {
+    const maxHp = 16 + lvl * 2;
+    state.boss = {
+      name: `בוס יחידה ${lvl}`,
+      x: w * 0.72,
+      y: h * 0.5,
+      vx: 0,
+      vy: 1.8 + Math.min(2.4, lvl * 0.03),
+      radius: 34,
+      hp: maxHp,
+      maxHp,
+      shootCooldown: 48
+    };
+    return;
+  }
+
+  state.boss = null;
+  const botCount = Math.min(14, 2 + lvl + (lvl % 3));
+  const types = ["aimed", "burst", "rapid"];
+
+  for (let i = 0; i < botCount; i++) {
+    const botType = types[(lvl + i) % types.length];
+    const bx = Math.min(w - 130, Math.max(w * 0.35, w * 0.35 + ((i + 1) / (botCount + 1)) * (w * 0.5)));
+    const by = 45 + ((i * 73 + lvl * 29) % Math.max(60, h - 90));
+
+    const enemy = {
+      type: botType,
+      x: bx,
+      y: by,
+      radius: botType === "rapid" ? 13 : 16,
+      speed: botType === "rapid" ? 1.85 + Math.min(1.6, lvl * 0.04) : 1.05 + Math.min(1.5, lvl * 0.04),
+      hp: botType === "burst" ? 2 + Math.floor(lvl / 4) : 1 + Math.floor(lvl / 6),
+      shootCooldown: 55 + ((i * 19) % 45)
+    };
+    resolveWallCollisions(enemy);
+    enemies.push(enemy);
+  }
+}
+
+function configureLevel(lvl) {
+  state.level = lvl;
+  state.maxBattery = 100 + (lvl - 1) * 10;
+  state.battery = state.maxBattery;
+
+  if (el.canvas) {
+    buildLevelLayout(el.canvas.width, el.canvas.height, lvl);
+    spawnBotsForLevel(el.canvas.width, el.canvas.height, lvl);
+  }
+  updateHud();
 }
 
 function resizeCanvas() {
@@ -118,9 +193,8 @@ function resizeCanvas() {
   if (el.canvas.width !== width || el.canvas.height !== height) {
     el.canvas.width = width;
     el.canvas.height = height;
-    buildWalls(width, height);
-    player.x = Math.min(Math.max(40, player.x), width - 55);
-    player.y = Math.min(Math.max(40, player.y), height - 40);
+    buildLevelLayout(width, height, state.level);
+    spawnBotsForLevel(width, height, state.level);
   }
 }
 
@@ -137,8 +211,8 @@ function resolveWallCollisions(entity) {
     if (!circleHitsWall(entity.x, entity.y, entity.radius, wall)) continue;
     const closestX = Math.max(wall.x, Math.min(entity.x, wall.x + wall.w));
     const closestY = Math.max(wall.y, Math.min(entity.y, wall.y + wall.h));
-    let dx = entity.x - closestX;
-    let dy = entity.y - closestY;
+    const dx = entity.x - closestX;
+    const dy = entity.y - closestY;
     const dist = Math.hypot(dx, dy);
 
     if (dist > 0.0001) {
@@ -151,76 +225,27 @@ function resolveWallCollisions(entity) {
   }
 }
 
-function configureLevelWave() {
-  const isBossLevel = state.level % 10 === 0;
-  state.waveKills = 0;
-  state.stageProgress = 0;
-  state.waveTarget = isBossLevel ? 1 : Math.min(20, 5 + state.level);
-  enemies.length = 0;
-  enemyProjectiles.length = 0;
-
-  if (el.canvas) {
-    player.x = 56;
-    player.y = el.canvas.height * 0.5;
-  }
-
-  if (isBossLevel && el.canvas) {
-    const maxHp = 14 + state.level * 2;
-    state.boss = {
-      name: `בוס יחידה ${state.level}`,
-      x: el.canvas.width * 0.78,
-      y: el.canvas.height * 0.5,
-      vx: 0,
-      vy: 1.7 + Math.min(2.2, state.level * 0.03),
-      radius: 34,
-      hp: maxHp,
-      maxHp,
-      shootCooldown: 55
-    };
-  } else {
-    state.boss = null;
-  }
-}
-
 function advanceLevel() {
   if (state.level >= state.maxLevel) return;
-  state.level += 1;
   state.coins += 15;
-  state.battery = Math.min(100, state.battery + 15);
-  configureLevelWave();
+  state.score += 50;
+  configureLevel(state.level + 1);
 }
 
 function updateHud() {
-  if (el.battery) el.battery.textContent = `${Math.max(0, Math.round(state.battery))}%`;
+  if (el.battery) el.battery.textContent = `${Math.max(0, Math.round(state.battery))}/${state.maxBattery}`;
   if (el.level) el.level.textContent = `${state.level}`;
   if (el.coins) el.coins.textContent = `${state.coins}`;
 }
 
-function spawnEnemyRobot() {
-  if (!el.canvas || state.boss) return;
-  const w = el.canvas.width;
-  const h = el.canvas.height;
-  const spawnX = w - 45 - Math.random() * Math.max(40, w * 0.35);
-  const spawnY = 45 + Math.random() * Math.max(40, h - 90);
-
-  enemies.push({
-    x: spawnX,
-    y: spawnY,
-    radius: 15,
-    speed: 1.15 + Math.min(2.1, state.level * 0.06),
-    hp: 1 + Math.floor(state.level / 5),
-    shootCooldown: 65 + Math.floor(Math.random() * 45)
-  });
-}
-
-function fireEnemyShot(fromX, fromY, angle, speed = 4.2, color = "#fb7185") {
+function fireEnemyShot(fromX, fromY, angle, speed = 4.0, color = "#fb7185") {
   enemyProjectiles.push({
     x: fromX + Math.cos(angle) * 18,
     y: fromY + Math.sin(angle) * 18,
     vx: Math.cos(angle) * speed,
     vy: Math.sin(angle) * speed,
     color,
-    life: 130
+    life: 140
   });
 }
 
@@ -296,19 +321,15 @@ function updateSimulation() {
     moveY *= inv;
   }
 
-  player.x = Math.min(Math.max(player.radius + 12, player.x + moveX * player.speed), w - player.radius - 12);
-  player.y = Math.min(Math.max(player.radius + 12, player.y + moveY * player.speed), h - player.radius - 12);
+  player.x = Math.min(Math.max(player.radius + 10, player.x + moveX * player.speed), w - player.radius - 10);
+  player.y = Math.min(Math.max(player.radius + 10, player.y + moveY * player.speed), h - player.radius - 10);
   resolveWallCollisions(player);
 
   if (moveX !== 0 || moveY !== 0) {
     player.aimAngle = Math.atan2(moveY, moveX);
   }
 
-  const xProgress = Math.max(0, Math.min(1, (player.x - 56) / Math.max(1, w - 110)));
-  const killProgress = Math.max(0, Math.min(1, state.waveKills / Math.max(1, state.waveTarget)));
-  state.stageProgress = state.boss ? 1 : Math.max(xProgress, killProgress);
-
-  if (!state.boss && (xProgress >= 0.96 || state.waveKills >= state.waveTarget)) {
+  if (!state.boss && Math.hypot(player.x - exitPad.x, player.y - exitPad.y) <= exitPad.radius + player.radius * 0.5) {
     advanceLevel();
     return;
   }
@@ -320,25 +341,18 @@ function updateSimulation() {
     }
     const pushAngle = Math.atan2(player.y - state.boss.y, player.x - state.boss.x);
     state.boss.x += Math.cos(pushAngle) * 0.45;
-    state.boss.x = Math.min(Math.max(w * 0.45, state.boss.x), w - state.boss.radius - 25);
+    state.boss.x = Math.min(Math.max(w * 0.4, state.boss.x), w - state.boss.radius - 25);
     resolveWallCollisions(state.boss);
 
     state.boss.shootCooldown -= 1;
     if (state.boss.shootCooldown <= 0) {
       const aimToPlayer = Math.atan2(player.y - state.boss.y, player.x - state.boss.x);
-      fireEnemyShot(state.boss.x, state.boss.y, aimToPlayer - 0.18, 4.6, "#f59e0b");
-      fireEnemyShot(state.boss.x, state.boss.y, aimToPlayer, 5.0, "#fb7185");
-      fireEnemyShot(state.boss.x, state.boss.y, aimToPlayer + 0.18, 4.6, "#f59e0b");
-      state.boss.shootCooldown = Math.max(28, 62 - Math.floor(state.level * 0.4));
+      fireEnemyShot(state.boss.x, state.boss.y, aimToPlayer - 0.22, 4.6, "#f59e0b");
+      fireEnemyShot(state.boss.x, state.boss.y, aimToPlayer, 5.1, "#fb7185");
+      fireEnemyShot(state.boss.x, state.boss.y, aimToPlayer + 0.22, 4.6, "#f59e0b");
+      state.boss.shootCooldown = Math.max(26, 56 - Math.floor(state.level * 0.4));
     }
   } else {
-    spawnTimer += 1;
-    const maxActive = Math.min(7, 3 + Math.floor(state.level / 2));
-    if (enemies.length < maxActive && spawnTimer >= 48) {
-      spawnEnemyRobot();
-      spawnTimer = 0;
-    }
-
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
       const angleToPlayer = Math.atan2(player.y - e.y, player.x - e.x);
@@ -348,12 +362,21 @@ function updateSimulation() {
 
       e.shootCooldown -= 1;
       if (e.shootCooldown <= 0) {
-        fireEnemyShot(e.x, e.y, angleToPlayer, 3.8, "#fb7185");
-        e.shootCooldown = 85 + Math.floor(Math.random() * 40);
+        if (e.type === "burst") {
+          fireEnemyShot(e.x, e.y, angleToPlayer - 0.14, 3.8, "#f59e0b");
+          fireEnemyShot(e.x, e.y, angleToPlayer + 0.14, 3.8, "#f59e0b");
+          e.shootCooldown = 92;
+        } else if (e.type === "rapid") {
+          fireEnemyShot(e.x, e.y, angleToPlayer, 4.7, "#f43f5e");
+          e.shootCooldown = 54;
+        } else {
+          fireEnemyShot(e.x, e.y, angleToPlayer, 4.0, "#fb7185");
+          e.shootCooldown = 76;
+        }
       }
 
       if (Math.hypot(e.x - player.x, e.y - player.y) < e.radius + player.radius) {
-        state.battery = Math.max(0, state.battery - 4);
+        state.battery = Math.max(0, state.battery - 10);
         spawnBurst(e.x, e.y, "#fb7185", 10);
         enemies.splice(i, 1);
         updateHud();
@@ -398,7 +421,6 @@ function updateSimulation() {
           spawnBurst(p.x, p.y, p.color, 9);
           if (e.hp <= 0) {
             state.coins += 6;
-            state.waveKills += 1;
             spawnBurst(e.x, e.y, "#fbbf24", 15);
             enemies.splice(j, 1);
             updateHud();
@@ -430,8 +452,8 @@ function updateSimulation() {
     }
 
     if (!blocked && Math.hypot(ep.x - player.x, ep.y - player.y) < player.radius + 4) {
-      state.battery = Math.max(0, state.battery - 5);
-      spawnBurst(ep.x, ep.y, "#f43f5e", 10);
+      state.battery = Math.max(0, state.battery - 10);
+      spawnBurst(ep.x, ep.y, "#f43f5e", 12);
       blocked = true;
       updateHud();
     }
@@ -473,6 +495,25 @@ function drawWall3D(wall) {
   ctx.strokeStyle = "#94a3b8";
   ctx.lineWidth = 1.5;
   ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+}
+
+function drawPadCircle(pad, fillColor, strokeColor, label) {
+  if (!ctx) return;
+  ctx.save();
+  ctx.fillStyle = fillColor;
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(pad.x, pad.y, pad.radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 11px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, pad.x, pad.y);
+  ctx.restore();
 }
 
 function drawRobot25D(x, y, radius, aimAngle, palette, isEnemy = false) {
@@ -537,8 +578,10 @@ function drawScene() {
     ctx.stroke();
   }
 
-  ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
-  ctx.fillRect(w - 28, 12, 16, h - 24);
+  drawPadCircle(startPad, "rgba(56, 189, 248, 0.16)", "#38bdf8", "התחלה");
+  if (!state.boss) {
+    drawPadCircle(exitPad, "rgba(34, 197, 94, 0.24)", "#22c55e", "יעד");
+  }
 
   for (const wall of walls) {
     drawWall3D(wall);
@@ -546,7 +589,13 @@ function drawScene() {
 
   for (const e of enemies) {
     const ang = Math.atan2(player.y - e.y, player.x - e.x);
-    drawRobot25D(e.x, e.y, e.radius, ang, { top: "#fb7185", side: "#be123c", glow: "#f43f5e" }, true);
+    const botPalette =
+      e.type === "burst"
+        ? { top: "#fbbf24", side: "#b45309", glow: "#f59e0b" }
+        : e.type === "rapid"
+          ? { top: "#f472b6", side: "#be185d", glow: "#ec4899" }
+          : { top: "#fb7185", side: "#be123c", glow: "#f43f5e" };
+    drawRobot25D(e.x, e.y, e.radius, ang, botPalette, true);
   }
 
   if (state.boss) {
@@ -608,8 +657,8 @@ function drawScene() {
   const barW = Math.max(120, w - 48);
   ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
   ctx.fillRect(barX, barY, barW, 8);
-  ctx.fillStyle = state.boss ? "#f43f5e" : "#22d3ee";
-  ctx.fillRect(barX, barY, barW * state.stageProgress, 8);
+  ctx.fillStyle = "#22c55e";
+  ctx.fillRect(barX, barY, barW * Math.max(0, Math.min(1, state.battery / Math.max(1, state.maxBattery))), 8);
 }
 
 function renderShop() {
@@ -677,7 +726,6 @@ if (el.closeShopBtn && el.shopPanel) {
 }
 
 window.addEventListener("resize", resizeCanvas);
-configureLevelWave();
-updateHud();
+configureLevel(1);
 resizeCanvas();
 loop();
