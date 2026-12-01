@@ -10,6 +10,7 @@ const state = {
   scorePerShot: 15,
   skin: "cyan",
   fireBoost: 0,
+  theme: "street",
   boss: null
 };
 
@@ -26,6 +27,8 @@ const el = {
 };
 
 const ctx = el.canvas ? el.canvas.getContext("2d") : null;
+
+const themes = ["street", "zoo", "mall", "antarctica", "desert"];
 
 const skins = {
   cyan: { top: "#38bdf8", side: "#0284c7", glow: "#22d3ee" },
@@ -53,7 +56,7 @@ const shopCatalog = [
   },
   {
     id: "skin-plasma",
-    name: "סקין רובוט פלזמה",
+    name: "סקין פלזמה",
     cost: 25,
     action: () => {
       state.skin = "plasma";
@@ -61,7 +64,7 @@ const shopCatalog = [
   },
   {
     id: "skin-emerald",
-    name: "סקין רובוט אמרלד",
+    name: "סקין אמרלד",
     cost: 25,
     action: () => {
       state.skin = "emerald";
@@ -72,7 +75,7 @@ const shopCatalog = [
 const player = {
   x: 70,
   y: 220,
-  speed: 4.4,
+  speed: 4.5,
   radius: 16,
   aimAngle: 0
 };
@@ -81,7 +84,9 @@ const startPad = { x: 70, y: 220, radius: 34 };
 const exitPad = { x: 720, y: 220, radius: 36 };
 
 const keys = {};
-const walls = [];
+const obstacles = [];
+const fallingTiles = [];
+const camels = [];
 const enemies = [];
 const projectiles = [];
 const enemyProjectiles = [];
@@ -96,37 +101,128 @@ function seededRandom(seed) {
   };
 }
 
-function buildLevelLayout(w, h, lvl) {
-  const rand = seededRandom(lvl * 7919 + 101);
+function circleHitsBox(cx, cy, r, box) {
+  const closestX = Math.max(box.x, Math.min(cx, box.x + box.w));
+  const closestY = Math.max(box.y, Math.min(cy, box.y + box.h));
+  const dx = cx - closestX;
+  const dy = cy - closestY;
+  return dx * dx + dy * dy < r * r;
+}
+
+function resolveBoxCollisions(entity) {
+  for (const box of obstacles) {
+    if (!circleHitsBox(entity.x, entity.y, entity.radius, box)) continue;
+    const closestX = Math.max(box.x, Math.min(entity.x, box.x + box.w));
+    const closestY = Math.max(box.y, Math.min(entity.y, box.y + box.h));
+    const dx = entity.x - closestX;
+    const dy = entity.y - closestY;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist > 0.0001) {
+      const overlap = entity.radius - dist;
+      entity.x += (dx / dist) * overlap;
+      entity.y += (dy / dist) * overlap;
+    } else {
+      entity.x += entity.radius;
+    }
+  }
+}
+
+function buildThemeWorld(w, h, lvl) {
+  const rand = seededRandom(lvl * 104729 + 313);
+  state.theme = themes[(lvl - 1) % themes.length];
+
   startPad.x = Math.max(54, Math.min(95, w * 0.1));
   startPad.y = h * 0.5;
-
   exitPad.x = Math.min(w - 64, Math.max(w - 110, w * 0.9));
   exitPad.y = (0.25 + rand() * 0.5) * h;
 
   player.x = startPad.x;
   player.y = startPad.y;
 
-  walls.length = 0;
-  const wallCount = Math.min(10, 3 + (lvl % 6) + Math.floor(lvl / 4));
-  const minX = startPad.x + 85;
-  const maxX = exitPad.x - 95;
+  obstacles.length = 0;
+  fallingTiles.length = 0;
+  camels.length = 0;
 
-  for (let i = 0; i < wallCount; i++) {
-    const ww = 30 + Math.floor(rand() * 58);
-    const wh = 28 + Math.floor(rand() * 64);
-    const wx = minX + rand() * Math.max(40, maxX - minX - ww);
-    const wy = 32 + rand() * Math.max(40, h - 64 - wh);
-    const h3 = 16 + Math.floor(rand() * 14);
+  const minX = startPad.x + 88;
+  const maxX = exitPad.x - 98;
+  const count = Math.min(9, 3 + (lvl % 5) + Math.floor(lvl / 4));
 
-    const candidate = { x: wx, y: wy, w: ww, h: wh, height3d: h3 };
+  for (let i = 0; i < count; i++) {
+    const bw = 38 + Math.floor(rand() * 56);
+    const bh = 36 + Math.floor(rand() * 58);
+    const bx = minX + rand() * Math.max(40, maxX - minX - bw);
+    const by = 34 + rand() * Math.max(40, h - 68 - bh);
+    const height3d = 18 + Math.floor(rand() * 14);
+
+    const kind =
+      state.theme === "zoo"
+        ? i % 2 === 0
+          ? "enclosure"
+          : "habitat"
+        : state.theme === "mall"
+          ? "shop"
+          : state.theme === "antarctica"
+            ? "icewall"
+            : state.theme === "desert"
+              ? "tent"
+              : "building";
+
+    const box = {
+      x: bx,
+      y: by,
+      w: bw,
+      h: bh,
+      height3d,
+      kind,
+      litSeed: Math.floor(rand() * 999)
+    };
+
     if (
-      circleHitsWall(startPad.x, startPad.y, startPad.radius + 18, candidate) ||
-      circleHitsWall(exitPad.x, exitPad.y, exitPad.radius + 18, candidate)
+      circleHitsBox(startPad.x, startPad.y, startPad.radius + 20, box) ||
+      circleHitsBox(exitPad.x, exitPad.y, exitPad.radius + 20, box)
     ) {
       continue;
     }
-    walls.push(candidate);
+    obstacles.push(box);
+  }
+
+  if (state.theme === "antarctica") {
+    const tileCount = Math.min(6, 2 + Math.floor(lvl / 2));
+    for (let t = 0; t < tileCount; t++) {
+      const tw = 46;
+      const th = 46;
+      const tx = minX + 20 + rand() * Math.max(30, maxX - minX - tw - 40);
+      const ty = 42 + rand() * Math.max(30, h - 84 - th);
+      if (
+        Math.hypot(tx + tw * 0.5 - startPad.x, ty + th * 0.5 - startPad.y) < 65 ||
+        Math.hypot(tx + tw * 0.5 - exitPad.x, ty + th * 0.5 - exitPad.y) < 65
+      ) {
+        continue;
+      }
+      fallingTiles.push({
+        x: tx,
+        y: ty,
+        w: tw,
+        h: th,
+        state: "solid", // solid -> cracking -> fallen -> reforming
+        timer: 0
+      });
+    }
+  }
+
+  if (state.theme === "desert") {
+    const camelCount = Math.min(5, 2 + Math.floor(lvl / 3));
+    for (let c = 0; c < camelCount; c++) {
+      camels.push({
+        x: minX + 40 + rand() * Math.max(40, maxX - minX - 80),
+        y: 55 + rand() * Math.max(40, h - 110),
+        radius: 17,
+        vx: (rand() > 0.5 ? 1 : -1) * (1.1 + rand() * 0.8),
+        vy: (rand() > 0.5 ? 1 : -1) * (0.9 + rand() * 0.7),
+        hp: 2
+      });
+    }
   }
 }
 
@@ -137,7 +233,7 @@ function spawnBotsForLevel(w, h, lvl) {
   if (lvl % 10 === 0) {
     const maxHp = 16 + lvl * 2;
     state.boss = {
-      name: `בוס יחידה ${lvl}`,
+      name: `בוס זירה ${lvl}`,
       x: w * 0.72,
       y: h * 0.5,
       vx: 0,
@@ -168,7 +264,7 @@ function spawnBotsForLevel(w, h, lvl) {
       hp: botType === "burst" ? 2 + Math.floor(lvl / 4) : 1 + Math.floor(lvl / 6),
       shootCooldown: 55 + ((i * 19) % 45)
     };
-    resolveWallCollisions(enemy);
+    resolveBoxCollisions(enemy);
     enemies.push(enemy);
   }
 }
@@ -179,7 +275,7 @@ function configureLevel(lvl) {
   state.battery = state.maxBattery;
 
   if (el.canvas) {
-    buildLevelLayout(el.canvas.width, el.canvas.height, lvl);
+    buildThemeWorld(el.canvas.width, el.canvas.height, lvl);
     spawnBotsForLevel(el.canvas.width, el.canvas.height, lvl);
   }
   updateHud();
@@ -193,35 +289,8 @@ function resizeCanvas() {
   if (el.canvas.width !== width || el.canvas.height !== height) {
     el.canvas.width = width;
     el.canvas.height = height;
-    buildLevelLayout(width, height, state.level);
+    buildThemeWorld(width, height, state.level);
     spawnBotsForLevel(width, height, state.level);
-  }
-}
-
-function circleHitsWall(cx, cy, r, wall) {
-  const closestX = Math.max(wall.x, Math.min(cx, wall.x + wall.w));
-  const closestY = Math.max(wall.y, Math.min(cy, wall.y + wall.h));
-  const dx = cx - closestX;
-  const dy = cy - closestY;
-  return dx * dx + dy * dy < r * r;
-}
-
-function resolveWallCollisions(entity) {
-  for (const wall of walls) {
-    if (!circleHitsWall(entity.x, entity.y, entity.radius, wall)) continue;
-    const closestX = Math.max(wall.x, Math.min(entity.x, wall.x + wall.w));
-    const closestY = Math.max(wall.y, Math.min(entity.y, wall.y + wall.h));
-    const dx = entity.x - closestX;
-    const dy = entity.y - closestY;
-    const dist = Math.hypot(dx, dy);
-
-    if (dist > 0.0001) {
-      const overlap = entity.radius - dist;
-      entity.x += (dx / dist) * overlap;
-      entity.y += (dy / dist) * overlap;
-    } else {
-      entity.x += entity.radius;
-    }
   }
 }
 
@@ -323,10 +392,56 @@ function updateSimulation() {
 
   player.x = Math.min(Math.max(player.radius + 10, player.x + moveX * player.speed), w - player.radius - 10);
   player.y = Math.min(Math.max(player.radius + 10, player.y + moveY * player.speed), h - player.radius - 10);
-  resolveWallCollisions(player);
+  resolveBoxCollisions(player);
 
   if (moveX !== 0 || moveY !== 0) {
     player.aimAngle = Math.atan2(moveY, moveX);
+  }
+
+  for (const tile of fallingTiles) {
+    const onTile =
+      player.x > tile.x && player.x < tile.x + tile.w && player.y > tile.y && player.y < tile.y + tile.h;
+
+    if (tile.state === "solid" && onTile) {
+      tile.state = "cracking";
+      tile.timer = 26;
+    } else if (tile.state === "cracking") {
+      tile.timer -= 1;
+      if (tile.timer <= 0) {
+        tile.state = "fallen";
+        tile.timer = 150;
+        spawnBurst(tile.x + tile.w * 0.5, tile.y + tile.h * 0.5, "#bae6fd", 14);
+        if (onTile) {
+          state.battery = Math.max(0, state.battery - 10);
+          player.x = startPad.x;
+          player.y = startPad.y;
+          updateHud();
+        }
+      }
+    } else if (tile.state === "fallen") {
+      tile.timer -= 1;
+      if (tile.timer <= 0) {
+        tile.state = "solid";
+      }
+    }
+  }
+
+  for (let c = camels.length - 1; c >= 0; c--) {
+    const cam = camels[c];
+    cam.x += cam.vx;
+    cam.y += cam.vy;
+    if (cam.x < 90 || cam.x > w - 110) cam.vx *= -1;
+    if (cam.y < 35 || cam.y > h - 35) cam.vy *= -1;
+    resolveBoxCollisions(cam);
+
+    if (Math.hypot(cam.x - player.x, cam.y - player.y) < cam.radius + player.radius) {
+      state.battery = Math.max(0, state.battery - 10);
+      spawnBurst(cam.x, cam.y, "#f59e0b", 10);
+      const away = Math.atan2(player.y - cam.y, player.x - cam.x);
+      player.x += Math.cos(away) * 24;
+      player.y += Math.sin(away) * 24;
+      updateHud();
+    }
   }
 
   if (!state.boss && Math.hypot(player.x - exitPad.x, player.y - exitPad.y) <= exitPad.radius + player.radius * 0.5) {
@@ -342,7 +457,7 @@ function updateSimulation() {
     const pushAngle = Math.atan2(player.y - state.boss.y, player.x - state.boss.x);
     state.boss.x += Math.cos(pushAngle) * 0.45;
     state.boss.x = Math.min(Math.max(w * 0.4, state.boss.x), w - state.boss.radius - 25);
-    resolveWallCollisions(state.boss);
+    resolveBoxCollisions(state.boss);
 
     state.boss.shootCooldown -= 1;
     if (state.boss.shootCooldown <= 0) {
@@ -358,7 +473,7 @@ function updateSimulation() {
       const angleToPlayer = Math.atan2(player.y - e.y, player.x - e.x);
       e.x += Math.cos(angleToPlayer) * e.speed;
       e.y += Math.sin(angleToPlayer) * e.speed;
-      resolveWallCollisions(e);
+      resolveBoxCollisions(e);
 
       e.shootCooldown -= 1;
       if (e.shootCooldown <= 0) {
@@ -391,11 +506,29 @@ function updateSimulation() {
     p.life -= 1;
 
     let hit = false;
-    for (const wall of walls) {
-      if (circleHitsWall(p.x, p.y, 4, wall)) {
-        spawnBurst(p.x, p.y, "#94a3b8", 5);
+    for (const box of obstacles) {
+      if (circleHitsBox(p.x, p.y, 4, box)) {
+        spawnBurst(p.x, p.y, "#cbd5e1", 5);
         hit = true;
         break;
+      }
+    }
+
+    if (!hit) {
+      for (let c = camels.length - 1; c >= 0; c--) {
+        const cam = camels[c];
+        if (Math.hypot(p.x - cam.x, p.y - cam.y) < cam.radius + 6) {
+          cam.hp -= 1;
+          spawnBurst(p.x, p.y, "#fbbf24", 8);
+          if (cam.hp <= 0) {
+            state.coins += 8;
+            spawnBurst(cam.x, cam.y, "#f59e0b", 14);
+            camels.splice(c, 1);
+            updateHud();
+          }
+          hit = true;
+          break;
+        }
       }
     }
 
@@ -443,9 +576,9 @@ function updateSimulation() {
     ep.life -= 1;
 
     let blocked = false;
-    for (const wall of walls) {
-      if (circleHitsWall(ep.x, ep.y, 4, wall)) {
-        spawnBurst(ep.x, ep.y, "#64748b", 4);
+    for (const box of obstacles) {
+      if (circleHitsBox(ep.x, ep.y, 4, box)) {
+        spawnBurst(ep.x, ep.y, "#94a3b8", 4);
         blocked = true;
         break;
       }
@@ -476,25 +609,132 @@ function updateSimulation() {
   }
 }
 
-function drawWall3D(wall) {
+function drawArenaGround(w, h) {
   if (!ctx) return;
-  const h3 = wall.height3d;
+  const g = ctx.createLinearGradient(0, 0, 0, h);
 
-  ctx.fillStyle = "rgba(2, 6, 23, 0.55)";
-  ctx.fillRect(wall.x + 6, wall.y + h3 + 5, wall.w, wall.h);
+  if (state.theme === "zoo") {
+    g.addColorStop(0, "#14532d");
+    g.addColorStop(1, "#052e16");
+  } else if (state.theme === "mall") {
+    g.addColorStop(0, "#312e81");
+    g.addColorStop(1, "#1e1b4b");
+  } else if (state.theme === "antarctica") {
+    g.addColorStop(0, "#0c4a6e");
+    g.addColorStop(1, "#082f49");
+  } else if (state.theme === "desert") {
+    g.addColorStop(0, "#78350f");
+    g.addColorStop(1, "#451a03");
+  } else {
+    g.addColorStop(0, "#1e293b");
+    g.addColorStop(1, "#090d16");
+  }
 
-  ctx.fillStyle = "#1e293b";
-  ctx.fillRect(wall.x, wall.y + wall.h, wall.w, h3);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
 
-  const topGrad = ctx.createLinearGradient(wall.x, wall.y, wall.x, wall.y + wall.h);
-  topGrad.addColorStop(0, "#64748b");
-  topGrad.addColorStop(1, "#334155");
-  ctx.fillStyle = topGrad;
-  ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.07)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= w; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= h; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+}
 
-  ctx.strokeStyle = "#94a3b8";
+function drawObstacle25D(box) {
+  if (!ctx) return;
+  const h3 = box.height3d;
+
+  ctx.fillStyle = "rgba(2, 6, 23, 0.58)";
+  ctx.fillRect(box.x + 7, box.y + h3 + 5, box.w, box.h);
+
+  let sideColor = "#1e293b";
+  let topColor = "#475569";
+  let borderColor = "#94a3b8";
+
+  if (box.kind === "enclosure" || box.kind === "habitat") {
+    sideColor = "#14532d";
+    topColor = box.kind === "habitat" ? "#15803d" : "#22c55e";
+    borderColor = "#86efac";
+  } else if (box.kind === "shop") {
+    sideColor = "#4c1d95";
+    topColor = "#7c3aed";
+    borderColor = "#ddd6fe";
+  } else if (box.kind === "icewall") {
+    sideColor = "#0369a1";
+    topColor = "#38bdf8";
+    borderColor = "#e0f2fe";
+  } else if (box.kind === "tent") {
+    sideColor = "#92400e";
+    topColor = "#d97706";
+    borderColor = "#fde68a";
+  }
+
+  ctx.fillStyle = sideColor;
+  ctx.fillRect(box.x, box.y + box.h, box.w, h3);
+
+  ctx.fillStyle = topColor;
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+
+  ctx.strokeStyle = borderColor;
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+  ctx.strokeRect(box.x, box.y, box.w, box.h);
+}
+
+function drawFallingTiles() {
+  if (!ctx) return;
+  for (const tile of fallingTiles) {
+    if (tile.state === "fallen") {
+      ctx.save();
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.35)";
+      ctx.setLineDash([5, 5]);
+      ctx.strokeRect(tile.x, tile.y, tile.w, tile.h);
+      ctx.restore();
+      continue;
+    }
+
+    ctx.save();
+    ctx.fillStyle = tile.state === "cracking" ? "rgba(251, 113, 133, 0.55)" : "rgba(125, 211, 252, 0.38)";
+    ctx.fillRect(tile.x, tile.y, tile.w, tile.h);
+    ctx.strokeStyle = tile.state === "cracking" ? "#fb7185" : "#bae6fd";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(tile.x, tile.y, tile.w, tile.h);
+    ctx.restore();
+  }
+}
+
+function drawCamels() {
+  if (!ctx) return;
+  for (const cam of camels) {
+    ctx.save();
+    ctx.fillStyle = "rgba(2, 6, 23, 0.5)";
+    ctx.beginPath();
+    ctx.ellipse(cam.x, cam.y + 6, cam.radius, cam.radius * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#d97706";
+    ctx.strokeStyle = "#fde68a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cam.x, cam.y - 6, cam.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#fffbeb";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("גמל", cam.x, cam.y - 6);
+    ctx.restore();
+  }
 }
 
 function drawPadCircle(pad, fillColor, strokeColor, label) {
@@ -555,37 +795,18 @@ function drawScene() {
   const h = el.canvas.height;
   const palette = skins[state.skin] || skins.cyan;
 
-  const floorGrad = ctx.createLinearGradient(0, 0, 0, h);
-  floorGrad.addColorStop(0, "#1e293b");
-  floorGrad.addColorStop(0.5, "#0f172a");
-  floorGrad.addColorStop(1, "#090d16");
-  ctx.fillStyle = floorGrad;
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
-  ctx.lineWidth = 1;
-  const step = 40;
-  for (let x = 0; x <= w; x += step) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, h);
-    ctx.stroke();
-  }
-  for (let y = 0; y <= h; y += step) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
-    ctx.stroke();
-  }
-
+  drawArenaGround(w, h);
+  drawFallingTiles();
   drawPadCircle(startPad, "rgba(56, 189, 248, 0.16)", "#38bdf8", "התחלה");
   if (!state.boss) {
     drawPadCircle(exitPad, "rgba(34, 197, 94, 0.24)", "#22c55e", "יעד");
   }
 
-  for (const wall of walls) {
-    drawWall3D(wall);
+  for (const box of obstacles) {
+    drawObstacle25D(box);
   }
+
+  drawCamels();
 
   for (const e of enemies) {
     const ang = Math.atan2(player.y - e.y, player.x - e.x);
