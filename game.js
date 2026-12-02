@@ -1,83 +1,149 @@
-const STORAGE_KEY = "robot100_save_v2";
+const STORAGE_KEY = "robot100_en_save_v1";
 
 const state = {
   screen: "home", // "home" | "playing"
   mode: "normal", // "normal" | "secret"
   paused: false,
   shopModalOpen: false,
+  accessoriesModalOpen: false,
   settingsModalOpen: false,
-  shopTab: "all", // "all" | "weapons" | "skins"
+  shopTab: "weapons", // "weapons" | "skins"
+  selectedCategory: "hat", // "hat" | "shoes" | "necklace" | "bracelets" | "socks" | "glasses" | "cape" | "mask"
+  equippedAccessories: {
+    hat: null,
+    shoes: null,
+    necklace: null,
+    bracelets: null,
+    socks: null,
+    glasses: null,
+    cape: null,
+    mask: null
+  },
+  ownedAccessories: [],
   musicEnabled: true,
   musicVolume: 0.35,
-  maxBattery: 100, battery: 100,
-  level: 1, maxLevel: 1000,
-  secretLevel: 1, maxSecretLevel: 20,
-  coins: 0, score: 0, coinGainPerShot: 5,
-  scorePerShot: 15, skin: "cyber", weapon: "pistol",
-  ownedWeapons: ["pistol"], ownedSkins: ["cyber"],
+  maxBattery: 100,
+  battery: 100,
+  level: 1,
+  maxLevel: 1000,
+  secretLevel: 1,
+  maxSecretLevel: 20,
+  coins: 0,
+  score: 0,
+  coinGainPerShot: 5,
+  scorePerShot: 15,
+  skin: "cyber",
+  weapon: "pistol",
+  ownedWeapons: ["pistol"],
+  ownedSkins: ["cyber"],
   weaponUpgrades: {}, // { [weaponId]: { power: 0, speed: 0, strength: 0 } }
-  theme: "street", boss: null, deathAnim: null, fireCooldown: 0,
-  pointerDown: false, tick: 0
+  theme: "street",
+  boss: null,
+  deathAnim: null,
+  fireCooldown: 0,
+  pointerDown: false,
+  tick: 0
 };
 
 const el = {
-  battery: document.getElementById("battery"), level: document.getElementById("level"),
-  coins: document.getElementById("coins"), shootBtn: document.getElementById("shootBtn"),
-  shopBtn: document.getElementById("shopBtn"), shopPanel: document.getElementById("shopPanel"),
-  closeShopBtn: document.getElementById("closeShopBtn"), shopItems: document.getElementById("shopItems"),
+  battery: document.getElementById("battery"),
+  level: document.getElementById("level"),
+  coins: document.getElementById("coins"),
+  shootBtn: document.getElementById("shootBtn"),
+  shopBtn: document.getElementById("shopBtn"),
+  shopPanel: document.getElementById("shopPanel"),
+  closeShopBtn: document.getElementById("closeShopBtn"),
+  shopItems: document.getElementById("shopItems"),
   canvas: document.getElementById("gameCanvas")
 };
 
 const ctx = el.canvas ? el.canvas.getContext("2d") : null;
 const themes = ["street", "zoo", "mall", "antarctica", "desert"];
-const themeNamesHe = {
-  street: "רחוב עירוני", zoo: "גן חיות", mall: "קניון", antarctica: "אנטארקטיקה", desert: "מדבר"
+const themeNamesEn = {
+  street: "City Street",
+  zoo: "Zoo",
+  mall: "Mega Mall",
+  antarctica: "Antarctica",
+  desert: "Desert"
 };
 
+// 12 distinct robot skins from low-tier to ultra-expensive luxury bots
 const skins = {
-  cyber: { name: "סייבר כחול", body: "#38bdf8", shade: "#0284c7", visor: "#e0f2fe", accent: "#22d3ee", stripe: "#7dd3fc", prop: "none" },
-  neon: { name: "ניאון סגול", body: "#c084fc", shade: "#7e22ce", visor: "#fae8ff", accent: "#e879f9", stripe: "#f0abfc", prop: "glasses" },
-  tactical: { name: "אמרלד צבאי", body: "#34d399", shade: "#047857", visor: "#d1fae5", accent: "#10b981", stripe: "#6ee7b7", prop: "cap" },
-  crimson: { name: "קרימזון אדום", body: "#fb7185", shade: "#be123c", visor: "#ffe4e6", accent: "#f43f5e", stripe: "#fda4af", prop: "gloves" },
-  solar: { name: "זהב מלכותי", body: "#fbbf24", shade: "#b45309", visor: "#fef9c3", accent: "#f97316", stripe: "#fde047", prop: "cap_glasses" },
-  glacier: { name: "קרח חולות", body: "#7dd3fc", shade: "#0369a1", visor: "#f0f9ff", accent: "#38bdf8", stripe: "#bae6fd", prop: "gloves_glasses" },
-  magma: { name: "מגמה לוחם", body: "#f97316", shade: "#9a3412", visor: "#ffedd5", accent: "#ef4444", stripe: "#fdba74", prop: "full_gear" }
+  cyber: { name: "Cyber Sky", cost: 0, body: "#38bdf8", shade: "#0284c7", visor: "#e0f2fe", accent: "#22d3ee", stripe: "#7dd3fc" },
+  rust: { name: "Rust Bot", cost: 90, body: "#d97706", shade: "#78350f", visor: "#fef3c7", accent: "#f59e0b", stripe: "#fbbf24" },
+  mint: { name: "Mint Unit", cost: 160, body: "#34d399", shade: "#065f46", visor: "#d1fae5", accent: "#10b981", stripe: "#6ee7b7" },
+  violet: { name: "Violet Pulse", cost: 260, body: "#c084fc", shade: "#6b21a8", visor: "#f3e8ff", accent: "#a855f7", stripe: "#d8b4fe" },
+  crimson: { name: "Crimson Mech", cost: 420, body: "#fb7185", shade: "#9f1239", visor: "#ffe4e6", accent: "#f43f5e", stripe: "#fda4af" },
+  cobalt: { name: "Cobalt Striker", cost: 650, body: "#60a5fa", shade: "#1e40af", visor: "#dbeafe", accent: "#3b82f6", stripe: "#93c5fd" },
+  emerald: { name: "Emerald Titan", cost: 950, body: "#2dd4bf", shade: "#115e59", visor: "#ccfbf1", accent: "#14b8a6", stripe: "#5eead4" },
+  magma: { name: "Magma Core", cost: 1400, body: "#fb923c", shade: "#9a3412", visor: "#ffedd5", accent: "#ef4444", stripe: "#fdba74" },
+  phantom: { name: "Phantom Shadow", cost: 2200, body: "#94a3b8", shade: "#1e293b", visor: "#f8fafc", accent: "#38bdf8", stripe: "#cbd5e1" },
+  plasma: { name: "Plasma Overdrive", cost: 3500, body: "#e879f9", shade: "#701a75", visor: "#fae8ff", accent: "#22d3ee", stripe: "#f0abfc" },
+  gold: { name: "Golden Bot", cost: 6000, body: "#fbbf24", shade: "#92400e", visor: "#fef9c3", accent: "#f59e0b", stripe: "#fde047" },
+  diamond: { name: "Diamond Sovereign", cost: 10000, body: "#67e8f9", shade: "#155e75", visor: "#ffffff", accent: "#a5f3fc", stripe: "#cffafe" }
 };
 
 const weapons = {
-  pistol: { name: "פיסטול", style: "pistol", cost: 0, cooldown: 18, spread: 0.04, pellets: 1, speed: 9.2, damage: 0.65, drain: 3, color: "#38bdf8" },
-  mk: { name: "MK", style: "mk", cost: 75, cooldown: 13, spread: 0.06, pellets: 1, speed: 10.5, damage: 0.85, drain: 3, color: "#facc15" },
-  smg: { name: "SMG מרסס", style: "smg", cost: 115, cooldown: 7, spread: 0.18, pellets: 1, speed: 10.2, damage: 0.55, drain: 2, color: "#f472b6" },
-  ar: { name: "AR סער", style: "ar", cost: 165, cooldown: 10, spread: 0.08, pellets: 1, speed: 12.0, damage: 1.05, drain: 3, color: "#34d399" },
-  shotgun: { name: "רובה פיזור", style: "shotgun", cost: 210, cooldown: 24, spread: 0.36, pellets: 4, speed: 9.0, damage: 0.65, drain: 5, color: "#fb923c" },
-  laser: { name: "רובה לייזר", style: "laser", cost: 260, cooldown: 8, spread: 0.02, pellets: 1, speed: 15.5, damage: 1.25, drain: 3, color: "#22d3ee" },
-  plasma: { name: "משגר פלאזמה", style: "plasma", cost: 310, cooldown: 16, spread: 0.12, pellets: 2, speed: 11.2, damage: 1.35, drain: 4, color: "#c084fc" },
-  rocket: { name: "משגר רקטות", style: "rocket", cost: 380, cooldown: 28, spread: 0.06, pellets: 1, speed: 8.6, damage: 2.2, drain: 6, color: "#ef4444" }
+  pistol: { name: "Pistol", style: "pistol", cost: 0, cooldown: 18, spread: 0.04, pellets: 1, speed: 9.2, damage: 0.65, drain: 3, color: "#38bdf8" },
+  mk: { name: "MK Blaster", style: "mk", cost: 75, cooldown: 13, spread: 0.06, pellets: 1, speed: 10.5, damage: 0.85, drain: 3, color: "#facc15" },
+  smg: { name: "Rapid SMG", style: "smg", cost: 115, cooldown: 7, spread: 0.18, pellets: 1, speed: 10.2, damage: 0.55, drain: 2, color: "#f472b6" },
+  ar: { name: "Assault Rifle", style: "ar", cost: 165, cooldown: 10, spread: 0.08, pellets: 1, speed: 12.0, damage: 1.05, drain: 3, color: "#34d399" },
+  shotgun: { name: "Scatter Shotgun", style: "shotgun", cost: 210, cooldown: 24, spread: 0.36, pellets: 4, speed: 9.0, damage: 0.65, drain: 5, color: "#fb923c" },
+  laser: { name: "Laser Beam", style: "laser", cost: 260, cooldown: 8, spread: 0.02, pellets: 1, speed: 15.5, damage: 1.25, drain: 3, color: "#22d3ee" },
+  plasma: { name: "Plasma Twin", style: "plasma", cost: 310, cooldown: 16, spread: 0.12, pellets: 2, speed: 11.2, damage: 1.35, drain: 4, color: "#c084fc" },
+  rocket: { name: "Rocket Launcher", style: "rocket", cost: 380, cooldown: 28, spread: 0.06, pellets: 1, speed: 8.6, damage: 2.2, drain: 6, color: "#ef4444" }
 };
 
-const shopCatalog = [
-  { type: "heal", id: "charge", name: "טעינת סוללה (+60%)", cost: 35, apply: () => { state.battery = Math.min(state.maxBattery, state.battery + Math.round(state.maxBattery * 0.6)); } },
-  { type: "weapon", id: "mk", name: "MK", cost: weapons.mk.cost },
-  { type: "weapon", id: "smg", name: "SMG מרסס", cost: weapons.smg.cost },
-  { type: "weapon", id: "ar", name: "AR סער", cost: weapons.ar.cost },
-  { type: "weapon", id: "shotgun", name: "רובה פיזור", cost: weapons.shotgun.cost },
-  { type: "weapon", id: "laser", name: "רובה לייזר", cost: weapons.laser.cost },
-  { type: "weapon", id: "plasma", name: "משגר פלאזמה", cost: weapons.plasma.cost },
-  { type: "weapon", id: "rocket", name: "משגר רקטות", cost: weapons.rocket.cost },
-  { type: "skin", id: "neon", cost: 70 },
-  { type: "skin", id: "tactical", cost: 110 },
-  { type: "skin", id: "crimson", cost: 150 },
-  { type: "skin", id: "glacier", cost: 185 },
-  { type: "skin", id: "solar", cost: 220 },
-  { type: "skin", id: "magma", cost: 270 }
+const accessoryCategories = [
+  { id: "hat", label: "Hat" },
+  { id: "shoes", label: "Shoes" },
+  { id: "necklace", label: "Necklace" },
+  { id: "bracelets", label: "Bracelets" },
+  { id: "socks", label: "Socks" },
+  { id: "glasses", label: "Glasses" },
+  { id: "cape", label: "Cape" },
+  { id: "mask", label: "Mask" }
+];
+
+const accessoriesCatalog = [
+  // Hat
+  { id: "hat_cap_red", category: "hat", name: "Red Cap", cost: 80, color: "#ef4444", accent: "#fde047" },
+  { id: "hat_crown_gold", category: "hat", name: "Royal Crown", cost: 450, color: "#fbbf24", accent: "#fef08a" },
+  { id: "hat_beanie_cyan", category: "hat", name: "Cyber Beanie", cost: 180, color: "#06b6d4", accent: "#cffafe" },
+  // Shoes
+  { id: "shoes_sneakers", category: "shoes", name: "Turbo Sneakers", cost: 90, color: "#f97316", accent: "#ffffff" },
+  { id: "shoes_boots_neon", category: "shoes", name: "Neon Boots", cost: 280, color: "#a855f7", accent: "#f0abfc" },
+  { id: "shoes_gold_thrusters", category: "shoes", name: "Gold Thrusters", cost: 620, color: "#eab308", accent: "#fef9c3" },
+  // Necklace
+  { id: "necklace_tag", category: "necklace", name: "Dog Tag", cost: 70, color: "#cbd5e1", accent: "#38bdf8" },
+  { id: "necklace_ruby", category: "necklace", name: "Ruby Pendant", cost: 340, color: "#e11d48", accent: "#fda4af" },
+  { id: "necklace_diamond", category: "necklace", name: "Diamond Chain", cost: 850, color: "#67e8f9", accent: "#ffffff" },
+  // Bracelets
+  { id: "bracelets_cuffs", category: "bracelets", name: "Power Cuffs", cost: 85, color: "#10b981", accent: "#d1fae5" },
+  { id: "bracelets_spikes", category: "bracelets", name: "Spike Bands", cost: 250, color: "#f43f5e", accent: "#ffe4e6" },
+  { id: "bracelets_star", category: "bracelets", name: "Star Cuffs", cost: 520, color: "#facc15", accent: "#fef08a" },
+  // Socks
+  { id: "socks_striped", category: "socks", name: "Striped Socks", cost: 65, color: "#3b82f6", accent: "#ffffff" },
+  { id: "socks_flame", category: "socks", name: "Flame Socks", cost: 220, color: "#ef4444", accent: "#facc15" },
+  { id: "socks_galaxy", category: "socks", name: "Galaxy Socks", cost: 480, color: "#7e22ce", accent: "#38bdf8" },
+  // Glasses
+  { id: "glasses_shades", category: "glasses", name: "Cool Shades", cost: 95, color: "#0f172a", accent: "#38bdf8" },
+  { id: "glasses_visor_gold", category: "glasses", name: "Gold Visor", cost: 360, color: "#f59e0b", accent: "#fef08a" },
+  { id: "glasses_laser_lens", category: "glasses", name: "Laser Lens", cost: 700, color: "#22d3ee", accent: "#f43f5e" },
+  // Cape
+  { id: "cape_hero", category: "cape", name: "Hero Cape", cost: 190, color: "#dc2626", accent: "#fde047" },
+  { id: "cape_royal", category: "cape", name: "Royal Cape", cost: 780, color: "#6d28d9", accent: "#fbbf24" },
+  // Mask
+  { id: "mask_ninja", category: "mask", name: "Stealth Mask", cost: 150, color: "#1e293b", accent: "#38bdf8" },
+  { id: "mask_oni", category: "mask", name: "Cyber Oni Mask", cost: 590, color: "#be123c", accent: "#fde047" }
 ];
 
 const bossTemplates = [
-  { title: "שומר השער", body: "#f43f5e", shade: "#881337", visor: "#ffe4e6", accent: "#fb7185", stripe: "#fda4af", pattern: "aimed" },
-  { title: "טורף הברזל", body: "#f97316", shade: "#7c2d12", visor: "#ffedd5", accent: "#fb923c", stripe: "#fdba74", pattern: "twin" },
-  { title: "מכונת הסערה", body: "#eab308", shade: "#713f12", visor: "#fef9c3", accent: "#facc15", stripe: "#fde047", pattern: "spread" },
-  { title: "ענק הניאון", body: "#a855f7", shade: "#4c1d95", visor: "#f3e8ff", accent: "#c084fc", stripe: "#d8b4fe", pattern: "spiral" },
-  { title: "קוטל המתכת", body: "#10b981", shade: "#064e3b", visor: "#d1fae5", accent: "#34d399", stripe: "#6ee7b7", pattern: "rapid" }
+  { title: "Gate Keeper", body: "#f43f5e", shade: "#881337", visor: "#ffe4e6", accent: "#fb7185", stripe: "#fda4af", pattern: "aimed" },
+  { title: "Iron Ripper", body: "#f97316", shade: "#7c2d12", visor: "#ffedd5", accent: "#fb923c", stripe: "#fdba74", pattern: "twin" },
+  { title: "Storm Engine", body: "#eab308", shade: "#713f12", visor: "#fef9c3", accent: "#facc15", stripe: "#fde047", pattern: "spread" },
+  { title: "Neon Goliath", body: "#a855f7", shade: "#4c1d95", visor: "#f3e8ff", accent: "#c084fc", stripe: "#d8b4fe", pattern: "spiral" },
+  { title: "Metal Slayer", body: "#10b981", shade: "#064e3b", visor: "#d1fae5", accent: "#34d399", stripe: "#6ee7b7", pattern: "rapid" }
 ];
 
 const player = { x: 70, y: 220, speed: 4.6, radius: 17, aimAngle: 0, walkPhase: 0 };
@@ -88,10 +154,11 @@ const keys = {}, obstacles = [], fallingTiles = [], camels = [], cars = [], zooA
 let homeButtons = [];
 let pauseHudButtons = [];
 let shopOverlayHits = [];
+let accessoriesOverlayHits = [];
 let settingsOverlayHits = [];
 let selectedShopWeaponId = "pistol";
 
-// מנוע מוזיקה סינתיסייזר מגניב ב-Web Audio API
+// Synthesizer soundtrack engine
 const musicEngine = {
   ctx: null,
   timerId: null,
@@ -175,12 +242,14 @@ function saveProgress() {
       ownedWeapons: state.ownedWeapons,
       ownedSkins: state.ownedSkins,
       weaponUpgrades: state.weaponUpgrades,
+      ownedAccessories: state.ownedAccessories,
+      equippedAccessories: state.equippedAccessories,
       musicEnabled: state.musicEnabled,
       musicVolume: state.musicVolume
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch (err) {
-    // מתעלם אם אחסון הדפדפן חסום
+    // Ignore storage quota / privacy errors
   }
 }
 
@@ -219,8 +288,19 @@ function loadProgress() {
     if (data.weaponUpgrades && typeof data.weaponUpgrades === "object") {
       state.weaponUpgrades = data.weaponUpgrades;
     }
+    if (Array.isArray(data.ownedAccessories)) {
+      const validIds = new Set(accessoriesCatalog.map((a) => a.id));
+      state.ownedAccessories = data.ownedAccessories.filter((id) => validIds.has(id));
+    }
+    if (data.equippedAccessories && typeof data.equippedAccessories === "object") {
+      const validIds = new Set(accessoriesCatalog.map((a) => a.id));
+      for (const cat of accessoryCategories) {
+        const val = data.equippedAccessories[cat.id];
+        state.equippedAccessories[cat.id] = typeof val === "string" && validIds.has(val) ? val : null;
+      }
+    }
   } catch (err) {
-    // מתעלם אם הנתונים השמורים אינם תקינים
+    // Ignore malformed saved data
   }
 }
 
@@ -311,8 +391,8 @@ function buildThemeWorld(w, h, lvl) {
 
   const minX = startPad.x + 100;
   const maxX = exitPad.x - 110;
-  const storeLabels = ["אופנה", "ספורט", "טכנולוגיה"];
-  const foodLabels = ["פיצה", "המבורגר", "קפה"];
+  const storeLabels = ["Fashion", "Sports", "Tech"];
+  const foodLabels = ["Pizza", "Burger", "Cafe"];
   const obsLimit = state.mode === "secret" ? Math.min(5, 2 + Math.floor(lvl / 5)) : diff.obsCount;
 
   for (let i = 0; i < obsLimit; i++) {
@@ -457,6 +537,7 @@ function startGameFromHome(mode = "normal") {
   state.screen = "playing";
   state.mode = mode;
   state.shopModalOpen = false;
+  state.accessoriesModalOpen = false;
   state.settingsModalOpen = false;
   state.pointerDown = false;
   state.paused = false;
@@ -470,8 +551,9 @@ function startGameFromHome(mode = "normal") {
 function openShopWithTab(tab) {
   musicEngine.ensureCtx();
   musicEngine.startLoop();
-  state.shopTab = tab || "all";
+  state.shopTab = tab || "weapons";
   state.shopModalOpen = true;
+  state.accessoriesModalOpen = false;
   state.settingsModalOpen = false;
   state.pointerDown = false;
   if (!state.ownedWeapons.includes(selectedShopWeaponId)) {
@@ -479,16 +561,27 @@ function openShopWithTab(tab) {
   }
 }
 
+function openAccessoriesModal() {
+  musicEngine.ensureCtx();
+  musicEngine.startLoop();
+  state.accessoriesModalOpen = true;
+  state.shopModalOpen = false;
+  state.settingsModalOpen = false;
+  state.pointerDown = false;
+}
+
 function openSettingsModal() {
   musicEngine.ensureCtx();
   musicEngine.startLoop();
   state.settingsModalOpen = true;
   state.shopModalOpen = false;
+  state.accessoriesModalOpen = false;
   state.pointerDown = false;
 }
 
 function closeOverlays() {
   state.shopModalOpen = false;
+  state.accessoriesModalOpen = false;
   state.settingsModalOpen = false;
 }
 
@@ -548,10 +641,10 @@ function advanceLevel() {
 }
 
 function updateHud() {
-  const shownLvl = state.mode === "secret" ? `סודי ${state.secretLevel}/${state.maxSecretLevel}` : `${state.level}`;
-  if (el.battery) el.battery.textContent = `${Math.max(0, Math.round(state.battery))}/${state.maxBattery}`;
-  if (el.level) el.level.textContent = shownLvl;
-  if (el.coins) el.coins.textContent = `${state.coins}`;
+  // Keep top DOM HUD hidden as requested; home screen shows only coins, and play button shows level
+  if (el.battery) el.battery.textContent = "";
+  if (el.level) el.level.textContent = "";
+  if (el.coins) el.coins.textContent = "";
 }
 
 function fireEnemyShot(fromX, fromY, angle, speed = 4.0, color = "#fb7185", radius = 5) {
@@ -567,7 +660,7 @@ function spawnBurst(x, y, color, count = 12) {
 }
 
 function shoot() {
-  if (!el.canvas || state.screen !== "playing" || state.paused || state.shopModalOpen || state.settingsModalOpen || state.deathAnim) return;
+  if (!el.canvas || state.screen !== "playing" || state.paused || state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen || state.deathAnim) return;
   if (state.fireCooldown > 0) return;
   if (state.battery <= 0) { triggerLossAndResetLevel(); return; }
 
@@ -661,7 +754,7 @@ function updateSimulation() {
     if (--pt.life <= 0) particles.splice(i, 1);
   }
 
-  if (state.screen !== "playing" || state.paused || state.shopModalOpen || state.settingsModalOpen) return;
+  if (state.screen !== "playing" || state.paused || state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen) return;
 
   if (state.deathAnim) {
     state.deathAnim.timer -= 1;
@@ -973,7 +1066,7 @@ function drawMallUnit(box) {
   ctx.fillStyle = isFood ? "#ea580c" : "#6d28d9";
   ctx.beginPath(); ctx.roundRect(box.x + 4, box.y + 4, box.w - 8, 15, 4); ctx.fill();
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(box.label || (isFood ? "אוכל" : "חנות"), box.x + box.w * 0.5, box.y + 11.5);
+  ctx.fillText(box.label || (isFood ? "Food" : "Shop"), box.x + box.w * 0.5, box.y + 11.5);
 
   const dispY = box.y + 23, dispH = Math.max(10, box.h - 28);
   if (isFood) {
@@ -1129,7 +1222,184 @@ function drawWeaponIllustration(targetCtx, cx, cy, style, color, scale = 1) {
   targetCtx.restore();
 }
 
-function drawCuteRobotToContext(targetCtx, x, y, radius, aimAngle, palette, bob = 0, shape = "round") {
+function drawAccessoryIllustration(targetCtx, cx, cy, acc, scale = 1) {
+  if (!targetCtx || !acc) return;
+  targetCtx.save();
+  targetCtx.translate(cx, cy);
+  targetCtx.scale(scale, scale);
+
+  if (acc.category === "hat") {
+    targetCtx.fillStyle = acc.color;
+    targetCtx.strokeStyle = acc.accent;
+    targetCtx.lineWidth = 1.5;
+    targetCtx.beginPath(); targetCtx.arc(0, 1, 9, Math.PI, 0); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillRect(-3, 0, 13, 3);
+  } else if (acc.category === "shoes") {
+    targetCtx.fillStyle = acc.color;
+    targetCtx.strokeStyle = acc.accent;
+    targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.roundRect(-9, -3, 18, 8, 3); targetCtx.fill(); targetCtx.stroke();
+  } else if (acc.category === "necklace") {
+    targetCtx.strokeStyle = acc.color;
+    targetCtx.lineWidth = 2;
+    targetCtx.beginPath(); targetCtx.arc(0, -4, 8, 0.2, Math.PI - 0.2); targetCtx.stroke();
+    targetCtx.fillStyle = acc.accent;
+    targetCtx.beginPath(); targetCtx.arc(0, 4, 4, 0, Math.PI * 2); targetCtx.fill();
+  } else if (acc.category === "bracelets") {
+    targetCtx.fillStyle = acc.color;
+    targetCtx.strokeStyle = acc.accent;
+    targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.arc(-6, 0, 5, 0, Math.PI * 2); targetCtx.arc(6, 0, 5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+  } else if (acc.category === "socks") {
+    targetCtx.fillStyle = acc.color;
+    targetCtx.strokeStyle = acc.accent;
+    targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.roundRect(-6, -7, 8, 13, 3); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillRect(-6, 2, 13, 4);
+  } else if (acc.category === "glasses") {
+    targetCtx.fillStyle = acc.color;
+    targetCtx.strokeStyle = acc.accent;
+    targetCtx.lineWidth = 1.6;
+    targetCtx.beginPath(); targetCtx.roundRect(-10, -4, 8.5, 7, 2); targetCtx.roundRect(1.5, -4, 8.5, 7, 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.moveTo(-1.5, -1); targetCtx.lineTo(1.5, -1); targetCtx.stroke();
+  } else if (acc.category === "cape") {
+    targetCtx.fillStyle = acc.color;
+    targetCtx.strokeStyle = acc.accent;
+    targetCtx.lineWidth = 1.5;
+    targetCtx.beginPath(); targetCtx.moveTo(-6, -8); targetCtx.lineTo(6, -8); targetCtx.lineTo(11, 9); targetCtx.lineTo(-11, 9); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+  } else if (acc.category === "mask") {
+    targetCtx.fillStyle = acc.color;
+    targetCtx.strokeStyle = acc.accent;
+    targetCtx.lineWidth = 1.5;
+    targetCtx.beginPath(); targetCtx.roundRect(-9, -6, 18, 12, 5); targetCtx.fill(); targetCtx.stroke();
+  }
+
+  targetCtx.restore();
+}
+
+function drawEquippedAccessoriesOnRobot(targetCtx, x, y, radius, aimAngle, bob = 0, equippedMap = null) {
+  if (!targetCtx) return;
+  const eq = equippedMap || state.equippedAccessories;
+  if (!eq) return;
+  const lift = 8 + bob;
+  const lookX = Math.cos(aimAngle) * 4;
+  const lookY = Math.sin(aimAngle) * 3;
+  const byId = (id) => (id ? accessoriesCatalog.find((a) => a.id === id) : null);
+
+  const cape = byId(eq.cape);
+  const socks = byId(eq.socks);
+  const shoes = byId(eq.shoes);
+  const bracelets = byId(eq.bracelets);
+  const necklace = byId(eq.necklace);
+  const mask = byId(eq.mask);
+  const glasses = byId(eq.glasses);
+  const hat = byId(eq.hat);
+
+  if (cape) {
+    targetCtx.save();
+    targetCtx.translate(x - Math.cos(aimAngle) * 6, y - lift + 2);
+    targetCtx.fillStyle = cape.color;
+    targetCtx.strokeStyle = cape.accent;
+    targetCtx.lineWidth = 1.5;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-radius * 0.7, -4);
+    targetCtx.lineTo(radius * 0.7, -4);
+    targetCtx.lineTo(radius * 1.15, radius * 0.95);
+    targetCtx.lineTo(-radius * 1.15, radius * 0.95);
+    targetCtx.closePath();
+    targetCtx.fill(); targetCtx.stroke();
+    targetCtx.restore();
+  }
+
+  if (socks) {
+    targetCtx.save();
+    targetCtx.translate(x, y + 3 + bob * 0.3);
+    targetCtx.fillStyle = socks.color;
+    targetCtx.strokeStyle = socks.accent;
+    targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath();
+    targetCtx.roundRect(-8, -2, 5, 7, 2);
+    targetCtx.roundRect(3, -2, 5, 7, 2);
+    targetCtx.fill(); targetCtx.stroke();
+    targetCtx.restore();
+  }
+
+  if (shoes) {
+    targetCtx.save();
+    targetCtx.translate(x, y + 6 + bob * 0.25);
+    targetCtx.fillStyle = shoes.color;
+    targetCtx.strokeStyle = shoes.accent;
+    targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath();
+    targetCtx.roundRect(-10, -2, 8, 5.5, 2);
+    targetCtx.roundRect(2, -2, 8, 5.5, 2);
+    targetCtx.fill(); targetCtx.stroke();
+    targetCtx.restore();
+  }
+
+  targetCtx.save();
+  targetCtx.translate(x, y - lift);
+
+  if (bracelets) {
+    targetCtx.fillStyle = bracelets.color;
+    targetCtx.strokeStyle = bracelets.accent;
+    targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath();
+    targetCtx.arc(-radius * 0.95, 5, 4.2, 0, Math.PI * 2);
+    targetCtx.arc(radius * 0.95, 5, 4.2, 0, Math.PI * 2);
+    targetCtx.fill(); targetCtx.stroke();
+  }
+
+  if (necklace) {
+    targetCtx.strokeStyle = necklace.color;
+    targetCtx.lineWidth = 1.8;
+    targetCtx.beginPath();
+    targetCtx.arc(0, radius * 0.35, radius * 0.55, 0.2, Math.PI - 0.2);
+    targetCtx.stroke();
+    targetCtx.fillStyle = necklace.accent;
+    targetCtx.beginPath();
+    targetCtx.arc(0, radius * 0.88, 3.5, 0, Math.PI * 2);
+    targetCtx.fill();
+  }
+
+  if (mask) {
+    targetCtx.fillStyle = mask.color;
+    targetCtx.strokeStyle = mask.accent;
+    targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath();
+    targetCtx.roundRect(-radius * 0.55 + lookX * 0.4, 1 + lookY * 0.4, radius * 1.1, radius * 0.48, 4);
+    targetCtx.fill(); targetCtx.stroke();
+  }
+
+  if (glasses) {
+    targetCtx.fillStyle = glasses.color;
+    targetCtx.strokeStyle = glasses.accent;
+    targetCtx.lineWidth = 1.8;
+    targetCtx.beginPath();
+    targetCtx.roundRect(-9.5 + lookX * 0.65, -5.5 + lookY * 0.65, 8, 6, 2);
+    targetCtx.roundRect(1.5 + lookX * 0.65, -5.5 + lookY * 0.65, 8, 6, 2);
+    targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath();
+    targetCtx.moveTo(-1.5 + lookX * 0.65, -2.5 + lookY * 0.65);
+    targetCtx.lineTo(1.5 + lookX * 0.65, -2.5 + lookY * 0.65);
+    targetCtx.stroke();
+  }
+
+  if (hat) {
+    targetCtx.fillStyle = hat.color;
+    targetCtx.strokeStyle = hat.accent;
+    targetCtx.lineWidth = 1.5;
+    targetCtx.beginPath();
+    targetCtx.arc(0, -radius * 0.65, radius * 0.76, Math.PI, 0);
+    targetCtx.closePath();
+    targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillRect(-radius * 0.15, -radius * 0.72, radius * 1.05, 3);
+  }
+
+  targetCtx.restore();
+}
+
+function drawCuteRobotToContext(targetCtx, x, y, radius, aimAngle, palette, bob = 0, shape = "round", withAccessories = false, equippedMap = null) {
   if (!targetCtx) return;
   const lift = 8 + bob;
   targetCtx.fillStyle = "rgba(2, 6, 23, 0.52)";
@@ -1171,45 +1441,17 @@ function drawCuteRobotToContext(targetCtx, x, y, radius, aimAngle, palette, bob 
   targetCtx.fillStyle = palette.visor;
   targetCtx.beginPath(); targetCtx.arc(-5 + lookX, -2 + lookY, 3.3, 0, Math.PI * 2); targetCtx.arc(5 + lookX, -2 + lookY, 3.3, 0, Math.PI * 2); targetCtx.fill();
 
-  // אביזרים יצירתיים של הסקין: משקפיים, כובע וחולות (כפפות/מגנים)
-  const prop = palette.prop || "none";
-  if (prop.includes("glasses")) {
-    targetCtx.strokeStyle = "#fde047";
-    targetCtx.lineWidth = 2.2;
-    targetCtx.fillStyle = "rgba(15, 23, 42, 0.35)";
-    targetCtx.beginPath();
-    targetCtx.roundRect(-10 + lookX * 0.7, -6 + lookY * 0.7, 8.5, 6.5, 2);
-    targetCtx.roundRect(1.5 + lookX * 0.7, -6 + lookY * 0.7, 8.5, 6.5, 2);
-    targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.moveTo(-1.5 + lookX * 0.7, -2.5 + lookY * 0.7); targetCtx.lineTo(1.5 + lookX * 0.7, -2.5 + lookY * 0.7); targetCtx.stroke();
-  }
-  if (prop.includes("cap") || prop === "full_gear") {
-    targetCtx.fillStyle = "#ef4444";
-    targetCtx.strokeStyle = "#fef08a";
-    targetCtx.lineWidth = 1.5;
-    targetCtx.beginPath();
-    targetCtx.arc(0, -radius * 0.42, radius * 0.82, Math.PI, 0);
-    targetCtx.closePath();
-    targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-radius * 0.2, -radius * 0.52, radius * 1.15, 3.5);
-  }
-  if (prop.includes("gloves") || prop === "full_gear") {
-    targetCtx.fillStyle = "#f59e0b";
-    targetCtx.strokeStyle = "#fef3c7";
-    targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath();
-    targetCtx.arc(-radius * 1.05, 5, 5.5, 0, Math.PI * 2);
-    targetCtx.arc(radius * 1.05, 5, 5.5, 0, Math.PI * 2);
-    targetCtx.fill(); targetCtx.stroke();
-  }
-
   targetCtx.strokeStyle = "#f8fafc"; targetCtx.lineWidth = 4; targetCtx.lineCap = "round";
   targetCtx.beginPath(); targetCtx.moveTo(Math.cos(aimAngle) * (radius * 0.65), Math.sin(aimAngle) * (radius * 0.65)); targetCtx.lineTo(Math.cos(aimAngle) * (radius + 10), Math.sin(aimAngle) * (radius + 10)); targetCtx.stroke();
   targetCtx.restore();
+
+  if (withAccessories) {
+    drawEquippedAccessoriesOnRobot(targetCtx, x, y, radius, aimAngle, bob, equippedMap);
+  }
 }
 
-function drawCuteRobot(x, y, radius, aimAngle, palette, bob = 0, shape = "round") {
-  drawCuteRobotToContext(ctx, x, y, radius, aimAngle, palette, bob, shape);
+function drawCuteRobot(x, y, radius, aimAngle, palette, bob = 0, shape = "round", withAccessories = false) {
+  drawCuteRobotToContext(ctx, x, y, radius, aimAngle, palette, bob, shape, withAccessories);
 }
 
 function drawCamelReal(cam) {
@@ -1232,8 +1474,8 @@ function drawCamelReal(cam) {
 
 function drawEntranceGate() {
   if (!ctx) return;
-  const place = themeNamesHe[state.theme] || "רחוב עירוני";
-  const signText = `כניסה • ${place}`;
+  const place = themeNamesEn[state.theme] || "City Street";
+  const signText = `Start • ${place}`;
   ctx.save();
   ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
   ctx.strokeStyle = "#38bdf8";
@@ -1266,10 +1508,8 @@ function drawPad(pad, fillColor, strokeColor, label) {
 
 function drawLevelLocationBadge(w) {
   if (!ctx) return;
-  const wpName = (weapons[state.weapon] && weapons[state.weapon].name) || "פיסטול";
-  const text = state.mode === "secret"
-    ? `שלב סודי ${state.secretLevel}/${state.maxSecretLevel} • ${themeNamesHe[state.theme] || "רחוב עירוני"} • ${wpName}`
-    : `שלב ${state.level} • ${themeNamesHe[state.theme] || "רחוב עירוני"} • ${wpName}`;
+  const wpName = (weapons[state.weapon] && weapons[state.weapon].name) || "Pistol";
+  const text = `${wpName} • ${themeNamesEn[state.theme] || "City Street"}`;
   ctx.save();
   ctx.font = "600 12px sans-serif";
   const boxW = ctx.measureText(text).width + 20, boxH = 22, x = (w - boxW) * 0.5, y = 10;
@@ -1309,7 +1549,7 @@ function drawSidePauseButton(w, h) {
 }
 
 function drawPauseModal(w, h) {
-  if (!ctx || !state.paused || state.shopModalOpen || state.settingsModalOpen) return;
+  if (!ctx || !state.paused || state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen) return;
   ctx.save();
   ctx.fillStyle = "rgba(2, 6, 23, 0.68)";
   ctx.fillRect(0, 0, w, h);
@@ -1318,12 +1558,12 @@ function drawPauseModal(w, h) {
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#ffffff";
   ctx.font = "900 30px sans-serif";
-  ctx.fillText("המשחק מושהה", w * 0.5, h * 0.36);
+  ctx.fillText("Game Paused", w * 0.5, h * 0.36);
 
   const btnW = Math.min(210, w * 0.62);
   const btnH = 38;
-  const resumeBtn = { id: "resume", label: "המשך משחק", x: (w - btnW) * 0.5, y: h * 0.47, w: btnW, h: btnH, bg: "#0284c7", border: "#7dd3fc" };
-  const homeBtn = { id: "toHome", label: "מסך בית", x: (w - btnW) * 0.5, y: h * 0.47 + 48, w: btnW, h: btnH, bg: "#334155", border: "#cbd5e1" };
+  const resumeBtn = { id: "resume", label: "Resume", x: (w - btnW) * 0.5, y: h * 0.47, w: btnW, h: btnH, bg: "#0284c7", border: "#7dd3fc" };
+  const homeBtn = { id: "toHome", label: "Home Screen", x: (w - btnW) * 0.5, y: h * 0.47 + 48, w: btnW, h: btnH, bg: "#334155", border: "#cbd5e1" };
   pauseHudButtons.push(resumeBtn, homeBtn);
 
   for (const b of [resumeBtn, homeBtn]) {
@@ -1347,10 +1587,10 @@ function drawDeathOverlay(w, h) {
   ctx.fillStyle = "rgba(15, 23, 42, 0.55)"; ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = "#fecdd3"; ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 4;
   ctx.font = "bold 40px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.strokeText("הפסדת", w * 0.5, h * 0.45); ctx.fillText("הפסדת", w * 0.5, h * 0.45);
+  ctx.strokeText("You Lost", w * 0.5, h * 0.45); ctx.fillText("You Lost", w * 0.5, h * 0.45);
   ctx.fillStyle = "#f8fafc"; ctx.font = "600 16px sans-serif";
-  const prefix = state.mode === "secret" ? "שלב סודי" : "שלב";
-  ctx.fillText(`מאפס את ${prefix} ${state.deathAnim.failedLevel}...`, w * 0.5, h * 0.56);
+  const prefix = state.mode === "secret" ? "Secret Level" : "Level";
+  ctx.fillText(`Resetting ${prefix} ${state.deathAnim.failedLevel}...`, w * 0.5, h * 0.56);
   ctx.restore();
 }
 
@@ -1373,11 +1613,11 @@ function drawSettingsModal(w, h) {
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 18px sans-serif";
-  ctx.textAlign = "right";
+  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText("הגדרות מוזיקה", mx + mw - 16, my + 24);
+  ctx.fillText("Music Settings", mx + 16, my + 24);
 
-  const closeBox = { id: "closeSettings", x: mx + 12, y: my + 10, w: 32, h: 28 };
+  const closeBox = { id: "closeSettings", x: mx + mw - 44, y: my + 10, w: 32, h: 28 };
   settingsOverlayHits.push(closeBox);
   ctx.fillStyle = "#be123c";
   ctx.beginPath(); ctx.roundRect(closeBox.x, closeBox.y, closeBox.w, closeBox.h, 7); ctx.fill();
@@ -1394,12 +1634,12 @@ function drawSettingsModal(w, h) {
   ctx.beginPath(); ctx.roundRect(toggleBox.x, toggleBox.y, toggleBox.w, toggleBox.h, 9); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 14px sans-serif";
-  ctx.fillText(state.musicEnabled ? "מוזיקה: פועלת (לחץ לכיבוי)" : "מוזיקה: כבויה (לחץ להפעלה)", toggleBox.x + toggleBox.w * 0.5, toggleBox.y + toggleBox.h * 0.5 + 1);
+  ctx.fillText(state.musicEnabled ? "Music: ON (Click to Mute)" : "Music: OFF (Click to Enable)", toggleBox.x + toggleBox.w * 0.5, toggleBox.y + toggleBox.h * 0.5 + 1);
 
   const volPct = Math.round(state.musicVolume * 100);
   ctx.fillStyle = "#e2e8f0";
   ctx.font = "bold 14px sans-serif";
-  ctx.fillText(`עוצמת מוזיקה: ${volPct}%`, mx + mw * 0.5, my + 122);
+  ctx.fillText(`Music Volume: ${volPct}%`, mx + mw * 0.5, my + 122);
 
   const btnW = (mw - 56) * 0.5;
   const downBox = { id: "volDown", x: mx + 20, y: my + 144, w: btnW, h: 38 };
@@ -1413,8 +1653,132 @@ function drawSettingsModal(w, h) {
     ctx.beginPath(); ctx.roundRect(vb.x, vb.y, vb.w, vb.h, 9); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 14px sans-serif";
-    ctx.fillText(vb.id === "volDown" ? "הנמך (-)" : "הגבר (+)", vb.x + vb.w * 0.5, vb.y + vb.h * 0.5 + 1);
+    ctx.fillText(vb.id === "volDown" ? "Volume (-)" : "Volume (+)", vb.x + vb.w * 0.5, vb.y + vb.h * 0.5 + 1);
   }
+
+  ctx.restore();
+}
+
+function drawAccessoriesModal(w, h) {
+  if (!ctx || !state.accessoriesModalOpen) return;
+  accessoriesOverlayHits = [];
+  ctx.save();
+  ctx.fillStyle = "rgba(2, 6, 23, 0.84)";
+  ctx.fillRect(0, 0, w, h);
+
+  const mw = Math.min(w - 20, 680);
+  const mh = Math.min(h - 20, 420);
+  const mx = (w - mw) * 0.5;
+  const my = (h - mh) * 0.5;
+
+  ctx.fillStyle = "#0f172a";
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 14); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 17px sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`Accessories  •  Coins: ${state.coins}`, mx + 16, my + 22);
+
+  const closeBox = { id: "closeAccessories", x: mx + mw - 44, y: my + 9, w: 32, h: 26 };
+  accessoriesOverlayHits.push(closeBox);
+  ctx.fillStyle = "#be123c";
+  ctx.beginPath(); ctx.roundRect(closeBox.x, closeBox.y, closeBox.w, closeBox.h, 7); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 13px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("✕", closeBox.x + closeBox.w * 0.5, closeBox.y + closeBox.h * 0.5 + 1);
+
+  // Category buttons (8 categories)
+  const catTop = my + 44;
+  const catGap = 5;
+  const catCols = 4;
+  const catW = (mw - 24 - catGap * (catCols - 1)) / catCols;
+  const catH = 28;
+
+  accessoryCategories.forEach((cat, idx) => {
+    const col = idx % catCols;
+    const row = Math.floor(idx / catCols);
+    const bx = mx + 12 + col * (catW + catGap);
+    const by = catTop + row * (catH + catGap);
+    const active = state.selectedCategory === cat.id;
+
+    ctx.fillStyle = active ? "#0284c7" : "#1e293b";
+    ctx.strokeStyle = active ? "#7dd3fc" : "#475569";
+    ctx.lineWidth = active ? 1.8 : 1.1;
+    ctx.beginPath(); ctx.roundRect(bx, by, catW, catH, 7); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 11.5px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(cat.label, bx + catW * 0.5, by + catH * 0.5 + 0.5);
+
+    accessoriesOverlayHits.push({ id: "selectCategory", categoryId: cat.id, x: bx, y: by, w: catW, h: catH });
+  });
+
+  // Left preview showing full robot + equipped accessories
+  const contentTop = catTop + catH * 2 + catGap + 10;
+  const contentH = mh - (contentTop - my) - 12;
+  const previewW = Math.min(165, mw * 0.28);
+  const previewX = mx + 12;
+
+  ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.roundRect(previewX, contentTop, previewW, contentH, 10); ctx.fill(); ctx.stroke();
+
+  const pal = skins[state.skin] || skins.cyber;
+  drawCuteRobotToContext(
+    ctx,
+    previewX + previewW * 0.5,
+    contentTop + contentH * 0.54,
+    22,
+    0.15,
+    pal,
+    Math.sin(state.tick * 0.06) * 2.5,
+    "round",
+    true
+  );
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "bold 11px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(pal.name, previewX + previewW * 0.5, contentTop + 16);
+
+  // Items for selected category
+  const itemsInCat = accessoriesCatalog.filter((a) => a.category === state.selectedCategory);
+  const listX = previewX + previewW + 10;
+  const listW = mw - (listX - mx) - 12;
+  const itemGap = 7;
+  const itemH = Math.max(40, Math.min(62, Math.floor((contentH - itemGap * (itemsInCat.length - 1)) / Math.max(1, itemsInCat.length))));
+
+  itemsInCat.forEach((acc, i) => {
+    const iy = contentTop + i * (itemH + itemGap);
+    const owned = state.ownedAccessories.includes(acc.id);
+    const equipped = state.equippedAccessories[acc.category] === acc.id;
+
+    ctx.fillStyle = equipped ? "rgba(4, 120, 87, 0.45)" : "rgba(30, 41, 59, 0.9)";
+    ctx.strokeStyle = equipped ? "#34d399" : "rgba(148, 163, 184, 0.35)";
+    ctx.lineWidth = equipped ? 1.8 : 1.1;
+    ctx.beginPath(); ctx.roundRect(listX, iy, listW, itemH, 8); ctx.fill(); ctx.stroke();
+
+    drawAccessoryIllustration(ctx, listX + 24, iy + itemH * 0.5, acc, 1.05);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 12.5px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(acc.name, listX + 46, iy + itemH * 0.5);
+
+    const statusText = equipped ? "Equipped (Click to Unequip)" : owned ? "Equip" : `Buy • ${acc.cost}🪙`;
+    ctx.fillStyle = equipped ? "#6ee7b7" : owned ? "#7dd3fc" : "#fde047";
+    ctx.font = "bold 11.5px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(statusText, listX + listW - 12, iy + itemH * 0.5);
+
+    accessoriesOverlayHits.push({ id: "toggleAccessory", item: acc, x: listX, y: iy, w: listW, h: itemH });
+  });
 
   ctx.restore();
 }
@@ -1426,8 +1790,8 @@ function drawOnCanvasShopModal(w, h) {
   ctx.fillStyle = "rgba(2, 6, 23, 0.82)";
   ctx.fillRect(0, 0, w, h);
 
-  const mw = Math.min(w - 20, 640);
-  const mh = Math.min(h - 20, 410);
+  const mw = Math.min(w - 20, 660);
+  const mh = Math.min(h - 20, 420);
   const mx = (w - mw) * 0.5;
   const my = (h - mh) * 0.5;
 
@@ -1436,14 +1800,14 @@ function drawOnCanvasShopModal(w, h) {
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 14); ctx.fill(); ctx.stroke();
 
-  const title = state.shopTab === "weapons" ? "חנות נשקים ושדרוגים" : state.shopTab === "skins" ? "חנות סקינים יצירתיים" : "חנות";
+  const title = state.shopTab === "weapons" ? "Weapons & Upgrades" : "Robot Skins (12)";
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 17px sans-serif";
-  ctx.textAlign = "right";
+  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(`${title}  •  מטבעות: ${state.coins}`, mx + mw - 16, my + 22);
+  ctx.fillText(`${title}  •  Coins: ${state.coins}`, mx + 16, my + 22);
 
-  const closeBox = { id: "closeShop", x: mx + 12, y: my + 9, w: 32, h: 26 };
+  const closeBox = { id: "closeShop", x: mx + mw - 44, y: my + 9, w: 32, h: 26 };
   shopOverlayHits.push(closeBox);
   ctx.fillStyle = "#be123c";
   ctx.beginPath(); ctx.roundRect(closeBox.x, closeBox.y, closeBox.w, closeBox.h, 7); ctx.fill();
@@ -1452,19 +1816,17 @@ function drawOnCanvasShopModal(w, h) {
   ctx.textAlign = "center";
   ctx.fillText("✕", closeBox.x + closeBox.w * 0.5, closeBox.y + closeBox.h * 0.5 + 1);
 
-  const items = shopCatalog.filter((it) => {
-    if (state.shopTab === "weapons") return it.type === "weapon";
-    if (state.shopTab === "skins") return it.type === "skin";
-    return true;
-  });
-
   const isWeaponFocus = state.shopTab === "weapons";
+  const items = isWeaponFocus
+    ? Object.keys(weapons).map((id) => ({ type: "weapon", id, name: weapons[id].name, cost: weapons[id].cost }))
+    : Object.keys(skins).map((id) => ({ type: "skin", id, name: skins[id].name, cost: skins[id].cost }));
+
   const listTop = my + 44;
-  const listH = isWeaponFocus ? Math.min(185, (mh - 56) * 0.54) : mh - 56;
+  const listH = isWeaponFocus ? Math.min(180, (mh - 56) * 0.52) : mh - 56;
   const cols = mw >= 480 ? 2 : 1;
   const gap = 7;
   const rows = Math.max(1, Math.ceil(items.length / cols));
-  const rowH = Math.max(34, Math.min(48, Math.floor((listH - gap * (rows - 1)) / rows)));
+  const rowH = Math.max(32, Math.min(46, Math.floor((listH - gap * (rows - 1)) / rows)));
   const cardW = (mw - 24 - gap * (cols - 1)) / cols;
 
   items.forEach((item, idx) => {
@@ -1486,26 +1848,26 @@ function drawOnCanvasShopModal(w, h) {
       drawWeaponIllustration(ctx, cx + 24, cy + rowH * 0.5, wp.style, wp.color, 0.95);
       const owned = state.ownedWeapons.includes(item.id);
       const active = state.weapon === item.id;
-      label = active ? `${wp.name} (מצויד)` : owned ? `${wp.name} • בחר` : `${wp.name} • ${item.cost}🪙`;
+      label = active ? `${wp.name} (Equipped)` : owned ? `${wp.name} • Select` : `${wp.name} • ${wp.cost}🪙`;
     } else if (item.type === "skin") {
       const sk = skins[item.id];
-      drawCuteRobotToContext(ctx, cx + 22, cy + rowH * 0.5 + 4, 8.5, 0, sk, 0);
+      drawCuteRobotToContext(ctx, cx + 22, cy + rowH * 0.5 + 4, 8.5, 0, sk, 0, "round", false);
       const owned = state.ownedSkins.includes(item.id);
       const active = state.skin === item.id;
-      label = active ? `${sk.name} (נבחר)` : owned ? `${sk.name} • הפעל` : `${sk.name} • ${item.cost}🪙`;
+      label = active ? `${sk.name} (Equipped)` : owned ? `${sk.name} • Select` : `${sk.name} • ${sk.cost}🪙`;
     }
 
     ctx.fillStyle = "#f8fafc";
     ctx.font = "bold 11.5px sans-serif";
-    ctx.textAlign = "right";
-    ctx.fillText(label, cx + cardW - 10, cy + rowH * 0.5 + 0.5);
+    ctx.textAlign = "left";
+    ctx.fillText(label, cx + 44, cy + rowH * 0.5 + 0.5);
 
     shopOverlayHits.push({ id: "buyItem", item, x: cx, y: cy, w: cardW, h: rowH });
   });
 
   if (isWeaponFocus) {
     const upgTop = listTop + Math.min(listH + 10, rows * (rowH + gap) + 8);
-    const upgH = Math.max(76, my + mh - upgTop - 10);
+    const upgH = Math.max(78, my + mh - upgTop - 10);
     const wpObj = weapons[selectedShopWeaponId] || weapons.pistol;
     const stats = getWeaponStats(selectedShopWeaponId);
     const owned = state.ownedWeapons.includes(selectedShopWeaponId);
@@ -1515,13 +1877,13 @@ function drawOnCanvasShopModal(w, h) {
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.roundRect(mx + 12, upgTop, mw - 24, upgH, 9); ctx.fill(); ctx.stroke();
 
-    drawWeaponIllustration(ctx, mx + mw - 42, upgTop + 22, wpObj.style, wpObj.color, 1.15);
+    drawWeaponIllustration(ctx, mx + 36, upgTop + 20, wpObj.style, wpObj.color, 1.15);
     ctx.fillStyle = "#fde047";
     ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "right";
+    ctx.textAlign = "left";
     ctx.fillText(
-      owned ? `שדרוגי ${wpObj.name}` : `קנה קודם את ${wpObj.name} כדי לשדרג`,
-      mx + mw - 72,
+      owned ? `${wpObj.name} Upgrades` : `Buy ${wpObj.name} first to upgrade`,
+      mx + 62,
       upgTop + 18
     );
 
@@ -1531,9 +1893,9 @@ function drawOnCanvasShopModal(w, h) {
     const bY = upgTop + upgH - bH - 8;
 
     const specs = [
-      { key: "power", title: `עוצמה (${stats.upg.power})` },
-      { key: "speed", title: `מהירות (${stats.upg.speed})` },
-      { key: "strength", title: `חוזק (${stats.upg.strength})` }
+      { key: "power", title: `Power (${stats.upg.power})` },
+      { key: "speed", title: `Speed (${stats.upg.speed})` },
+      { key: "strength", title: `Strength (${stats.upg.strength})` }
     ];
 
     specs.forEach((sp, sIdx) => {
@@ -1583,34 +1945,51 @@ function drawRiderHomeScreen(w, h) {
     ctx.beginPath(); ctx.moveTo(x, h * 0.58); ctx.lineTo(w * 0.5 + (x - w * 0.5) * 1.45, h); ctx.stroke();
   }
 
-  const pulse = Math.sin(state.tick * 0.05) * 4;
-  const palette = skins[state.skin] || skins.cyber;
-  drawCuteRobot(w * 0.5, h * 0.15 + pulse * 0.35, 19, Math.sin(state.tick * 0.03) * 0.35, palette, pulse * 0.35);
-
-  // שם המשחק בצבע תכלת כבקשתך
+  // Top of home screen shows ONLY coins
+  ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+  ctx.strokeStyle = "#fbbf24";
+  ctx.lineWidth = 1.5;
+  const coinText = `Coins: ${state.coins}`;
+  ctx.font = "bold 13px sans-serif";
+  const coinBoxW = ctx.measureText(coinText).width + 24;
+  ctx.beginPath(); ctx.roundRect((w - coinBoxW) * 0.5, 10, coinBoxW, 24, 9); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fde047";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "900 38px sans-serif";
+  ctx.fillText(coinText, w * 0.5, 22.5);
+
+  const pulse = Math.sin(state.tick * 0.05) * 4;
+  const palette = skins[state.skin] || skins.cyber;
+  drawCuteRobot(w * 0.5, h * 0.17 + pulse * 0.35, 18, Math.sin(state.tick * 0.03) * 0.35, palette, pulse * 0.35, "round", true);
+
+  // Cyan title matching the robot
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 36px sans-serif";
   ctx.shadowColor = "#38bdf8";
   ctx.shadowBlur = 18;
   ctx.strokeStyle = "#082f49";
   ctx.lineWidth = 5;
-  ctx.strokeText("Rοbot100", w * 0.5, h * 0.28);
+  ctx.strokeText("Robot100", w * 0.5, h * 0.29);
   ctx.fillStyle = "#38bdf8";
-  ctx.fillText("Rοbot100", w * 0.5, h * 0.28);
+  ctx.fillText("Robot100", w * 0.5, h * 0.29);
   ctx.shadowBlur = 0;
 
-  const btnW = Math.min(240, w * 0.68);
-  const btnH = 34;
-  const startY = h * 0.38;
-  const gap = 39;
+  const btnW = Math.min(250, w * 0.72);
+  const btnH = 32;
+  const startY = h * 0.37;
+  const gap = 37;
+
+  const playLabel = `Play • Level ${state.level}`;
+  const secretLabel = `Secret • Level ${state.secretLevel}`;
 
   homeButtons = [
-    { id: "start", label: "התחל משחק", x: (w - btnW) * 0.5, y: startY, w: btnW, h: btnH, bg: "#0284c7", border: "#7dd3fc" },
-    { id: "weapons", label: "חנות נשקים", x: (w - btnW) * 0.5, y: startY + gap, w: btnW, h: btnH, bg: "#7e22ce", border: "#e879f9" },
-    { id: "skins", label: "חנות סקינים", x: (w - btnW) * 0.5, y: startY + gap * 2, w: btnW, h: btnH, bg: "#047857", border: "#6ee7b7" },
-    { id: "secret", label: "שלב סודי", x: (w - btnW) * 0.5, y: startY + gap * 3, w: btnW, h: btnH, bg: "#b45309", border: "#fde047" },
-    { id: "settings", label: "הגדרות", x: (w - btnW) * 0.5, y: startY + gap * 4, w: btnW, h: btnH, bg: "#1e293b", border: "#94a3b8" }
+    { id: "start", label: playLabel, x: (w - btnW) * 0.5, y: startY, w: btnW, h: btnH, bg: "#0284c7", border: "#7dd3fc" },
+    { id: "weapons", label: "Weapons Shop", x: (w - btnW) * 0.5, y: startY + gap, w: btnW, h: btnH, bg: "#7e22ce", border: "#e879f9" },
+    { id: "skins", label: "Skins Shop", x: (w - btnW) * 0.5, y: startY + gap * 2, w: btnW, h: btnH, bg: "#047857", border: "#6ee7b7" },
+    { id: "secret", label: secretLabel, x: (w - btnW) * 0.5, y: startY + gap * 3, w: btnW, h: btnH, bg: "#b45309", border: "#fde047" },
+    { id: "accessories", label: "Accessories", x: (w - btnW) * 0.5, y: startY + gap * 4, w: btnW, h: btnH, bg: "#be123c", border: "#fda4af" },
+    { id: "settings", label: "Settings", x: (w - btnW) * 0.5, y: startY + gap * 5, w: btnW, h: btnH, bg: "#1e293b", border: "#94a3b8" }
   ];
 
   for (const b of homeButtons) {
@@ -1623,7 +2002,7 @@ function drawRiderHomeScreen(w, h) {
     ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 10); ctx.fill(); ctx.stroke();
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 14.5px sans-serif";
+    ctx.font = "bold 13.5px sans-serif";
     ctx.fillText(b.label, b.x + b.w * 0.5, b.y + b.h * 0.5 + 1);
   }
 
@@ -1636,6 +2015,7 @@ function drawScene() {
   if (state.screen === "home") {
     drawRiderHomeScreen(w, h);
     drawOnCanvasShopModal(w, h);
+    drawAccessoriesModal(w, h);
     drawSettingsModal(w, h);
     return;
   }
@@ -1658,7 +2038,7 @@ function drawScene() {
   }
 
   drawEntranceGate();
-  if (state.mode === "normal" && !state.boss) drawPad(exitPad, "rgba(34, 197, 94, 0.24)", "#22c55e", "יעד");
+  if (state.mode === "normal" && !state.boss) drawPad(exitPad, "rgba(34, 197, 94, 0.24)", "#22c55e", "Goal");
 
   for (const box of obstacles) drawObstacleIllustrated(box);
   for (const an of zooAnimals) drawZooAnimalReal(an);
@@ -1674,12 +2054,12 @@ function drawScene() {
       e.type === "nova" ? { body: "#c084fc", shade: "#581c87", visor: "#f3e8ff", accent: "#d8b4fe" } :
       { body: "#fb7185", shade: "#be123c", visor: "#ffe4e6", accent: "#f43f5e" };
     const shape = e.type === "heavy" ? "box" : e.type === "nova" ? "hex" : "round";
-    drawCuteRobot(e.x, e.y, e.radius, ang, botPalette, Math.sin(e.phase) * 2, shape);
+    drawCuteRobot(e.x, e.y, e.radius, ang, botPalette, Math.sin(e.phase) * 2, shape, false);
   }
 
   if (state.boss) {
     const ang = Math.atan2(player.y - state.boss.y, player.x - state.boss.x);
-    drawCuteRobot(state.boss.x, state.boss.y, state.boss.radius, ang, state.boss.palette, Math.sin(Date.now() * 0.008) * 3, "hex");
+    drawCuteRobot(state.boss.x, state.boss.y, state.boss.radius, ang, state.boss.palette, Math.sin(Date.now() * 0.008) * 3, "hex", false);
     const hpW = Math.min(280, w * 0.58), hpX = (w - hpW) * 0.5;
     ctx.fillStyle = "rgba(15, 23, 42, 0.88)"; ctx.fillRect(hpX, 36, hpW, 11);
     ctx.fillStyle = "#f43f5e"; ctx.fillRect(hpX, 36, hpW * Math.max(0, state.boss.hp / state.boss.maxHp), 11);
@@ -1688,7 +2068,7 @@ function drawScene() {
   }
 
   if (!state.deathAnim) {
-    drawCuteRobot(player.x, player.y, player.radius, player.aimAngle, palette, Math.sin(player.walkPhase) * 2.2);
+    drawCuteRobot(player.x, player.y, player.radius, player.aimAngle, palette, Math.sin(player.walkPhase) * 2.2, "round", true);
   }
 
   for (const p of projectiles) {
@@ -1709,12 +2089,9 @@ function drawScene() {
   drawSidePauseButton(w, h);
   drawPauseModal(w, h);
   drawOnCanvasShopModal(w, h);
+  drawAccessoriesModal(w, h);
   drawSettingsModal(w, h);
   drawDeathOverlay(w, h);
-
-  const barX = 24, barY = h - 18, barW = Math.max(120, w - 48);
-  ctx.fillStyle = "rgba(15, 23, 42, 0.8)"; ctx.fillRect(barX, barY, barW, 8);
-  ctx.fillStyle = "#22c55e"; ctx.fillRect(barX, barY, barW * Math.max(0, Math.min(1, state.battery / Math.max(1, state.maxBattery))), 8);
 }
 
 function handleShopBuyItem(item) {
@@ -1722,7 +2099,7 @@ function handleShopBuyItem(item) {
   if (item.type === "weapon") {
     selectedShopWeaponId = item.id;
     if (state.ownedWeapons.includes(item.id)) { state.weapon = item.id; updateHud(); saveProgress(); return; }
-    if (state.coins < item.cost) { alert("אין מספיק מטבעות!"); return; }
+    if (state.coins < item.cost) { alert("Not enough coins!"); return; }
     state.coins -= item.cost;
     state.ownedWeapons.push(item.id);
     state.weapon = item.id;
@@ -1731,13 +2108,8 @@ function handleShopBuyItem(item) {
     saveProgress();
   } else if (item.type === "skin") {
     if (state.ownedSkins.includes(item.id)) { state.skin = item.id; updateHud(); saveProgress(); return; }
-    if (state.coins < item.cost) { alert("אין מספיק מטבעות!"); return; }
+    if (state.coins < item.cost) { alert("Not enough coins!"); return; }
     state.coins -= item.cost; state.ownedSkins.push(item.id); state.skin = item.id;
-    updateHud();
-    saveProgress();
-  } else {
-    if (state.coins < item.cost) { alert("אין מספיק מטבעות!"); return; }
-    state.coins -= item.cost; item.apply();
     updateHud();
     saveProgress();
   }
@@ -1745,7 +2117,7 @@ function handleShopBuyItem(item) {
 
 function handleUpgradeWeapon(weaponId, statKey) {
   if (!state.ownedWeapons.includes(weaponId)) {
-    alert("קנה את הנשק קודם כדי לשדרג אותו!");
+    alert("Buy this weapon first to upgrade it!");
     return;
   }
   if (!state.weaponUpgrades[weaponId]) {
@@ -1753,12 +2125,34 @@ function handleUpgradeWeapon(weaponId, statKey) {
   }
   const cost = getUpgradeCost(weaponId, statKey);
   if (state.coins < cost) {
-    alert("אין מספיק מטבעות לשדרוג!");
+    alert("Not enough coins for this upgrade!");
     return;
   }
   state.coins -= cost;
   state.weaponUpgrades[weaponId][statKey] = (state.weaponUpgrades[weaponId][statKey] || 0) + 1;
   updateHud();
+  saveProgress();
+}
+
+function handleToggleAccessory(acc) {
+  if (!acc) return;
+  const owned = state.ownedAccessories.includes(acc.id);
+  if (!owned) {
+    if (state.coins < acc.cost) {
+      alert("Not enough coins!");
+      return;
+    }
+    state.coins -= acc.cost;
+    state.ownedAccessories.push(acc.id);
+    state.equippedAccessories[acc.category] = acc.id;
+    saveProgress();
+    return;
+  }
+  if (state.equippedAccessories[acc.category] === acc.id) {
+    state.equippedAccessories[acc.category] = null;
+  } else {
+    state.equippedAccessories[acc.category] = acc.id;
+  }
   saveProgress();
 }
 
@@ -1768,6 +2162,18 @@ function handleShopOverlayClick(px, py) {
       if (hBox.id === "closeShop") closeOverlays();
       else if (hBox.id === "buyItem") handleShopBuyItem(hBox.item);
       else if (hBox.id === "upgradeWeapon") handleUpgradeWeapon(hBox.weaponId, hBox.statKey);
+      return true;
+    }
+  }
+  return true;
+}
+
+function handleAccessoriesOverlayClick(px, py) {
+  for (const box of accessoriesOverlayHits) {
+    if (px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h) {
+      if (box.id === "closeAccessories") closeOverlays();
+      else if (box.id === "selectCategory") state.selectedCategory = box.categoryId;
+      else if (box.id === "toggleAccessory") handleToggleAccessory(box.item);
       return true;
     }
   }
@@ -1824,6 +2230,7 @@ function handleHomePointerDown(px, py) {
       else if (b.id === "weapons") openShopWithTab("weapons");
       else if (b.id === "skins") openShopWithTab("skins");
       else if (b.id === "secret") startGameFromHome("secret");
+      else if (b.id === "accessories") openAccessoriesModal();
       else if (b.id === "settings") openSettingsModal();
       return true;
     }
@@ -1845,18 +2252,21 @@ function loop() {
     updateSimulation();
     drawScene();
   } catch (err) {
-    // מונע עצירת לולאת המשחק במקרה של שגיאת פריים
+    // Keep animation loop alive on transient frame errors
   }
   requestAnimationFrame(loop);
 }
 
-// הסתרה וניקוי של פאנלים/כפתורים חיצוניים שמתחת למסך
+// Hide legacy external DOM controls so everything stays cleanly inside the canvas
 if (el.shootBtn) el.shootBtn.style.display = "none";
 if (el.shopBtn) el.shopBtn.style.display = "none";
 if (el.shopPanel) {
   el.shopPanel.classList.add("hidden");
   el.shopPanel.style.display = "none";
 }
+if (el.battery && el.battery.parentElement) el.battery.parentElement.style.display = "none";
+if (el.level && el.level.parentElement) el.level.parentElement.style.display = "none";
+if (el.coins && el.coins.parentElement) el.coins.parentElement.style.display = "none";
 
 if (el.canvas) {
   el.canvas.style.touchAction = "none";
@@ -1868,6 +2278,7 @@ if (el.canvas) {
     const pt = updateAimFromClientXY(event.clientX, event.clientY);
     if (!pt) return;
     if (state.settingsModalOpen) { handleSettingsOverlayClick(pt.px, pt.py); return; }
+    if (state.accessoriesModalOpen) { handleAccessoriesOverlayClick(pt.px, pt.py); return; }
     if (state.shopModalOpen) { handleShopOverlayClick(pt.px, pt.py); return; }
     if (state.screen === "home") { handleHomePointerDown(pt.px, pt.py); return; }
     if (handlePauseClick(pt.px, pt.py)) return;
@@ -1886,6 +2297,7 @@ if (el.canvas) {
     const pt = updateAimFromClientXY(t.clientX, t.clientY);
     if (!pt) return;
     if (state.settingsModalOpen) { handleSettingsOverlayClick(pt.px, pt.py); return; }
+    if (state.accessoriesModalOpen) { handleAccessoriesOverlayClick(pt.px, pt.py); return; }
     if (state.shopModalOpen) { handleShopOverlayClick(pt.px, pt.py); return; }
     if (state.screen === "home") { handleHomePointerDown(pt.px, pt.py); return; }
     if (handlePauseClick(pt.px, pt.py)) return;
@@ -1910,11 +2322,11 @@ document.addEventListener("keydown", (event) => {
   keys[event.code] = true;
   musicEngine.ensureCtx();
   musicEngine.startLoop();
-  if ((state.shopModalOpen || state.settingsModalOpen) && event.code === "Escape") {
+  if ((state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen) && event.code === "Escape") {
     closeOverlays();
     return;
   }
-  if (state.screen === "home" && !state.shopModalOpen && !state.settingsModalOpen && (event.code === "Enter" || event.code === "Space")) {
+  if (state.screen === "home" && !state.shopModalOpen && !state.accessoriesModalOpen && !state.settingsModalOpen && (event.code === "Enter" || event.code === "Space")) {
     event.preventDefault();
     startGameFromHome("normal");
     return;
