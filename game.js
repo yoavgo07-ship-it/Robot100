@@ -1,8 +1,9 @@
 const STORAGE_KEY = "robot100_en_save_v1";
+const MULTIPLAYER_URL = "http://localhost:3000";
 
 const state = {
   screen: "home", // "home" | "playing"
-  mode: "normal", // "normal" | "secret"
+  mode: "normal", // "normal" | "secret" | "pvp1v1"
   paused: false,
   shopModalOpen: false,
   accessoriesModalOpen: false,
@@ -43,6 +44,23 @@ const state = {
   fireCooldown: 0,
   pointerDown: false,
   tick: 0
+};
+
+const netState = {
+  connected: false,
+  socket: null,
+  myId: null,
+  friends: [],
+  incomingInvite: null,
+  roomCode: "",
+  opponent: null, // { id, x, y, aimAngle, skin, hp }
+  tourneyType: "friends", // "friends" | "public"
+  tourneySize: 4, // 4 | 8
+  tourneyJoinCode: "",
+  tournament: null,
+  onlinePanelOpen: false,
+  leftHits: [],
+  rightHits: []
 };
 
 const el = {
@@ -106,34 +124,26 @@ const accessoryCategories = [
 ];
 
 const accessoriesCatalog = [
-  // Hat
   { id: "hat_cap_red", category: "hat", name: "Red Cap", cost: 80, color: "#ef4444", accent: "#fde047" },
   { id: "hat_crown_gold", category: "hat", name: "Royal Crown", cost: 450, color: "#fbbf24", accent: "#fef08a" },
   { id: "hat_beanie_cyan", category: "hat", name: "Cyber Beanie", cost: 180, color: "#06b6d4", accent: "#cffafe" },
-  // Shoes
   { id: "shoes_sneakers", category: "shoes", name: "Turbo Sneakers", cost: 90, color: "#f97316", accent: "#ffffff" },
   { id: "shoes_boots_neon", category: "shoes", name: "Neon Boots", cost: 280, color: "#a855f7", accent: "#f0abfc" },
   { id: "shoes_gold_thrusters", category: "shoes", name: "Gold Thrusters", cost: 620, color: "#eab308", accent: "#fef9c3" },
-  // Necklace
   { id: "necklace_tag", category: "necklace", name: "Dog Tag", cost: 70, color: "#cbd5e1", accent: "#38bdf8" },
   { id: "necklace_ruby", category: "necklace", name: "Ruby Pendant", cost: 340, color: "#e11d48", accent: "#fda4af" },
   { id: "necklace_diamond", category: "necklace", name: "Diamond Chain", cost: 850, color: "#67e8f9", accent: "#ffffff" },
-  // Bracelets
   { id: "bracelets_cuffs", category: "bracelets", name: "Power Cuffs", cost: 85, color: "#10b981", accent: "#d1fae5" },
   { id: "bracelets_spikes", category: "bracelets", name: "Spike Bands", cost: 250, color: "#f43f5e", accent: "#ffe4e6" },
   { id: "bracelets_star", category: "bracelets", name: "Star Cuffs", cost: 520, color: "#facc15", accent: "#fef08a" },
-  // Socks
   { id: "socks_striped", category: "socks", name: "Striped Socks", cost: 65, color: "#3b82f6", accent: "#ffffff" },
   { id: "socks_flame", category: "socks", name: "Flame Socks", cost: 220, color: "#ef4444", accent: "#facc15" },
   { id: "socks_galaxy", category: "socks", name: "Galaxy Socks", cost: 480, color: "#7e22ce", accent: "#38bdf8" },
-  // Glasses
   { id: "glasses_shades", category: "glasses", name: "Cool Shades", cost: 95, color: "#0f172a", accent: "#38bdf8" },
   { id: "glasses_visor_gold", category: "glasses", name: "Gold Visor", cost: 360, color: "#f59e0b", accent: "#fef08a" },
   { id: "glasses_laser_lens", category: "glasses", name: "Laser Lens", cost: 700, color: "#22d3ee", accent: "#f43f5e" },
-  // Cape
   { id: "cape_hero", category: "cape", name: "Hero Cape", cost: 190, color: "#dc2626", accent: "#fde047" },
   { id: "cape_royal", category: "cape", name: "Royal Cape", cost: 780, color: "#6d28d9", accent: "#fbbf24" },
-  // Mask
   { id: "mask_ninja", category: "mask", name: "Stealth Mask", cost: 150, color: "#1e293b", accent: "#38bdf8" },
   { id: "mask_oni", category: "mask", name: "Cyber Oni Mask", cost: 590, color: "#be123c", accent: "#fde047" }
 ];
@@ -158,7 +168,6 @@ let accessoriesOverlayHits = [];
 let settingsOverlayHits = [];
 let selectedShopWeaponId = "pistol";
 
-// Synthesizer soundtrack engine
 const musicEngine = {
   ctx: null,
   timerId: null,
@@ -212,6 +221,91 @@ const musicEngine = {
   }
 };
 
+function initMultiplayerClient() {
+  if (typeof io !== "function" || netState.socket) return;
+  const socket = io(MULTIPLAYER_URL, { autoConnect: true });
+  netState.socket = socket;
+
+  socket.on("connect", () => {
+    netState.connected = true;
+    netState.myId = socket.id;
+  });
+
+  socket.on("disconnect", () => {
+    netState.connected = false;
+  });
+
+  socket.on("friends_list", (list) => {
+    netState.friends = Array.isArray(list) ? list : [];
+  });
+
+  socket.on("friend_invite", ({ fromId, fromName }) => {
+    if (!netState.friends.some((f) => f.id === fromId)) {
+      netState.friends.push({ id: fromId, name: fromName });
+    }
+  });
+
+  socket.on("invite_1v1", ({ fromId, fromName, roomCode }) => {
+    netState.incomingInvite = { fromId, fromName, roomCode };
+  });
+
+  socket.on("room_1v1_created", ({ code }) => {
+    netState.roomCode = code;
+  });
+
+  socket.on("room_1v1_ready", ({ code, hostId, guestId }) => {
+    netState.roomCode = code;
+    const oppId = hostId === socket.id ? guestId : hostId;
+    if (oppId) {
+      netState.opponent = { id: oppId, x: 640, y: 220, aimAngle: Math.PI, skin: "cyber", hp: 100 };
+      state.screen = "playing";
+      state.mode = "pvp1v1";
+      state.battery = state.maxBattery;
+    }
+  });
+
+  socket.on("opponent_1v1_state", ({ fromId, payload }) => {
+    if (!payload) return;
+    netState.opponent = {
+      id: fromId,
+      x: payload.x ?? 640,
+      y: payload.y ?? 220,
+      aimAngle: payload.aimAngle ?? Math.PI,
+      skin: payload.skin || "cyber",
+      hp: payload.hp ?? 100
+    };
+  });
+
+  socket.on("match_1v1_over", ({ winnerId }) => {
+    alert(winnerId === socket.id ? "1v1 Victory!" : "1v1 Defeat!");
+    netState.opponent = null;
+    state.mode = "normal";
+    state.screen = "home";
+  });
+
+  socket.on("tournament_update", (t) => {
+    netState.tournament = t;
+  });
+
+  socket.on("error_msg", ({ message }) => {
+    if (message) alert(message);
+  });
+}
+
+function send1v1State() {
+  if (!netState.socket || !netState.connected || state.mode !== "pvp1v1" || !netState.roomCode) return;
+  netState.socket.emit("player_1v1_state", {
+    code: netState.roomCode,
+    payload: {
+      x: player.x,
+      y: player.y,
+      aimAngle: player.aimAngle,
+      skin: state.skin,
+      hp: state.battery
+    }
+  });
+}
+
 function getWeaponStats(weaponId) {
   const base = weapons[weaponId] || weapons.pistol;
   const upg = state.weaponUpgrades[weaponId] || { power: 0, speed: 0, strength: 0 };
@@ -248,9 +342,7 @@ function saveProgress() {
       musicVolume: state.musicVolume
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  } catch (err) {
-    // Ignore storage quota / privacy errors
-  }
+  } catch (err) {}
 }
 
 function loadProgress() {
@@ -299,9 +391,7 @@ function loadProgress() {
         state.equippedAccessories[cat.id] = typeof val === "string" && validIds.has(val) ? val : null;
       }
     }
-  } catch (err) {
-    // Ignore malformed saved data
-  }
+  } catch (err) {}
 }
 
 function seededRandom(seed) {
@@ -479,6 +569,7 @@ function spawnBotsForLevel(w, h, lvl) {
   enemyProjectiles.length = 0;
   state.boss = null;
 
+  if (state.mode === "pvp1v1") return;
   if (state.mode === "secret") {
     state.boss = createSecretBoss(w, h, lvl);
     return;
@@ -587,6 +678,10 @@ function closeOverlays() {
 
 function triggerLossAndResetLevel() {
   if (state.deathAnim || state.screen !== "playing") return;
+  if (state.mode === "pvp1v1" && netState.socket && netState.opponent) {
+    netState.socket.emit("match_1v1_win", { code: netState.roomCode, winnerId: netState.opponent.id });
+    return;
+  }
   const palette = skins[state.skin] || skins.cyber;
   spawnBurst(player.x, player.y, palette.body, 28);
   spawnBurst(player.x, player.y, "#f43f5e", 22);
@@ -641,7 +736,6 @@ function advanceLevel() {
 }
 
 function updateHud() {
-  // Keep top DOM HUD hidden as requested; home screen shows only coins, and play button shows level
   if (el.battery) el.battery.textContent = "";
   if (el.level) el.level.textContent = "";
   if (el.coins) el.coins.textContent = "";
@@ -786,6 +880,10 @@ function updateSimulation() {
   player.y = Math.min(Math.max(player.radius + 10, player.y + moveY * player.speed), h - player.radius - 10);
   resolveBoxCollisions(player);
 
+  if (state.mode === "pvp1v1") {
+    send1v1State();
+  }
+
   for (const car of cars) {
     car.x += car.vx;
     if (car.x < 95) { car.x = 95; car.vx = Math.abs(car.vx); }
@@ -832,7 +930,7 @@ function updateSimulation() {
   if (state.boss) {
     updateBossAi(w, h);
     if (state.deathAnim) return;
-  } else {
+  } else if (state.mode !== "pvp1v1") {
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
       const ang = Math.atan2(player.y - e.y, player.x - e.x);
@@ -894,7 +992,7 @@ function updateSimulation() {
         return;
       } else spawnBurst(p.x, p.y, "#fbbf24", 10);
     }
-    if (!hit && !state.boss) {
+    if (!hit && !state.boss && state.mode !== "pvp1v1") {
       for (let j = enemies.length - 1; j >= 0; j--) {
         if (Math.hypot(p.x - enemies[j].x, p.y - enemies[j].y) < enemies[j].radius + 7) {
           enemies[j].hp -= p.dmg;
@@ -1509,7 +1607,8 @@ function drawPad(pad, fillColor, strokeColor, label) {
 function drawLevelLocationBadge(w) {
   if (!ctx) return;
   const wpName = (weapons[state.weapon] && weapons[state.weapon].name) || "Pistol";
-  const text = `${wpName} • ${themeNamesEn[state.theme] || "City Street"}`;
+  const modePrefix = state.mode === "pvp1v1" ? `1v1 (${netState.roomCode || "Room"}) • ` : "";
+  const text = `${modePrefix}${wpName} • ${themeNamesEn[state.theme] || "City Street"}`;
   ctx.save();
   ctx.font = "600 12px sans-serif";
   const boxW = ctx.measureText(text).width + 20, boxH = 22, x = (w - boxW) * 0.5, y = 10;
@@ -1691,7 +1790,6 @@ function drawAccessoriesModal(w, h) {
   ctx.textAlign = "center";
   ctx.fillText("✕", closeBox.x + closeBox.w * 0.5, closeBox.y + closeBox.h * 0.5 + 1);
 
-  // Category buttons (8 categories)
   const catTop = my + 44;
   const catGap = 5;
   const catCols = 4;
@@ -1718,7 +1816,6 @@ function drawAccessoriesModal(w, h) {
     accessoriesOverlayHits.push({ id: "selectCategory", categoryId: cat.id, x: bx, y: by, w: catW, h: catH });
   });
 
-  // Left preview showing full robot + equipped accessories
   const contentTop = catTop + catH * 2 + catGap + 10;
   const contentH = mh - (contentTop - my) - 12;
   const previewW = Math.min(165, mw * 0.28);
@@ -1747,7 +1844,6 @@ function drawAccessoriesModal(w, h) {
   ctx.textAlign = "center";
   ctx.fillText(pal.name, previewX + previewW * 0.5, contentTop + 16);
 
-  // Items for selected category
   const itemsInCat = accessoriesCatalog.filter((a) => a.category === state.selectedCategory);
   const listX = previewX + previewW + 10;
   const listW = mw - (listX - mx) - 12;
@@ -1918,6 +2014,129 @@ function drawOnCanvasShopModal(w, h) {
   ctx.restore();
 }
 
+function drawOnlineSidePanels(w, h) {
+  if (!ctx || !netState.onlinePanelOpen || state.screen !== "home") return;
+  netState.leftHits = [];
+  netState.rightHits = [];
+
+  const panelW = Math.min(205, w * 0.24);
+  const topY = 44;
+  const panelH = Math.min(325, h - 58);
+
+  const lx = 10;
+  ctx.save();
+  ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.roundRect(lx, topY, panelW, panelH, 10); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = "#7dd3fc";
+  ctx.font = "bold 12.5px sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(`Friends & 1v1 (${netState.connected ? "Online" : "Offline"})`, lx + 10, topY + 20);
+
+  const btnCreate1v1 = { id: "create1v1", x: lx + 10, y: topY + 32, w: panelW - 20, h: 27 };
+  netState.leftHits.push(btnCreate1v1);
+  ctx.fillStyle = "#0284c7";
+  ctx.beginPath(); ctx.roundRect(btnCreate1v1.x, btnCreate1v1.y, btnCreate1v1.w, btnCreate1v1.h, 7); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 11px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("Create 1v1 Room", btnCreate1v1.x + btnCreate1v1.w * 0.5, btnCreate1v1.y + 14.5);
+
+  const btnJoin1v1 = { id: "join1v1", x: lx + 10, y: topY + 64, w: panelW - 20, h: 27 };
+  netState.leftHits.push(btnJoin1v1);
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(btnJoin1v1.x, btnJoin1v1.y, btnJoin1v1.w, btnJoin1v1.h, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillText(netState.roomCode ? `Code: ${netState.roomCode}` : "Join by Code", btnJoin1v1.x + btnJoin1v1.w * 0.5, btnJoin1v1.y + 14.5);
+
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "bold 11px sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(`Friends (${netState.friends.length}):`, lx + 10, topY + 108);
+
+  netState.friends.slice(0, 4).forEach((fr, idx) => {
+    const fy = topY + 118 + idx * 30;
+    const hit = { id: "inviteFriend", friend: fr, x: lx + 10, y: fy, w: panelW - 20, h: 25 };
+    netState.leftHits.push(hit);
+    ctx.fillStyle = "#334155";
+    ctx.beginPath(); ctx.roundRect(hit.x, hit.y, hit.w, hit.h, 6); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "11px sans-serif";
+    ctx.fillText(`Invite ${fr.name}`, hit.x + 8, hit.y + 13.5);
+  });
+
+  if (netState.incomingInvite) {
+    const invBox = { id: "acceptInvite", invite: netState.incomingInvite, x: lx + 10, y: topY + panelH - 36, w: panelW - 20, h: 26 };
+    netState.leftHits.push(invBox);
+    ctx.fillStyle = "#047857";
+    ctx.beginPath(); ctx.roundRect(invBox.x, invBox.y, invBox.w, invBox.h, 7); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 10.5px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`Accept (${netState.incomingInvite.roomCode})`, invBox.x + invBox.w * 0.5, invBox.y + 14);
+  }
+
+  const rx = w - panelW - 10;
+  ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.roundRect(rx, topY, panelW, panelH, 10); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = "#fde047";
+  ctx.font = "bold 12.5px sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("Online Tournaments", rx + 10, topY + 20);
+
+  const btnMode = { id: "toggleTourneyType", x: rx + 10, y: topY + 32, w: panelW - 20, h: 26 };
+  netState.rightHits.push(btnMode);
+  ctx.fillStyle = "#334155";
+  ctx.beginPath(); ctx.roundRect(btnMode.x, btnMode.y, btnMode.w, btnMode.h, 6); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 10.5px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(netState.tourneyType === "friends" ? "Friends Only" : "Public Online", btnMode.x + btnMode.w * 0.5, btnMode.y + 14);
+
+  const btnSize = { id: "toggleTourneySize", x: rx + 10, y: topY + 62, w: panelW - 20, h: 26 };
+  netState.rightHits.push(btnSize);
+  ctx.fillStyle = "#334155";
+  ctx.beginPath(); ctx.roundRect(btnSize.x, btnSize.y, btnSize.w, btnSize.h, 6); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`${netState.tourneySize} Players`, btnSize.x + btnSize.w * 0.5, btnSize.y + 14);
+
+  const btnCreateT = { id: "createTourney", x: rx + 10, y: topY + 92, w: panelW - 20, h: 27 };
+  netState.rightHits.push(btnCreateT);
+  ctx.fillStyle = "#b45309";
+  ctx.beginPath(); ctx.roundRect(btnCreateT.x, btnCreateT.y, btnCreateT.w, btnCreateT.h, 7); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("Create Tournament", btnCreateT.x + btnCreateT.w * 0.5, btnCreateT.y + 14.5);
+
+  const btnJoinT = { id: "joinTourney", x: rx + 10, y: topY + 124, w: panelW - 20, h: 27 };
+  netState.rightHits.push(btnJoinT);
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#fbbf24";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(btnJoinT.x, btnJoinT.y, btnJoinT.w, btnJoinT.h, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fde047";
+  ctx.fillText(netState.tourneyJoinCode ? `ID: ${netState.tourneyJoinCode}` : "Join Tournament", btnJoinT.x + btnJoinT.w * 0.5, btnJoinT.y + 14.5);
+
+  if (netState.tournament) {
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(`ID: ${netState.tournament.id} (${netState.tournament.players.length}/${netState.tournament.size})`, rx + 10, topY + 170);
+    if (netState.tournament.winner) {
+      ctx.fillStyle = "#34d399";
+      ctx.fillText(`Winner: ${netState.tournament.winner.name}`, rx + 10, topY + 188);
+    }
+  }
+
+  ctx.restore();
+}
+
 function drawRiderHomeScreen(w, h) {
   if (!ctx) return;
 
@@ -1929,7 +2148,7 @@ function drawRiderHomeScreen(w, h) {
   ctx.fillRect(0, 0, w, h);
 
   ctx.save();
-  const glow = ctx.createRadialGradient(w * 0.5, h * 0.24, 10, w * 0.5, h * 0.24, Math.max(w, h) * 0.45);
+  const glow = ctx.createRadialGradient(w * 0.5, h * 0.22, 10, w * 0.5, h * 0.22, Math.max(w, h) * 0.45);
   glow.addColorStop(0, "rgba(56, 189, 248, 0.32)");
   glow.addColorStop(1, "rgba(56, 189, 248, 0)");
   ctx.fillStyle = glow;
@@ -1945,7 +2164,6 @@ function drawRiderHomeScreen(w, h) {
     ctx.beginPath(); ctx.moveTo(x, h * 0.58); ctx.lineTo(w * 0.5 + (x - w * 0.5) * 1.45, h); ctx.stroke();
   }
 
-  // Top of home screen shows ONLY coins
   ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
   ctx.strokeStyle = "#fbbf24";
   ctx.lineWidth = 1.5;
@@ -1960,36 +2178,33 @@ function drawRiderHomeScreen(w, h) {
 
   const pulse = Math.sin(state.tick * 0.05) * 4;
   const palette = skins[state.skin] || skins.cyber;
-  drawCuteRobot(w * 0.5, h * 0.17 + pulse * 0.35, 18, Math.sin(state.tick * 0.03) * 0.35, palette, pulse * 0.35, "round", true);
+  drawCuteRobot(w * 0.5, h * 0.15 + pulse * 0.35, 17, Math.sin(state.tick * 0.03) * 0.35, palette, pulse * 0.35, "round", true);
 
-  // Cyan title matching the robot
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "900 36px sans-serif";
+  ctx.font = "900 34px sans-serif";
   ctx.shadowColor = "#38bdf8";
   ctx.shadowBlur = 18;
   ctx.strokeStyle = "#082f49";
   ctx.lineWidth = 5;
-  ctx.strokeText("Robot100", w * 0.5, h * 0.29);
+  ctx.strokeText("Robot100", w * 0.5, h * 0.26);
   ctx.fillStyle = "#38bdf8";
-  ctx.fillText("Robot100", w * 0.5, h * 0.29);
+  ctx.fillText("Robot100", w * 0.5, h * 0.26);
   ctx.shadowBlur = 0;
 
   const btnW = Math.min(250, w * 0.72);
-  const btnH = 32;
-  const startY = h * 0.37;
-  const gap = 37;
-
-  const playLabel = `Play • Level ${state.level}`;
-  const secretLabel = `Secret • Level ${state.secretLevel}`;
+  const btnH = 29;
+  const startY = h * 0.33;
+  const gap = 33;
 
   homeButtons = [
-    { id: "start", label: playLabel, x: (w - btnW) * 0.5, y: startY, w: btnW, h: btnH, bg: "#0284c7", border: "#7dd3fc" },
+    { id: "start", label: `Play • Level ${state.level}`, x: (w - btnW) * 0.5, y: startY, w: btnW, h: btnH, bg: "#0284c7", border: "#7dd3fc" },
     { id: "weapons", label: "Weapons Shop", x: (w - btnW) * 0.5, y: startY + gap, w: btnW, h: btnH, bg: "#7e22ce", border: "#e879f9" },
     { id: "skins", label: "Skins Shop", x: (w - btnW) * 0.5, y: startY + gap * 2, w: btnW, h: btnH, bg: "#047857", border: "#6ee7b7" },
-    { id: "secret", label: secretLabel, x: (w - btnW) * 0.5, y: startY + gap * 3, w: btnW, h: btnH, bg: "#b45309", border: "#fde047" },
+    { id: "secret", label: `Secret • Level ${state.secretLevel}`, x: (w - btnW) * 0.5, y: startY + gap * 3, w: btnW, h: btnH, bg: "#b45309", border: "#fde047" },
     { id: "accessories", label: "Accessories", x: (w - btnW) * 0.5, y: startY + gap * 4, w: btnW, h: btnH, bg: "#be123c", border: "#fda4af" },
-    { id: "settings", label: "Settings", x: (w - btnW) * 0.5, y: startY + gap * 5, w: btnW, h: btnH, bg: "#1e293b", border: "#94a3b8" }
+    { id: "online", label: netState.onlinePanelOpen ? "Hide Online Panels" : "Online 1v1 & Tourneys", x: (w - btnW) * 0.5, y: startY + gap * 5, w: btnW, h: btnH, bg: "#0f766e", border: "#5eead4" },
+    { id: "settings", label: "Settings", x: (w - btnW) * 0.5, y: startY + gap * 6, w: btnW, h: btnH, bg: "#1e293b", border: "#94a3b8" }
   ];
 
   for (const b of homeButtons) {
@@ -2002,7 +2217,7 @@ function drawRiderHomeScreen(w, h) {
     ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 10); ctx.fill(); ctx.stroke();
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 13.5px sans-serif";
+    ctx.font = "bold 13px sans-serif";
     ctx.fillText(b.label, b.x + b.w * 0.5, b.y + b.h * 0.5 + 1);
   }
 
@@ -2014,6 +2229,7 @@ function drawScene() {
   const w = el.canvas.width, h = el.canvas.height;
   if (state.screen === "home") {
     drawRiderHomeScreen(w, h);
+    drawOnlineSidePanels(w, h);
     drawOnCanvasShopModal(w, h);
     drawAccessoriesModal(w, h);
     drawSettingsModal(w, h);
@@ -2044,6 +2260,11 @@ function drawScene() {
   for (const an of zooAnimals) drawZooAnimalReal(an);
   for (const car of cars) drawCar(car);
   for (const cam of camels) drawCamelReal(cam);
+
+  if (state.mode === "pvp1v1" && netState.opponent) {
+    const oppPal = skins[netState.opponent.skin] || skins.crimson;
+    drawCuteRobot(netState.opponent.x, netState.opponent.y, player.radius, netState.opponent.aimAngle, oppPal, Math.sin(state.tick * 0.15) * 2, "round", false);
+  }
 
   for (const e of enemies) {
     const ang = Math.atan2(player.y - e.y, player.x - e.x);
@@ -2156,6 +2377,55 @@ function handleToggleAccessory(acc) {
   saveProgress();
 }
 
+function handleOnlinePanelClick(px, py) {
+  if (!netState.onlinePanelOpen || state.screen !== "home") return false;
+  initMultiplayerClient();
+
+  for (const b of netState.leftHits) {
+    if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
+      if (b.id === "create1v1") netState.socket?.emit("create_1v1_room");
+      else if (b.id === "join1v1") {
+        const code = prompt("Enter 1v1 Room Code:", netState.roomCode || "");
+        if (code) {
+          netState.roomCode = code.trim().toUpperCase();
+          netState.socket?.emit("join_1v1_room", { code: netState.roomCode });
+        }
+      } else if (b.id === "inviteFriend") {
+        netState.socket?.emit("invite_1v1", { targetId: b.friend.id, roomCode: netState.roomCode || "QUICK" });
+      } else if (b.id === "acceptInvite") {
+        netState.roomCode = b.invite.roomCode;
+        netState.incomingInvite = null;
+        netState.socket?.emit("join_1v1_room", { code: netState.roomCode });
+      }
+      return true;
+    }
+  }
+
+  for (const b of netState.rightHits) {
+    if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
+      if (b.id === "toggleTourneyType") {
+        netState.tourneyType = netState.tourneyType === "friends" ? "public" : "friends";
+      } else if (b.id === "toggleTourneySize") {
+        netState.tourneySize = netState.tourneySize === 4 ? 8 : 4;
+      } else if (b.id === "createTourney") {
+        netState.socket?.emit("create_tournament", {
+          type: netState.tourneyType,
+          size: netState.tourneySize
+        });
+      } else if (b.id === "joinTourney") {
+        const tid = prompt("Enter Tournament ID:", netState.tourneyJoinCode || "");
+        if (tid) {
+          netState.tourneyJoinCode = tid.trim().toUpperCase();
+          netState.socket?.emit("join_tournament", { tourneyId: netState.tourneyJoinCode });
+        }
+      }
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function handleShopOverlayClick(px, py) {
   for (const hBox of shopOverlayHits) {
     if (px >= hBox.x && px <= hBox.x + hBox.w && py >= hBox.y && py <= hBox.y + hBox.h) {
@@ -2231,6 +2501,7 @@ function handleHomePointerDown(px, py) {
       else if (b.id === "skins") openShopWithTab("skins");
       else if (b.id === "secret") startGameFromHome("secret");
       else if (b.id === "accessories") openAccessoriesModal();
+      else if (b.id === "online") { initMultiplayerClient(); netState.onlinePanelOpen = !netState.onlinePanelOpen; }
       else if (b.id === "settings") openSettingsModal();
       return true;
     }
@@ -2251,13 +2522,10 @@ function loop() {
   try {
     updateSimulation();
     drawScene();
-  } catch (err) {
-    // Keep animation loop alive on transient frame errors
-  }
+  } catch (err) {}
   requestAnimationFrame(loop);
 }
 
-// Hide legacy external DOM controls so everything stays cleanly inside the canvas
 if (el.shootBtn) el.shootBtn.style.display = "none";
 if (el.shopBtn) el.shopBtn.style.display = "none";
 if (el.shopPanel) {
@@ -2280,7 +2548,11 @@ if (el.canvas) {
     if (state.settingsModalOpen) { handleSettingsOverlayClick(pt.px, pt.py); return; }
     if (state.accessoriesModalOpen) { handleAccessoriesOverlayClick(pt.px, pt.py); return; }
     if (state.shopModalOpen) { handleShopOverlayClick(pt.px, pt.py); return; }
-    if (state.screen === "home") { handleHomePointerDown(pt.px, pt.py); return; }
+    if (state.screen === "home") {
+      if (handleOnlinePanelClick(pt.px, pt.py)) return;
+      handleHomePointerDown(pt.px, pt.py);
+      return;
+    }
     if (handlePauseClick(pt.px, pt.py)) return;
     if (state.paused) return;
     state.pointerDown = true;
@@ -2299,7 +2571,11 @@ if (el.canvas) {
     if (state.settingsModalOpen) { handleSettingsOverlayClick(pt.px, pt.py); return; }
     if (state.accessoriesModalOpen) { handleAccessoriesOverlayClick(pt.px, pt.py); return; }
     if (state.shopModalOpen) { handleShopOverlayClick(pt.px, pt.py); return; }
-    if (state.screen === "home") { handleHomePointerDown(pt.px, pt.py); return; }
+    if (state.screen === "home") {
+      if (handleOnlinePanelClick(pt.px, pt.py)) return;
+      handleHomePointerDown(pt.px, pt.py);
+      return;
+    }
     if (handlePauseClick(pt.px, pt.py)) return;
     if (state.paused) return;
     state.pointerDown = true;
@@ -2344,3 +2620,4 @@ loadProgress();
 configureLevel(state.level, "normal");
 resizeCanvas();
 loop();
+initMultiplayerClient();
