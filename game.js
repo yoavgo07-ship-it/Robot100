@@ -67,6 +67,18 @@ const state = {
   freeNameChangeUsed: false
 };
 
+const touchStick = {
+  active: false,
+  touchId: null,
+  originX: 0,
+  originY: 0,
+  currX: 0,
+  currY: 0,
+  dx: 0,
+  dy: 0,
+  maxRadius: 44
+};
+
 function generateUniqueCode(length = 5, prefix = "", existingSet = null) {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "";
@@ -177,6 +189,7 @@ const el = {
 const ctx = el.canvas ? el.canvas.getContext("2d") : null;
 
 const themes = [
+  "mall",
   "street",
   "stadium",
   "cinema",
@@ -184,7 +197,6 @@ const themes = [
   "airport",
   "parking",
   "zoo",
-  "mall",
   "antarctica",
   "desert"
 ];
@@ -227,14 +239,14 @@ const skins = {
 };
 
 const weapons = {
-  pistol: { name: "Pistol", style: "pistol", cost: 0, cooldown: 18, spread: 0.04, pellets: 1, speed: 9.2, damage: 0.65, drain: 3, color: "#38bdf8" },
-  mk: { name: "MK Blaster", style: "mk", cost: 75, cooldown: 13, spread: 0.06, pellets: 1, speed: 10.5, damage: 0.85, drain: 3, color: "#facc15" },
-  smg: { name: "Rapid SMG", style: "smg", cost: 115, cooldown: 7, spread: 0.18, pellets: 1, speed: 10.2, damage: 0.55, drain: 2, color: "#f472b6" },
-  ar: { name: "Assault Rifle", style: "ar", cost: 165, cooldown: 10, spread: 0.08, pellets: 1, speed: 12.0, damage: 1.05, drain: 3, color: "#34d399" },
-  shotgun: { name: "Scatter Shotgun", style: "shotgun", cost: 210, cooldown: 24, spread: 0.36, pellets: 4, speed: 9.0, damage: 0.65, drain: 5, color: "#fb923c" },
-  laser: { name: "Laser Beam", style: "laser", cost: 260, cooldown: 8, spread: 0.02, pellets: 1, speed: 15.5, damage: 1.25, drain: 3, color: "#22d3ee" },
-  plasma: { name: "Plasma Twin", style: "plasma", cost: 310, cooldown: 16, spread: 0.12, pellets: 2, speed: 11.2, damage: 1.35, drain: 4, color: "#c084fc" },
-  rocket: { name: "Rocket Launcher", style: "rocket", cost: 380, cooldown: 28, spread: 0.06, pellets: 1, speed: 8.6, damage: 2.2, drain: 6, color: "#ef4444" }
+  pistol: { name: "Pistol", style: "pistol", cost: 0, cooldown: 18, spread: 0.04, pellets: 1, speed: 9.2, damage: 0.75, drain: 1, color: "#38bdf8" },
+  mk: { name: "MK Blaster", style: "mk", cost: 75, cooldown: 13, spread: 0.06, pellets: 1, speed: 10.5, damage: 0.95, drain: 1, color: "#facc15" },
+  smg: { name: "Rapid SMG", style: "smg", cost: 115, cooldown: 7, spread: 0.18, pellets: 1, speed: 10.2, damage: 0.65, drain: 1, color: "#f472b6" },
+  ar: { name: "Assault Rifle", style: "ar", cost: 165, cooldown: 10, spread: 0.08, pellets: 1, speed: 12.0, damage: 1.15, drain: 1, color: "#34d399" },
+  shotgun: { name: "Scatter Shotgun", style: "shotgun", cost: 210, cooldown: 24, spread: 0.36, pellets: 4, speed: 9.0, damage: 0.75, drain: 2, color: "#fb923c" },
+  laser: { name: "Laser Beam", style: "laser", cost: 260, cooldown: 8, spread: 0.02, pellets: 1, speed: 15.5, damage: 1.35, drain: 1, color: "#22d3ee" },
+  plasma: { name: "Plasma Twin", style: "plasma", cost: 310, cooldown: 16, spread: 0.12, pellets: 2, speed: 11.2, damage: 1.45, drain: 2, color: "#c084fc" },
+  rocket: { name: "Rocket Launcher", style: "rocket", cost: 380, cooldown: 28, spread: 0.06, pellets: 1, speed: 8.6, damage: 2.4, drain: 2, color: "#ef4444" }
 };
 
 const accessoryCategories = [
@@ -296,7 +308,7 @@ const bossLevelConfigs = [
   { lvl: 20, title: "Omega Sovereign", mechanic: "pulse", body: "#38bdf8", shade: "#082f49", visor: "#ffffff", accent: "#fde047", stripe: "#67e8f9" }
 ];
 
-const player = { x: 70, y: 220, speed: 4.5, radius: 17, aimAngle: 0, walkPhase: 0 };
+const player = { x: 70, y: 220, speed: 4.8, radius: 17, aimAngle: 0, walkPhase: 0 };
 const startPad = { x: 70, y: 220, radius: 30 };
 const exitPad = { x: 720, y: 220, radius: 32 };
 const keys = {}, obstacles = [], fallingTiles = [], camels = [], cars = [], zooAnimals = [], enemies = [], projectiles = [], enemyProjectiles = [], particles = [];
@@ -304,6 +316,7 @@ const keys = {}, obstacles = [], fallingTiles = [], camels = [], cars = [], zooA
 let nameSelectHits = [];
 let homeButtons = [];
 let pauseHudButtons = [];
+let deathOverlayHits = [];
 let shopOverlayHits = [];
 let accessoriesOverlayHits = [];
 let settingsOverlayHits = [];
@@ -913,7 +926,7 @@ function getWeaponStats(weaponId) {
     damage: base.damage * (1 + upg.power * 0.28),
     cooldown: Math.max(2, Math.round(base.cooldown * Math.pow(0.84, upg.speed))),
     speed: base.speed * (1 + upg.strength * 0.14),
-    life: Math.round(75 * (1 + upg.strength * 0.12))
+    life: Math.round(78 * (1 + upg.strength * 0.12))
   };
 }
 
@@ -1049,12 +1062,14 @@ function seededRandom(seed) {
 }
 
 function circleHitsBox(cx, cy, r, box) {
+  if (!box) return false;
   const dx = cx - Math.max(box.x, Math.min(cx, box.x + box.w));
   const dy = cy - Math.max(box.y, Math.min(cy, box.y + box.h));
   return dx * dx + dy * dy < r * r;
 }
 
 function resolveBoxCollisions(entity) {
+  if (!entity) return;
   for (const box of obstacles) {
     if (!circleHitsBox(entity.x, entity.y, entity.radius, box)) continue;
     const dx = entity.x - Math.max(box.x, Math.min(entity.x, box.x + box.w));
@@ -1069,14 +1084,15 @@ function resolveBoxCollisions(entity) {
 }
 
 function getDifficulty(lvl) {
+  const safeLvl = Math.max(1, lvl);
   return {
-    botCount: Math.min(22, 4 + Math.floor(lvl * 1.45)),
-    botSpeedBoost: Math.min(2.7, 0.25 + (lvl - 1) * 0.065),
-    botHpBoost: 1 + Math.floor((lvl - 1) / 2),
-    cooldownFactor: Math.max(0.45, 0.88 - (lvl - 1) * 0.018),
-    obsCount: Math.min(11, 6 + Math.floor(lvl * 0.5)),
-    carSpeed: 2.3 + Math.min(3.2, lvl * 0.07),
-    camelSpeed: 1.5 + Math.min(2.5, lvl * 0.05)
+    botCount: Math.min(7, 2 + Math.floor(safeLvl * 0.6)),
+    botSpeedBoost: Math.min(1.55, 0.1 + (safeLvl - 1) * 0.035),
+    botHpBoost: Math.floor((safeLvl - 1) / 4),
+    cooldownFactor: Math.max(0.7, 1.08 - (safeLvl - 1) * 0.014),
+    obsCount: Math.min(7, 4 + Math.floor(safeLvl * 0.3)),
+    carSpeed: 1.7 + Math.min(2.1, safeLvl * 0.05),
+    camelSpeed: 1.2 + Math.min(1.7, safeLvl * 0.04)
   };
 }
 
@@ -1109,53 +1125,70 @@ function createSecretBoss(w, h, sLvl) {
   };
 }
 
+function findSafePoint(w, h, preferredX, preferredY, margin = 28) {
+  const candidate = {
+    x: Math.min(w - 90, Math.max(90, preferredX)),
+    y: Math.min(h - 46, Math.max(46, preferredY))
+  };
+  const blocked = obstacles.some((b) => circleHitsBox(candidate.x, candidate.y, margin, b));
+  if (!blocked) return candidate;
+
+  for (let offsetY = -50; offsetY <= 50; offsetY += 25) {
+    const ty = Math.min(h - 46, Math.max(46, candidate.y + offsetY));
+    if (!obstacles.some((b) => circleHitsBox(candidate.x, ty, margin, b))) {
+      return { x: candidate.x, y: ty };
+    }
+  }
+  return candidate;
+}
+
 function buildMazeObstacles(w, h, lvl, rand, count) {
   obstacles.length = 0;
-  const colCount = Math.min(5, 3 + Math.floor(lvl / 3));
-  const usableLeft = startPad.x + 80;
-  const usableRight = exitPad.x - 88;
-  const spanX = Math.max(140, usableRight - usableLeft);
+  const colCount = Math.min(3, 2 + Math.floor(lvl / 5));
+  const usableLeft = startPad.x + 88;
+  const usableRight = exitPad.x - 96;
+  const spanX = Math.max(160, usableRight - usableLeft);
 
   for (let c = 0; c < colCount; c++) {
     const colX = usableLeft + ((c + 0.35) / colCount) * spanX;
-    const gapY = 66 + rand() * Math.max(40, h - 135);
-    const gapH = Math.max(58, 82 - Math.min(20, lvl));
+    const gapY = 74 + rand() * Math.max(40, h - 148);
+    const gapH = Math.max(78, 96 - Math.min(14, lvl));
 
-    if (gapY > 44) {
+    if (gapY - gapH * 0.5 > 46) {
       obstacles.push({
         x: colX,
         y: 26,
-        w: 22,
-        h: Math.max(24, gapY - gapH * 0.5 - 26),
+        w: 20,
+        h: Math.max(20, gapY - gapH * 0.5 - 26),
         kind: state.theme === "cinema" ? "hall_wall" : state.theme === "stadium" ? "bleacher" : "building",
-        height3d: 18,
+        height3d: 16,
         seed: Math.floor(rand() * 999),
         label: state.theme === "cinema" ? `Hall ${c + 1}` : ""
       });
     }
     const lowTop = gapY + gapH * 0.5;
-    if (h - 26 - lowTop > 24) {
+    if (h - 26 - lowTop > 20) {
       obstacles.push({
         x: colX,
         y: lowTop,
-        w: 22,
-        h: Math.max(24, h - 26 - lowTop),
+        w: 20,
+        h: Math.max(20, h - 26 - lowTop),
         kind: state.theme === "cinema" ? "hall_wall" : state.theme === "stadium" ? "bleacher" : "building",
-        height3d: 18,
+        height3d: 16,
         seed: Math.floor(rand() * 999),
         label: state.theme === "cinema" ? `Hall ${c + 2}` : ""
       });
     }
   }
 
-  const extraCount = Math.max(0, Math.min(count - colCount, 4));
+  const extraCount = Math.max(0, Math.min(count - colCount, 2));
   const storeLabels = ["Fashion", "Sports", "Tech"];
   const foodLabels = ["Pizza", "Burger", "Cafe"];
   for (let i = 0; i < extraCount; i++) {
-    const bw = 54 + Math.floor(rand() * 32);
-    const bh = 38 + Math.floor(rand() * 24);
+    const bw = 48 + Math.floor(rand() * 24);
+    const bh = 34 + Math.floor(rand() * 18);
     const bx = usableLeft + 25 + rand() * Math.max(30, spanX - bw - 50);
-    const by = 46 + rand() * Math.max(30, h - 92 - bh);
+    const by = 52 + rand() * Math.max(30, h - 104 - bh);
     const isFood = i % 2 === 1;
     const kind =
       state.theme === "zoo" ? (i % 2 === 0 ? "cage" : "habitat") :
@@ -1168,12 +1201,12 @@ function buildMazeObstacles(w, h, lvl, rand, count) {
 
     const box = {
       x: bx, y: by, w: bw, h: bh,
-      height3d: 18,
+      height3d: 16,
       kind,
       seed: Math.floor(rand() * 999),
       label: state.theme === "mall" ? (isFood ? foodLabels[i % foodLabels.length] : storeLabels[i % storeLabels.length]) : ""
     };
-    if (!circleHitsBox(startPad.x, startPad.y, startPad.radius + 26, box) && !circleHitsBox(exitPad.x, exitPad.y, exitPad.radius + 26, box)) {
+    if (!circleHitsBox(startPad.x, startPad.y, startPad.radius + 32, box) && !circleHitsBox(exitPad.x, exitPad.y, exitPad.radius + 32, box)) {
       obstacles.push(box);
       if (state.theme === "zoo") {
         zooAnimals.push({
@@ -1187,12 +1220,12 @@ function buildMazeObstacles(w, h, lvl, rand, count) {
     }
   }
 
-  // Maze gate & checkpoint so players can't just speedrun straight through in 1 second
-  const reqKills = Math.min(4, 2 + Math.floor(lvl / 4));
+  const safeCp = findSafePoint(w, h, w * 0.5, h * 0.5, 26);
+  const reqKills = Math.min(2, 1 + Math.floor(lvl / 6));
   state.levelGate = {
-    cpX: w * 0.52,
-    cpY: h * 0.5,
-    cpRadius: 18,
+    cpX: safeCp.x,
+    cpY: safeCp.y,
+    cpRadius: 20,
     checkpointVisited: false,
     killsDone: 0,
     requiredKills: reqKills,
@@ -1201,16 +1234,19 @@ function buildMazeObstacles(w, h, lvl, rand, count) {
 }
 
 function buildThemeWorld(w, h, lvl) {
+  const safeW = Math.max(320, w || 800);
+  const safeH = Math.max(240, h || 450);
   const rand = seededRandom(lvl * 104729 + 313 + (state.mode === "secret" ? 99991 : 0));
-  const diff = getDifficulty(state.mode === "secret" ? lvl * 2 : lvl);
+  const diff = getDifficulty(state.mode === "secret" ? Math.ceil(lvl * 1.4) : lvl);
+  const themeIndex = ((lvl - 1) % themes.length + themes.length) % themes.length;
   state.theme = state.mode === "secret"
     ? themes[(lvl + 1) % themes.length]
-    : themes[(lvl - 1) % themes.length];
+    : themes[themeIndex];
 
-  startPad.x = Math.max(60, Math.min(96, w * 0.1));
-  startPad.y = (0.25 + rand() * 0.5) * h;
-  exitPad.x = Math.min(w - 64, Math.max(w - 108, w * 0.9));
-  exitPad.y = (0.22 + rand() * 0.56) * h;
+  startPad.x = Math.max(60, Math.min(96, safeW * 0.1));
+  startPad.y = (0.28 + rand() * 0.44) * safeH;
+  exitPad.x = Math.min(safeW - 64, Math.max(safeW - 108, safeW * 0.9));
+  exitPad.y = (0.25 + rand() * 0.5) * safeH;
   player.x = startPad.x;
   player.y = startPad.y;
   state.levelGate = null;
@@ -1224,55 +1260,55 @@ function buildThemeWorld(w, h, lvl) {
     obstacles.length = 0;
     const bObs = Math.min(4, 2 + Math.floor(lvl / 6));
     for (let i = 0; i < bObs; i++) {
-      const bx = w * 0.28 + i * 95;
-      const by = i % 2 === 0 ? 52 : h - 96;
+      const bx = safeW * 0.28 + i * 95;
+      const by = i % 2 === 0 ? 52 : safeH - 96;
       obstacles.push({ x: bx, y: by, w: 42, h: 42, kind: "building", height3d: 16, seed: 50 + i });
     }
     return;
   }
 
-  buildMazeObstacles(w, h, lvl, rand, diff.obsCount);
+  buildMazeObstacles(safeW, safeH, lvl, rand, diff.obsCount);
 
-  const minX = startPad.x + 90;
-  const maxX = exitPad.x - 100;
+  const minX = startPad.x + 95;
+  const maxX = exitPad.x - 105;
 
   if (state.theme === "street" || state.theme === "parking") {
     const carColors = ["#ef4444", "#3b82f6", "#f59e0b", "#10b981"];
-    const carCount = Math.min(5, 3 + Math.floor(lvl / 3));
+    const carCount = Math.min(3, 2 + Math.floor(lvl / 5));
     for (let c = 0; c < carCount; c++) {
       const dir = c % 2 === 0 ? 1 : -1;
-      const laneY = 58 + ((c + 0.5) / carCount) * Math.max(50, h - 116);
+      const laneY = 64 + ((c + 0.5) / carCount) * Math.max(50, safeH - 128);
       cars.push({
         x: minX + 25 + rand() * Math.max(40, maxX - minX - 50),
         y: laneY,
-        w: 44, h: 22, radius: 15,
-        vx: dir * (diff.carSpeed + rand() * 0.9),
+        w: 42, h: 20, radius: 14,
+        vx: dir * (diff.carSpeed + rand() * 0.5),
         color: carColors[c % carColors.length]
       });
     }
   }
 
   if (state.theme === "antarctica") {
-    const tileCount = Math.min(8, 4 + Math.floor(lvl * 0.5));
+    const tileCount = Math.min(5, 3 + Math.floor(lvl / 4));
     for (let t = 0; t < tileCount; t++) {
-      const tx = minX + 20 + rand() * Math.max(30, maxX - minX - 80);
-      const ty = 52 + rand() * Math.max(30, h - 135);
-      if (Math.hypot(tx + 23 - startPad.x, ty + 23 - startPad.y) >= 68 && Math.hypot(tx + 23 - exitPad.x, ty + 23 - exitPad.y) >= 68) {
-        fallingTiles.push({ x: tx, y: ty, w: 46, h: 46, state: "solid", timer: 0 });
+      const tx = minX + 25 + rand() * Math.max(30, maxX - minX - 80);
+      const ty = 56 + rand() * Math.max(30, safeH - 140);
+      if (Math.hypot(tx + 23 - startPad.x, ty + 23 - startPad.y) >= 72 && Math.hypot(tx + 23 - exitPad.x, ty + 23 - exitPad.y) >= 72) {
+        fallingTiles.push({ x: tx, y: ty, w: 48, h: 48, state: "solid", timer: 0 });
       }
     }
   }
 
   if (state.theme === "desert") {
-    const camelCount = Math.min(6, 3 + Math.floor(lvl * 0.4));
+    const camelCount = Math.min(4, 2 + Math.floor(lvl / 4));
     for (let c = 0; c < camelCount; c++) {
       camels.push({
         x: minX + 35 + rand() * Math.max(40, maxX - minX - 70),
-        y: 58 + rand() * Math.max(30, h - 116),
-        radius: 18,
-        vx: (rand() > 0.5 ? 1 : -1) * (diff.camelSpeed + rand() * 0.7),
-        vy: (rand() > 0.5 ? 1 : -1) * (1.0 + rand() * 0.7),
-        hp: 2 + Math.floor(lvl / 6),
+        y: 62 + rand() * Math.max(30, safeH - 124),
+        radius: 17,
+        vx: (rand() > 0.5 ? 1 : -1) * (diff.camelSpeed + rand() * 0.4),
+        vy: (rand() > 0.5 ? 1 : -1) * (0.8 + rand() * 0.5),
+        hp: 2 + Math.floor(lvl / 8),
         step: rand() * 6
       });
     }
@@ -1293,21 +1329,27 @@ function spawnBotsForLevel(w, h, lvl) {
     return;
   }
 
+  const safeW = Math.max(320, w || 800);
+  const safeH = Math.max(240, h || 450);
   const diff = getDifficulty(lvl);
   const types = ["aimed", "burst", "rapid", "heavy", "nova"];
+
   for (let i = 0; i < diff.botCount; i++) {
     const botType = types[(lvl + i) % types.length];
-    const bx = Math.min(w - 125, Math.max(w * 0.25, w * 0.24 + ((i + 0.6) / (diff.botCount + 0.5)) * (w * 0.6)));
-    const by = 48 + ((i * 67 + lvl * 31) % Math.max(50, h - 96));
-    const baseSpeed = botType === "rapid" ? 2.25 : botType === "heavy" ? 1.05 : 1.45;
-    const radius = botType === "heavy" ? 21 : botType === "rapid" ? 13 : botType === "nova" ? 17 : 16;
-    const hpBase = botType === "heavy" ? 3 : botType === "burst" ? 2 : 1;
+    const rawX = Math.min(safeW - 135, Math.max(safeW * 0.28, safeW * 0.26 + ((i + 0.6) / (diff.botCount + 0.4)) * (safeW * 0.56)));
+    const rawY = 54 + ((i * 73 + lvl * 29) % Math.max(50, safeH - 108));
+    const pt = findSafePoint(safeW, safeH, rawX, rawY, 24);
+    const baseSpeed = botType === "rapid" ? 1.55 : botType === "heavy" ? 0.85 : 1.1;
+    const radius = botType === "heavy" ? 20 : botType === "rapid" ? 13 : botType === "nova" ? 16 : 15;
+    const hpBase = botType === "heavy" ? 2 : 1;
     const enemy = {
-      type: botType, x: bx, y: by,
+      type: botType,
+      x: pt.x,
+      y: pt.y,
       radius,
       speed: baseSpeed + diff.botSpeedBoost,
       hp: hpBase + diff.botHpBoost,
-      shootCooldown: Math.max(18, Math.round((38 + ((i * 15) % 34)) * diff.cooldownFactor)),
+      shootCooldown: Math.max(38, Math.round((58 + ((i * 19) % 36)) * diff.cooldownFactor)),
       phase: i * 1.1
     };
     resolveBoxCollisions(enemy);
@@ -1332,13 +1374,18 @@ function configureLevel(lvl, modeOverride) {
   state.deathAnim = null;
   state.fireCooldown = 0;
   state.paused = false;
+  touchStick.active = false;
+  touchStick.touchId = null;
+  touchStick.dx = 0;
+  touchStick.dy = 0;
   projectiles.length = 0;
   enemyProjectiles.length = 0;
   particles.length = 0;
-  if (el.canvas) {
-    buildThemeWorld(el.canvas.width, el.canvas.height, activeLvl);
-    spawnBotsForLevel(el.canvas.width, el.canvas.height, activeLvl);
-  }
+
+  const w = el.canvas && el.canvas.width >= 320 ? el.canvas.width : 800;
+  const h = el.canvas && el.canvas.height >= 240 ? el.canvas.height : 450;
+  buildThemeWorld(w, h, activeLvl);
+  spawnBotsForLevel(w, h, activeLvl);
   updateHud();
   saveProgress();
 }
@@ -1367,6 +1414,26 @@ function startGameFromHome(mode = "normal", specificLevel = null) {
   } else {
     configureLevel(specificLevel || state.level || 1, "normal");
   }
+}
+
+function returnToHomeFromGame() {
+  state.paused = false;
+  state.deathAnim = null;
+  state.boss = null;
+  state.bossZones = [];
+  state.bossMinions = [];
+  state.bossLaserBeam = null;
+  state.pointerDown = false;
+  touchStick.active = false;
+  touchStick.touchId = null;
+  touchStick.dx = 0;
+  touchStick.dy = 0;
+  netState.pvpPhase = "none";
+  netState.tourneyArena = null;
+  state.mode = "normal";
+  state.screen = "home";
+  updateHud();
+  saveProgress();
 }
 
 function openShopWithTab(tab) {
@@ -1421,6 +1488,12 @@ function closeOverlays() {
 
 function triggerLossAndResetLevel() {
   if (state.deathAnim || state.screen !== "playing") return;
+  state.pointerDown = false;
+  touchStick.active = false;
+  touchStick.touchId = null;
+  touchStick.dx = 0;
+  touchStick.dy = 0;
+
   if (state.mode === "pvp1v1") {
     if (netState.socket && netState.connected && netState.opponent) {
       netState.socket.emit("match_1v1_win", {
@@ -1429,7 +1502,7 @@ function triggerLossAndResetLevel() {
       });
     }
     spawnBurst(player.x, player.y, "#f43f5e", 26);
-    alert("Defeated in 1v1!");
+    alert("נפסלת ב-1v1!");
     netState.lockedWagerAmount = 0;
     netState.pvpPhase = "none";
     netState.opponent = null;
@@ -1439,7 +1512,7 @@ function triggerLossAndResetLevel() {
   }
   if (state.mode === "tournament") {
     spawnBurst(player.x, player.y, "#f43f5e", 26);
-    alert("Eliminated from Tournament!");
+    alert("נפסלת בטורניר!");
     netState.tourneyArena = null;
     state.mode = "normal";
     state.screen = "home";
@@ -1449,13 +1522,15 @@ function triggerLossAndResetLevel() {
   spawnBurst(player.x, player.y, palette.body, 28);
   spawnBurst(player.x, player.y, "#f43f5e", 22);
   const failedLvl = state.mode === "secret" ? state.secretLevel : state.level;
-  state.deathAnim = { x: player.x, y: player.y, timer: 90, maxTimer: 90, failedLevel };
+  // 3 seconds countdown (180 frames at 60fps) before auto-restarting the level
+  state.deathAnim = { x: player.x, y: player.y, timer: 180, maxTimer: 180, failedLevel };
   updateHud();
 }
 
 function applyDamage(amount) {
   if (state.deathAnim || state.screen !== "playing" || state.paused) return;
-  state.battery = Math.max(0, state.battery - amount);
+  const safeDmg = Math.max(0, Number(amount) || 0);
+  state.battery = Math.max(0, Number((state.battery - safeDmg).toFixed(1)));
   updateHud();
   if (state.battery <= 0) triggerLossAndResetLevel();
 }
@@ -1490,7 +1565,7 @@ function advanceLevel() {
     state.coins += reward;
     state.score += 300;
     state.clearBanner = {
-      text: perfectClear ? `Boss ${cleared} Cleared! +${reward} Coins (Perfect 100 HP!)` : `Boss ${cleared} Cleared! +${reward} Coins`,
+      text: perfectClear ? `Boss ${cleared} Cleared! +${reward} Coins (100 HP!)` : `Boss ${cleared} Cleared! +${reward} Coins`,
       perfect: perfectClear,
       timer: 110
     };
@@ -1511,7 +1586,7 @@ function advanceLevel() {
   state.coins += gained;
   state.score += 60;
   state.clearBanner = {
-    text: perfectClear ? `Level ${state.level} Clear! +${gained} Coins (Perfect 100 HP!)` : `Level ${state.level} Clear! +${gained} Coins`,
+    text: perfectClear ? `Level ${state.level} Clear! +${gained} Coins (100 HP!)` : `Level ${state.level} Clear! +${gained} Coins`,
     perfect: perfectClear,
     timer: 95
   };
@@ -1519,12 +1594,13 @@ function advanceLevel() {
 }
 
 function updateHud() {
-  if (el.battery) el.battery.textContent = "";
-  if (el.level) el.level.textContent = "";
-  if (el.coins) el.coins.textContent = "";
+  const hpVal = Math.max(0, Math.min(100, Math.round(state.battery)));
+  if (el.battery) el.battery.textContent = `${hpVal}/100 HP`;
+  if (el.level) el.level.textContent = state.mode === "secret" ? `Boss ${state.secretLevel}` : `Lv.${state.level}`;
+  if (el.coins) el.coins.textContent = `${state.coins}`;
 }
 
-function fireEnemyShot(fromX, fromY, angle, speed = 4.5, color = "#fb7185", radius = 5, fromDuel = false) {
+function fireEnemyShot(fromX, fromY, angle, speed = 4.2, color = "#fb7185", radius = 5, fromDuel = false) {
   enemyProjectiles.push({
     x: fromX + Math.cos(angle) * 18,
     y: fromY + Math.sin(angle) * 18,
@@ -1532,7 +1608,7 @@ function fireEnemyShot(fromX, fromY, angle, speed = 4.5, color = "#fb7185", radi
     vy: Math.sin(angle) * speed,
     color,
     radius,
-    life: 165,
+    life: 150,
     fromDuel
   });
 }
@@ -1557,7 +1633,7 @@ function shoot() {
     state.weapon;
   const wp = getWeaponStats(activeWeaponId);
   state.fireCooldown = wp.cooldown;
-  state.battery = Math.max(0, state.battery - wp.drain);
+  // Keep HP dedicated to player health (100 -> 0) so shooting doesn't drain life
   if (state.mode !== "tournament" && state.mode !== "pvp1v1") {
     state.coins += state.coinGainPerShot;
     state.score += state.scorePerShot;
@@ -1583,7 +1659,6 @@ function shoot() {
   spawnBurst(player.x + Math.cos(player.aimAngle) * (player.radius + 6), player.y + Math.sin(player.aimAngle) * (player.radius + 6), wp.color, 6);
   updateHud();
   if (state.mode !== "tournament" && state.mode !== "pvp1v1") saveProgress();
-  if (state.battery <= 0) triggerLossAndResetLevel();
 }
 
 function updatePvp1v1SequenceAndCombat(w, h) {
@@ -1891,7 +1966,8 @@ function updateSimulation() {
   if (!el.canvas) return;
   resizeCanvas();
   state.tick += 1;
-  const w = el.canvas.width, h = el.canvas.height;
+  const w = Math.max(320, el.canvas.width || 800);
+  const h = Math.max(240, el.canvas.height || 450);
   if (state.fireCooldown > 0) state.fireCooldown -= 1;
 
   if (state.clearBanner) {
@@ -1909,7 +1985,10 @@ function updateSimulation() {
 
   if (state.deathAnim) {
     state.deathAnim.timer -= 1;
-    if (state.deathAnim.timer <= 0) configureLevel(state.deathAnim.failedLevel, state.mode);
+    if (state.deathAnim.timer <= 0) {
+      const lvlToRetry = state.deathAnim.failedLevel || (state.mode === "secret" ? state.secretLevel : state.level);
+      configureLevel(lvlToRetry, state.mode);
+    }
     return;
   }
 
@@ -1928,7 +2007,8 @@ function updateSimulation() {
       an.dir = Math.cos(an.phase) >= 0 ? 1 : -1;
     }
 
-    let moveX = 0, moveY = 0;
+    let moveX = touchStick.active ? touchStick.dx : 0;
+    let moveY = touchStick.active ? touchStick.dy : 0;
     if (keys["ArrowLeft"] || keys["KeyA"]) moveX -= 1;
     if (keys["ArrowRight"] || keys["KeyD"]) moveX += 1;
     if (keys["ArrowUp"] || keys["KeyW"]) moveY -= 1;
@@ -1938,7 +2018,12 @@ function updateSimulation() {
     if (mag > 1) { moveX /= mag; moveY /= mag; }
 
     const moving = mag > 0.08;
-    if (moving) player.walkPhase += 0.24;
+    if (moving) {
+      player.walkPhase += 0.24;
+      if (touchStick.active && !state.pointerDown) {
+        player.aimAngle = Math.atan2(moveY, moveX);
+      }
+    }
 
     player.x = Math.min(Math.max(player.radius + 10, player.x + moveX * player.speed), w - player.radius - 10);
     player.y = Math.min(Math.max(player.radius + 10, player.y + moveY * player.speed), h - player.radius - 10);
@@ -1953,18 +2038,18 @@ function updateSimulation() {
     if (circleHitsBox(player.x, player.y, player.radius, box)) {
       player.y += (player.y < car.y ? -1 : 1) * 22;
       spawnBurst(player.x, player.y, car.color, 10);
-      applyDamage(14);
+      applyDamage(12);
       if (state.deathAnim) return;
     }
   }
 
   for (const tile of fallingTiles) {
     const onTile = player.x > tile.x && player.x < tile.x + tile.w && player.y > tile.y && player.y < tile.y + tile.h;
-    if (tile.state === "solid" && onTile) { tile.state = "cracking"; tile.timer = 22; }
+    if (tile.state === "solid" && onTile) { tile.state = "cracking"; tile.timer = 26; }
     else if (tile.state === "cracking" && --tile.timer <= 0) {
-      tile.state = "fallen"; tile.timer = 140;
+      tile.state = "fallen"; tile.timer = 130;
       spawnBurst(tile.x + tile.w * 0.5, tile.y + tile.h * 0.5, "#bae6fd", 14);
-      if (onTile) { player.x = startPad.x; player.y = startPad.y; applyDamage(14); if (state.deathAnim) return; }
+      if (onTile) { player.x = startPad.x; player.y = startPad.y; applyDamage(15); if (state.deathAnim) return; }
     } else if (tile.state === "fallen" && --tile.timer <= 0) tile.state = "solid";
   }
 
@@ -1978,14 +2063,14 @@ function updateSimulation() {
       spawnBurst(cam.x, cam.y, "#f59e0b", 10);
       const away = Math.atan2(player.y - cam.y, player.x - cam.x);
       player.x += Math.cos(away) * 24; player.y += Math.sin(away) * 24;
-      applyDamage(12);
+      applyDamage(10);
       if (state.deathAnim) return;
     }
   }
 
   if (state.mode === "normal" && !state.boss && state.levelGate) {
     const g = state.levelGate;
-    if (!g.checkpointVisited && Math.hypot(player.x - g.cpX, player.y - g.cpY) <= g.cpRadius + player.radius * 0.6) {
+    if (!g.checkpointVisited && Math.hypot(player.x - g.cpX, player.y - g.cpY) <= g.cpRadius + player.radius * 0.75) {
       g.checkpointVisited = true;
       g.unlocked = true;
       spawnBurst(g.cpX, g.cpY, "#38bdf8", 16);
@@ -1993,7 +2078,7 @@ function updateSimulation() {
     if (g.killsDone >= g.requiredKills) {
       g.unlocked = true;
     }
-    if (g.unlocked && Math.hypot(player.x - exitPad.x, player.y - exitPad.y) <= exitPad.radius + player.radius * 0.5) {
+    if (g.unlocked && Math.hypot(player.x - exitPad.x, player.y - exitPad.y) <= exitPad.radius + player.radius * 0.6) {
       advanceLevel(); return;
     }
   }
@@ -2014,31 +2099,31 @@ function updateSimulation() {
       e.x += Math.cos(ang) * e.speed; e.y += Math.sin(ang) * e.speed; e.phase += 0.18;
       resolveBoxCollisions(e);
       if (--e.shootCooldown <= 0) {
-        const shotSpd = 4.5 + diff.botSpeedBoost * 0.45;
+        const shotSpd = 3.7 + diff.botSpeedBoost * 0.35;
         if (e.type === "burst") {
-          fireEnemyShot(e.x, e.y, ang - 0.16, shotSpd, "#f59e0b", 5);
-          fireEnemyShot(e.x, e.y, ang + 0.16, shotSpd, "#f59e0b", 5);
-          e.shootCooldown = Math.max(34, Math.round(78 * diff.cooldownFactor));
+          fireEnemyShot(e.x, e.y, ang - 0.14, shotSpd, "#f59e0b", 4.5);
+          fireEnemyShot(e.x, e.y, ang + 0.14, shotSpd, "#f59e0b", 4.5);
+          e.shootCooldown = Math.max(48, Math.round(94 * diff.cooldownFactor));
         } else if (e.type === "rapid") {
-          fireEnemyShot(e.x, e.y, ang, shotSpd + 0.9, "#f43f5e", 4);
-          e.shootCooldown = Math.max(20, Math.round(42 * diff.cooldownFactor));
+          fireEnemyShot(e.x, e.y, ang, shotSpd + 0.5, "#f43f5e", 4);
+          e.shootCooldown = Math.max(36, Math.round(64 * diff.cooldownFactor));
         } else if (e.type === "heavy") {
-          fireEnemyShot(e.x, e.y, ang, shotSpd * 0.9, "#ef4444", 8);
-          e.shootCooldown = Math.max(40, Math.round(82 * diff.cooldownFactor));
+          fireEnemyShot(e.x, e.y, ang, shotSpd * 0.85, "#ef4444", 7);
+          e.shootCooldown = Math.max(54, Math.round(98 * diff.cooldownFactor));
         } else if (e.type === "nova") {
           for (let k = -1; k <= 1; k++) {
-            fireEnemyShot(e.x, e.y, ang + k * 0.35, shotSpd * 0.95, "#c084fc", 4.5);
+            fireEnemyShot(e.x, e.y, ang + k * 0.35, shotSpd * 0.9, "#c084fc", 4.5);
           }
-          e.shootCooldown = Math.max(38, Math.round(80 * diff.cooldownFactor));
+          e.shootCooldown = Math.max(52, Math.round(96 * diff.cooldownFactor));
         } else {
-          fireEnemyShot(e.x, e.y, ang, shotSpd, "#fb7185", 5);
-          e.shootCooldown = Math.max(28, Math.round(64 * diff.cooldownFactor));
+          fireEnemyShot(e.x, e.y, ang, shotSpd, "#fb7185", 4.5);
+          e.shootCooldown = Math.max(44, Math.round(82 * diff.cooldownFactor));
         }
       }
       if (Math.hypot(e.x - player.x, e.y - player.y) < e.radius + player.radius) {
         spawnBurst(e.x, e.y, "#fb7185", 10);
         enemies.splice(i, 1);
-        applyDamage(14);
+        applyDamage(12);
         if (state.deathAnim) return;
       }
     }
@@ -2090,7 +2175,7 @@ function updateSimulation() {
         if (Math.hypot(p.x - enemies[j].x, p.y - enemies[j].y) < enemies[j].radius + 7) {
           enemies[j].hp -= p.dmg;
           if (enemies[j].hp <= 0) {
-            state.coins += 8;
+            state.coins += 10;
             if (state.levelGate) state.levelGate.killsDone += 1;
             spawnBurst(enemies[j].x, enemies[j].y, "#fbbf24", 15);
             enemies.splice(j, 1);
@@ -2112,67 +2197,125 @@ function updateSimulation() {
     if (!blocked && Math.hypot(ep.x - player.x, ep.y - player.y) < player.radius + (ep.radius || 4)) {
       spawnBurst(ep.x, ep.y, "#f43f5e", 12);
       blocked = true;
-      applyDamage(14);
+      applyDamage(12);
       if (state.deathAnim) { enemyProjectiles.splice(i, 1); return; }
     }
     if (blocked || ep.life <= 0 || ep.x < -20 || ep.x > w + 20 || ep.y < -20 || ep.y > h + 20) enemyProjectiles.splice(i, 1);
   }
 }
 
+// Realistic top-down aerial-style environments for every location
 function drawArenaGround(w, h) {
   if (!ctx) return;
   ctx.save();
-  if (state.theme === "stadium") {
-    ctx.fillStyle = "#15803d"; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.5;
-    ctx.strokeRect(26, 26, w - 52, h - 52);
-    ctx.beginPath(); ctx.moveTo(w * 0.5, 26); ctx.lineTo(w * 0.5, h - 26); ctx.stroke();
+
+  if (state.theme === "mall") {
+    // Top-down shopping mall atrium floor with tile grid, central skylight & walkways
+    const baseGrad = ctx.createLinearGradient(0, 0, w, h);
+    baseGrad.addColorStop(0, "#1e293b");
+    baseGrad.addColorStop(0.5, "#273549");
+    baseGrad.addColorStop(1, "#172033");
+    ctx.fillStyle = baseGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(226, 232, 240, 0.09)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 32) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 32) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    // Central glass skylight & fountain concourse
+    ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.25)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(w * 0.22, h * 0.2, w * 0.56, h * 0.6, 28);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(14, 165, 233, 0.16)";
+    ctx.beginPath();
+    ctx.arc(w * 0.5, h * 0.5, Math.min(w, h) * 0.11, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (state.theme === "stadium") {
+    // Aerial view of stadium pitch, penalty boxes & outer running track
+    ctx.fillStyle = "#9a3412";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#15803d";
+    ctx.fillRect(28, 28, w - 56, h - 56);
+    ctx.fillStyle = "rgba(22, 163, 74, 0.35)";
+    for (let x = 28; x < w - 56; x += 64) {
+      ctx.fillRect(x, 28, 32, h - 56);
+    }
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(36, 36, w - 72, h - 72);
+    ctx.beginPath(); ctx.moveTo(w * 0.5, 36); ctx.lineTo(w * 0.5, h - 36); ctx.stroke();
     ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 48, 0, Math.PI * 2); ctx.stroke();
   } else if (state.theme === "cinema") {
-    ctx.fillStyle = "#1e1b4b"; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "rgba(244, 63, 94, 0.14)";
-    for (let x = 36; x < w - 36; x += 52) {
-      for (let y = 44; y < h - 44; y += 36) {
-        ctx.beginPath(); ctx.roundRect(x, y, 24, 14, 4); ctx.fill();
+    ctx.fillStyle = "#171438";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(225, 29, 72, 0.18)";
+    for (let x = 36; x < w - 36; x += 48) {
+      for (let y = 44; y < h - 44; y += 34) {
+        ctx.beginPath(); ctx.roundRect(x, y, 22, 13, 4); ctx.fill();
       }
     }
   } else if (state.theme === "market") {
-    ctx.fillStyle = "#451a03"; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(251, 191, 36, 0.22)"; ctx.lineWidth = 2;
-    for (let x = 30; x < w; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    ctx.fillStyle = "#3b1d0e";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(251, 191, 36, 0.2)";
+    ctx.lineWidth = 2;
+    for (let x = 32; x < w; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
   } else if (state.theme === "airport") {
-    ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#eab308"; ctx.lineWidth = 2.5; ctx.setLineDash([18, 12]);
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, h * 0.35, w, h * 0.3);
+    ctx.strokeStyle = "#eab308";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([18, 12]);
     ctx.beginPath(); ctx.moveTo(24, h * 0.5); ctx.lineTo(w - 24, h * 0.5); ctx.stroke();
     ctx.setLineDash([]);
   } else if (state.theme === "parking") {
-    ctx.fillStyle = "#1e293b"; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(248, 250, 252, 0.28)"; ctx.lineWidth = 2;
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(248, 250, 252, 0.28)";
+    ctx.lineWidth = 2;
     for (let x = 90; x < w - 90; x += 68) {
       ctx.beginPath(); ctx.moveTo(x, 24); ctx.lineTo(x, 66); ctx.moveTo(x, h - 66); ctx.lineTo(x, h - 24); ctx.stroke();
     }
   } else if (state.theme === "street") {
-    const roadGrad = ctx.createLinearGradient(0, 0, 0, h);
-    roadGrad.addColorStop(0, "#1e293b"); roadGrad.addColorStop(0.5, "#273344"); roadGrad.addColorStop(1, "#182232");
-    ctx.fillStyle = roadGrad; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.setLineDash([24, 16]);
+    // Top-down city avenue with sidewalks, crosswalks & lane markings
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(0, h * 0.22, w, h * 0.56);
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-4, h * 0.22, w + 8, h * 0.56);
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([24, 16]);
     ctx.beginPath(); ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5); ctx.stroke();
     ctx.setLineDash([]);
   } else if (state.theme === "zoo") {
     const grassGrad = ctx.createLinearGradient(0, 0, 0, h);
-    grassGrad.addColorStop(0, "#15803d"); grassGrad.addColorStop(1, "#14532d");
+    grassGrad.addColorStop(0, "#166534"); grassGrad.addColorStop(1, "#14532d");
     ctx.fillStyle = grassGrad; ctx.fillRect(0, 0, w, h);
-  } else if (state.theme === "mall") {
-    const mallGrad = ctx.createLinearGradient(0, 0, w, h);
-    mallGrad.addColorStop(0, "#1e1b4b"); mallGrad.addColorStop(1, "#172554");
-    ctx.fillStyle = mallGrad; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(217, 119, 6, 0.25)";
+    ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5); ctx.stroke();
   } else if (state.theme === "antarctica") {
     const iceBg = ctx.createLinearGradient(0, 0, 0, h);
-    iceBg.addColorStop(0, "#7dd3fc"); iceBg.addColorStop(1, "#0c4a6e");
+    iceBg.addColorStop(0, "#bae6fd"); iceBg.addColorStop(1, "#0369a1");
     ctx.fillStyle = iceBg; ctx.fillRect(0, 0, w, h);
   } else if (state.theme === "desert") {
-    const sandGrad = ctx.createLinearGradient(0, 0, 0, h);
-    sandGrad.addColorStop(0, "#f59e0b"); sandGrad.addColorStop(1, "#92400e");
+    const sandGrad = ctx.createLinearGradient(0, 0, w, h);
+    sandGrad.addColorStop(0, "#f59e0b"); sandGrad.addColorStop(0.5, "#d97706"); sandGrad.addColorStop(1, "#92400e");
     ctx.fillStyle = sandGrad; ctx.fillRect(0, 0, w, h);
   }
   ctx.restore();
@@ -2194,6 +2337,66 @@ function drawNameTagAboveRobot(x, y, radius, labelText, color = "#f8fafc") {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(labelText, x, by + bh * 0.5 + 0.5);
+  ctx.restore();
+}
+
+function drawPlayerHealthBar(w) {
+  if (!ctx) return;
+  const hp = Math.max(0, Math.min(100, Math.round(state.battery)));
+  const ratio = hp / 100;
+  const barW = Math.min(190, Math.max(120, w * 0.24));
+  const barH = 16;
+  const bx = 14;
+  const by = 12;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+  ctx.strokeStyle = ratio > 35 ? "#38bdf8" : "#f43f5e";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, barW, barH, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  const fillColor = ratio > 60 ? "#22c55e" : ratio > 30 ? "#f59e0b" : "#ef4444";
+  if (ratio > 0) {
+    ctx.fillStyle = fillColor;
+    ctx.beginPath();
+    ctx.roundRect(bx + 2, by + 2, Math.max(4, (barW - 4) * ratio), barH - 4, 6);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 10.5px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`HP: ${hp} / 100`, bx + barW * 0.5, by + barH * 0.5 + 0.5);
+  ctx.restore();
+}
+
+function drawMobileJoystick(w, h) {
+  if (!ctx || state.screen !== "playing" || state.deathAnim || state.paused) return;
+  ctx.save();
+
+  const baseX = touchStick.active ? touchStick.originX : 72;
+  const baseY = touchStick.active ? touchStick.originY : h - 72;
+  const knobX = touchStick.active ? touchStick.originX + touchStick.dx * touchStick.maxRadius : baseX;
+  const knobY = touchStick.active ? touchStick.originY + touchStick.dy * touchStick.maxRadius : baseY;
+
+  ctx.globalAlpha = touchStick.active ? 0.85 : 0.42;
+  ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(baseX, baseY, touchStick.maxRadius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#38bdf8";
+  ctx.beginPath();
+  ctx.arc(knobX, knobY, 17, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.restore();
 }
 
@@ -2223,15 +2426,15 @@ function drawTournamentZoneOverlay(w, h) {
   ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.roundRect(14, 12, 165, 24, 8);
+  ctx.roundRect(14, 34, 165, 22, 8);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = "#fde047";
-  ctx.font = "bold 11.5px sans-serif";
+  ctx.font = "bold 11px sans-serif";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(`Zone • ${timeStr} • Alive: ${arena.rivals.length + 1}`, 22, 24.5);
+  ctx.fillText(`Zone • ${timeStr} • Alive: ${arena.rivals.length + 1}`, 22, 45.5);
   ctx.restore();
 }
 
@@ -3211,7 +3414,7 @@ function drawCamelReal(cam) {
 
 function drawEntranceGate() {
   if (!ctx) return;
-  const place = themeNamesEn[state.theme] || "City Street";
+  const place = themeNamesEn[state.theme] || "Mega Mall";
   const signText = `Start • ${place}`;
   ctx.save();
   ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
@@ -3249,12 +3452,12 @@ function drawMazeCheckpointAndExit() {
   if (g && !g.unlocked) {
     if (!g.checkpointVisited) {
       ctx.save();
-      ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+      ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(g.cpX, g.cpY, g.cpRadius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#e0f2fe";
-      ctx.font = "bold 9.5px sans-serif";
+      ctx.font = "bold 10px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("Key", g.cpX, g.cpY);
@@ -3276,14 +3479,14 @@ function drawLevelLocationBadge(w) {
   const gateHint = state.mode === "normal" && state.levelGate && !state.levelGate.unlocked
     ? ` • Gate: Key or ${Math.min(state.levelGate.killsDone, state.levelGate.requiredKills)}/${state.levelGate.requiredKills} Bots`
     : "";
-  const text = `${lvlText} • HP:${Math.ceil(state.battery)} • ${wpName} • ${themeNamesEn[state.theme] || "City Street"}${gateHint}`;
+  const text = `${lvlText} • ${wpName} • ${themeNamesEn[state.theme] || "Mega Mall"}${gateHint}`;
   ctx.save();
-  ctx.font = "600 11.5px sans-serif";
-  const boxW = ctx.measureText(text).width + 20, boxH = 22, x = (w - boxW) * 0.5, y = 10;
-  ctx.fillStyle = "rgba(15, 23, 42, 0.72)"; ctx.strokeStyle = "rgba(255, 255, 255, 0.24)"; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.roundRect(x, y, boxW, boxH, 10); ctx.fill(); ctx.stroke();
+  ctx.font = "600 11px sans-serif";
+  const boxW = ctx.measureText(text).width + 18, boxH = 20, x = Math.min(w - boxW - 58, Math.max(212, (w - boxW) * 0.5)), y = 10;
+  ctx.fillStyle = "rgba(15, 23, 42, 0.76)"; ctx.strokeStyle = "rgba(255, 255, 255, 0.22)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(x, y, boxW, boxH, 9); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#f8fafc"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(text, w * 0.5, y + boxH * 0.5 + 0.5);
+  ctx.fillText(text, x + boxW * 0.5, y + boxH * 0.5 + 0.5);
   ctx.restore();
 }
 
@@ -3344,7 +3547,7 @@ function drawPauseModal(w, h) {
 
   const btnW = Math.min(210, w * 0.62), btnH = 38;
   const resumeBtn = { id: "resume", label: "Resume", x: (w - btnW) * 0.5, y: h * 0.47, w: btnW, h: btnH, bg: "#0284c7", border: "#7dd3fc" };
-  const homeBtn = { id: "toHome", label: "Home Screen", x: (w - btnW) * 0.5, y: h * 0.47 + 48, w: btnW, h: btnH, bg: "#334155", border: "#cbd5e1" };
+  const homeBtn = { id: "toHome", label: "מסך הבית", x: (w - btnW) * 0.5, y: h * 0.47 + 48, w: btnW, h: btnH, bg: "#334155", border: "#cbd5e1" };
   pauseHudButtons.push(resumeBtn, homeBtn);
 
   for (const b of [resumeBtn, homeBtn]) {
@@ -3357,18 +3560,42 @@ function drawPauseModal(w, h) {
 }
 
 function drawDeathOverlay(w, h) {
+  deathOverlayHits = [];
   if (!ctx || !state.deathAnim) return;
   const progress = 1 - Math.max(0, state.deathAnim.timer / state.deathAnim.maxTimer);
+  const secsLeft = Math.max(1, Math.ceil(state.deathAnim.timer / 60));
+
   ctx.save();
   ctx.strokeStyle = `rgba(244, 63, 94, ${Math.max(0, 1 - progress)})`; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.arc(state.deathAnim.x, state.deathAnim.y - 6, 14 + progress * 75, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = "rgba(15, 23, 42, 0.55)"; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.78)"; ctx.fillRect(0, 0, w, h);
+
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillStyle = "#fecdd3"; ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 4;
-  ctx.font = "bold 40px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.strokeText("You Lost", w * 0.5, h * 0.45); ctx.fillText("You Lost", w * 0.5, h * 0.45);
-  ctx.fillStyle = "#f8fafc"; ctx.font = "600 16px sans-serif";
+  ctx.font = "900 38px sans-serif";
+  ctx.strokeText("נפסלת", w * 0.5, h * 0.28); ctx.fillText("נפסלת", w * 0.5, h * 0.28);
+
+  ctx.fillStyle = "#fde047"; ctx.font = "900 32px sans-serif";
+  ctx.fillText(`${secsLeft}`, w * 0.5, h * 0.41);
+
+  ctx.fillStyle = "#f8fafc"; ctx.font = "600 14px sans-serif";
   const prefix = state.mode === "secret" ? "Boss Level" : "Level";
-  ctx.fillText(`Resetting ${prefix} ${state.deathAnim.failedLevel} (100 HP)...`, w * 0.5, h * 0.56);
+  ctx.fillText(`מתחיל מחדש ${prefix} ${state.deathAnim.failedLevel} בעוד ${secsLeft} שניות...`, w * 0.5, h * 0.51);
+
+  const btnW = Math.min(185, w * 0.42);
+  const btnH = 38;
+  const gap = 14;
+  const retryBtn = { id: "retryNow", label: "שחק שוב", x: w * 0.5 - btnW - gap * 0.5, y: h * 0.62, w: btnW, h: btnH, bg: "#047857", border: "#6ee7b7" };
+  const homeBtn = { id: "deathToHome", label: "מסך הבית", x: w * 0.5 + gap * 0.5, y: h * 0.62, w: btnW, h: btnH, bg: "#334155", border: "#cbd5e1" };
+  deathOverlayHits.push(retryBtn, homeBtn);
+
+  for (const b of [retryBtn, homeBtn]) {
+    ctx.fillStyle = b.bg; ctx.strokeStyle = b.border; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText(b.label, b.x + b.w * 0.5, b.y + b.h * 0.5 + 1);
+  }
+
   ctx.restore();
 }
 
@@ -3770,7 +3997,8 @@ function drawBossEffectsAndArena(w, h) {
 
 function drawScene() {
   if (!ctx || !el.canvas) return;
-  const w = el.canvas.width, h = el.canvas.height;
+  const w = Math.max(320, el.canvas.width || 800);
+  const h = Math.max(240, el.canvas.height || 450);
   if (state.screen === "name_select") {
     drawNameSelectScreen(w, h);
     return;
@@ -3830,183 +4058,268 @@ function drawScene() {
   for (const e of enemies) {
     const ang = Math.atan2(player.y - e.y, player.x - e.x);
     const botPalette =
-      e.type === "burst" ? { body: "#fbbf24", shade: "#b45309", visor: "#fef9c3", accent: "#f59e0b" } :
-      e.type === "rapid" ? { body: "#f472b6", shade: "#be185d", visor: "#fce7f3", accent: "#ec4899" } :
+      e.type === "burst" ? { body: "#f59e0b", shade: "#78350f", visor: "#fef3c7", accent: "#fbbf24" } :
+      e.type === "rapid" ? { body: "#ec4899", shade: "#831843", visor: "#fce7f3", accent: "#f472b6" } :
       e.type === "heavy" ? { body: "#ef4444", shade: "#7f1d1d", visor: "#fee2e2", accent: "#f87171" } :
-      e.type === "nova" ? { body: "#c084fc", shade: "#581c87", visor: "#f3e8ff", accent: "#d8b4fe" } :
-      { body: "#fb7185", shade: "#be123c", visor: "#ffe4e6", accent: "#f43f5e" };
-    const bShape = e.type === "heavy" ? "tanker" : e.type === "rapid" ? "striker" : "scout";
-    drawCuteRobot(e.x, e.y, e.radius, ang, botPalette, Math.sin(e.phase) * 2, bShape, false);
+      e.type === "nova" ? { body: "#a855f7", shade: "#4c1d95", visor: "#f3e8ff", accent: "#c084fc" } :
+      { body: "#fb7185", shade: "#881337", visor: "#ffe4e6", accent: "#f43f5e" };
+    drawCuteRobot(e.x, e.y, e.radius, ang, botPalette, Math.sin(e.phase) * 2.5, "scout", false);
   }
 
   if (state.boss) {
-    const ang = Math.atan2(player.y - state.boss.y, player.x - state.boss.x);
-    drawCuteRobot(state.boss.x, state.boss.y, state.boss.radius, ang, state.boss.palette, Math.sin(Date.now() * 0.008) * 3, "overlord", false);
-    const hpW = Math.min(300, w * 0.62), hpX = (w - hpW) * 0.5;
-    ctx.fillStyle = "rgba(15, 23, 42, 0.88)"; ctx.fillRect(hpX, 36, hpW, 12);
-    ctx.fillStyle = "#f43f5e"; ctx.fillRect(hpX, 36, hpW * Math.max(0, state.boss.hp / state.boss.maxHp), 12);
-    ctx.fillStyle = "#ffffff"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(`${state.boss.name} [${state.boss.mechanic.toUpperCase()}] (${Math.max(0, Math.ceil(state.boss.hp))}/${state.boss.maxHp})`, w * 0.5, 42);
+    const b = state.boss;
+    const ang = Math.atan2(player.y - b.y, player.x - b.x);
+    drawCuteRobot(b.x, b.y, b.radius, ang, b.palette, Math.sin(state.tick * 0.12) * 3, "goliath", false);
+    const barW = 140, barH = 10, bx = b.x - barW * 0.5, by = b.y - b.radius - 28;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)"; ctx.fillRect(bx, by, barW, barH);
+    ctx.fillStyle = "#ef4444"; ctx.fillRect(bx + 1, by + 1, Math.max(0, (barW - 2) * (b.hp / b.maxHp)), barH - 2);
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.strokeRect(bx, by, barW, barH);
   }
 
   if (!state.deathAnim) {
-    drawCuteRobot(player.x, player.y, player.radius, player.aimAngle, palette, Math.sin(player.walkPhase) * 2.2, state.robotShape, true);
+    drawCuteRobot(player.x, player.y, player.radius, player.aimAngle, palette, Math.sin(player.walkPhase) * 2.5, state.robotShape, true);
     drawNameTagAboveRobot(player.x, player.y, player.radius, getDisplayName(), "#7dd3fc");
   }
 
   for (const p of projectiles) {
-    ctx.save(); ctx.shadowColor = p.color; ctx.shadowBlur = 12; ctx.fillStyle = p.style === "laser" ? p.color : "#ffffff";
-    const rad = p.style === "rocket" ? 6.5 : p.style === "plasma" ? 6 : 4.5;
-    ctx.beginPath(); ctx.arc(p.x, p.y - 6, rad, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.save();
+    if (p.style === "laser") {
+      ctx.strokeStyle = p.color; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 2.2, p.y - p.vy * 2.2); ctx.stroke();
+    } else if (p.style === "rocket") {
+      ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(p.x - p.vx * 1.4, p.y - p.vy * 1.4, 3.5, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.style === "plasma" ? 6.5 : 4.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
+
   for (const ep of enemyProjectiles) {
-    ctx.save(); ctx.shadowColor = ep.color; ctx.shadowBlur = 12; ctx.fillStyle = ep.color;
-    ctx.beginPath(); ctx.arc(ep.x, ep.y - 6, ep.radius || 5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.fillStyle = ep.color; ctx.beginPath(); ctx.arc(ep.x, ep.y, ep.radius || 4.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
+
   for (const pt of particles) {
     ctx.save(); ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color;
-    ctx.beginPath(); ctx.arc(pt.x, pt.y - 6, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
 
   drawTournamentZoneOverlay(w, h);
+  drawPlayerHealthBar(w);
   drawLevelLocationBadge(w);
   drawClearBannerToast(w);
+  drawMobileJoystick(w, h);
   drawSidePauseButton(w, h);
   drawPvpPhaseOverlays(w, h);
   drawPauseModal(w, h);
+  drawDeathOverlay(w, h);
   drawOnCanvasShopModal(w, h);
   drawAccessoriesModal(w, h);
   drawSettingsModal(w, h);
   drawFriendsModal(w, h);
   drawBossMapModal(w, h);
-  drawDeathOverlay(w, h);
 }
 
-function handleShopBuyItem(item) {
-  if (!item) return;
-  if (item.type === "weapon") {
-    selectedShopWeaponId = item.id;
-    if (state.ownedWeapons.includes(item.id)) { state.weapon = item.id; updateHud(); saveProgress(); return; }
-    if (state.coins < item.cost) { alert("Not enough coins!"); return; }
-    state.coins -= item.cost; state.ownedWeapons.push(item.id); state.weapon = item.id;
-    if (!state.weaponUpgrades[item.id]) state.weaponUpgrades[item.id] = { power: 0, speed: 0, strength: 0 };
-    updateHud(); saveProgress();
-  } else if (item.type === "shape") {
-    if (state.ownedShapes.includes(item.id)) { state.robotShape = item.id; saveProgress(); return; }
-    if (state.coins < item.cost) { alert("Not enough coins!"); return; }
-    state.coins -= item.cost; state.ownedShapes.push(item.id); state.robotShape = item.id;
-    saveProgress();
-  } else if (item.type === "skin") {
-    if (state.ownedSkins.includes(item.id)) { state.skin = item.id; updateHud(); saveProgress(); return; }
-    if (state.coins < item.cost) { alert("Not enough coins!"); return; }
-    state.coins -= item.cost; state.ownedSkins.push(item.id); state.skin = item.id;
-    updateHud(); saveProgress();
-  }
+function gameLoop() {
+  updateSimulation();
+  drawScene();
+  requestAnimationFrame(gameLoop);
 }
 
-function handleUpgradeWeapon(weaponId, statKey) {
-  if (!state.ownedWeapons.includes(weaponId)) { alert("Buy this weapon first to upgrade it!"); return; }
-  if (!state.weaponUpgrades[weaponId]) state.weaponUpgrades[weaponId] = { power: 0, speed: 0, strength: 0 };
-  const cost = getUpgradeCost(weaponId, statKey);
-  if (state.coins < cost) { alert("Not enough coins for this upgrade!"); return; }
-  state.coins -= cost;
-  state.weaponUpgrades[weaponId][statKey] = (state.weaponUpgrades[weaponId][statKey] || 0) + 1;
-  updateHud(); saveProgress();
-}
+function handleShopClick(pos) {
+  for (const hit of shopOverlayHits) {
+    if (pos.x < hit.x || pos.x > hit.x + hit.w || pos.y < hit.y || pos.y > hit.y + hit.h) continue;
+    if (hit.id === "closeShop") { state.shopModalOpen = false; return true; }
 
-function handleToggleAccessory(acc) {
-  if (!acc) return;
-  const owned = state.ownedAccessories.includes(acc.id);
-  if (!owned) {
-    if (state.coins < acc.cost) { alert("Not enough coins!"); return; }
-    state.coins -= acc.cost; state.ownedAccessories.push(acc.id); state.equippedAccessories[acc.category] = acc.id;
-    saveProgress(); return;
-  }
-  state.equippedAccessories[acc.category] = state.equippedAccessories[acc.category] === acc.id ? null : acc.id;
-  saveProgress();
-}
-
-function handleNameSelectClick(px, py) {
-  for (const b of nameSelectHits) {
-    if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
-      if (b.id === "pickNameInput") {
-        const entered = prompt("Enter your player name:", state.playerName || "");
-        if (entered && entered.trim()) {
-          state.playerName = entered.trim().slice(0, 14);
-          state.nameSetOnce = true;
-          ensureUniquePlayerTag();
-          saveProgress();
+    if (hit.id === "buyItem") {
+      const { type, id, cost } = hit.item;
+      if (type === "weapon") {
+        selectedShopWeaponId = id;
+        if (state.ownedWeapons.includes(id)) {
+          state.weapon = id; updateHud(); saveProgress(); return true;
         }
-      } else if (b.id === "confirmNameContinue") {
-        if (!state.playerName || !state.playerName.trim()) {
-          const entered = prompt("Enter your player name to continue:");
-          if (!entered || !entered.trim()) return true;
-          state.playerName = entered.trim().slice(0, 14);
-        }
-        state.nameSetOnce = true;
-        ensureUniquePlayerTag();
-        state.screen = "home";
-        saveProgress();
+        if (state.coins < cost) return true;
+        state.coins -= cost; state.ownedWeapons.push(id); state.weapon = id;
+        updateHud(); saveProgress(); return true;
       }
+      if (type === "shape") {
+        if (state.ownedShapes.includes(id)) {
+          state.robotShape = id; saveProgress(); return true;
+        }
+        if (state.coins < cost) return true;
+        state.coins -= cost; state.ownedShapes.push(id); state.robotShape = id;
+        updateHud(); saveProgress(); return true;
+      }
+      if (type === "skin") {
+        if (state.ownedSkins.includes(id)) {
+          state.skin = id; saveProgress(); return true;
+        }
+        if (state.coins < cost) return true;
+        state.coins -= cost; state.ownedSkins.push(id); state.skin = id;
+        updateHud(); saveProgress(); return true;
+      }
+    }
+
+    if (hit.id === "upgradeWeapon") {
+      if (!state.ownedWeapons.includes(hit.weaponId)) return true;
+      const cost = getUpgradeCost(hit.weaponId, hit.statKey);
+      if (state.coins < cost) return true;
+      state.coins -= cost;
+      if (!state.weaponUpgrades[hit.weaponId]) {
+        state.weaponUpgrades[hit.weaponId] = { power: 0, speed: 0, strength: 0 };
+      }
+      state.weaponUpgrades[hit.weaponId][hit.statKey] += 1;
+      updateHud(); saveProgress(); return true;
+    }
+  }
+  return true;
+}
+
+function handleAccessoriesClick(pos) {
+  for (const hit of accessoriesOverlayHits) {
+    if (pos.x < hit.x || pos.x > hit.x + hit.w || pos.y < hit.y || pos.y > hit.y + hit.h) continue;
+    if (hit.id === "closeAccessories") { state.accessoriesModalOpen = false; return true; }
+    if (hit.id === "selectCategory") { state.selectedCategory = hit.categoryId; return true; }
+    if (hit.id === "toggleAccessory") {
+      const acc = hit.item;
+      if (!state.ownedAccessories.includes(acc.id)) {
+        if (state.coins < acc.cost) return true;
+        state.coins -= acc.cost;
+        state.ownedAccessories.push(acc.id);
+        state.equippedAccessories[acc.category] = acc.id;
+        updateHud(); saveProgress(); return true;
+      }
+      state.equippedAccessories[acc.category] = state.equippedAccessories[acc.category] === acc.id ? null : acc.id;
+      saveProgress(); return true;
+    }
+  }
+  return true;
+}
+
+function handleSettingsClick(pos) {
+  for (const hit of settingsOverlayHits) {
+    if (pos.x < hit.x || pos.x > hit.x + hit.w || pos.y < hit.y || pos.y > hit.y + hit.h) continue;
+    if (hit.id === "closeSettings") { state.settingsModalOpen = false; return true; }
+    if (hit.id === "changePlayerName") {
+      requestNameChangeFromSettings();
+      return true;
+    }
+    if (hit.id === "toggleMusic") {
+      musicEngine.ensureCtx();
+      musicEngine.startLoop();
+      state.musicEnabled = !state.musicEnabled;
+      saveProgress(); return true;
+    }
+    if (hit.id === "volDown") {
+      musicEngine.ensureCtx();
+      musicEngine.startLoop();
+      state.musicEnabled = true;
+      state.musicVolume = Math.max(0, Number((state.musicVolume - 0.1).toFixed(2)));
+      saveProgress(); return true;
+    }
+    if (hit.id === "volUp") {
+      musicEngine.ensureCtx();
+      musicEngine.startLoop();
+      state.musicEnabled = true;
+      state.musicVolume = Math.min(1, Number((state.musicVolume + 0.1).toFixed(2)));
+      saveProgress(); return true;
+    }
+  }
+  return true;
+}
+
+function handleBossMapClick(pos) {
+  for (const hit of bossMapHits) {
+    if (pos.x < hit.x || pos.x > hit.x + hit.w || pos.y < hit.y || pos.y > hit.y + hit.h) continue;
+    if (hit.id === "closeBossMap") {
+      state.bossMapModalOpen = false;
+      return true;
+    }
+    if (hit.id === "playBossLevel") {
+      state.bossMapModalOpen = false;
+      startGameFromHome("secret", hit.bossLevel);
       return true;
     }
   }
-  return false;
+  return true;
 }
 
-function handlePvpLobbyAndDuelClick(px, py) {
-  if (state.mode === "pvp1v1" && netState.pvpPhase === "weapon_select") {
-    for (const h of pvpLobbyHits) {
-      if (px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h) {
-        if (h.id === "pickDuelWeapon") {
-          netState.pvpWeaponChoice = h.weaponId;
-          return true;
-        }
-      }
+function handleFriendsClick(pos) {
+  for (const hit of friendsOverlayHits) {
+    if (pos.x < hit.x || pos.x > hit.x + hit.w || pos.y < hit.y || pos.y > hit.y + hit.h) continue;
+    if (hit.id === "closeFriends") {
+      state.friendsModalOpen = false;
+      state.inspectedProfile = null;
+      return true;
     }
-    return false;
+    if (hit.id === "backFromProfile") {
+      state.inspectedProfile = null;
+      return true;
+    }
+    if (hit.id === "tabFriends") {
+      state.friendsTab = "friends";
+      state.inspectedProfile = null;
+      return true;
+    }
+    if (hit.id === "tabRequests") {
+      state.friendsTab = "requests";
+      state.inspectedProfile = null;
+      return true;
+    }
+    if (hit.id === "searchByUniqueTag") {
+      searchPlayerByUniqueTag();
+      return true;
+    }
+    if (hit.id === "openFriendProfile" && hit.friend) {
+      state.inspectedProfile = buildProfileFromTag(hit.friend.tag);
+      return true;
+    }
+    if (hit.id === "profileSendRequest" && state.inspectedProfile) {
+      sendFriendRequestToProfile(state.inspectedProfile);
+      return true;
+    }
+    if (hit.id === "profileBlock" && state.inspectedProfile) {
+      blockProfile(state.inspectedProfile);
+      return true;
+    }
+    if (hit.id === "profileReport" && state.inspectedProfile) {
+      reportProfile(state.inspectedProfile);
+      return true;
+    }
+    if (hit.id === "simulateIncomingRequest") {
+      simulateIncomingRequestForTesting();
+      return true;
+    }
+    if (hit.id === "acceptRequest" && hit.reqItem) {
+      acceptFriendRequest(hit.reqItem);
+      return true;
+    }
+    if (hit.id === "declineRequest" && hit.reqItem) {
+      declineFriendRequest(hit.reqItem);
+      return true;
+    }
   }
+  return true;
+}
 
-  if (!state.pvpLobbyOpen) return false;
-  for (const h of pvpLobbyHits) {
-    if (px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h) {
-      if (h.id === "closePvpLobby") {
-        state.pvpLobbyOpen = false;
-      } else if (h.id === "lobbyJoinRoom") {
-        const code = prompt("Enter 1v1 Room Code:", netState.joinedRoomCode || "");
-        if (code && code.trim()) {
-          const clean = code.trim().toUpperCase();
-          netState.joinedRoomCode = clean;
-          netState.guestConnected = true;
-          if (!netState.opponent) {
-            netState.opponent = {
-              id: `host_${clean}`,
-              name: `Host_${clean.slice(0, 3)}`,
-              tag: `Host#${generateFourDigitTagCode()}`,
-              x: 640,
-              y: 220,
-              aimAngle: Math.PI,
-              skin: "crimson",
-              shape: "striker",
-              hp: 100
-            };
-          }
-          if (netState.socket && netState.connected) {
-            netState.socket.emit("join_1v1", { code: clean });
-          }
-        }
-      } else if (h.id === "lobbyToggleMode") {
-        netState.pvpMode = netState.pvpMode === "friendly" ? "wager" : "friendly";
-      } else if (h.id === "lobbyPickWager") {
-        netState.pvpMode = "wager";
-        netState.wagerAmount = h.amount;
-      } else if (h.id === "lobbyConnectRival") {
+function handlePvpLobbyClick(pos) {
+  for (const hit of pvpLobbyHits) {
+    if (pos.x < hit.x || pos.x > hit.x + hit.w || pos.y < hit.y || pos.y > hit.y + hit.h) continue;
+    if (hit.id === "closePvpLobby") {
+      state.pvpLobbyOpen = false;
+      return true;
+    }
+    if (hit.id === "lobbyJoinRoom") {
+      const codeInput = prompt("Enter 5-character Room Code to join:");
+      if (codeInput && codeInput.trim()) {
+        const cleanCode = codeInput.trim().toUpperCase().slice(0, 8);
+        netState.joinedRoomCode = cleanCode;
         netState.guestConnected = true;
         if (!netState.opponent) {
           netState.opponent = {
-            id: `rival_${generateUniqueCode(4)}`,
-            name: `Rival_${generateUniqueCode(3)}`,
-            tag: `Rival#${generateFourDigitTagCode()}`,
+            id: `opp_${cleanCode}`,
+            name: `Host_${cleanCode.slice(0, 3)}`,
+            tag: `Host#${generateFourDigitTagCode()}`,
             x: 640,
             y: 220,
             aimAngle: Math.PI,
@@ -4015,143 +4328,104 @@ function handlePvpLobbyAndDuelClick(px, py) {
             hp: 100
           };
         }
-      } else if (h.id === "lobbyStartBtn") {
-        if (!netState.guestConnected && !netState.joinedRoomCode) {
-          alert("Connect two players in the same room first!");
-          return true;
-        }
-        netState.myReady = true;
         if (netState.socket && netState.connected) {
-          netState.socket.emit("pvp_1v1_ready", { code: netState.joinedRoomCode || netState.roomCode, ready: true });
+          netState.socket.emit("join_room_1v1", { code: cleanCode });
         }
-        beginPvpWeaponSelectionPhase();
       }
+      return true;
+    }
+    if (hit.id === "lobbyToggleMode") {
+      netState.pvpMode = netState.pvpMode === "friendly" ? "wager" : "friendly";
+      return true;
+    }
+    if (hit.id === "lobbyPickWager") {
+      netState.pvpMode = "wager";
+      netState.wagerAmount = hit.amount;
+      return true;
+    }
+    if (hit.id === "lobbyConnectRival") {
+      netState.guestConnected = true;
+      netState.joinedRoomCode = netState.roomCode;
+      if (!netState.opponent) {
+        netState.opponent = {
+          id: `rival_${generateUniqueCode(4)}`,
+          name: `Player_${generateUniqueCode(3)}`,
+          tag: `Player#${generateFourDigitTagCode()}`,
+          x: 640,
+          y: 220,
+          aimAngle: Math.PI,
+          skin: "crimson",
+          shape: "striker",
+          hp: 100
+        };
+      }
+      return true;
+    }
+    if (hit.id === "lobbyStartBtn") {
+      if (!netState.guestConnected && !netState.joinedRoomCode) {
+        alert("Link a second player or enter a room code first!");
+        return true;
+      }
+      netState.myReady = true;
+      netState.opponentReady = true;
+      if (netState.socket && netState.connected) {
+        netState.socket.emit("pvp_1v1_ready", {
+          code: netState.joinedRoomCode || netState.roomCode,
+          ready: true
+        });
+      }
+      beginPvpWeaponSelectionPhase();
       return true;
     }
   }
   return true;
 }
 
-function handleFriendsModalClick(px, py) {
-  if (!state.friendsModalOpen) return false;
-  for (const h of friendsOverlayHits) {
-    if (px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h) {
-      if (h.id === "closeFriends") {
-        state.friendsModalOpen = false;
-        state.inspectedProfile = null;
-      } else if (h.id === "backFromProfile") {
-        state.inspectedProfile = null;
-      } else if (h.id === "tabFriends") {
-        state.friendsTab = "friends";
-        state.inspectedProfile = null;
-      } else if (h.id === "tabRequests") {
-        state.friendsTab = "requests";
-        state.inspectedProfile = null;
-      } else if (h.id === "searchByUniqueTag") {
-        searchPlayerByUniqueTag();
-      } else if (h.id === "openFriendProfile") {
-        state.inspectedProfile = buildProfileFromTag(h.friend.tag);
-      } else if (h.id === "profileSendRequest") {
-        sendFriendRequestToProfile(state.inspectedProfile);
-      } else if (h.id === "profileBlock") {
-        blockProfile(state.inspectedProfile);
-      } else if (h.id === "profileReport") {
-        reportProfile(state.inspectedProfile);
-      } else if (h.id === "simulateIncomingRequest") {
-        simulateIncomingRequestForTesting();
-      } else if (h.id === "acceptRequest") {
-        acceptFriendRequest(h.reqItem);
-      } else if (h.id === "declineRequest") {
-        declineFriendRequest(h.reqItem);
-      }
-      return true;
-    }
-  }
-  return true;
-}
-
-function handleBossMapModalClick(px, py) {
-  if (!state.bossMapModalOpen) return false;
-  for (const h of bossMapHits) {
-    if (px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h) {
-      if (h.id === "closeBossMap") {
-        state.bossMapModalOpen = false;
-      } else if (h.id === "playBossLevel") {
-        startGameFromHome("secret", h.bossLevel);
-      }
-      return true;
-    }
-  }
-  return true;
-}
-
-function handleSettingsOverlayClick(px, py) {
-  if (!state.settingsModalOpen) return false;
-  for (const h of settingsOverlayHits) {
-    if (px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h) {
-      if (h.id === "closeSettings") state.settingsModalOpen = false;
-      else if (h.id === "changePlayerName") requestNameChangeFromSettings();
-      else if (h.id === "toggleMusic") {
-        state.musicEnabled = !state.musicEnabled;
-        if (state.musicEnabled) { musicEngine.ensureCtx(); musicEngine.startLoop(); }
-        saveProgress();
-      } else if (h.id === "volDown") {
-        state.musicVolume = Math.max(0, Math.round((state.musicVolume - 0.1) * 10) / 10);
-        saveProgress();
-      } else if (h.id === "volUp") {
-        state.musicVolume = Math.min(1, Math.round((state.musicVolume + 0.1) * 10) / 10);
-        if (state.musicVolume > 0 && state.musicEnabled) { musicEngine.ensureCtx(); musicEngine.startLoop(); }
+function handleNameSelectClick(pos) {
+  for (const hit of nameSelectHits) {
+    if (pos.x < hit.x || pos.x > hit.x + hit.w || pos.y < hit.y || pos.y > hit.y + hit.h) continue;
+    if (hit.id === "pickNameInput") {
+      const entered = prompt("Enter your player name:");
+      if (entered && entered.trim()) {
+        state.playerName = entered.trim().slice(0, 14);
+        ensureUniquePlayerTag();
         saveProgress();
       }
       return true;
     }
-  }
-  return true;
-}
-
-function handleAccessoriesOverlayClick(px, py) {
-  if (!state.accessoriesModalOpen) return false;
-  for (const h of accessoriesOverlayHits) {
-    if (px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h) {
-      if (h.id === "closeAccessories") state.accessoriesModalOpen = false;
-      else if (h.id === "selectCategory") state.selectedCategory = h.categoryId;
-      else if (h.id === "toggleAccessory") handleToggleAccessory(h.item);
+    if (hit.id === "confirmNameContinue") {
+      if (!state.playerName || !state.playerName.trim()) {
+        const entered = prompt("Please enter your name first:");
+        if (!entered || !entered.trim()) return true;
+        state.playerName = entered.trim().slice(0, 14);
+      }
+      state.nameSetOnce = true;
+      ensureUniquePlayerTag();
+      state.screen = "home";
+      updateHud();
+      saveProgress();
       return true;
     }
   }
   return true;
 }
 
-function handleShopOverlayClick(px, py) {
-  if (!state.shopModalOpen) return false;
-  for (const h of shopOverlayHits) {
-    if (px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h) {
-      if (h.id === "closeShop") state.shopModalOpen = false;
-      else if (h.id === "buyItem") handleShopBuyItem(h.item);
-      else if (h.id === "upgradeWeapon") handleUpgradeWeapon(h.weaponId, h.statKey);
-      return true;
-    }
-  }
-  return true;
-}
+function handleHomeClick(pos) {
+  if (state.pvpLobbyOpen) return handlePvpLobbyClick(pos);
+  if (state.friendsModalOpen) return handleFriendsClick(pos);
+  if (state.bossMapModalOpen) return handleBossMapClick(pos);
+  if (state.shopModalOpen) return handleShopClick(pos);
+  if (state.accessoriesModalOpen) return handleAccessoriesClick(pos);
+  if (state.settingsModalOpen) return handleSettingsClick(pos);
 
-function handleHomeCanvasClick(px, py) {
-  if (state.screen === "name_select") return handleNameSelectClick(px, py);
-  if (state.screen !== "home") return false;
-  if (state.pvpLobbyOpen) return handlePvpLobbyAndDuelClick(px, py);
-  if (state.friendsModalOpen) return handleFriendsModalClick(px, py);
-  if (state.bossMapModalOpen) return handleBossMapModalClick(px, py);
-  if (state.shopModalOpen) return handleShopOverlayClick(px, py);
-  if (state.accessoriesModalOpen) return handleAccessoriesOverlayClick(px, py);
-  if (state.settingsModalOpen) return handleSettingsOverlayClick(px, py);
   for (const b of homeButtons) {
-    if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
-      if (b.id === "open1v1Lobby") openPvpLobby();
-      else if (b.id === "startTournamentSide") startGameFromHome("tournament");
-      else if (b.id === "openFriends") openFriendsModal();
-      else if (b.id === "start") startGameFromHome("normal");
+    if (pos.x >= b.x && pos.x <= b.x + b.w && pos.y >= b.y && pos.y <= b.y + b.h) {
+      if (b.id === "start") startGameFromHome("normal");
       else if (b.id === "boss") startGameFromHome("secret");
       else if (b.id === "bossMap") openBossMapModal();
+      else if (b.id === "open1v1Lobby") openPvpLobby();
+      else if (b.id === "startTournamentSide") startGameFromHome("tournament");
+      else if (b.id === "openFriends") openFriendsModal();
       else if (b.id === "weapons") openShopWithTab("weapons");
       else if (b.id === "shapes") openShopWithTab("shapes");
       else if (b.id === "colors") openShopWithTab("colors");
@@ -4163,87 +4437,191 @@ function handleHomeCanvasClick(px, py) {
   return false;
 }
 
-function handlePlayingHudClick(px, py) {
-  if (state.screen !== "playing") return false;
-  if (state.mode === "pvp1v1" && netState.pvpPhase === "weapon_select") {
-    return handlePvpLobbyAndDuelClick(px, py);
-  }
-  if (state.friendsModalOpen) return handleFriendsModalClick(px, py);
-  if (state.bossMapModalOpen) return handleBossMapModalClick(px, py);
-  if (state.shopModalOpen) return handleShopOverlayClick(px, py);
-  if (state.accessoriesModalOpen) return handleAccessoriesOverlayClick(px, py);
-  if (state.settingsModalOpen) return handleSettingsOverlayClick(px, py);
-  for (const b of pauseHudButtons) {
-    if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
-      if (b.id === "togglePause") { state.paused = !state.paused; state.pointerDown = false; }
-      else if (b.id === "resume") { state.paused = false; }
-      else if (b.id === "toHome") { state.paused = false; state.pointerDown = false; state.screen = "home"; }
-      return true;
-    }
-  }
-  return false;
-}
-
-function gameLoop() { updateSimulation(); drawScene(); requestAnimationFrame(gameLoop); }
-
-function getCanvasPointer(event) {
+function getCanvasPos(clientX, clientY) {
   if (!el.canvas) return { x: 0, y: 0 };
   const rect = el.canvas.getBoundingClientRect();
-  const scaleX = rect.width ? el.canvas.width / rect.width : 1;
-  const scaleY = rect.height ? el.canvas.height / rect.height : 1;
-  return { x: (event.clientX - rect.left) * scaleX, y: (event.clientY - rect.top) * scaleY };
+  const scaleX = (el.canvas.width || 800) / Math.max(1, rect.width || 800);
+  const scaleY = (el.canvas.height || 450) / Math.max(1, rect.height || 450);
+  return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
 }
 
-function bindEvents() {
-  window.addEventListener("keydown", (event) => {
-    if (event.code === "Escape" && (state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen || state.pvpLobbyOpen || state.friendsModalOpen || state.bossMapModalOpen)) {
+function handlePointerDown(pos) {
+  if (state.screen === "name_select") { handleNameSelectClick(pos); return; }
+  if (state.screen === "home") { handleHomeClick(pos); return; }
+  if (state.bossMapModalOpen) { handleBossMapClick(pos); return; }
+  if (state.friendsModalOpen) { handleFriendsClick(pos); return; }
+  if (state.shopModalOpen) { handleShopClick(pos); return; }
+  if (state.accessoriesModalOpen) { handleAccessoriesClick(pos); return; }
+  if (state.settingsModalOpen) { handleSettingsClick(pos); return; }
+
+  if (state.deathAnim) {
+    for (const hit of deathOverlayHits) {
+      if (pos.x >= hit.x && pos.x <= hit.x + hit.w && pos.y >= hit.y && pos.y <= hit.y + hit.h) {
+        if (hit.id === "retryNow") {
+          const lvl = state.deathAnim.failedLevel || (state.mode === "secret" ? state.secretLevel : state.level);
+          configureLevel(lvl, state.mode);
+        } else if (hit.id === "deathToHome") {
+          returnToHomeFromGame();
+        }
+        return;
+      }
+    }
+    return;
+  }
+
+  if (state.mode === "pvp1v1" && netState.pvpPhase === "weapon_select") {
+    for (const hit of pvpLobbyHits) {
+      if (hit.id === "pickDuelWeapon" && pos.x >= hit.x && pos.x <= hit.x + hit.w && pos.y >= hit.y && pos.y <= hit.y + hit.h) {
+        netState.pvpWeaponChoice = hit.weaponId;
+        return;
+      }
+    }
+    return;
+  }
+
+  for (const b of pauseHudButtons) {
+    if (pos.x >= b.x && pos.x <= b.x + b.w && pos.y >= b.y && pos.y <= b.y + b.h) {
+      if (b.id === "togglePause") state.paused = !state.paused;
+      else if (b.id === "resume") state.paused = false;
+      else if (b.id === "toHome") returnToHomeFromGame();
+      return;
+    }
+  }
+
+  if (state.paused) return;
+
+  player.aimAngle = Math.atan2(pos.y - player.y, pos.x - player.x);
+  state.pointerDown = true;
+  shoot();
+}
+
+function handleTouchStart(e) {
+  if (!el.canvas) return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const t = e.changedTouches[i];
+    const pos = getCanvasPos(t.clientX, t.clientY);
+
+    if (state.screen !== "playing" || state.paused || state.deathAnim || state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen || state.friendsModalOpen || state.bossMapModalOpen) {
+      if (e.cancelable) e.preventDefault();
+      handlePointerDown(pos);
+      return;
+    }
+
+    let hitPause = false;
+    for (const b of pauseHudButtons) {
+      if (pos.x >= b.x && pos.x <= b.x + b.w && pos.y >= b.y && pos.y <= b.y + b.h) {
+        hitPause = true;
+        break;
+      }
+    }
+    if (hitPause) {
+      if (e.cancelable) e.preventDefault();
+      handlePointerDown(pos);
+      return;
+    }
+
+    const w = el.canvas.width || 800;
+    if (!touchStick.active && pos.x < w * 0.45) {
+      if (e.cancelable) e.preventDefault();
+      touchStick.active = true;
+      touchStick.touchId = t.identifier;
+      touchStick.originX = pos.x;
+      touchStick.originY = pos.y;
+      touchStick.currX = pos.x;
+      touchStick.currY = pos.y;
+      touchStick.dx = 0;
+      touchStick.dy = 0;
+    } else {
+      if (e.cancelable) e.preventDefault();
+      handlePointerDown(pos);
+    }
+  }
+}
+
+function handleTouchMove(e) {
+  if (!touchStick.active) return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const t = e.changedTouches[i];
+    if (t.identifier !== touchStick.touchId) continue;
+    if (e.cancelable) e.preventDefault();
+    const pos = getCanvasPos(t.clientX, t.clientY);
+    touchStick.currX = pos.x;
+    touchStick.currY = pos.y;
+    const rawDx = pos.x - touchStick.originX;
+    const rawDy = pos.y - touchStick.originY;
+    const dist = Math.hypot(rawDx, rawDy);
+    if (dist > 0.001) {
+      const clamped = Math.min(dist, touchStick.maxRadius);
+      touchStick.dx = (rawDx / dist) * (clamped / touchStick.maxRadius);
+      touchStick.dy = (rawDy / dist) * (clamped / touchStick.maxRadius);
+    }
+  }
+}
+
+function handleTouchEnd(e) {
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const t = e.changedTouches[i];
+    if (touchStick.active && t.identifier === touchStick.touchId) {
+      touchStick.active = false;
+      touchStick.touchId = null;
+      touchStick.dx = 0;
+      touchStick.dy = 0;
+    }
+  }
+  if (e.touches.length === 0) {
+    state.pointerDown = false;
+  }
+}
+
+function handleKeyDown(e) {
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+  keys[e.code] = true;
+  if (e.code === "Escape") {
+    if (state.pvpLobbyOpen || state.friendsModalOpen || state.bossMapModalOpen || state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen) {
       closeOverlays();
       return;
     }
-    if (event.code === "KeyP" && state.screen === "playing" && !state.shopModalOpen && !state.accessoriesModalOpen && !state.settingsModalOpen && !state.friendsModalOpen && !state.bossMapModalOpen) {
-      state.paused = !state.paused; state.pointerDown = false; return;
-    }
-    keys[event.code] = true;
-    if (event.code === "Space") { event.preventDefault(); shoot(); }
-  });
-  window.addEventListener("keyup", (event) => { keys[event.code] = false; });
-  window.addEventListener("resize", () => resizeCanvas());
+    if (state.screen === "playing" && !state.deathAnim) state.paused = !state.paused;
+  }
+  if (e.code === "Space") shoot();
+}
 
+function bindEvents() {
+  window.addEventListener("resize", resizeCanvas);
+  window.addEventListener("keydown", handleKeyDown, { passive: false });
+  window.addEventListener("keyup", (e) => { keys[e.code] = false; });
   if (el.canvas) {
-    el.canvas.addEventListener("pointermove", (event) => {
-      if (state.screen !== "playing" || state.paused || state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen || state.friendsModalOpen || state.bossMapModalOpen) return;
-      const pos = getCanvasPointer(event);
+    el.canvas.addEventListener("mousemove", (e) => {
+      const pos = getCanvasPos(e.clientX, e.clientY);
       player.aimAngle = Math.atan2(pos.y - player.y, pos.x - player.x);
     });
-    el.canvas.addEventListener("pointerdown", (event) => {
-      const pos = getCanvasPointer(event);
-      if (state.screen === "name_select" || state.screen === "home") { handleHomeCanvasClick(pos.x, pos.y); return; }
-      if (handlePlayingHudClick(pos.x, pos.y)) return;
-      if (state.paused) return;
-      musicEngine.ensureCtx();
-      musicEngine.startLoop();
-      player.aimAngle = Math.atan2(pos.y - player.y, pos.x - player.x);
-      state.pointerDown = true;
-      shoot();
+    el.canvas.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      handlePointerDown(getCanvasPos(e.clientX, e.clientY));
     });
+    el.canvas.addEventListener("touchstart", handleTouchStart, { passive: false });
+    el.canvas.addEventListener("touchmove", handleTouchMove, { passive: false });
+    el.canvas.addEventListener("touchend", handleTouchEnd, { passive: false });
+    el.canvas.addEventListener("touchcancel", handleTouchEnd, { passive: false });
   }
-  window.addEventListener("pointerup", () => { state.pointerDown = false; });
-  if (el.shootBtn) el.shootBtn.addEventListener("click", () => shoot());
+  window.addEventListener("mouseup", () => { state.pointerDown = false; });
+  if (el.shootBtn) {
+    el.shootBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); state.pointerDown = true; shoot(); });
+    el.shootBtn.addEventListener("pointerup", () => { state.pointerDown = false; });
+    el.shootBtn.addEventListener("pointerleave", () => { state.pointerDown = false; });
+  }
   if (el.shopBtn) el.shopBtn.addEventListener("click", () => openShopWithTab("weapons"));
-  if (el.closeShopBtn) el.closeShopBtn.addEventListener("click", () => closeOverlays());
+  if (el.closeShopBtn) el.closeShopBtn.addEventListener("click", closeOverlays);
 }
 
-function initGame() {
+function init() {
   loadProgress();
-  if (!state.nameSetOnce || !state.playerName) {
-    state.screen = "name_select";
-  }
-  ensureUniquePlayerTag();
-  resizeCanvas();
-  bindEvents();
   initMultiplayerClient();
+  resizeCanvas();
+  configureLevel(state.mode === "secret" ? state.secretLevel : state.level, state.mode);
+  bindEvents();
   updateHud();
-  requestAnimationFrame(gameLoop);
+  gameLoop();
 }
 
-initGame();
+init();
