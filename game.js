@@ -1,9 +1,12 @@
 const STORAGE_KEY = "robot100_en_save_v1";
 const MULTIPLAYER_URL = "http://localhost:3000";
 
+const WAGER_AMOUNTS = [50, 100, 200, 400];
+const TOURNEY_MAX_DURATION_SEC = 120; // 2 minutes max match length
+
 const state = {
   screen: "home", // "home" | "playing"
-  mode: "normal", // "normal" | "secret" | "pvp1v1"
+  mode: "normal", // "normal" | "secret" | "pvp1v1" | "tournament"
   paused: false,
   shopModalOpen: false,
   accessoriesModalOpen: false,
@@ -46,21 +49,65 @@ const state = {
   tick: 0
 };
 
+function generateUniqueCode(length = 5, prefix = "", existingSet = null) {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  let attempts = 0;
+  do {
+    code = prefix;
+    for (let i = 0; i < length; i++) {
+      code += chars[Math.floor(Math.random() * chars.length)];
+    }
+    attempts += 1;
+  } while (existingSet && existingSet.has(code) && attempts < 100);
+  if (existingSet) existingSet.add(code);
+  return code;
+}
+
+function getOrCreateUniquePlayerTag() {
+  try {
+    const savedTag = localStorage.getItem("robot100_unique_player_tag");
+    if (savedTag && /^Player#[A-Z0-9]{4}$/.test(savedTag)) return savedTag;
+    const tag = `Player#${generateUniqueCode(4)}`;
+    localStorage.setItem("robot100_unique_player_tag", tag);
+    return tag;
+  } catch (err) {
+    return `Player#${generateUniqueCode(4)}`;
+  }
+}
+
+const usedRoomCodes = new Set();
+const usedTourneyCodes = new Set();
+
 const netState = {
   connected: false,
   socket: null,
   myId: null,
+  myTag: getOrCreateUniquePlayerTag(),
   friends: [],
   incomingInvite: null,
   roomCode: "",
-  opponent: null, // { id, x, y, aimAngle, skin, hp }
+  pvpMode: "friendly", // "friendly" | "wager"
+  wagerAmount: 50, // 50 | 100 | 200 | 400
+  lockedWagerAmount: 0,
+  opponent: null, // { id, tag, x, y, aimAngle, skin, hp }
   tourneyType: "friends", // "friends" | "public"
   tourneySize: 4, // 4 | 8
+  tourneyWeapon: "pistol", // balanced tournament weapon
   tourneyJoinCode: "",
   tournament: null,
+  tourneyArena: null, // { walls, zoneRadius, maxZoneRadius, minZoneRadius, elapsedSec, maxDurationSec, rivals }
   onlinePanelOpen: false,
   leftHits: [],
   rightHits: []
+};
+
+// Balanced weapons pool for tournaments (similar overall DPS/utility so no weapon is overwhelmingly OP)
+const tournamentWeapons = {
+  pistol: { name: "Arena Pistol", style: "pistol", cooldown: 14, spread: 0.04, pellets: 1, speed: 10.5, damage: 1.0, drain: 2, color: "#38bdf8", life: 75 },
+  mk: { name: "Arena MK", style: "mk", cooldown: 15, spread: 0.05, pellets: 1, speed: 10.8, damage: 1.05, drain: 2, color: "#facc15", life: 76 },
+  smg: { name: "Arena SMG", style: "smg", cooldown: 10, spread: 0.12, pellets: 1, speed: 10.4, damage: 0.78, drain: 2, color: "#f472b6", life: 70 },
+  ar: { name: "Arena AR", style: "ar", cooldown: 12, spread: 0.07, pellets: 1, speed: 11.2, damage: 0.92, drain: 2, color: "#34d399", life: 78 }
 };
 
 const el = {
@@ -221,6 +268,142 @@ const musicEngine = {
   }
 };
 
+function setupTournamentArena(w, h) {
+  obstacles.length = 0;
+  fallingTiles.length = 0;
+  camels.length = 0;
+  cars.length = 0;
+  zooAnimals.length = 0;
+  enemies.length = 0;
+  projectiles.length = 0;
+  enemyProjectiles.length = 0;
+  particles.length = 0;
+
+  const cx = w * 0.5;
+  const cy = h * 0.5;
+  const maxZoneRadius = Math.max(120, Math.min(w, h) * 0.45);
+  const minZoneRadius = 24;
+
+  // Open arena with tactical cover walls (COD-style lanes & cover)
+  const wallDefs = [
+    { x: cx - 22, y: cy - 55, w: 44, h: 24, kind: "building", height3d: 16, seed: 11 },
+    { x: cx - 22, y: cy + 31, w: 44, h: 24, kind: "building", height3d: 16, seed: 22 },
+    { x: cx - 125, y: cy - 18, w: 28, h: 36, kind: "building", height3d: 16, seed: 33 },
+    { x: cx + 97, y: cy - 18, w: 28, h: 36, kind: "building", height3d: 16, seed: 44 }
+  ];
+  for (const wd of wallDefs) obstacles.push(wd);
+
+  // Parallel spawn points around the arena
+  const spawnCount = Math.max(2, netState.tourneySize || 4);
+  const spawns = [];
+  for (let i = 0; i < spawnCount; i++) {
+    const ang = (Math.PI * 2 * i) / spawnCount - Math.PI * 0.25;
+    spawns.push({
+      x: cx + Math.cos(ang) * Math.min(w * 0.32, 195),
+      y: cy + Math.sin(ang) * Math.min(h * 0.32, 125)
+    });
+  }
+
+  player.x = spawns[0].x;
+  player.y = spawns[0].y;
+  player.aimAngle = Math.atan2(cy - player.y, cx - player.x);
+
+  const skinKeys = Object.keys(skins);
+  const rivals = [];
+  for (let i = 1; i < spawns.length; i++) {
+    const sp = spawns[i];
+    const rSkin = skinKeys[(i * 3) % skinKeys.length];
+    rivals.push({
+      id: `rival_${i}_${generateUniqueCode(3)}`,
+      tag: `Bot#${generateUniqueCode(4)}`,
+      x: sp.x,
+      y: sp.y,
+      radius: player.radius,
+      hp: 100,
+      maxHp: 100,
+      aimAngle: Math.atan2(cy - sp.y, cx - sp.x),
+      skin: rSkin,
+      shootCooldown: 35 + i * 12,
+      moveTimer: 20 + i * 10,
+      vx: 0,
+      vy: 0
+    });
+  }
+
+  state.maxBattery = 100;
+  state.battery = 100;
+  state.deathAnim = null;
+  state.paused = false;
+
+  netState.tourneyArena = {
+    cx,
+    cy,
+    zoneRadius: maxZoneRadius,
+    maxZoneRadius,
+    minZoneRadius,
+    elapsedSec: 0,
+    maxDurationSec: TOURNEY_MAX_DURATION_SEC,
+    zoneTickTimer: 0,
+    rivals
+  };
+}
+
+function startTournamentMatch(w, h) {
+  musicEngine.ensureCtx();
+  musicEngine.startLoop();
+  state.screen = "playing";
+  state.mode = "tournament";
+  state.shopModalOpen = false;
+  state.accessoriesModalOpen = false;
+  state.settingsModalOpen = false;
+  state.pointerDown = false;
+  setupTournamentArena(w || (el.canvas ? el.canvas.width : 800), h || (el.canvas ? el.canvas.height : 450));
+}
+
+function startPvpMatch(wager = 0) {
+  musicEngine.ensureCtx();
+  musicEngine.startLoop();
+  if (wager > 0) {
+    if (state.coins < wager) {
+      alert(`Not enough coins for a ${wager} wager!`);
+      return false;
+    }
+    state.coins -= wager;
+    netState.lockedWagerAmount = wager;
+    saveProgress();
+  } else {
+    netState.lockedWagerAmount = 0;
+  }
+
+  state.screen = "playing";
+  state.mode = "pvp1v1";
+  state.maxBattery = 100;
+  state.battery = 100;
+  state.deathAnim = null;
+  state.paused = false;
+  state.shopModalOpen = false;
+  state.accessoriesModalOpen = false;
+  state.settingsModalOpen = false;
+  state.pointerDown = false;
+
+  const cw = el.canvas ? el.canvas.width : 800;
+  const ch = el.canvas ? el.canvas.height : 450;
+  buildThemeWorld(cw, ch, state.level || 1);
+  spawnBotsForLevel(cw, ch, state.level || 1);
+  player.x = cw * 0.22;
+  player.y = ch * 0.5;
+  netState.opponent = {
+    id: netState.opponent?.id || `opp_${generateUniqueCode(4)}`,
+    tag: netState.opponent?.tag || `Player#${generateUniqueCode(4)}`,
+    x: cw * 0.78,
+    y: ch * 0.5,
+    aimAngle: Math.PI,
+    skin: netState.opponent?.skin || "crimson",
+    hp: 100
+  };
+  return true;
+}
+
 function initMultiplayerClient() {
   if (typeof io !== "function" || netState.socket) return;
   const socket = io(MULTIPLAYER_URL, { autoConnect: true });
@@ -229,6 +412,7 @@ function initMultiplayerClient() {
   socket.on("connect", () => {
     netState.connected = true;
     netState.myId = socket.id;
+    socket.emit("register_player", { id: socket.id, tag: netState.myTag });
   });
 
   socket.on("disconnect", () => {
@@ -239,28 +423,34 @@ function initMultiplayerClient() {
     netState.friends = Array.isArray(list) ? list : [];
   });
 
-  socket.on("friend_invite", ({ fromId, fromName }) => {
+  socket.on("friend_invite", ({ fromId, fromName, fromTag }) => {
     if (!netState.friends.some((f) => f.id === fromId)) {
-      netState.friends.push({ id: fromId, name: fromName });
+      netState.friends.push({ id: fromId, name: fromName || fromTag || `Player#${generateUniqueCode(4)}` });
     }
   });
 
-  socket.on("invite_1v1", ({ fromId, fromName, roomCode }) => {
-    netState.incomingInvite = { fromId, fromName, roomCode };
+  socket.on("invite_1v1", ({ fromId, fromName, roomCode, pvpMode, wagerAmount }) => {
+    netState.incomingInvite = {
+      fromId,
+      fromName,
+      roomCode,
+      pvpMode: pvpMode === "wager" ? "wager" : "friendly",
+      wagerAmount: WAGER_AMOUNTS.includes(wagerAmount) ? wagerAmount : 50
+    };
   });
 
   socket.on("room_1v1_created", ({ code }) => {
     netState.roomCode = code;
   });
 
-  socket.on("room_1v1_ready", ({ code, hostId, guestId }) => {
+  socket.on("room_1v1_ready", ({ code, hostId, guestId, pvpMode, wagerAmount }) => {
     netState.roomCode = code;
     const oppId = hostId === socket.id ? guestId : hostId;
+    const modeVal = pvpMode === "wager" ? "wager" : "friendly";
+    const betVal = WAGER_AMOUNTS.includes(wagerAmount) ? wagerAmount : 50;
     if (oppId) {
-      netState.opponent = { id: oppId, x: 640, y: 220, aimAngle: Math.PI, skin: "cyber", hp: 100 };
-      state.screen = "playing";
-      state.mode = "pvp1v1";
-      state.battery = state.maxBattery;
+      netState.opponent = { id: oppId, tag: `Player#${generateUniqueCode(4)}`, x: 640, y: 220, aimAngle: Math.PI, skin: "crimson", hp: 100 };
+      startPvpMatch(modeVal === "wager" ? betVal : 0);
     }
   });
 
@@ -268,16 +458,26 @@ function initMultiplayerClient() {
     if (!payload) return;
     netState.opponent = {
       id: fromId,
+      tag: payload.tag || netState.opponent?.tag || `Player#${generateUniqueCode(4)}`,
       x: payload.x ?? 640,
       y: payload.y ?? 220,
       aimAngle: payload.aimAngle ?? Math.PI,
-      skin: payload.skin || "cyber",
+      skin: payload.skin || "crimson",
       hp: payload.hp ?? 100
     };
   });
 
-  socket.on("match_1v1_over", ({ winnerId }) => {
-    alert(winnerId === socket.id ? "1v1 Victory!" : "1v1 Defeat!");
+  socket.on("match_1v1_over", ({ winnerId, wagerAmount }) => {
+    const won = winnerId === socket.id;
+    const pot = (wagerAmount || netState.lockedWagerAmount || 0) * 2;
+    if (won && pot > 0) {
+      state.coins += pot;
+      saveProgress();
+      alert(`1v1 Victory! You won ${pot} coins!`);
+    } else {
+      alert(won ? "1v1 Victory!" : "1v1 Defeat!");
+    }
+    netState.lockedWagerAmount = 0;
     netState.opponent = null;
     state.mode = "normal";
     state.screen = "home";
@@ -297,6 +497,7 @@ function send1v1State() {
   netState.socket.emit("player_1v1_state", {
     code: netState.roomCode,
     payload: {
+      tag: netState.myTag,
       x: player.x,
       y: player.y,
       aimAngle: player.aimAngle,
@@ -307,6 +508,14 @@ function send1v1State() {
 }
 
 function getWeaponStats(weaponId) {
+  if (state.mode === "tournament") {
+    const tw = tournamentWeapons[weaponId] || tournamentWeapons.pistol;
+    return {
+      ...tw,
+      upg: { power: 0, speed: 0, strength: 0 },
+      life: tw.life || 75
+    };
+  }
   const base = weapons[weaponId] || weapons.pistol;
   const upg = state.weaponUpgrades[weaponId] || { power: 0, speed: 0, strength: 0 };
   return {
@@ -339,7 +548,8 @@ function saveProgress() {
       ownedAccessories: state.ownedAccessories,
       equippedAccessories: state.equippedAccessories,
       musicEnabled: state.musicEnabled,
-      musicVolume: state.musicVolume
+      musicVolume: state.musicVolume,
+      tourneyWeapon: netState.tourneyWeapon
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch (err) {}
@@ -358,6 +568,9 @@ function loadProgress() {
     if (typeof data.weapon === "string" && weapons[data.weapon]) {
       state.weapon = data.weapon;
       selectedShopWeaponId = data.weapon;
+    }
+    if (typeof data.tourneyWeapon === "string" && tournamentWeapons[data.tourneyWeapon]) {
+      netState.tourneyWeapon = data.tourneyWeapon;
     }
     if (typeof data.musicEnabled === "boolean") state.musicEnabled = data.musicEnabled;
     if (typeof data.musicVolume === "number" && Number.isFinite(data.musicVolume)) {
@@ -569,7 +782,7 @@ function spawnBotsForLevel(w, h, lvl) {
   enemyProjectiles.length = 0;
   state.boss = null;
 
-  if (state.mode === "pvp1v1") return;
+  if (state.mode === "pvp1v1" || state.mode === "tournament") return;
   if (state.mode === "secret") {
     state.boss = createSecretBoss(w, h, lvl);
     return;
@@ -599,6 +812,10 @@ function spawnBotsForLevel(w, h, lvl) {
 
 function configureLevel(lvl, modeOverride) {
   if (modeOverride) state.mode = modeOverride;
+  if (state.mode === "tournament") {
+    startTournamentMatch(el.canvas ? el.canvas.width : 800, el.canvas ? el.canvas.height : 450);
+    return;
+  }
   if (state.mode === "secret") {
     state.secretLevel = Math.max(1, Math.min(state.maxSecretLevel, lvl));
     state.maxBattery = 120 + (state.secretLevel - 1) * 12;
@@ -632,7 +849,9 @@ function startGameFromHome(mode = "normal") {
   state.settingsModalOpen = false;
   state.pointerDown = false;
   state.paused = false;
-  if (mode === "secret") {
+  if (mode === "tournament") {
+    startTournamentMatch(el.canvas ? el.canvas.width : 800, el.canvas ? el.canvas.height : 450);
+  } else if (mode === "secret") {
     configureLevel(state.secretLevel || 1, "secret");
   } else {
     configureLevel(state.level || 1, "normal");
@@ -680,6 +899,14 @@ function triggerLossAndResetLevel() {
   if (state.deathAnim || state.screen !== "playing") return;
   if (state.mode === "pvp1v1" && netState.socket && netState.opponent) {
     netState.socket.emit("match_1v1_win", { code: netState.roomCode, winnerId: netState.opponent.id });
+    return;
+  }
+  if (state.mode === "tournament") {
+    spawnBurst(player.x, player.y, "#f43f5e", 26);
+    alert("Eliminated from Tournament!");
+    netState.tourneyArena = null;
+    state.mode = "normal";
+    state.screen = "home";
     return;
   }
   const palette = skins[state.skin] || skins.cyber;
@@ -758,11 +985,14 @@ function shoot() {
   if (state.fireCooldown > 0) return;
   if (state.battery <= 0) { triggerLossAndResetLevel(); return; }
 
-  const wp = getWeaponStats(state.weapon);
+  const activeWeaponId = state.mode === "tournament" ? netState.tourneyWeapon : state.weapon;
+  const wp = getWeaponStats(activeWeaponId);
   state.fireCooldown = wp.cooldown;
   state.battery = Math.max(0, state.battery - wp.drain);
-  state.coins += state.coinGainPerShot;
-  state.score += state.scorePerShot;
+  if (state.mode !== "tournament" && state.mode !== "pvp1v1") {
+    state.coins += state.coinGainPerShot;
+    state.score += state.scorePerShot;
+  }
 
   for (let i = 0; i < wp.pellets; i++) {
     const offset = wp.pellets === 1
@@ -783,7 +1013,7 @@ function shoot() {
 
   spawnBurst(player.x + Math.cos(player.aimAngle) * (player.radius + 6), player.y + Math.sin(player.aimAngle) * (player.radius + 6), wp.color, 6);
   updateHud();
-  saveProgress();
+  if (state.mode !== "tournament" && state.mode !== "pvp1v1") saveProgress();
   if (state.battery <= 0) triggerLossAndResetLevel();
 }
 
@@ -832,6 +1062,103 @@ function updateBossAi(w, h) {
     player.x = Math.min(w - player.radius - 12, Math.max(player.radius + 12, player.x + Math.cos(away) * 28));
     player.y = Math.min(h - player.radius - 12, Math.max(player.radius + 12, player.y + Math.sin(away) * 28));
     applyDamage(10);
+  }
+}
+
+function updateTournamentArena(w, h) {
+  const arena = netState.tourneyArena;
+  if (!arena) return;
+
+  arena.elapsedSec = Math.min(arena.maxDurationSec, arena.elapsedSec + 1 / 60);
+  const progress = arena.elapsedSec / arena.maxDurationSec;
+  arena.zoneRadius = Math.max(
+    arena.minZoneRadius,
+    arena.maxZoneRadius - (arena.maxZoneRadius - arena.minZoneRadius) * progress
+  );
+
+  arena.zoneTickTimer += 1;
+  if (arena.zoneTickTimer >= 30) {
+    arena.zoneTickTimer = 0;
+    const distFromCenter = Math.hypot(player.x - arena.cx, player.y - arena.cy);
+    if (distFromCenter > arena.zoneRadius) {
+      applyDamage(6);
+      if (state.deathAnim || state.screen !== "playing") return;
+    }
+    for (let i = arena.rivals.length - 1; i >= 0; i--) {
+      const rv = arena.rivals[i];
+      if (Math.hypot(rv.x - arena.cx, rv.y - arena.cy) > arena.zoneRadius) {
+        rv.hp -= 8;
+        if (rv.hp <= 0) {
+          spawnBurst(rv.x, rv.y, "#38bdf8", 18);
+          arena.rivals.splice(i, 1);
+        }
+      }
+    }
+  }
+
+  for (let i = arena.rivals.length - 1; i >= 0; i--) {
+    const rv = arena.rivals[i];
+    rv.moveTimer -= 1;
+    if (rv.moveTimer <= 0) {
+      rv.moveTimer = 35 + Math.floor(Math.random() * 35);
+      const toCenter = Math.atan2(arena.cy - rv.y, arena.cx - rv.x);
+      const distCenter = Math.hypot(rv.x - arena.cx, rv.y - arena.cy);
+      const moveAng = distCenter > arena.zoneRadius * 0.72 ? toCenter : Math.random() * Math.PI * 2;
+      rv.vx = Math.cos(moveAng) * 1.65;
+      rv.vy = Math.sin(moveAng) * 1.65;
+    }
+    rv.x = Math.min(w - rv.radius - 12, Math.max(rv.radius + 12, rv.x + rv.vx));
+    rv.y = Math.min(h - rv.radius - 12, Math.max(rv.radius + 12, rv.y + rv.vy));
+    resolveBoxCollisions(rv);
+
+    rv.aimAngle = Math.atan2(player.y - rv.y, player.x - rv.x);
+    if (--rv.shootCooldown <= 0) {
+      rv.shootCooldown = 46;
+      fireEnemyShot(rv.x, rv.y, rv.aimAngle + (Math.random() - 0.5) * 0.14, 4.4, "#fb7185", 4.5);
+    }
+  }
+
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    for (let r = arena.rivals.length - 1; r >= 0; r--) {
+      const rv = arena.rivals[r];
+      if (Math.hypot(p.x - rv.x, p.y - rv.y) < rv.radius + 6) {
+        rv.hp -= p.dmg * 14;
+        projectiles.splice(i, 1);
+        if (rv.hp <= 0) {
+          spawnBurst(rv.x, rv.y, "#fbbf24", 22);
+          arena.rivals.splice(r, 1);
+        } else {
+          spawnBurst(p.x, p.y, p.color, 7);
+        }
+        break;
+      }
+    }
+  }
+
+  if (arena.rivals.length === 0) {
+    state.coins += 100;
+    saveProgress();
+    alert("Tournament Champion! +100 Coins!");
+    netState.tourneyArena = null;
+    state.mode = "normal";
+    state.screen = "home";
+    return;
+  }
+
+  if (arena.elapsedSec >= arena.maxDurationSec) {
+    const playerDist = Math.hypot(player.x - arena.cx, player.y - arena.cy);
+    const closestRivalDist = Math.min(...arena.rivals.map((r) => Math.hypot(r.x - arena.cx, r.y - arena.cy)));
+    if (playerDist <= closestRivalDist) {
+      state.coins += 100;
+      saveProgress();
+      alert("2:00 Zone Closed — You held center and won the Tournament! +100 Coins!");
+    } else {
+      alert("2:00 Zone Closed — Tournament Ended!");
+    }
+    netState.tourneyArena = null;
+    state.mode = "normal";
+    state.screen = "home";
   }
 }
 
@@ -926,11 +1253,16 @@ function updateSimulation() {
     advanceLevel(); return;
   }
 
+  if (state.mode === "tournament") {
+    updateTournamentArena(w, h);
+    if (state.screen !== "playing" || state.deathAnim) return;
+  }
+
   const diff = getDifficulty(state.level);
   if (state.boss) {
     updateBossAi(w, h);
     if (state.deathAnim) return;
-  } else if (state.mode !== "pvp1v1") {
+  } else if (state.mode !== "pvp1v1" && state.mode !== "tournament") {
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
       const ang = Math.atan2(player.y - e.y, player.x - e.x);
@@ -992,7 +1324,7 @@ function updateSimulation() {
         return;
       } else spawnBurst(p.x, p.y, "#fbbf24", 10);
     }
-    if (!hit && !state.boss && state.mode !== "pvp1v1") {
+    if (!hit && !state.boss && state.mode !== "pvp1v1" && state.mode !== "tournament") {
       for (let j = enemies.length - 1; j >= 0; j--) {
         if (Math.hypot(p.x - enemies[j].x, p.y - enemies[j].y) < enemies[j].radius + 7) {
           enemies[j].hp -= p.dmg;
@@ -1098,6 +1430,44 @@ function drawArenaGround(w, h) {
     ctx.beginPath(); ctx.moveTo(0, h * 0.32); ctx.quadraticCurveTo(w * 0.5, h * 0.2, w, h * 0.34); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, h * 0.7); ctx.quadraticCurveTo(w * 0.5, h * 0.84, w, h * 0.68); ctx.stroke();
   }
+  ctx.restore();
+}
+
+function drawTournamentZoneOverlay(w, h) {
+  if (!ctx || state.mode !== "tournament" || !netState.tourneyArena) return;
+  const arena = netState.tourneyArena;
+  ctx.save();
+
+  ctx.beginPath();
+  ctx.rect(0, 0, w, h);
+  ctx.arc(arena.cx, arena.cy, arena.zoneRadius, 0, Math.PI * 2, true);
+  ctx.fillStyle = "rgba(239, 68, 68, 0.24)";
+  ctx.fill();
+
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(arena.cx, arena.cy, arena.zoneRadius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const remaining = Math.max(0, Math.ceil(arena.maxDurationSec - arena.elapsedSec));
+  const mins = Math.floor(remaining / 60);
+  const secs = remaining % 60;
+  const timeStr = `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+
+  ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(14, 12, 165, 24, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#fde047";
+  ctx.font = "bold 11.5px sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`Zone • ${timeStr} • Alive: ${arena.rivals.length + 1}`, 22, 24.5);
   ctx.restore();
 }
 
@@ -1606,8 +1976,14 @@ function drawPad(pad, fillColor, strokeColor, label) {
 
 function drawLevelLocationBadge(w) {
   if (!ctx) return;
-  const wpName = (weapons[state.weapon] && weapons[state.weapon].name) || "Pistol";
-  const modePrefix = state.mode === "pvp1v1" ? `1v1 (${netState.roomCode || "Room"}) • ` : "";
+  const wpName = state.mode === "tournament"
+    ? (tournamentWeapons[netState.tourneyWeapon]?.name || "Arena Pistol")
+    : (weapons[state.weapon]?.name || "Pistol");
+  const modePrefix = state.mode === "pvp1v1"
+    ? `1v1 (${netState.roomCode || "Room"} • ${netState.pvpMode === "wager" ? `Wager ${netState.lockedWagerAmount || netState.wagerAmount}🪙` : "Friendly"}) • `
+    : state.mode === "tournament"
+      ? "Tournament Arena • "
+      : "";
   const text = `${modePrefix}${wpName} • ${themeNamesEn[state.theme] || "City Street"}`;
   ctx.save();
   ctx.font = "600 12px sans-serif";
@@ -2019,119 +2395,166 @@ function drawOnlineSidePanels(w, h) {
   netState.leftHits = [];
   netState.rightHits = [];
 
-  const panelW = Math.min(205, w * 0.24);
+  const panelW = Math.min(212, w * 0.25);
   const topY = 44;
-  const panelH = Math.min(325, h - 58);
+  const panelH = Math.min(350, h - 56);
 
+  // Left panel: Unique Tag + 1v1 Friendly / Wager (50, 100, 200, 400) + Friends
   const lx = 10;
   ctx.save();
-  ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+  ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
   ctx.strokeStyle = "#38bdf8";
   ctx.lineWidth = 1.8;
   ctx.beginPath(); ctx.roundRect(lx, topY, panelW, panelH, 10); ctx.fill(); ctx.stroke();
 
   ctx.fillStyle = "#7dd3fc";
-  ctx.font = "bold 12.5px sans-serif";
+  ctx.font = "bold 11.5px sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText(`Friends & 1v1 (${netState.connected ? "Online" : "Offline"})`, lx + 10, topY + 20);
+  ctx.fillText(`1v1 • ${netState.myTag}`, lx + 8, topY + 17);
 
-  const btnCreate1v1 = { id: "create1v1", x: lx + 10, y: topY + 32, w: panelW - 20, h: 27 };
+  const btnPvpMode = { id: "togglePvpMode", x: lx + 8, y: topY + 26, w: panelW - 16, h: 24 };
+  netState.leftHits.push(btnPvpMode);
+  ctx.fillStyle = netState.pvpMode === "wager" ? "#78350f" : "#1e3a8a";
+  ctx.strokeStyle = netState.pvpMode === "wager" ? "#fbbf24" : "#93c5fd";
+  ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.roundRect(btnPvpMode.x, btnPvpMode.y, btnPvpMode.w, btnPvpMode.h, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 10.5px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    netState.pvpMode === "wager" ? `Mode: Wager (${netState.wagerAmount}🪙)` : "Mode: Friendly",
+    btnPvpMode.x + btnPvpMode.w * 0.5,
+    btnPvpMode.y + 12.5
+  );
+
+  // Wager selector row: 50 | 100 | 200 | 400
+  const wagerGap = 4;
+  const wagerW = (panelW - 16 - wagerGap * (WAGER_AMOUNTS.length - 1)) / WAGER_AMOUNTS.length;
+  const wagerY = topY + 54;
+  WAGER_AMOUNTS.forEach((amt, idx) => {
+    const wx = lx + 8 + idx * (wagerW + wagerGap);
+    const activeBet = netState.pvpMode === "wager" && netState.wagerAmount === amt;
+    const hit = { id: "selectWager", amount: amt, x: wx, y: wagerY, w: wagerW, h: 22 };
+    netState.leftHits.push(hit);
+    ctx.fillStyle = activeBet ? "#d97706" : "#1e293b";
+    ctx.strokeStyle = activeBet ? "#fde047" : "#475569";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(wx, wagerY, wagerW, 22, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`${amt}`, wx + wagerW * 0.5, wagerY + 11.5);
+  });
+
+  const btnCreate1v1 = { id: "create1v1", x: lx + 8, y: topY + 81, w: panelW - 16, h: 25 };
   netState.leftHits.push(btnCreate1v1);
   ctx.fillStyle = "#0284c7";
-  ctx.beginPath(); ctx.roundRect(btnCreate1v1.x, btnCreate1v1.y, btnCreate1v1.w, btnCreate1v1.h, 7); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(btnCreate1v1.x, btnCreate1v1.y, btnCreate1v1.w, btnCreate1v1.h, 6); ctx.fill();
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 11px sans-serif";
+  ctx.font = "bold 10.5px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("Create 1v1 Room", btnCreate1v1.x + btnCreate1v1.w * 0.5, btnCreate1v1.y + 14.5);
+  ctx.fillText(
+    netState.pvpMode === "wager" ? `Start Wager 1v1 (${netState.wagerAmount}🪙)` : "Start Friendly 1v1",
+    btnCreate1v1.x + btnCreate1v1.w * 0.5,
+    btnCreate1v1.y + 13
+  );
 
-  const btnJoin1v1 = { id: "join1v1", x: lx + 10, y: topY + 64, w: panelW - 20, h: 27 };
+  const btnJoin1v1 = { id: "join1v1", x: lx + 8, y: topY + 110, w: panelW - 16, h: 24 };
   netState.leftHits.push(btnJoin1v1);
   ctx.fillStyle = "#1e293b";
   ctx.strokeStyle = "#38bdf8";
-  ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.roundRect(btnJoin1v1.x, btnJoin1v1.y, btnJoin1v1.w, btnJoin1v1.h, 7); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.roundRect(btnJoin1v1.x, btnJoin1v1.y, btnJoin1v1.w, btnJoin1v1.h, 6); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#e2e8f0";
-  ctx.fillText(netState.roomCode ? `Code: ${netState.roomCode}` : "Join by Code", btnJoin1v1.x + btnJoin1v1.w * 0.5, btnJoin1v1.y + 14.5);
+  ctx.fillText(netState.roomCode ? `Code: ${netState.roomCode}` : "Join by Room Code", btnJoin1v1.x + btnJoin1v1.w * 0.5, btnJoin1v1.y + 12.5);
 
   ctx.fillStyle = "#cbd5e1";
-  ctx.font = "bold 11px sans-serif";
+  ctx.font = "bold 10.5px sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText(`Friends (${netState.friends.length}):`, lx + 10, topY + 108);
+  ctx.fillText(`Friends (${netState.friends.length}):`, lx + 8, topY + 148);
 
-  netState.friends.slice(0, 4).forEach((fr, idx) => {
-    const fy = topY + 118 + idx * 30;
-    const hit = { id: "inviteFriend", friend: fr, x: lx + 10, y: fy, w: panelW - 20, h: 25 };
+  netState.friends.slice(0, 3).forEach((fr, idx) => {
+    const fy = topY + 158 + idx * 27;
+    const hit = { id: "inviteFriend", friend: fr, x: lx + 8, y: fy, w: panelW - 16, h: 23 };
     netState.leftHits.push(hit);
     ctx.fillStyle = "#334155";
     ctx.beginPath(); ctx.roundRect(hit.x, hit.y, hit.w, hit.h, 6); ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.font = "11px sans-serif";
-    ctx.fillText(`Invite ${fr.name}`, hit.x + 8, hit.y + 13.5);
+    ctx.font = "10.5px sans-serif";
+    ctx.fillText(`Invite ${fr.name}`, hit.x + 8, hit.y + 12);
   });
 
   if (netState.incomingInvite) {
-    const invBox = { id: "acceptInvite", invite: netState.incomingInvite, x: lx + 10, y: topY + panelH - 36, w: panelW - 20, h: 26 };
+    const invBox = { id: "acceptInvite", invite: netState.incomingInvite, x: lx + 8, y: topY + panelH - 34, w: panelW - 16, h: 25 };
     netState.leftHits.push(invBox);
     ctx.fillStyle = "#047857";
-    ctx.beginPath(); ctx.roundRect(invBox.x, invBox.y, invBox.w, invBox.h, 7); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(invBox.x, invBox.y, invBox.w, invBox.h, 6); ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 10.5px sans-serif";
+    ctx.font = "bold 10px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(`Accept (${netState.incomingInvite.roomCode})`, invBox.x + invBox.w * 0.5, invBox.y + 14);
+    ctx.fillText(`Accept (${netState.incomingInvite.roomCode})`, invBox.x + invBox.w * 0.5, invBox.y + 13);
   }
 
+  // Right panel: Tournament (Balanced Weapon + Zone <= 2m + Arena Walls)
   const rx = w - panelW - 10;
-  ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+  ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
   ctx.strokeStyle = "#f59e0b";
   ctx.lineWidth = 1.8;
   ctx.beginPath(); ctx.roundRect(rx, topY, panelW, panelH, 10); ctx.fill(); ctx.stroke();
 
   ctx.fillStyle = "#fde047";
-  ctx.font = "bold 12.5px sans-serif";
+  ctx.font = "bold 11.5px sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText("Online Tournaments", rx + 10, topY + 20);
+  ctx.fillText("Tournament (Max 2m Zone)", rx + 8, topY + 17);
 
-  const btnMode = { id: "toggleTourneyType", x: rx + 10, y: topY + 32, w: panelW - 20, h: 26 };
+  const btnTourneyWp = { id: "cycleTourneyWeapon", x: rx + 8, y: topY + 26, w: panelW - 16, h: 24 };
+  netState.rightHits.push(btnTourneyWp);
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#34d399";
+  ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.roundRect(btnTourneyWp.x, btnTourneyWp.y, btnTourneyWp.w, btnTourneyWp.h, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#6ee7b7";
+  ctx.font = "bold 10px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`Gun: ${tournamentWeapons[netState.tourneyWeapon]?.name || "Arena Pistol"}`, btnTourneyWp.x + btnTourneyWp.w * 0.5, btnTourneyWp.y + 12.5);
+
+  const btnMode = { id: "toggleTourneyType", x: rx + 8, y: topY + 54, w: panelW - 16, h: 24 };
   netState.rightHits.push(btnMode);
   ctx.fillStyle = "#334155";
   ctx.beginPath(); ctx.roundRect(btnMode.x, btnMode.y, btnMode.w, btnMode.h, 6); ctx.fill();
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 10.5px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(netState.tourneyType === "friends" ? "Friends Only" : "Public Online", btnMode.x + btnMode.w * 0.5, btnMode.y + 14);
+  ctx.fillText(netState.tourneyType === "friends" ? "Friends Only" : "Public Online", btnMode.x + btnMode.w * 0.5, btnMode.y + 12.5);
 
-  const btnSize = { id: "toggleTourneySize", x: rx + 10, y: topY + 62, w: panelW - 20, h: 26 };
+  const btnSize = { id: "toggleTourneySize", x: rx + 8, y: topY + 82, w: panelW - 16, h: 24 };
   netState.rightHits.push(btnSize);
   ctx.fillStyle = "#334155";
   ctx.beginPath(); ctx.roundRect(btnSize.x, btnSize.y, btnSize.w, btnSize.h, 6); ctx.fill();
   ctx.fillStyle = "#ffffff";
-  ctx.fillText(`${netState.tourneySize} Players`, btnSize.x + btnSize.w * 0.5, btnSize.y + 14);
+  ctx.fillText(`${netState.tourneySize} Players`, btnSize.x + btnSize.w * 0.5, btnSize.y + 12.5);
 
-  const btnCreateT = { id: "createTourney", x: rx + 10, y: topY + 92, w: panelW - 20, h: 27 };
-  netState.rightHits.push(btnCreateT);
+  const btnStartArena = { id: "startTournamentArena", x: rx + 8, y: topY + 110, w: panelW - 16, h: 26 };
+  netState.rightHits.push(btnStartArena);
   ctx.fillStyle = "#b45309";
-  ctx.beginPath(); ctx.roundRect(btnCreateT.x, btnCreateT.y, btnCreateT.w, btnCreateT.h, 7); ctx.fill();
+  ctx.strokeStyle = "#fde047";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(btnStartArena.x, btnStartArena.y, btnStartArena.w, btnStartArena.h, 6); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#ffffff";
-  ctx.fillText("Create Tournament", btnCreateT.x + btnCreateT.w * 0.5, btnCreateT.y + 14.5);
+  ctx.fillText("Play Arena Tournament", btnStartArena.x + btnStartArena.w * 0.5, btnStartArena.y + 13.5);
 
-  const btnJoinT = { id: "joinTourney", x: rx + 10, y: topY + 124, w: panelW - 20, h: 27 };
+  const btnJoinT = { id: "joinTourney", x: rx + 8, y: topY + 140, w: panelW - 16, h: 24 };
   netState.rightHits.push(btnJoinT);
   ctx.fillStyle = "#1e293b";
   ctx.strokeStyle = "#fbbf24";
-  ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.roundRect(btnJoinT.x, btnJoinT.y, btnJoinT.w, btnJoinT.h, 7); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.roundRect(btnJoinT.x, btnJoinT.y, btnJoinT.w, btnJoinT.h, 6); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#fde047";
-  ctx.fillText(netState.tourneyJoinCode ? `ID: ${netState.tourneyJoinCode}` : "Join Tournament", btnJoinT.x + btnJoinT.w * 0.5, btnJoinT.y + 14.5);
+  ctx.fillText(netState.tourneyJoinCode ? `ID: ${netState.tourneyJoinCode}` : "Join Tourney ID", btnJoinT.x + btnJoinT.w * 0.5, btnJoinT.y + 12.5);
 
   if (netState.tournament) {
     ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 11px sans-serif";
+    ctx.font = "bold 10.5px sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText(`ID: ${netState.tournament.id} (${netState.tournament.players.length}/${netState.tournament.size})`, rx + 10, topY + 170);
-    if (netState.tournament.winner) {
-      ctx.fillStyle = "#34d399";
-      ctx.fillText(`Winner: ${netState.tournament.winner.name}`, rx + 10, topY + 188);
-    }
+    ctx.fillText(`ID: ${netState.tournament.id} (${netState.tournament.players.length}/${netState.tournament.size})`, rx + 8, topY + 180);
   }
 
   ctx.restore();
@@ -2167,8 +2590,8 @@ function drawRiderHomeScreen(w, h) {
   ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
   ctx.strokeStyle = "#fbbf24";
   ctx.lineWidth = 1.5;
-  const coinText = `Coins: ${state.coins}`;
-  ctx.font = "bold 13px sans-serif";
+  const coinText = `Coins: ${state.coins} • ${netState.myTag}`;
+  ctx.font = "bold 12px sans-serif";
   const coinBoxW = ctx.measureText(coinText).width + 24;
   ctx.beginPath(); ctx.roundRect((w - coinBoxW) * 0.5, 10, coinBoxW, 24, 9); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#fde047";
@@ -2253,13 +2676,22 @@ function drawScene() {
     }
   }
 
-  drawEntranceGate();
-  if (state.mode === "normal" && !state.boss) drawPad(exitPad, "rgba(34, 197, 94, 0.24)", "#22c55e", "Goal");
+  if (state.mode !== "tournament") {
+    drawEntranceGate();
+    if (state.mode === "normal" && !state.boss) drawPad(exitPad, "rgba(34, 197, 94, 0.24)", "#22c55e", "Goal");
+  }
 
   for (const box of obstacles) drawObstacleIllustrated(box);
   for (const an of zooAnimals) drawZooAnimalReal(an);
   for (const car of cars) drawCar(car);
   for (const cam of camels) drawCamelReal(cam);
+
+  if (state.mode === "tournament" && netState.tourneyArena) {
+    for (const rv of netState.tourneyArena.rivals) {
+      const rPal = skins[rv.skin] || skins.crimson;
+      drawCuteRobot(rv.x, rv.y, rv.radius, rv.aimAngle, rPal, Math.sin(state.tick * 0.14) * 2, "round", false);
+    }
+  }
 
   if (state.mode === "pvp1v1" && netState.opponent) {
     const oppPal = skins[netState.opponent.skin] || skins.crimson;
@@ -2306,6 +2738,7 @@ function drawScene() {
     ctx.beginPath(); ctx.arc(pt.x, pt.y - 6, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
 
+  drawTournamentZoneOverlay(w, h);
   drawLevelLocationBadge(w);
   drawSidePauseButton(w, h);
   drawPauseModal(w, h);
@@ -2383,19 +2816,52 @@ function handleOnlinePanelClick(px, py) {
 
   for (const b of netState.leftHits) {
     if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
-      if (b.id === "create1v1") netState.socket?.emit("create_1v1_room");
-      else if (b.id === "join1v1") {
+      if (b.id === "togglePvpMode") {
+        netState.pvpMode = netState.pvpMode === "friendly" ? "wager" : "friendly";
+      } else if (b.id === "selectWager") {
+        netState.pvpMode = "wager";
+        netState.wagerAmount = b.amount;
+      } else if (b.id === "create1v1") {
+        const roomCode = generateUniqueCode(5, "", usedRoomCodes);
+        netState.roomCode = roomCode;
+        const wagerVal = netState.pvpMode === "wager" ? netState.wagerAmount : 0;
+        if (netState.connected && netState.socket) {
+          netState.socket.emit("create_1v1_room", {
+            code: roomCode,
+            tag: netState.myTag,
+            pvpMode: netState.pvpMode,
+            wagerAmount: wagerVal
+          });
+        }
+        startPvpMatch(wagerVal);
+      } else if (b.id === "join1v1") {
         const code = prompt("Enter 1v1 Room Code:", netState.roomCode || "");
         if (code) {
           netState.roomCode = code.trim().toUpperCase();
-          netState.socket?.emit("join_1v1_room", { code: netState.roomCode });
+          if (netState.connected && netState.socket) {
+            netState.socket.emit("join_1v1_room", { code: netState.roomCode, tag: netState.myTag });
+          } else {
+            startPvpMatch(netState.pvpMode === "wager" ? netState.wagerAmount : 0);
+          }
         }
       } else if (b.id === "inviteFriend") {
-        netState.socket?.emit("invite_1v1", { targetId: b.friend.id, roomCode: netState.roomCode || "QUICK" });
+        const roomCode = netState.roomCode || generateUniqueCode(5, "", usedRoomCodes);
+        netState.roomCode = roomCode;
+        netState.socket?.emit("invite_1v1", {
+          targetId: b.friend.id,
+          roomCode,
+          pvpMode: netState.pvpMode,
+          wagerAmount: netState.pvpMode === "wager" ? netState.wagerAmount : 0
+        });
       } else if (b.id === "acceptInvite") {
         netState.roomCode = b.invite.roomCode;
+        const inv = netState.incomingInvite;
         netState.incomingInvite = null;
-        netState.socket?.emit("join_1v1_room", { code: netState.roomCode });
+        if (netState.connected && netState.socket) {
+          netState.socket.emit("join_1v1_room", { code: netState.roomCode, tag: netState.myTag });
+        } else {
+          startPvpMatch(inv.pvpMode === "wager" ? inv.wagerAmount : 0);
+        }
       }
       return true;
     }
@@ -2403,20 +2869,36 @@ function handleOnlinePanelClick(px, py) {
 
   for (const b of netState.rightHits) {
     if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
-      if (b.id === "toggleTourneyType") {
+      if (b.id === "cycleTourneyWeapon") {
+        const keysArr = Object.keys(tournamentWeapons);
+        const nextIdx = (keysArr.indexOf(netState.tourneyWeapon) + 1) % keysArr.length;
+        netState.tourneyWeapon = keysArr[nextIdx];
+        saveProgress();
+      } else if (b.id === "toggleTourneyType") {
         netState.tourneyType = netState.tourneyType === "friends" ? "public" : "friends";
       } else if (b.id === "toggleTourneySize") {
         netState.tourneySize = netState.tourneySize === 4 ? 8 : 4;
-      } else if (b.id === "createTourney") {
-        netState.socket?.emit("create_tournament", {
-          type: netState.tourneyType,
-          size: netState.tourneySize
-        });
+      } else if (b.id === "startTournamentArena") {
+        const tourneyId = generateUniqueCode(5, "T-", usedTourneyCodes);
+        if (netState.connected && netState.socket) {
+          netState.socket.emit("create_tournament", {
+            id: tourneyId,
+            type: netState.tourneyType,
+            size: netState.tourneySize,
+            weapon: netState.tourneyWeapon,
+            tag: netState.myTag
+          });
+        }
+        startTournamentMatch(el.canvas ? el.canvas.width : 800, el.canvas ? el.canvas.height : 450);
       } else if (b.id === "joinTourney") {
         const tid = prompt("Enter Tournament ID:", netState.tourneyJoinCode || "");
         if (tid) {
           netState.tourneyJoinCode = tid.trim().toUpperCase();
-          netState.socket?.emit("join_tournament", { tourneyId: netState.tourneyJoinCode });
+          if (netState.connected && netState.socket) {
+            netState.socket.emit("join_tournament", { tourneyId: netState.tourneyJoinCode, tag: netState.myTag });
+          } else {
+            startTournamentMatch(el.canvas ? el.canvas.width : 800, el.canvas ? el.canvas.height : 450);
+          }
         }
       }
       return true;
