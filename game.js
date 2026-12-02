@@ -1,10 +1,12 @@
 const state = {
+  screen: "home", // "home" | "playing"
+  shopTab: "all", // "all" | "weapons" | "skins"
   maxBattery: 100, battery: 100, level: 1, maxLevel: 1000,
   coins: 0, score: 0, coinGainPerShot: 5,
   scorePerShot: 15, skin: "cyber", weapon: "pistol",
   ownedWeapons: ["pistol"], ownedSkins: ["cyber"],
   theme: "street", boss: null, deathAnim: null, fireCooldown: 0,
-  pointerDown: false
+  pointerDown: false, tick: 0
 };
 
 const el = {
@@ -18,23 +20,23 @@ const el = {
 const ctx = el.canvas ? el.canvas.getContext("2d") : null;
 const themes = ["street", "zoo", "mall", "antarctica", "desert"];
 const themeNamesHe = {
-  street: "רחוב", zoo: "גן חיות", mall: "קניון", antarctica: "אנטארקטיקה", desert: "מדבר"
+  street: "רחוב עירוני", zoo: "גן חיות", mall: "קניון", antarctica: "אנטארקטיקה", desert: "מדבר"
 };
 
 const skins = {
-  cyber: { name: "רובוט סייבר כחול", body: "#38bdf8", shade: "#0284c7", visor: "#e0f2fe", accent: "#22d3ee", stripe: "#7dd3fc" },
-  neon: { name: "רובוט ניאון סגול", body: "#c084fc", shade: "#7e22ce", visor: "#fae8ff", accent: "#e879f9", stripe: "#f0abfc" },
-  tactical: { name: "רובוט אמרלד ירוק", body: "#34d399", shade: "#047857", visor: "#d1fae5", accent: "#10b981", stripe: "#6ee7b7" },
-  solar: { name: "רובוט זהב מלכותי", body: "#fbbf24", shade: "#b45309", visor: "#fef9c3", accent: "#f97316", stripe: "#fde047" },
-  crimson: { name: "רובוט קרימזון אדום", body: "#fb7185", shade: "#be123c", visor: "#ffe4e6", accent: "#f43f5e", stripe: "#fda4af" }
+  cyber: { name: "סייבר כחול", body: "#38bdf8", shade: "#0284c7", visor: "#e0f2fe", accent: "#22d3ee", stripe: "#7dd3fc" },
+  neon: { name: "ניאון סגול", body: "#c084fc", shade: "#7e22ce", visor: "#fae8ff", accent: "#e879f9", stripe: "#f0abfc" },
+  tactical: { name: "אמרלד צבאי", body: "#34d399", shade: "#047857", visor: "#d1fae5", accent: "#10b981", stripe: "#6ee7b7" },
+  crimson: { name: "קרימזון אדום", body: "#fb7185", shade: "#be123c", visor: "#ffe4e6", accent: "#f43f5e", stripe: "#fda4af" },
+  solar: { name: "זהב מלכותי", body: "#fbbf24", shade: "#b45309", visor: "#fef9c3", accent: "#f97316", stripe: "#fde047" }
 };
 
 const weapons = {
-  pistol: { name: "פיסטול", cooldown: 14, spread: 0.03, pellets: 1, speed: 10.5, damage: 1, drain: 3, color: "#38bdf8" },
-  mk: { name: "MK", cooldown: 9, spread: 0.05, pellets: 1, speed: 12.5, damage: 1.5, drain: 3, color: "#facc15" },
-  smg: { name: "SMG מרסס", cooldown: 4, spread: 0.17, pellets: 1, speed: 11.5, damage: 0.9, drain: 2, color: "#f472b6" },
-  ar: { name: "AR סער", cooldown: 7, spread: 0.08, pellets: 1, speed: 13.5, damage: 1.8, drain: 3, color: "#34d399" },
-  shotgun: { name: "רובה פיזור", cooldown: 20, spread: 0.34, pellets: 4, speed: 9.8, damage: 1, drain: 5, color: "#fb923c" }
+  pistol: { name: "פיסטול", desc: "ירי מאוזן ומדויק", cooldown: 14, spread: 0.03, pellets: 1, speed: 10.5, damage: 1, drain: 3, color: "#38bdf8" },
+  mk: { name: "MK", desc: "קצב מהיר ונזק מוגבר", cooldown: 9, spread: 0.05, pellets: 1, speed: 12.5, damage: 1.5, drain: 3, color: "#facc15" },
+  smg: { name: "SMG מרסס", desc: "צרורות מהירים מאוד", cooldown: 4, spread: 0.17, pellets: 1, speed: 11.5, damage: 0.9, drain: 2, color: "#f472b6" },
+  ar: { name: "AR סער", desc: "עוצמת אש גבוהה ומדויקת", cooldown: 7, spread: 0.08, pellets: 1, speed: 13.5, damage: 1.8, drain: 3, color: "#34d399" },
+  shotgun: { name: "רובה פיזור", desc: "4 כדורים במכה רחבה", cooldown: 20, spread: 0.34, pellets: 4, speed: 9.8, damage: 1, drain: 5, color: "#fb923c" }
 };
 
 const shopCatalog = [
@@ -43,16 +45,18 @@ const shopCatalog = [
   { type: "weapon", id: "smg", name: "SMG מרסס", cost: 130 },
   { type: "weapon", id: "ar", name: "AR סער", cost: 190 },
   { type: "weapon", id: "shotgun", name: "רובה פיזור", cost: 240 },
-  { type: "skin", id: "neon", cost: 70 },
-  { type: "skin", id: "tactical", cost: 110 },
-  { type: "skin", id: "crimson", cost: 150 },
-  { type: "skin", id: "solar", cost: 220 }
+  { type: "skin", id: "neon", name: "ניאון סגול", cost: 70 },
+  { type: "skin", id: "tactical", name: "אמרלד צבאי", cost: 110 },
+  { type: "skin", id: "crimson", name: "קרימזון אדום", cost: 150 },
+  { type: "skin", id: "solar", name: "זהב מלכותי", cost: 220 }
 ];
 
 const player = { x: 70, y: 220, speed: 4.6, radius: 17, aimAngle: 0, walkPhase: 0 };
 const startPad = { x: 70, y: 220, radius: 32 };
 const exitPad = { x: 720, y: 220, radius: 34 };
 const keys = {}, obstacles = [], fallingTiles = [], camels = [], cars = [], zooAnimals = [], enemies = [], projectiles = [], enemyProjectiles = [], particles = [];
+
+let homeButtons = [];
 
 function seededRandom(seed) {
   let s = seed % 2147483647;
@@ -96,9 +100,9 @@ function buildThemeWorld(w, h, lvl) {
   const rand = seededRandom(lvl * 104729 + 313);
   const diff = getDifficulty(lvl);
   state.theme = themes[(lvl - 1) % themes.length];
-  startPad.x = Math.max(58, Math.min(98, w * 0.1));
+  startPad.x = Math.max(64, Math.min(104, w * 0.11));
   startPad.y = h * 0.5;
-  exitPad.x = Math.min(w - 66, Math.max(w - 112, w * 0.9));
+  exitPad.x = Math.min(w - 72, Math.max(w - 118, w * 0.89));
   exitPad.y = (0.28 + rand() * 0.44) * h;
   player.x = startPad.x;
   player.y = startPad.y;
@@ -109,16 +113,16 @@ function buildThemeWorld(w, h, lvl) {
   cars.length = 0;
   zooAnimals.length = 0;
 
-  const minX = startPad.x + 95;
-  const maxX = exitPad.x - 105;
+  const minX = startPad.x + 100;
+  const maxX = exitPad.x - 110;
   const storeLabels = ["אופנה", "ספורט", "טכנולוגיה"];
   const foodLabels = ["פיצה", "המבורגר", "קפה"];
 
   for (let i = 0; i < diff.obsCount; i++) {
-    const bw = state.theme === "mall" ? 68 + Math.floor(rand() * 38) : 50 + Math.floor(rand() * 40);
-    const bh = state.theme === "mall" ? 46 + Math.floor(rand() * 26) : 42 + Math.floor(rand() * 38);
+    const bw = state.theme === "mall" ? 72 + Math.floor(rand() * 38) : 52 + Math.floor(rand() * 40);
+    const bh = state.theme === "mall" ? 48 + Math.floor(rand() * 26) : 44 + Math.floor(rand() * 38);
     const bx = minX + ((i + 0.25) / Math.max(1, diff.obsCount)) * Math.max(40, maxX - minX - bw);
-    const by = 48 + rand() * Math.max(36, h - 92 - bh);
+    const by = 52 + rand() * Math.max(36, h - 98 - bh);
     const isFood = i % 2 === 1;
     const kind =
       state.theme === "zoo" ? (i % 2 === 0 ? "cage" : "habitat") :
@@ -136,7 +140,7 @@ function buildThemeWorld(w, h, lvl) {
         : ""
     };
 
-    if (!circleHitsBox(startPad.x, startPad.y, startPad.radius + 26, box) && !circleHitsBox(exitPad.x, exitPad.y, exitPad.radius + 26, box)) {
+    if (!circleHitsBox(startPad.x, startPad.y, startPad.radius + 28, box) && !circleHitsBox(exitPad.x, exitPad.y, exitPad.radius + 28, box)) {
       obstacles.push(box);
       if (state.theme === "zoo") {
         zooAnimals.push({
@@ -158,8 +162,8 @@ function buildThemeWorld(w, h, lvl) {
       const laneY = dir > 0 ? h * 0.32 + c * 15 : h * 0.68 - c * 15;
       cars.push({
         x: minX + 30 + rand() * Math.max(40, maxX - minX - 60),
-        y: Math.min(h - 40, Math.max(50, laneY)),
-        w: 42, h: 22, radius: 15,
+        y: Math.min(h - 42, Math.max(52, laneY)),
+        w: 44, h: 22, radius: 15,
         vx: dir * (diff.carSpeed + rand() * 0.8),
         color: carColors[c % carColors.length]
       });
@@ -170,8 +174,8 @@ function buildThemeWorld(w, h, lvl) {
     const tileCount = Math.min(6, 2 + Math.floor(lvl * 0.5));
     for (let t = 0; t < tileCount; t++) {
       const tx = minX + 20 + rand() * Math.max(30, maxX - minX - 86);
-      const ty = 52 + rand() * Math.max(30, h - 140);
-      if (Math.hypot(tx + 23 - startPad.x, ty + 23 - startPad.y) >= 70 && Math.hypot(tx + 23 - exitPad.x, ty + 23 - exitPad.y) >= 70) {
+      const ty = 54 + rand() * Math.max(30, h - 144);
+      if (Math.hypot(tx + 23 - startPad.x, ty + 23 - startPad.y) >= 72 && Math.hypot(tx + 23 - exitPad.x, ty + 23 - exitPad.y) >= 72) {
         fallingTiles.push({ x: tx, y: ty, w: 46, h: 46, state: "solid", timer: 0 });
       }
     }
@@ -182,7 +186,7 @@ function buildThemeWorld(w, h, lvl) {
     for (let c = 0; c < camelCount; c++) {
       camels.push({
         x: minX + 40 + rand() * Math.max(40, maxX - minX - 80),
-        y: 60 + rand() * Math.max(40, h - 120),
+        y: 62 + rand() * Math.max(40, h - 124),
         radius: 18,
         vx: (rand() > 0.5 ? 1 : -1) * (diff.camelSpeed + rand() * 0.6),
         vy: (rand() > 0.5 ? 1 : -1) * (0.9 + rand() * 0.6),
@@ -213,8 +217,8 @@ function spawnBotsForLevel(w, h, lvl) {
   const types = ["aimed", "burst", "rapid"];
   for (let i = 0; i < diff.botCount; i++) {
     const botType = types[(lvl + i) % types.length];
-    const bx = Math.min(w - 130, Math.max(w * 0.36, w * 0.36 + ((i + 1) / (diff.botCount + 1)) * (w * 0.48)));
-    const by = 54 + ((i * 73 + lvl * 29) % Math.max(60, h - 104));
+    const bx = Math.min(w - 135, Math.max(w * 0.36, w * 0.36 + ((i + 1) / (diff.botCount + 1)) * (w * 0.46)));
+    const by = 56 + ((i * 73 + lvl * 29) % Math.max(60, h - 108));
     const baseSpeed = botType === "rapid" ? 1.85 : 1.05;
     const enemy = {
       type: botType, x: bx, y: by,
@@ -230,8 +234,8 @@ function spawnBotsForLevel(w, h, lvl) {
 }
 
 function configureLevel(lvl) {
-  state.level = lvl;
-  state.maxBattery = 100 + (lvl - 1) * 10;
+  state.level = Math.max(1, Math.min(state.maxLevel, lvl));
+  state.maxBattery = 100 + (state.level - 1) * 10;
   state.battery = state.maxBattery;
   state.deathAnim = null;
   state.fireCooldown = 0;
@@ -239,14 +243,33 @@ function configureLevel(lvl) {
   enemyProjectiles.length = 0;
   particles.length = 0;
   if (el.canvas) {
-    buildThemeWorld(el.canvas.width, el.canvas.height, lvl);
-    spawnBotsForLevel(el.canvas.width, el.canvas.height, lvl);
+    buildThemeWorld(el.canvas.width, el.canvas.height, state.level);
+    spawnBotsForLevel(el.canvas.width, el.canvas.height, state.level);
   }
   updateHud();
 }
 
+function startGameFromHome() {
+  state.screen = "playing";
+  state.pointerDown = false;
+  if (el.shopPanel) {
+    el.shopPanel.classList.add("hidden");
+    el.shopPanel.style.display = "none";
+  }
+  configureLevel(state.level || 1);
+}
+
+function openShopWithTab(tab) {
+  state.shopTab = tab || "all";
+  renderShop();
+  if (el.shopPanel) {
+    el.shopPanel.classList.remove("hidden");
+    el.shopPanel.style.display = "block";
+  }
+}
+
 function triggerLossAndResetLevel() {
-  if (state.deathAnim) return;
+  if (state.deathAnim || state.screen !== "playing") return;
   const palette = skins[state.skin] || skins.cyber;
   spawnBurst(player.x, player.y, palette.body, 28);
   spawnBurst(player.x, player.y, "#f43f5e", 22);
@@ -255,7 +278,7 @@ function triggerLossAndResetLevel() {
 }
 
 function applyDamage(amount) {
-  if (state.deathAnim) return;
+  if (state.deathAnim || state.screen !== "playing") return;
   state.battery = Math.max(0, state.battery - amount);
   updateHud();
   if (state.battery <= 0) triggerLossAndResetLevel();
@@ -269,10 +292,10 @@ function resizeCanvas() {
   if (el.canvas.width !== width || el.canvas.height !== height) {
     el.canvas.width = width;
     el.canvas.height = height;
-    startPad.x = Math.max(58, Math.min(98, width * 0.1));
+    startPad.x = Math.max(64, Math.min(104, width * 0.11));
     startPad.y = height * 0.5;
-    exitPad.x = Math.min(width - 66, Math.max(width - 112, width * 0.9));
-    exitPad.y = Math.min(height - 45, Math.max(45, exitPad.y));
+    exitPad.x = Math.min(width - 72, Math.max(width - 118, width * 0.89));
+    exitPad.y = Math.min(height - 48, Math.max(48, exitPad.y));
     player.x = Math.min(width - player.radius - 12, Math.max(player.radius + 12, player.x));
     player.y = Math.min(height - player.radius - 12, Math.max(player.radius + 12, player.y));
   }
@@ -280,7 +303,7 @@ function resizeCanvas() {
 
 function advanceLevel() {
   if (state.level >= state.maxLevel || state.deathAnim) return;
-  state.coins += 18;
+  state.coins += 20;
   state.score += 50;
   configureLevel(state.level + 1);
 }
@@ -304,7 +327,7 @@ function spawnBurst(x, y, color, count = 12) {
 }
 
 function shoot() {
-  if (!el.canvas || state.deathAnim) return;
+  if (!el.canvas || state.screen !== "playing" || state.deathAnim) return;
   if (state.fireCooldown > 0) return;
   if (state.battery <= 0) { triggerLossAndResetLevel(); return; }
 
@@ -338,6 +361,7 @@ function shoot() {
 function updateSimulation() {
   if (!el.canvas) return;
   resizeCanvas();
+  state.tick += 1;
   const w = el.canvas.width, h = el.canvas.height;
   if (state.fireCooldown > 0) state.fireCooldown -= 1;
 
@@ -346,6 +370,8 @@ function updateSimulation() {
     pt.x += pt.vx; pt.y += pt.vy; pt.vx *= 0.96; pt.vy *= 0.96;
     if (--pt.life <= 0) particles.splice(i, 1);
   }
+
+  if (state.screen !== "playing") return;
 
   if (state.deathAnim) {
     state.deathAnim.timer -= 1;
@@ -516,43 +542,81 @@ function updateSimulation() {
 
 function drawArenaGround(w, h) {
   if (!ctx) return;
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  if (state.theme === "zoo") { g.addColorStop(0, "#166534"); g.addColorStop(1, "#052e16"); }
-  else if (state.theme === "mall") { g.addColorStop(0, "#312e81"); g.addColorStop(1, "#1e1b4b"); }
-  else if (state.theme === "antarctica") { g.addColorStop(0, "#38bdf8"); g.addColorStop(1, "#0369a1"); }
-  else if (state.theme === "desert") { g.addColorStop(0, "#d97706"); g.addColorStop(1, "#78350f"); }
-  else { g.addColorStop(0, "#27303f"); g.addColorStop(1, "#111827"); }
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-
   ctx.save();
   if (state.theme === "street") {
-    ctx.fillStyle = "#334155"; ctx.fillRect(0, 0, w, 20); ctx.fillRect(0, h - 20, w, 20);
-    ctx.fillStyle = "rgba(248, 250, 252, 0.22)";
-    for (let y = 28; y < h - 30; y += 12) { ctx.fillRect(108, y, 16, 6); ctx.fillRect(w - 124, y, 16, 6); }
-    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.setLineDash([22, 16]);
+    const roadGrad = ctx.createLinearGradient(0, 0, 0, h);
+    roadGrad.addColorStop(0, "#1e293b"); roadGrad.addColorStop(0.5, "#273344"); roadGrad.addColorStop(1, "#182232");
+    ctx.fillStyle = roadGrad; ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "#475569"; ctx.fillRect(0, 0, w, 22); ctx.fillRect(0, h - 22, w, 22);
+    ctx.fillStyle = "#94a3b8"; ctx.fillRect(0, 20, w, 3); ctx.fillRect(0, h - 23, w, 3);
+
+    ctx.fillStyle = "rgba(248, 250, 252, 0.25)";
+    for (let y = 30; y < h - 32; y += 14) {
+      ctx.fillRect(108, y, 18, 6);
+      ctx.fillRect(w - 126, y, 18, 6);
+    }
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.setLineDash([24, 16]);
     ctx.beginPath(); ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5); ctx.stroke();
   } else if (state.theme === "zoo") {
-    ctx.fillStyle = "rgba(74, 222, 128, 0.14)";
-    ctx.beginPath(); ctx.ellipse(w * 0.35, h * 0.28, 70, 32, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(w * 0.68, h * 0.74, 80, 34, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#d97706"; ctx.lineWidth = 14; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(20, h * 0.5); ctx.quadraticCurveTo(w * 0.5, h * 0.36, w - 20, h * 0.52); ctx.stroke();
-    ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 2; ctx.setLineDash([12, 10]);
-    ctx.beginPath(); ctx.moveTo(20, h * 0.5); ctx.quadraticCurveTo(w * 0.5, h * 0.36, w - 20, h * 0.52); ctx.stroke();
+    const grassGrad = ctx.createLinearGradient(0, 0, 0, h);
+    grassGrad.addColorStop(0, "#15803d"); grassGrad.addColorStop(0.5, "#166534"); grassGrad.addColorStop(1, "#14532d");
+    ctx.fillStyle = grassGrad; ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "rgba(134, 239, 172, 0.14)";
+    ctx.beginPath(); ctx.ellipse(w * 0.28, h * 0.24, 85, 36, -0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(w * 0.72, h * 0.76, 95, 38, 0.12, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = "#b45309"; ctx.lineWidth = 22; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(15, h * 0.5); ctx.quadraticCurveTo(w * 0.5, h * 0.35, w - 15, h * 0.52); ctx.stroke();
+    ctx.strokeStyle = "#eab308"; ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.moveTo(15, h * 0.5); ctx.quadraticCurveTo(w * 0.5, h * 0.35, w - 15, h * 0.52); ctx.stroke();
+
+    const bushCoords = [[w * 0.2, 16], [w * 0.5, 16], [w * 0.8, 16], [w * 0.25, h - 16], [w * 0.75, h - 16]];
+    for (const [bx, by] of bushCoords) {
+      ctx.fillStyle = "#064e3b"; ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(bx - 2, by - 2, 9, 0, Math.PI * 2); ctx.fill();
+    }
   } else if (state.theme === "mall") {
-    ctx.fillStyle = "rgba(238, 242, 255, 0.06)";
-    ctx.fillRect(w * 0.16, 26, w * 0.68, h - 52);
-    ctx.strokeStyle = "rgba(224, 231, 255, 0.16)"; ctx.lineWidth = 1;
-    for (let x = 0; x <= w; x += 42) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    for (let y = 0; y <= h; y += 42) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    const mallGrad = ctx.createLinearGradient(0, 0, w, h);
+    mallGrad.addColorStop(0, "#1e1b4b"); mallGrad.addColorStop(0.5, "#2e1065"); mallGrad.addColorStop(1, "#172554");
+    ctx.fillStyle = mallGrad; ctx.fillRect(0, 0, w, h);
+
+    const floorGrad = ctx.createLinearGradient(0, 24, 0, h - 24);
+    floorGrad.addColorStop(0, "rgba(226, 232, 240, 0.12)");
+    floorGrad.addColorStop(0.5, "rgba(248, 250, 252, 0.06)");
+    floorGrad.addColorStop(1, "rgba(148, 163, 184, 0.12)");
+    ctx.fillStyle = floorGrad; ctx.fillRect(14, 24, w - 28, h - 48);
+
+    ctx.strokeStyle = "rgba(226, 232, 240, 0.18)"; ctx.lineWidth = 1;
+    for (let x = 24; x < w - 20; x += 44) { ctx.beginPath(); ctx.moveTo(x, 24); ctx.lineTo(x, h - 24); ctx.stroke(); }
+    for (let y = 24; y < h - 20; y += 44) { ctx.beginPath(); ctx.moveTo(14, y); ctx.lineTo(w - 14, y); ctx.stroke(); }
   } else if (state.theme === "antarctica") {
-    ctx.strokeStyle = "rgba(240, 249, 255, 0.28)"; ctx.lineWidth = 1.5;
-    for (let x = 30; x < w; x += 75) { ctx.beginPath(); ctx.moveTo(x, 12); ctx.lineTo(x + 28, h * 0.45); ctx.lineTo(x + 12, h - 12); ctx.stroke(); }
+    const iceBg = ctx.createLinearGradient(0, 0, 0, h);
+    iceBg.addColorStop(0, "#7dd3fc"); iceBg.addColorStop(0.5, "#0284c7"); iceBg.addColorStop(1, "#0c4a6e");
+    ctx.fillStyle = iceBg; ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "rgba(240, 249, 255, 0.18)";
+    ctx.beginPath(); ctx.ellipse(w * 0.35, h * 0.32, 110, 42, -0.15, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(w * 0.68, h * 0.68, 120, 45, 0.15, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.35)"; ctx.lineWidth = 1.6;
+    for (let x = 40; x < w; x += 90) {
+      ctx.beginPath(); ctx.moveTo(x, 12); ctx.lineTo(x + 25, h * 0.48); ctx.lineTo(x + 8, h - 12); ctx.stroke();
+    }
   } else if (state.theme === "desert") {
-    ctx.strokeStyle = "rgba(254, 243, 199, 0.24)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(0, h * 0.28); ctx.quadraticCurveTo(w * 0.5, h * 0.16, w, h * 0.32); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, h * 0.72); ctx.quadraticCurveTo(w * 0.5, h * 0.86, w, h * 0.68); ctx.stroke();
+    const sandGrad = ctx.createLinearGradient(0, 0, 0, h);
+    sandGrad.addColorStop(0, "#f59e0b"); sandGrad.addColorStop(0.5, "#d97706"); sandGrad.addColorStop(1, "#92400e");
+    ctx.fillStyle = sandGrad; ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "rgba(254, 243, 199, 0.16)";
+    ctx.beginPath(); ctx.ellipse(w * 0.3, h * 0.25, 130, 38, -0.08, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(120, 53, 15, 0.22)";
+    ctx.beginPath(); ctx.ellipse(w * 0.65, h * 0.78, 145, 42, 0.08, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = "rgba(254, 249, 195, 0.26)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, h * 0.32); ctx.quadraticCurveTo(w * 0.5, h * 0.2, w, h * 0.34); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, h * 0.7); ctx.quadraticCurveTo(w * 0.5, h * 0.84, w, h * 0.68); ctx.stroke();
   }
   ctx.restore();
 }
@@ -766,7 +830,7 @@ function drawCamelReal(cam) {
   ctx.beginPath(); ctx.moveTo(-8, 2); ctx.lineTo(-9 + leg1, 9); ctx.moveTo(-3, 2); ctx.lineTo(-2 - leg1, 9); ctx.moveTo(4, 2); ctx.lineTo(4 + leg2, 9); ctx.moveTo(9, 2); ctx.lineTo(10 - leg2, 9); ctx.stroke();
   ctx.fillStyle = "#c26d1f"; ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 1.6;
   ctx.beginPath(); ctx.ellipse(0, -2, 12.5, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#b45309"; ctx.beginPath(); ctx.arc(-d * 2, -7, 6.5, Math.PI, 0); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#b45309"; ctx.beginPath(); ctx.arc(-dir * 2, -7, 6.5, Math.PI, 0); ctx.fill(); ctx.stroke();
   ctx.strokeStyle = "#c26d1f"; ctx.lineWidth = 6.5;
   ctx.beginPath(); ctx.moveTo(dir * 9, -2); ctx.lineTo(dir * 13, -12); ctx.stroke();
   ctx.fillStyle = "#d97706"; ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 1.5;
@@ -776,7 +840,7 @@ function drawCamelReal(cam) {
 
 function drawEntranceGate() {
   if (!ctx) return;
-  const place = themeNamesHe[state.theme] || "רחוב";
+  const place = themeNamesHe[state.theme] || "רחוב עירוני";
   const signText = `כניסה • ${place}`;
   ctx.save();
   ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
@@ -811,7 +875,7 @@ function drawPad(pad, fillColor, strokeColor, label) {
 function drawLevelLocationBadge(w) {
   if (!ctx) return;
   const wpName = (weapons[state.weapon] && weapons[state.weapon].name) || "פיסטול";
-  const text = `שלב ${state.level} • ${themeNamesHe[state.theme] || "רחוב"} • ${wpName}`;
+  const text = `שלב ${state.level} • ${themeNamesHe[state.theme] || "רחוב עירוני"} • ${wpName}`;
   ctx.save();
   ctx.font = "600 12px sans-serif";
   const boxW = ctx.measureText(text).width + 20, boxH = 22, x = (w - boxW) * 0.5, y = 10;
@@ -837,9 +901,67 @@ function drawDeathOverlay(w, h) {
   ctx.restore();
 }
 
+function drawRiderHomeScreen(w, h) {
+  if (!ctx) return;
+  drawArenaGround(w, h);
+
+  ctx.save();
+  ctx.fillStyle = "rgba(2, 6, 23, 0.58)";
+  ctx.fillRect(0, 0, w, h);
+
+  const pulse = Math.sin(state.tick * 0.05) * 4;
+  const palette = skins[state.skin] || skins.cyber;
+  drawCuteRobot(w * 0.5, h * 0.27 + pulse * 0.4, 24, Math.sin(state.tick * 0.03) * 0.35, palette, pulse * 0.4);
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 38px sans-serif";
+  ctx.strokeStyle = "rgba(2, 6, 23, 0.9)";
+  ctx.lineWidth = 6;
+  ctx.strokeText("RIDER ARENA", w * 0.5, h * 0.43);
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillText("RIDER ARENA", w * 0.5, h * 0.43);
+
+  ctx.font = "600 13px sans-serif";
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`מטבעות: ${state.coins}  •  נשק: ${(weapons[state.weapon] && weapons[state.weapon].name) || "פיסטול"}  •  סקין: ${palette.name}`, w * 0.5, h * 0.5);
+
+  const btnW = Math.min(240, w * 0.68);
+  const btnH = 42;
+  const startY = h * 0.57;
+  const gap = 50;
+
+  homeButtons = [
+    { id: "start", label: "התחל משחק", x: (w - btnW) * 0.5, y: startY, w: btnW, h: btnH, bg: "#0284c7", border: "#7dd3fc" },
+    { id: "weapons", label: "חנות נשקים", x: (w - btnW) * 0.5, y: startY + gap, w: btnW, h: btnH, bg: "#7e22ce", border: "#e879f9" },
+    { id: "skins", label: "חנות סקינים", x: (w - btnW) * 0.5, y: startY + gap * 2, w: btnW, h: btnH, bg: "#047857", border: "#6ee7b7" }
+  ];
+
+  for (const b of homeButtons) {
+    ctx.fillStyle = "rgba(2, 6, 23, 0.55)";
+    ctx.beginPath(); ctx.roundRect(b.x + 2, b.y + 4, b.w, b.h, 12); ctx.fill();
+
+    ctx.fillStyle = b.bg;
+    ctx.strokeStyle = b.border;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 12); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 16px sans-serif";
+    ctx.fillText(b.label, b.x + b.w * 0.5, b.y + b.h * 0.5 + 1);
+  }
+
+  ctx.restore();
+}
+
 function drawScene() {
   if (!ctx || !el.canvas) return;
   const w = el.canvas.width, h = el.canvas.height;
+  if (state.screen === "home") {
+    drawRiderHomeScreen(w, h);
+    return;
+  }
+
   const palette = skins[state.skin] || skins.cyber;
   drawArenaGround(w, h);
 
@@ -924,17 +1046,23 @@ function renderShop() {
   if (!el.shopItems) return;
   el.shopItems.innerHTML = "";
   el.shopItems.style.display = "grid";
-  el.shopItems.style.gridTemplateColumns = "repeat(auto-fit, minmax(190px, 1fr))";
+  el.shopItems.style.gridTemplateColumns = "repeat(auto-fit, minmax(195px, 1fr))";
   el.shopItems.style.gap = "8px";
 
-  shopCatalog.forEach((item) => {
+  const filtered = shopCatalog.filter((item) => {
+    if (state.shopTab === "weapons") return item.type === "weapon";
+    if (state.shopTab === "skins") return item.type === "skin";
+    return true;
+  });
+
+  filtered.forEach((item) => {
     const card = document.createElement("div");
     card.style.display = "flex";
     card.style.alignItems = "center";
     card.style.gap = "8px";
     card.style.padding = "8px";
     card.style.borderRadius = "10px";
-    card.style.background = "rgba(15, 23, 42, 0.78)";
+    card.style.background = "rgba(15, 23, 42, 0.82)";
     card.style.border = "1px solid rgba(148, 163, 184, 0.25)";
 
     const btn = document.createElement("button");
@@ -978,15 +1106,36 @@ function renderShop() {
   });
 }
 
+function handleHomePointerDown(px, py) {
+  for (const b of homeButtons) {
+    if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
+      if (b.id === "start") startGameFromHome();
+      else if (b.id === "weapons") openShopWithTab("weapons");
+      else if (b.id === "skins") openShopWithTab("skins");
+      return true;
+    }
+  }
+  return false;
+}
+
 function updateAimFromClientXY(clientX, clientY) {
   if (!el.canvas) return;
   const rect = el.canvas.getBoundingClientRect();
   const px = clientX - rect.left;
   const py = clientY - rect.top;
   player.aimAngle = Math.atan2(py - (player.y - 8), px - player.x);
+  return { px, py };
 }
 
-function loop() { updateSimulation(); drawScene(); requestAnimationFrame(loop); }
+function loop() {
+  try {
+    updateSimulation();
+    drawScene();
+  } catch (err) {
+    // מונע עצירת לולאת המשחק במקרה של שגיאת פריים
+  }
+  requestAnimationFrame(loop);
+}
 
 if (el.shootBtn) el.shootBtn.style.display = "none";
 if (el.canvas) {
@@ -994,7 +1143,11 @@ if (el.canvas) {
   el.canvas.addEventListener("mousemove", (event) => updateAimFromClientXY(event.clientX, event.clientY));
   el.canvas.addEventListener("mousedown", (event) => {
     if (event.button !== 0) return;
-    updateAimFromClientXY(event.clientX, event.clientY);
+    const pt = updateAimFromClientXY(event.clientX, event.clientY);
+    if (state.screen === "home") {
+      if (pt) handleHomePointerDown(pt.px, pt.py);
+      return;
+    }
     state.pointerDown = true;
     shoot();
   });
@@ -1004,7 +1157,11 @@ if (el.canvas) {
     event.preventDefault();
     const t = event.changedTouches[0];
     if (!t) return;
-    updateAimFromClientXY(t.clientX, t.clientY);
+    const pt = updateAimFromClientXY(t.clientX, t.clientY);
+    if (state.screen === "home") {
+      if (pt) handleHomePointerDown(pt.px, pt.py);
+      return;
+    }
     state.pointerDown = true;
     shoot();
   }, { passive: false });
@@ -1023,11 +1180,16 @@ if (el.canvas) {
 
 document.addEventListener("keydown", (event) => {
   keys[event.code] = true;
+  if (state.screen === "home" && (event.code === "Enter" || event.code === "Space")) {
+    event.preventDefault();
+    startGameFromHome();
+    return;
+  }
   if (event.code === "Space") { event.preventDefault(); shoot(); }
 });
 document.addEventListener("keyup", (event) => { keys[event.code] = false; });
 if (el.shopBtn && el.shopPanel) {
-  el.shopBtn.addEventListener("click", () => { renderShop(); el.shopPanel.classList.remove("hidden"); el.shopPanel.style.display = "block"; });
+  el.shopBtn.addEventListener("click", () => openShopWithTab("all"));
 }
 if (el.closeShopBtn && el.shopPanel) {
   el.closeShopBtn.addEventListener("click", () => { el.shopPanel.classList.add("hidden"); el.shopPanel.style.display = "none"; });
