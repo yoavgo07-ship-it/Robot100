@@ -1,2 +1,33 @@
-<!DOCTYPE html> <html lang="he" dir="rtl"> <head> <meta charset="UTF-8" /><link rel="icon" href="data:,"> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <title>Robot100</title> <link rel="stylesheet" href="style.css" /> </head> <body> <main id="app"> <header class="hud"> <div>יחידה: <strong>Robot100</strong></div> <div>סוללה: <span id="battery">100%</span></div> <div>שלב: <span id="level">1</span> / 1000</div> <div>כסף: <span id="coins">0</span></div> </header> <canvas id="gameCanvas" width="800" height="450"></canvas> <section class="controls"> <button id="shootBtn" type="button">ירי (שואב אנרגיה)</button> <button id="shopBtn" type="button">חנות רובים וסקינים</button> </section> <aside id="shopPanel" class="hidden"> <h2>חנות Robot100</h2> <div id="shopItems"></div> <button id="closeShopBtn" type="button">סגור</button> </aside> </main> <script src="game.js"></script> </body> </html>
-<script src="[https://cdn.socket.io/4.8.1/socket.io.min.js](https://cdn.socket.io/4.8.1/socket.io.min.js)"></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robot100</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #070c16;
+      overflow: hidden;
+      font-family: sans-serif;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="800" height="450"></canvas>
+
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
