@@ -6,13 +6,14 @@ const TOURNEY_MAX_DURATION_SEC = 120; // 2 minutes max match length
 const NAME_CHANGE_COST = 500;
 
 const state = {
-  screen: "home", // "home" | "playing"
+  screen: "name_select", // "name_select" | "home" | "playing"
   mode: "normal", // "normal" | "secret" | "pvp1v1" | "tournament"
   paused: false,
   shopModalOpen: false,
   accessoriesModalOpen: false,
   settingsModalOpen: false,
   pvpLobbyOpen: false,
+  friendsModalOpen: false,
   shopTab: "weapons", // "weapons" | "skins"
   selectedCategory: "hat",
   equippedAccessories: {
@@ -50,6 +51,7 @@ const state = {
   pointerDown: false,
   tick: 0,
   playerName: "",
+  uniqueTag: "",
   nameSetOnce: false,
   freeNameChangeUsed: false
 };
@@ -69,20 +71,40 @@ function generateUniqueCode(length = 5, prefix = "", existingSet = null) {
   return code;
 }
 
-function getOrCreateUniquePlayerTag() {
+function generateFourDigitTagCode() {
+  const digits = "0123456789";
+  let code = "";
+  for (let i = 0; i < 4; i++) {
+    code += digits[Math.floor(Math.random() * digits.length)];
+  }
+  return code;
+}
+
+function ensureUniquePlayerTag() {
+  const cleanName = (state.playerName || "Robot").trim().slice(0, 14) || "Robot";
+  if (state.uniqueTag && state.uniqueTag.includes("#")) {
+    const suffix = state.uniqueTag.split("#")[1];
+    state.uniqueTag = `${cleanName}#${suffix}`;
+    return state.uniqueTag;
+  }
   try {
-    const savedTag = localStorage.getItem("robot100_unique_player_tag");
-    if (savedTag && /^Player#[A-Z0-9]{4}$/.test(savedTag)) return savedTag;
-    const tag = `Player#${generateUniqueCode(4)}`;
-    localStorage.setItem("robot100_unique_player_tag", tag);
-    return tag;
+    const saved = localStorage.getItem("robot100_unique_player_tag");
+    if (saved && saved.includes("#")) {
+      const suffix = saved.split("#")[1];
+      state.uniqueTag = `${cleanName}#${suffix}`;
+      return state.uniqueTag;
+    }
+    const fresh = `${cleanName}#${generateFourDigitTagCode()}`;
+    localStorage.setItem("robot100_unique_player_tag", fresh);
+    state.uniqueTag = fresh;
+    return fresh;
   } catch (err) {
-    return `Player#${generateUniqueCode(4)}`;
+    state.uniqueTag = `${cleanName}#${generateFourDigitTagCode()}`;
+    return state.uniqueTag;
   }
 }
 
 const usedRoomCodes = new Set();
-const usedTourneyCodes = new Set();
 
 // Three distinct weapons with equalized overall combat power for 1v1 & arena fairness
 const equalizedDuelWeapons = {
@@ -95,9 +117,11 @@ const netState = {
   connected: false,
   socket: null,
   myId: null,
-  myTag: getOrCreateUniquePlayerTag(),
-  friends: [],
-  incomingInvite: null,
+  friends: [
+    { tag: "Alex#4108", name: "Alex", online: true },
+    { tag: "Maya#7921", name: "Maya", online: false },
+    { tag: "Noam#3054", name: "Noam", online: true }
+  ],
   roomCode: generateUniqueCode(5, "", usedRoomCodes),
   joinedRoomCode: "",
   hostConnected: true,
@@ -112,16 +136,13 @@ const netState = {
   weaponSelectTimer: 5.0,
   countdownTimer: 3.0,
   fightBannerTimer: 0,
-  opponent: null, // { id, name, tag, x, y, aimAngle, skin, hp, weapon }
+  opponent: null,
   tourneyType: "friends",
   tourneySize: 4,
   tourneyWeapon: "pistol",
   tourneyJoinCode: "",
   tournament: null,
-  tourneyArena: null,
-  onlinePanelOpen: false,
-  leftHits: [],
-  rightHits: []
+  tourneyArena: null
 };
 
 const tournamentWeapons = {
@@ -228,38 +249,47 @@ const startPad = { x: 70, y: 220, radius: 32 };
 const exitPad = { x: 720, y: 220, radius: 34 };
 const keys = {}, obstacles = [], fallingTiles = [], camels = [], cars = [], zooAnimals = [], enemies = [], projectiles = [], enemyProjectiles = [], particles = [];
 
+let nameSelectHits = [];
 let homeButtons = [];
 let pauseHudButtons = [];
 let shopOverlayHits = [];
 let accessoriesOverlayHits = [];
 let settingsOverlayHits = [];
 let pvpLobbyHits = [];
+let friendsOverlayHits = [];
 let selectedShopWeaponId = "pistol";
 
 function getDisplayName() {
-  return (state.playerName && state.playerName.trim()) || netState.myTag;
+  return (state.playerName && state.playerName.trim()) || "Robot";
 }
 
-function promptInitialPlayerNameIfNeeded() {
-  if (state.nameSetOnce && state.playerName) return;
-  const entered = prompt("Choose your Robot name for the game (can only be changed later in Settings):");
+function getUniqueTag() {
+  return ensureUniquePlayerTag();
+}
+
+function promptAndConfirmInitialName() {
+  const current = state.playerName || "";
+  const entered = prompt("Enter your player name (you will receive a unique tag to add friends):", current);
   if (entered && entered.trim()) {
-    state.playerName = entered.trim().slice(0, 16);
+    state.playerName = entered.trim().slice(0, 14);
     state.nameSetOnce = true;
+    ensureUniquePlayerTag();
+    state.screen = "home";
     saveProgress();
   }
 }
 
 function requestNameChangeFromSettings() {
-  if (!state.playerName) {
-    promptInitialPlayerNameIfNeeded();
+  if (!state.nameSetOnce || !state.playerName) {
+    promptAndConfirmInitialName();
     return;
   }
   if (!state.freeNameChangeUsed) {
     const nextName = prompt("First name change is FREE! Enter your new name:");
     if (nextName && nextName.trim()) {
-      state.playerName = nextName.trim().slice(0, 16);
+      state.playerName = nextName.trim().slice(0, 14);
       state.freeNameChangeUsed = true;
+      ensureUniquePlayerTag();
       saveProgress();
     }
     return;
@@ -271,9 +301,36 @@ function requestNameChangeFromSettings() {
   const nextName = prompt(`Changing name costs ${NAME_CHANGE_COST} coins. Enter your new name:`);
   if (nextName && nextName.trim()) {
     state.coins -= NAME_CHANGE_COST;
-    state.playerName = nextName.trim().slice(0, 16);
+    state.playerName = nextName.trim().slice(0, 14);
+    ensureUniquePlayerTag();
     saveProgress();
   }
+}
+
+function addFriendByUniqueTag() {
+  const input = prompt("Enter Friend's Unique Tag (e.g., Alex#4108):");
+  if (!input || !input.trim()) return;
+  const raw = input.trim();
+  const parts = raw.split("#");
+  const friendName = (parts[0] || "Friend").trim().slice(0, 14);
+  const friendCode = (parts[1] || generateFourDigitTagCode()).replace(/[^0-9]/g, "").slice(0, 4).padEnd(4, "0");
+  const normalizedTag = `${friendName}#${friendCode}`;
+
+  if (normalizedTag.toLowerCase() === getUniqueTag().toLowerCase()) {
+    alert("You cannot add your own tag!");
+    return;
+  }
+  if (netState.friends.some((f) => f.tag.toLowerCase() === normalizedTag.toLowerCase())) {
+    alert("This friend is already in your list!");
+    return;
+  }
+
+  netState.friends.push({
+    tag: normalizedTag,
+    name: friendName,
+    online: Math.random() > 0.35
+  });
+  saveProgress();
 }
 
 const musicEngine = {
@@ -343,7 +400,6 @@ function setupDuelArenaWallsAndSpawns(w, h) {
   const cx = w * 0.5;
   const cy = h * 0.5;
 
-  // Cover walls so players can shoot, run, and hide behind cover
   const arenaWalls = [
     { x: cx - 22, y: cy - 64, w: 44, h: 26, kind: "building", height3d: 16, seed: 101 },
     { x: cx - 22, y: cy + 38, w: 44, h: 26, kind: "building", height3d: 16, seed: 202 },
@@ -359,7 +415,7 @@ function setupDuelArenaWallsAndSpawns(w, h) {
   netState.opponent = {
     id: netState.opponent?.id || `opp_${generateUniqueCode(4)}`,
     name: netState.opponent?.name || `Rival_${generateUniqueCode(3)}`,
-    tag: netState.opponent?.tag || `Player#${generateUniqueCode(4)}`,
+    tag: netState.opponent?.tag || `Rival#${generateFourDigitTagCode()}`,
     x: Math.min(w - 52, w * 0.84),
     y: h * 0.5,
     aimAngle: Math.PI,
@@ -375,11 +431,11 @@ function setupDuelArenaWallsAndSpawns(w, h) {
 function openPvpLobby() {
   musicEngine.ensureCtx();
   musicEngine.startLoop();
-  promptInitialPlayerNameIfNeeded();
   state.pvpLobbyOpen = true;
   state.shopModalOpen = false;
   state.accessoriesModalOpen = false;
   state.settingsModalOpen = false;
+  state.friendsModalOpen = false;
   netState.myReady = false;
   netState.opponentReady = false;
   netState.guestConnected = false;
@@ -466,7 +522,7 @@ function setupTournamentArena(w, h) {
     rivals.push({
       id: `rival_${i}_${generateUniqueCode(3)}`,
       name: `Bot_${i}`,
-      tag: `Bot#${generateUniqueCode(4)}`,
+      tag: `Bot#${generateFourDigitTagCode()}`,
       x: sp.x,
       y: sp.y,
       radius: player.radius,
@@ -502,13 +558,13 @@ function setupTournamentArena(w, h) {
 function startTournamentMatch(w, h) {
   musicEngine.ensureCtx();
   musicEngine.startLoop();
-  promptInitialPlayerNameIfNeeded();
   state.screen = "playing";
   state.mode = "tournament";
   state.shopModalOpen = false;
   state.accessoriesModalOpen = false;
   state.settingsModalOpen = false;
   state.pvpLobbyOpen = false;
+  state.friendsModalOpen = false;
   state.pointerDown = false;
   setupTournamentArena(w || (el.canvas ? el.canvas.width : 800), h || (el.canvas ? el.canvas.height : 450));
 }
@@ -521,7 +577,7 @@ function initMultiplayerClient() {
   socket.on("connect", () => {
     netState.connected = true;
     netState.myId = socket.id;
-    socket.emit("register_player", { id: socket.id, name: getDisplayName(), tag: netState.myTag });
+    socket.emit("register_player", { id: socket.id, name: getDisplayName(), tag: getUniqueTag() });
   });
 
   socket.on("disconnect", () => {
@@ -543,7 +599,7 @@ function initMultiplayerClient() {
       netState.opponent = {
         id: oppId,
         name: `Player_${generateUniqueCode(3)}`,
-        tag: `Player#${generateUniqueCode(4)}`,
+        tag: `Player#${generateFourDigitTagCode()}`,
         x: 640,
         y: 220,
         aimAngle: Math.PI,
@@ -562,7 +618,7 @@ function initMultiplayerClient() {
     netState.opponent = {
       id: fromId,
       name: payload.name || netState.opponent?.name || `Player_${generateUniqueCode(3)}`,
-      tag: payload.tag || netState.opponent?.tag || `Player#${generateUniqueCode(4)}`,
+      tag: payload.tag || netState.opponent?.tag || `Player#${generateFourDigitTagCode()}`,
       x: payload.x ?? 640,
       y: payload.y ?? 220,
       aimAngle: payload.aimAngle ?? Math.PI,
@@ -606,7 +662,7 @@ function send1v1State() {
     code: activeCode,
     payload: {
       name: getDisplayName(),
-      tag: netState.myTag,
+      tag: getUniqueTag(),
       x: player.x,
       y: player.y,
       aimAngle: player.aimAngle,
@@ -669,8 +725,10 @@ function saveProgress() {
       musicVolume: state.musicVolume,
       tourneyWeapon: netState.tourneyWeapon,
       playerName: state.playerName,
+      uniqueTag: state.uniqueTag,
       nameSetOnce: state.nameSetOnce,
-      freeNameChangeUsed: state.freeNameChangeUsed
+      freeNameChangeUsed: state.freeNameChangeUsed,
+      friends: netState.friends
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch (err) {}
@@ -681,9 +739,17 @@ function loadProgress() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const data = JSON.parse(raw);
-    if (typeof data.playerName === "string") state.playerName = data.playerName.slice(0, 16);
+    if (typeof data.playerName === "string") state.playerName = data.playerName.slice(0, 14);
+    if (typeof data.uniqueTag === "string") state.uniqueTag = data.uniqueTag;
     if (typeof data.nameSetOnce === "boolean") state.nameSetOnce = data.nameSetOnce;
     if (typeof data.freeNameChangeUsed === "boolean") state.freeNameChangeUsed = data.freeNameChangeUsed;
+    if (Array.isArray(data.friends)) {
+      netState.friends = data.friends.filter((f) => f && typeof f.tag === "string" && typeof f.name === "string");
+    }
+    if (state.nameSetOnce && state.playerName) {
+      ensureUniquePlayerTag();
+      state.screen = "home";
+    }
     if (typeof data.coins === "number" && Number.isFinite(data.coins)) state.coins = Math.max(0, data.coins);
     if (typeof data.score === "number" && Number.isFinite(data.score)) state.score = Math.max(0, data.score);
     if (typeof data.level === "number" && Number.isFinite(data.level)) state.level = Math.max(1, Math.min(state.maxLevel, Math.floor(data.level)));
@@ -966,13 +1032,13 @@ function configureLevel(lvl, modeOverride) {
 function startGameFromHome(mode = "normal") {
   musicEngine.ensureCtx();
   musicEngine.startLoop();
-  promptInitialPlayerNameIfNeeded();
   state.screen = "playing";
   state.mode = mode;
   state.shopModalOpen = false;
   state.accessoriesModalOpen = false;
   state.settingsModalOpen = false;
   state.pvpLobbyOpen = false;
+  state.friendsModalOpen = false;
   state.pointerDown = false;
   state.paused = false;
   if (mode === "tournament") {
@@ -992,6 +1058,7 @@ function openShopWithTab(tab) {
   state.accessoriesModalOpen = false;
   state.settingsModalOpen = false;
   state.pvpLobbyOpen = false;
+  state.friendsModalOpen = false;
   state.pointerDown = false;
   if (!state.ownedWeapons.includes(selectedShopWeaponId)) {
     selectedShopWeaponId = state.weapon || "pistol";
@@ -1005,6 +1072,7 @@ function openAccessoriesModal() {
   state.shopModalOpen = false;
   state.settingsModalOpen = false;
   state.pvpLobbyOpen = false;
+  state.friendsModalOpen = false;
   state.pointerDown = false;
 }
 
@@ -1012,6 +1080,18 @@ function openSettingsModal() {
   musicEngine.ensureCtx();
   musicEngine.startLoop();
   state.settingsModalOpen = true;
+  state.shopModalOpen = false;
+  state.accessoriesModalOpen = false;
+  state.pvpLobbyOpen = false;
+  state.friendsModalOpen = false;
+  state.pointerDown = false;
+}
+
+function openFriendsModal() {
+  musicEngine.ensureCtx();
+  musicEngine.startLoop();
+  state.friendsModalOpen = true;
+  state.settingsModalOpen = false;
   state.shopModalOpen = false;
   state.accessoriesModalOpen = false;
   state.pvpLobbyOpen = false;
@@ -1023,6 +1103,7 @@ function closeOverlays() {
   state.accessoriesModalOpen = false;
   state.settingsModalOpen = false;
   state.pvpLobbyOpen = false;
+  state.friendsModalOpen = false;
 }
 
 function triggerLossAndResetLevel() {
@@ -1132,7 +1213,7 @@ function spawnBurst(x, y, color, count = 12) {
 }
 
 function shoot() {
-  if (!el.canvas || state.screen !== "playing" || state.paused || state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen || state.deathAnim) return;
+  if (!el.canvas || state.screen !== "playing" || state.paused || state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen || state.friendsModalOpen || state.deathAnim) return;
   if (state.mode === "pvp1v1" && netState.pvpPhase !== "fight") return;
   if (state.fireCooldown > 0) return;
   if (state.battery <= 0) { triggerLossAndResetLevel(); return; }
@@ -1195,7 +1276,6 @@ function updatePvp1v1SequenceAndCombat(w, h) {
     netState.fightBannerTimer = Math.max(0, netState.fightBannerTimer - 1 / 60);
   }
 
-  // Local / opponent movement & cover AI when not connected to a live remote opponent
   if (netState.opponent) {
     if (!netState.connected) {
       const opp = netState.opponent;
@@ -1404,7 +1484,7 @@ function updateSimulation() {
     if (--pt.life <= 0) particles.splice(i, 1);
   }
 
-  if (state.screen !== "playing" || state.paused || state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen) return;
+  if (state.screen !== "playing" || state.paused || state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen || state.friendsModalOpen) return;
 
   if (state.deathAnim) {
     state.deathAnim.timer -= 1;
@@ -1857,7 +1937,6 @@ function drawPvpLobbyModal(w, h) {
     joinBox.y + joinBox.h * 0.5 + 1
   );
 
-  // Friendly / Wager (50, 100, 200, 400)
   const modeToggle = { id: "lobbyToggleMode", x: mx + 24, y: my + 128, w: mw - 48, h: 30 };
   pvpLobbyHits.push(modeToggle);
   ctx.fillStyle = netState.pvpMode === "wager" ? "#78350f" : "#1e3a8a";
@@ -1890,7 +1969,7 @@ function drawPvpLobbyModal(w, h) {
 
   const connStatus = netState.guestConnected || netState.joinedRoomCode
     ? `Connected together: ${getDisplayName()}  ↔  ${netState.opponent?.name || "Opponent"}`
-    : `Waiting in Room ${netState.roomCode} — Click "Connect Test Rival" or join by code`;
+    : `Waiting in Room ${netState.roomCode} — Click "Link Second Player" or join by code`;
   ctx.fillStyle = netState.guestConnected || netState.joinedRoomCode ? "#6ee7b7" : "#cbd5e1";
   ctx.font = "bold 11.5px sans-serif";
   ctx.fillText(connStatus, mx + mw * 0.5, my + 216);
@@ -1919,6 +1998,127 @@ function drawPvpLobbyModal(w, h) {
   ctx.fillStyle = "#94a3b8";
   ctx.font = "10.5px sans-serif";
   ctx.fillText("Once both players are connected and Start is pressed, weapon selection opens.", mx + mw * 0.5, my + 292);
+
+  ctx.restore();
+}
+
+function drawFriendsModal(w, h) {
+  if (!ctx || !state.friendsModalOpen) return;
+  friendsOverlayHits = [];
+  ctx.save();
+  ctx.fillStyle = "rgba(2, 6, 23, 0.84)";
+  ctx.fillRect(0, 0, w, h);
+
+  const mw = Math.min(w - 24, 480);
+  const mh = Math.min(h - 24, 350);
+  const mx = (w - mw) * 0.5;
+  const my = (h - mh) * 0.5;
+
+  ctx.fillStyle = "#0f172a";
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 14); ctx.fill(); ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 17px sans-serif";
+  ctx.fillText(`Friends  •  My ID: ${getUniqueTag()}`, mx + 16, my + 22);
+
+  const closeBox = { id: "closeFriends", x: mx + mw - 44, y: my + 9, w: 32, h: 26 };
+  friendsOverlayHits.push(closeBox);
+  ctx.fillStyle = "#be123c";
+  ctx.beginPath(); ctx.roundRect(closeBox.x, closeBox.y, closeBox.w, closeBox.h, 7); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 13px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("✕", closeBox.x + closeBox.w * 0.5, closeBox.y + closeBox.h * 0.5 + 1);
+
+  const addBtn = { id: "addFriendTag", x: mx + 16, y: my + 44, w: mw - 32, h: 32 };
+  friendsOverlayHits.push(addBtn);
+  ctx.fillStyle = "#0284c7";
+  ctx.strokeStyle = "#7dd3fc";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.roundRect(addBtn.x, addBtn.y, addBtn.w, addBtn.h, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 12.5px sans-serif";
+  ctx.fillText("+ Add Friend by Unique Tag (Name#1234)", addBtn.x + addBtn.w * 0.5, addBtn.y + 16.5);
+
+  const listTop = my + 86;
+  const rowH = 38;
+  const gap = 6;
+  const maxVisible = Math.max(1, Math.floor((mh - 98) / (rowH + gap)));
+
+  netState.friends.slice(0, maxVisible).forEach((fr, idx) => {
+    const ry = listTop + idx * (rowH + gap);
+    ctx.fillStyle = "rgba(30, 41, 59, 0.92)";
+    ctx.strokeStyle = fr.online ? "rgba(52, 211, 153, 0.5)" : "rgba(148, 163, 184, 0.3)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(mx + 16, ry, mw - 32, rowH, 8); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = fr.online ? "#34d399" : "#94a3b8";
+    ctx.beginPath(); ctx.arc(mx + 30, ry + rowH * 0.5, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 12.5px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(fr.tag, mx + 44, ry + rowH * 0.5);
+
+    ctx.fillStyle = fr.online ? "#6ee7b7" : "#94a3b8";
+    ctx.font = "bold 11.5px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(fr.online ? "Online" : "Offline", mx + mw - 28, ry + rowH * 0.5);
+  });
+
+  ctx.restore();
+}
+
+function drawNameSelectScreen(w, h) {
+  if (!ctx) return;
+  nameSelectHits = [];
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+  bgGrad.addColorStop(0, "#08192c");
+  bgGrad.addColorStop(0.55, "#0d2540");
+  bgGrad.addColorStop(1, "#070c16");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "900 30px sans-serif";
+  ctx.fillText("Choose Your Name", w * 0.5, h * 0.24);
+
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "13px sans-serif";
+  ctx.fillText("Pick a name before entering the home screen and get a unique ID to add friends", w * 0.5, h * 0.33);
+
+  const previewTag = getUniqueTag();
+  ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+  ctx.strokeStyle = "#fde047";
+  ctx.lineWidth = 1.5;
+  const tagBoxW = Math.min(280, w * 0.72);
+  ctx.beginPath(); ctx.roundRect((w - tagBoxW) * 0.5, h * 0.42, tagBoxW, 34, 9); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fde047";
+  ctx.font = "bold 13.5px sans-serif";
+  ctx.fillText(`Unique Tag: ${previewTag}`, w * 0.5, h * 0.42 + 17.5);
+
+  const btnW = Math.min(240, w * 0.62);
+  const enterNameBtn = { id: "pickNameInput", label: state.playerName ? `Name: ${state.playerName} (Edit)` : "Type Your Name", x: (w - btnW) * 0.5, y: h * 0.56, w: btnW, h: 36, bg: "#1e293b", border: "#38bdf8" };
+  const continueBtn = { id: "confirmNameContinue", label: "Continue to Home", x: (w - btnW) * 0.5, y: h * 0.68, w: btnW, h: 40, bg: "#047857", border: "#6ee7b7" };
+  nameSelectHits.push(enterNameBtn, continueBtn);
+
+  for (const b of [enterNameBtn, continueBtn]) {
+    ctx.fillStyle = b.bg;
+    ctx.strokeStyle = b.border;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillText(b.label, b.x + b.w * 0.5, b.y + b.h * 0.5 + 1);
+  }
 
   ctx.restore();
 }
@@ -2477,7 +2677,7 @@ function drawSidePauseButton(w, h) {
 }
 
 function drawPauseModal(w, h) {
-  if (!ctx || !state.paused || state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen) return;
+  if (!ctx || !state.paused || state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen || state.friendsModalOpen) return;
   ctx.save();
   ctx.fillStyle = "rgba(2, 6, 23, 0.68)";
   ctx.fillRect(0, 0, w, h);
@@ -2554,7 +2754,6 @@ function drawSettingsModal(w, h) {
   ctx.textAlign = "center";
   ctx.fillText("✕", closeBox.x + closeBox.w * 0.5, closeBox.y + closeBox.h * 0.5 + 1);
 
-  // Player Name + First Change Free / After that 500 coins
   const nameCostLabel = !state.freeNameChangeUsed ? "FREE" : `${NAME_CHANGE_COST}🪙`;
   const changeNameBox = { id: "changePlayerName", x: mx + 20, y: my + 48, w: mw - 40, h: 36 };
   settingsOverlayHits.push(changeNameBox);
@@ -2563,8 +2762,8 @@ function drawSettingsModal(w, h) {
   ctx.lineWidth = 1.4;
   ctx.beginPath(); ctx.roundRect(changeNameBox.x, changeNameBox.y, changeNameBox.w, changeNameBox.h, 8); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#fde047";
-  ctx.font = "bold 12.5px sans-serif";
-  ctx.fillText(`Name: ${getDisplayName()}  •  Change Name (${nameCostLabel})`, changeNameBox.x + changeNameBox.w * 0.5, changeNameBox.y + changeNameBox.h * 0.5 + 1);
+  ctx.font = "bold 12px sans-serif";
+  ctx.fillText(`${getUniqueTag()}  •  Change Name (${nameCostLabel})`, changeNameBox.x + changeNameBox.w * 0.5, changeNameBox.y + changeNameBox.h * 0.5 + 1);
 
   const toggleBox = { id: "toggleMusic", x: mx + 20, y: my + 94, w: mw - 40, h: 38 };
   settingsOverlayHits.push(toggleBox);
@@ -2885,7 +3084,7 @@ function drawRiderHomeScreen(w, h) {
   ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
   ctx.strokeStyle = "#fbbf24";
   ctx.lineWidth = 1.5;
-  const coinText = `Coins: ${state.coins} • ${getDisplayName()}`;
+  const coinText = `Coins: ${state.coins} • ${getUniqueTag()}`;
   ctx.font = "bold 12px sans-serif";
   const coinBoxW = ctx.measureText(coinText).width + 24;
   ctx.beginPath(); ctx.roundRect((w - coinBoxW) * 0.5, 10, coinBoxW, 24, 9); ctx.fill(); ctx.stroke();
@@ -2910,14 +3109,47 @@ function drawRiderHomeScreen(w, h) {
   ctx.fillText("Robot100", w * 0.5, h * 0.26);
   ctx.shadowBlur = 0;
 
-  // Featured Side Buttons: 1v1 on the LEFT, Tournament on the RIGHT
-  const sideBtnW = Math.min(132, w * 0.2);
-  const sideBtnH = 44;
-  const sideBtnY = h * 0.45;
-  const leftPvpBtn = { id: "open1v1Lobby", label: "1v1", x: 14, y: sideBtnY, w: sideBtnW, h: sideBtnH, bg: "#0284c7", border: "#7dd3fc" };
-  const rightTourneyBtn = { id: "startTournamentSide", label: "Tournament", x: w - sideBtnW - 14, y: sideBtnY, w: sideBtnW, h: sideBtnH, bg: "#b45309", border: "#fde047" };
+  const btnW = Math.min(232, w * 0.52);
+  const centerLeft = (w - btnW) * 0.5;
+  const centerRight = centerLeft + btnW;
 
-  const btnW = Math.min(240, w * 0.56);
+  // 1v1 and Tournament pulled inward toward center and sized prominently without sitting on edges
+  const mainModeW = Math.min(148, Math.max(106, centerLeft - 24));
+  const mainModeH = 54;
+  const mainModeY = h * 0.43;
+  const leftPvpBtn = {
+    id: "open1v1Lobby",
+    label: "1v1",
+    x: Math.max(14, centerLeft - mainModeW - 14),
+    y: mainModeY,
+    w: mainModeW,
+    h: mainModeH,
+    bg: "#0284c7",
+    border: "#7dd3fc"
+  };
+  const rightTourneyBtn = {
+    id: "startTournamentSide",
+    label: "Tournament",
+    x: Math.min(w - mainModeW - 14, centerRight + 14),
+    y: mainModeY,
+    w: mainModeW,
+    h: mainModeH,
+    bg: "#b45309",
+    border: "#fde047"
+  };
+
+  // Friends button on the left side
+  const friendsBtn = {
+    id: "openFriends",
+    label: "Friends",
+    x: 14,
+    y: h * 0.64,
+    w: Math.min(126, w * 0.2),
+    h: 34,
+    bg: "#1e3a8a",
+    border: "#93c5fd"
+  };
+
   const btnH = 29;
   const startY = h * 0.33;
   const gap = 33;
@@ -2925,12 +3157,13 @@ function drawRiderHomeScreen(w, h) {
   homeButtons = [
     leftPvpBtn,
     rightTourneyBtn,
-    { id: "start", label: `Play • Level ${state.level}`, x: (w - btnW) * 0.5, y: startY, w: btnW, h: btnH, bg: "#0284c7", border: "#7dd3fc" },
-    { id: "weapons", label: "Weapons Shop", x: (w - btnW) * 0.5, y: startY + gap, w: btnW, h: btnH, bg: "#7e22ce", border: "#e879f9" },
-    { id: "skins", label: "Skins Shop", x: (w - btnW) * 0.5, y: startY + gap * 2, w: btnW, h: btnH, bg: "#047857", border: "#6ee7b7" },
-    { id: "secret", label: `Secret • Level ${state.secretLevel}`, x: (w - btnW) * 0.5, y: startY + gap * 3, w: btnW, h: btnH, bg: "#b45309", border: "#fde047" },
-    { id: "accessories", label: "Accessories", x: (w - btnW) * 0.5, y: startY + gap * 4, w: btnW, h: btnH, bg: "#be123c", border: "#fda4af" },
-    { id: "settings", label: "Settings", x: (w - btnW) * 0.5, y: startY + gap * 5, w: btnW, h: btnH, bg: "#1e293b", border: "#94a3b8" }
+    friendsBtn,
+    { id: "start", label: `Play • Level ${state.level}`, x: centerLeft, y: startY, w: btnW, h: btnH, bg: "#0284c7", border: "#7dd3fc" },
+    { id: "weapons", label: "Weapons Shop", x: centerLeft, y: startY + gap, w: btnW, h: btnH, bg: "#7e22ce", border: "#e879f9" },
+    { id: "skins", label: "Skins Shop", x: centerLeft, y: startY + gap * 2, w: btnW, h: btnH, bg: "#047857", border: "#6ee7b7" },
+    { id: "secret", label: `Secret • Level ${state.secretLevel}`, x: centerLeft, y: startY + gap * 3, w: btnW, h: btnH, bg: "#b45309", border: "#fde047" },
+    { id: "accessories", label: "Accessories", x: centerLeft, y: startY + gap * 4, w: btnW, h: btnH, bg: "#be123c", border: "#fda4af" },
+    { id: "settings", label: "Settings", x: centerLeft, y: startY + gap * 5, w: btnW, h: btnH, bg: "#1e293b", border: "#94a3b8" }
   ];
 
   for (const b of homeButtons) {
@@ -2943,7 +3176,7 @@ function drawRiderHomeScreen(w, h) {
     ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 10); ctx.fill(); ctx.stroke();
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = b.id === "open1v1Lobby" || b.id === "startTournamentSide" ? "900 14px sans-serif" : "bold 13px sans-serif";
+    ctx.font = b.id === "open1v1Lobby" || b.id === "startTournamentSide" ? "900 16px sans-serif" : "bold 13px sans-serif";
     ctx.fillText(b.label, b.x + b.w * 0.5, b.y + b.h * 0.5 + 1);
   }
 
@@ -2953,9 +3186,14 @@ function drawRiderHomeScreen(w, h) {
 function drawScene() {
   if (!ctx || !el.canvas) return;
   const w = el.canvas.width, h = el.canvas.height;
+  if (state.screen === "name_select") {
+    drawNameSelectScreen(w, h);
+    return;
+  }
   if (state.screen === "home") {
     drawRiderHomeScreen(w, h);
     drawPvpLobbyModal(w, h);
+    drawFriendsModal(w, h);
     drawOnCanvasShopModal(w, h);
     drawAccessoriesModal(w, h);
     drawSettingsModal(w, h);
@@ -3052,6 +3290,7 @@ function drawScene() {
   drawOnCanvasShopModal(w, h);
   drawAccessoriesModal(w, h);
   drawSettingsModal(w, h);
+  drawFriendsModal(w, h);
   drawDeathOverlay(w, h);
 }
 
@@ -3117,6 +3356,34 @@ function handleToggleAccessory(acc) {
   saveProgress();
 }
 
+function handleNameSelectClick(px, py) {
+  for (const b of nameSelectHits) {
+    if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
+      if (b.id === "pickNameInput") {
+        const entered = prompt("Enter your player name:", state.playerName || "");
+        if (entered && entered.trim()) {
+          state.playerName = entered.trim().slice(0, 14);
+          state.nameSetOnce = true;
+          ensureUniquePlayerTag();
+          saveProgress();
+        }
+      } else if (b.id === "confirmNameContinue") {
+        if (!state.playerName || !state.playerName.trim()) {
+          const entered = prompt("Enter your player name to continue:");
+          if (!entered || !entered.trim()) return true;
+          state.playerName = entered.trim().slice(0, 14);
+        }
+        state.nameSetOnce = true;
+        ensureUniquePlayerTag();
+        state.screen = "home";
+        saveProgress();
+      }
+      return true;
+    }
+  }
+  return true;
+}
+
 function handlePvpLobbyClick(px, py) {
   if (!state.pvpLobbyOpen) return false;
   for (const b of pvpLobbyHits) {
@@ -3129,7 +3396,7 @@ function handlePvpLobbyClick(px, py) {
           netState.joinedRoomCode = enteredCode.trim().toUpperCase();
           netState.guestConnected = true;
           if (netState.connected && netState.socket) {
-            netState.socket.emit("join_1v1_room", { code: netState.joinedRoomCode, tag: netState.myTag });
+            netState.socket.emit("join_1v1_room", { code: netState.joinedRoomCode, tag: getUniqueTag() });
           }
         }
       } else if (b.id === "lobbyToggleMode") {
@@ -3143,7 +3410,7 @@ function handlePvpLobbyClick(px, py) {
           netState.opponent = {
             id: `opp_${generateUniqueCode(4)}`,
             name: `Rival_${generateUniqueCode(3)}`,
-            tag: `Player#${generateUniqueCode(4)}`,
+            tag: `Rival#${generateFourDigitTagCode()}`,
             x: 640,
             y: 220,
             aimAngle: Math.PI,
@@ -3165,6 +3432,17 @@ function handlePvpLobbyClick(px, py) {
         }
         beginPvpWeaponSelectionPhase();
       }
+      return true;
+    }
+  }
+  return true;
+}
+
+function handleFriendsOverlayClick(px, py) {
+  for (const box of friendsOverlayHits) {
+    if (px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h) {
+      if (box.id === "closeFriends") closeOverlays();
+      else if (box.id === "addFriendTag") addFriendByUniqueTag();
       return true;
     }
   }
@@ -3223,7 +3501,6 @@ function handleSettingsOverlayClick(px, py) {
         saveProgress();
       } else if (box.id === "volUp") {
         state.musicVolume = Math.min(1, Number((state.musicVolume + 0.1).toFixed(2)));
-        state.musicEnabled = true;
         musicEngine.ensureCtx();
         musicEngine.startLoop();
         saveProgress();
@@ -3257,6 +3534,7 @@ function handleHomePointerDown(px, py) {
       if (b.id === "start") startGameFromHome("normal");
       else if (b.id === "open1v1Lobby") { initMultiplayerClient(); openPvpLobby(); }
       else if (b.id === "startTournamentSide") { initMultiplayerClient(); startTournamentMatch(el.canvas ? el.canvas.width : 800, el.canvas ? el.canvas.height : 450); }
+      else if (b.id === "openFriends") openFriendsModal();
       else if (b.id === "weapons") openShopWithTab("weapons");
       else if (b.id === "skins") openShopWithTab("skins");
       else if (b.id === "secret") startGameFromHome("secret");
@@ -3304,7 +3582,9 @@ if (el.canvas) {
     musicEngine.startLoop();
     const pt = updateAimFromClientXY(event.clientX, event.clientY);
     if (!pt) return;
+    if (state.screen === "name_select") { handleNameSelectClick(pt.px, pt.py); return; }
     if (state.settingsModalOpen) { handleSettingsOverlayClick(pt.px, pt.py); return; }
+    if (state.friendsModalOpen) { handleFriendsOverlayClick(pt.px, pt.py); return; }
     if (state.accessoriesModalOpen) { handleAccessoriesOverlayClick(pt.px, pt.py); return; }
     if (state.shopModalOpen) { handleShopOverlayClick(pt.px, pt.py); return; }
     if (state.pvpLobbyOpen) { handlePvpLobbyClick(pt.px, pt.py); return; }
@@ -3331,7 +3611,9 @@ if (el.canvas) {
     if (!t) return;
     const pt = updateAimFromClientXY(t.clientX, t.clientY);
     if (!pt) return;
+    if (state.screen === "name_select") { handleNameSelectClick(pt.px, pt.py); return; }
     if (state.settingsModalOpen) { handleSettingsOverlayClick(pt.px, pt.py); return; }
+    if (state.friendsModalOpen) { handleFriendsOverlayClick(pt.px, pt.py); return; }
     if (state.accessoriesModalOpen) { handleAccessoriesOverlayClick(pt.px, pt.py); return; }
     if (state.shopModalOpen) { handleShopOverlayClick(pt.px, pt.py); return; }
     if (state.pvpLobbyOpen) { handlePvpLobbyClick(pt.px, pt.py); return; }
@@ -3365,11 +3647,11 @@ document.addEventListener("keydown", (event) => {
   keys[event.code] = true;
   musicEngine.ensureCtx();
   musicEngine.startLoop();
-  if ((state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen || state.pvpLobbyOpen) && event.code === "Escape") {
+  if ((state.shopModalOpen || state.accessoriesModalOpen || state.settingsModalOpen || state.pvpLobbyOpen || state.friendsModalOpen) && event.code === "Escape") {
     closeOverlays();
     return;
   }
-  if (state.screen === "home" && !state.shopModalOpen && !state.accessoriesModalOpen && !state.settingsModalOpen && !state.pvpLobbyOpen && (event.code === "Enter" || event.code === "Space")) {
+  if (state.screen === "home" && !state.shopModalOpen && !state.accessoriesModalOpen && !state.settingsModalOpen && !state.pvpLobbyOpen && !state.friendsModalOpen && (event.code === "Enter" || event.code === "Space")) {
     event.preventDefault();
     startGameFromHome("normal");
     return;
