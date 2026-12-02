@@ -1,3 +1,5 @@
+const STORAGE_KEY = "robot100_save_v1";
+
 const state = {
   screen: "home", // "home" | "playing"
   mode: "normal", // "normal" | "secret"
@@ -72,6 +74,54 @@ const keys = {}, obstacles = [], fallingTiles = [], camels = [], cars = [], zooA
 let homeButtons = [];
 let pauseHudButtons = [];
 let shopOverlayHits = [];
+
+function saveProgress() {
+  try {
+    const payload = {
+      coins: state.coins,
+      score: state.score,
+      level: state.level,
+      secretLevel: state.secretLevel,
+      skin: state.skin,
+      weapon: state.weapon,
+      ownedWeapons: state.ownedWeapons,
+      ownedSkins: state.ownedSkins
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch (err) {
+    // מתעלם אם אחסון הדפדפן חסום
+  }
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (typeof data.coins === "number" && Number.isFinite(data.coins)) state.coins = Math.max(0, data.coins);
+    if (typeof data.score === "number" && Number.isFinite(data.score)) state.score = Math.max(0, data.score);
+    if (typeof data.level === "number" && Number.isFinite(data.level)) state.level = Math.max(1, Math.min(state.maxLevel, Math.floor(data.level)));
+    if (typeof data.secretLevel === "number" && Number.isFinite(data.secretLevel)) state.secretLevel = Math.max(1, Math.min(state.maxSecretLevel, Math.floor(data.secretLevel)));
+    if (typeof data.skin === "string" && skins[data.skin]) state.skin = data.skin;
+    if (typeof data.weapon === "string" && weapons[data.weapon]) state.weapon = data.weapon;
+    if (Array.isArray(data.ownedWeapons)) {
+      const validW = data.ownedWeapons.filter((w) => weapons[w]);
+      if (validW.length > 0) {
+        if (!validW.includes("pistol")) validW.unshift("pistol");
+        state.ownedWeapons = validW;
+      }
+    }
+    if (Array.isArray(data.ownedSkins)) {
+      const validS = data.ownedSkins.filter((s) => skins[s]);
+      if (validS.length > 0) {
+        if (!validS.includes("cyber")) validS.unshift("cyber");
+        state.ownedSkins = validS;
+      }
+    }
+  } catch (err) {
+    // מתעלם אם הנתונים השמורים אינם תקינים
+  }
+}
 
 function seededRandom(seed) {
   let s = seed % 2147483647;
@@ -295,6 +345,7 @@ function configureLevel(lvl, modeOverride) {
     spawnBotsForLevel(el.canvas.width, el.canvas.height, activeLvl);
   }
   updateHud();
+  saveProgress();
 }
 
 function startGameFromHome(mode = "normal") {
@@ -376,6 +427,7 @@ function advanceLevel() {
       state.secretLevel = 1;
       state.screen = "home";
       updateHud();
+      saveProgress();
       return;
     }
     configureLevel(state.secretLevel + 1, "secret");
@@ -435,6 +487,7 @@ function shoot() {
 
   spawnBurst(player.x + Math.cos(player.aimAngle) * (player.radius + 6), player.y + Math.sin(player.aimAngle) * (player.radius + 6), wp.color, 6);
   updateHud();
+  saveProgress();
   if (state.battery <= 0) triggerLossAndResetLevel();
 }
 
@@ -615,7 +668,7 @@ function updateSimulation() {
       for (let c = camels.length - 1; c >= 0; c--) {
         if (Math.hypot(p.x - camels[c].x, p.y - camels[c].y) < camels[c].radius + 6) {
           camels[c].hp -= p.dmg;
-          if (camels[c].hp <= 0) { state.coins += 10; spawnBurst(camels[c].x, camels[c].y, "#f59e0b", 14); camels.splice(c, 1); updateHud(); }
+          if (camels[c].hp <= 0) { state.coins += 10; spawnBurst(camels[c].x, camels[c].y, "#f59e0b", 14); camels.splice(c, 1); updateHud(); saveProgress(); }
           else spawnBurst(p.x, p.y, "#fbbf24", 8);
           hit = true; break;
         }
@@ -635,7 +688,7 @@ function updateSimulation() {
       for (let j = enemies.length - 1; j >= 0; j--) {
         if (Math.hypot(p.x - enemies[j].x, p.y - enemies[j].y) < enemies[j].radius + 7) {
           enemies[j].hp -= p.dmg;
-          if (enemies[j].hp <= 0) { state.coins += 8; spawnBurst(enemies[j].x, enemies[j].y, "#fbbf24", 15); enemies.splice(j, 1); updateHud(); }
+          if (enemies[j].hp <= 0) { state.coins += 8; spawnBurst(enemies[j].x, enemies[j].y, "#fbbf24", 15); enemies.splice(j, 1); updateHud(); saveProgress(); }
           else spawnBurst(p.x, p.y, p.color, 9);
           hit = true; break;
         }
@@ -1321,19 +1374,22 @@ function drawScene() {
 function handleShopBuyItem(item) {
   if (!item) return;
   if (item.type === "weapon") {
-    if (state.ownedWeapons.includes(item.id)) { state.weapon = item.id; updateHud(); return; }
+    if (state.ownedWeapons.includes(item.id)) { state.weapon = item.id; updateHud(); saveProgress(); return; }
     if (state.coins < item.cost) { alert("אין מספיק מטבעות!"); return; }
     state.coins -= item.cost; state.ownedWeapons.push(item.id); state.weapon = item.id;
     updateHud();
+    saveProgress();
   } else if (item.type === "skin") {
-    if (state.ownedSkins.includes(item.id)) { state.skin = item.id; updateHud(); return; }
+    if (state.ownedSkins.includes(item.id)) { state.skin = item.id; updateHud(); saveProgress(); return; }
     if (state.coins < item.cost) { alert("אין מספיק מטבעות!"); return; }
     state.coins -= item.cost; state.ownedSkins.push(item.id); state.skin = item.id;
     updateHud();
+    saveProgress();
   } else {
     if (state.coins < item.cost) { alert("אין מספיק מטבעות!"); return; }
     state.coins -= item.cost; item.apply();
     updateHud();
+    saveProgress();
   }
 }
 
@@ -1373,6 +1429,7 @@ function handlePauseClick(px, py) {
         state.paused = false;
         state.screen = "home";
         updateHud();
+        saveProgress();
       }
       return true;
     }
@@ -1486,6 +1543,7 @@ if (el.closeShopBtn) {
 }
 
 window.addEventListener("resize", resizeCanvas);
-configureLevel(1, "normal");
+loadProgress();
+configureLevel(state.level, "normal");
 resizeCanvas();
 loop();
