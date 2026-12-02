@@ -14,6 +14,8 @@ const state = {
   settingsModalOpen: false,
   pvpLobbyOpen: false,
   friendsModalOpen: false,
+  friendsTab: "friends", // "friends" | "requests"
+  inspectedProfile: null,
   shopTab: "weapons", // "weapons" | "skins"
   selectedCategory: "hat",
   equippedAccessories: {
@@ -117,11 +119,11 @@ const netState = {
   connected: false,
   socket: null,
   myId: null,
-  friends: [
-    { tag: "Alex#4108", name: "Alex", online: true },
-    { tag: "Maya#7921", name: "Maya", online: false },
-    { tag: "Noam#3054", name: "Noam", online: true }
-  ],
+  friends: [], // Only mutually confirmed friends
+  incomingRequests: [], // Incoming friend requests to accept/decline
+  outgoingRequests: [], // Sent friend requests awaiting acceptance
+  blockedTags: [],
+  reportedTags: [],
   roomCode: generateUniqueCode(5, "", usedRoomCodes),
   joinedRoomCode: "",
   hostConnected: true,
@@ -267,6 +269,160 @@ function getUniqueTag() {
   return ensureUniquePlayerTag();
 }
 
+function normalizeUniqueTag(raw) {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return "";
+  const parts = trimmed.split("#");
+  const pName = (parts[0] || "Player").trim().slice(0, 14) || "Player";
+  const pCode = (parts[1] || generateFourDigitTagCode()).replace(/[^0-9]/g, "").slice(0, 4).padEnd(4, "0");
+  return `${pName}#${pCode}`;
+}
+
+function buildProfileFromTag(tagStr) {
+  const normalized = normalizeUniqueTag(tagStr);
+  if (!normalized) return null;
+  const existingFriend = netState.friends.find((f) => f.tag.toLowerCase() === normalized.toLowerCase());
+  const pName = normalized.split("#")[0];
+  let hash = 0;
+  for (let i = 0; i < normalized.length; i++) {
+    hash = (hash * 31 + normalized.charCodeAt(i)) % 100000;
+  }
+  const skinKeys = Object.keys(skins);
+  const pickedSkin = existingFriend?.skin && skins[existingFriend.skin]
+    ? existingFriend.skin
+    : skinKeys[hash % skinKeys.length];
+
+  return {
+    tag: normalized,
+    name: pName,
+    online: existingFriend ? Boolean(existingFriend.online) : (hash % 3 !== 0),
+    level: existingFriend?.level || (1 + (hash % 85)),
+    coins: existingFriend?.coins ?? (120 + ((hash * 17) % 4500)),
+    skin: pickedSkin
+  };
+}
+
+function searchPlayerByUniqueTag() {
+  const entered = prompt("Search Player by Unique Tag (e.g., Nova#4821):");
+  if (!entered || !entered.trim()) return;
+  const tag = normalizeUniqueTag(entered);
+  if (tag.toLowerCase() === getUniqueTag().toLowerCase()) {
+    alert("That is your own Unique Tag!");
+    return;
+  }
+  if (netState.blockedTags.some((t) => t.toLowerCase() === tag.toLowerCase())) {
+    alert("This player is blocked.");
+    return;
+  }
+  if (netState.connected && netState.socket) {
+    netState.socket.emit("search_player_tag", { tag });
+  }
+  state.inspectedProfile = buildProfileFromTag(tag);
+}
+
+function sendFriendRequestToProfile(profile) {
+  if (!profile) return;
+  const tag = profile.tag;
+  if (netState.friends.some((f) => f.tag.toLowerCase() === tag.toLowerCase())) {
+    alert("You are already friends!");
+    return;
+  }
+  if (netState.outgoingRequests.some((r) => r.toLowerCase() === tag.toLowerCase())) {
+    alert("Friend request already sent!");
+    return;
+  }
+  netState.outgoingRequests.push(tag);
+  if (netState.connected && netState.socket) {
+    netState.socket.emit("send_friend_request", {
+      fromTag: getUniqueTag(),
+      fromName: getDisplayName(),
+      toTag: tag,
+      level: state.level,
+      coins: state.coins,
+      skin: state.skin
+    });
+  }
+  saveProgress();
+  alert(`Friend request sent to ${tag}!`);
+}
+
+function acceptFriendRequest(reqItem) {
+  if (!reqItem) return;
+  netState.incomingRequests = netState.incomingRequests.filter((r) => r.tag.toLowerCase() !== reqItem.tag.toLowerCase());
+  if (!netState.friends.some((f) => f.tag.toLowerCase() === reqItem.tag.toLowerCase())) {
+    netState.friends.push({
+      tag: reqItem.tag,
+      name: reqItem.name || reqItem.tag.split("#")[0],
+      online: reqItem.online !== false,
+      level: reqItem.level || 1,
+      coins: reqItem.coins ?? 0,
+      skin: reqItem.skin || "cyber"
+    });
+  }
+  if (netState.connected && netState.socket) {
+    netState.socket.emit("respond_friend_request", {
+      fromTag: getUniqueTag(),
+      targetTag: reqItem.tag,
+      accepted: true
+    });
+  }
+  saveProgress();
+}
+
+function declineFriendRequest(reqItem) {
+  if (!reqItem) return;
+  netState.incomingRequests = netState.incomingRequests.filter((r) => r.tag.toLowerCase() !== reqItem.tag.toLowerCase());
+  if (netState.connected && netState.socket) {
+    netState.socket.emit("respond_friend_request", {
+      fromTag: getUniqueTag(),
+      targetTag: reqItem.tag,
+      accepted: false
+    });
+  }
+  saveProgress();
+}
+
+function simulateIncomingRequestForTesting() {
+  const sampleTag = `Player#${generateFourDigitTagCode()}`;
+  const prof = buildProfileFromTag(sampleTag);
+  if (!prof) return;
+  if (netState.incomingRequests.some((r) => r.tag.toLowerCase() === prof.tag.toLowerCase())) return;
+  netState.incomingRequests.push({
+    tag: prof.tag,
+    name: prof.name,
+    online: true,
+    level: prof.level,
+    coins: prof.coins,
+    skin: prof.skin
+  });
+  saveProgress();
+}
+
+function blockProfile(profile) {
+  if (!profile) return;
+  const tag = profile.tag;
+  if (!netState.blockedTags.includes(tag)) netState.blockedTags.push(tag);
+  netState.friends = netState.friends.filter((f) => f.tag.toLowerCase() !== tag.toLowerCase());
+  netState.incomingRequests = netState.incomingRequests.filter((r) => r.tag.toLowerCase() !== tag.toLowerCase());
+  if (netState.connected && netState.socket) {
+    netState.socket.emit("block_player", { fromTag: getUniqueTag(), targetTag: tag });
+  }
+  state.inspectedProfile = null;
+  saveProgress();
+  alert(`Blocked ${tag}.`);
+}
+
+function reportProfile(profile) {
+  if (!profile) return;
+  const reason = prompt(`Report ${profile.tag} — enter reason (e.g., Cheating, Toxicity, Spam):`) || "General";
+  if (!netState.reportedTags.includes(profile.tag)) netState.reportedTags.push(profile.tag);
+  if (netState.connected && netState.socket) {
+    netState.socket.emit("report_player", { fromTag: getUniqueTag(), targetTag: profile.tag, reason });
+  }
+  saveProgress();
+  alert(`Report submitted for ${profile.tag}.`);
+}
+
 function promptAndConfirmInitialName() {
   const current = state.playerName || "";
   const entered = prompt("Enter your player name (you will receive a unique tag to add friends):", current);
@@ -305,32 +461,6 @@ function requestNameChangeFromSettings() {
     ensureUniquePlayerTag();
     saveProgress();
   }
-}
-
-function addFriendByUniqueTag() {
-  const input = prompt("Enter Friend's Unique Tag (e.g., Alex#4108):");
-  if (!input || !input.trim()) return;
-  const raw = input.trim();
-  const parts = raw.split("#");
-  const friendName = (parts[0] || "Friend").trim().slice(0, 14);
-  const friendCode = (parts[1] || generateFourDigitTagCode()).replace(/[^0-9]/g, "").slice(0, 4).padEnd(4, "0");
-  const normalizedTag = `${friendName}#${friendCode}`;
-
-  if (normalizedTag.toLowerCase() === getUniqueTag().toLowerCase()) {
-    alert("You cannot add your own tag!");
-    return;
-  }
-  if (netState.friends.some((f) => f.tag.toLowerCase() === normalizedTag.toLowerCase())) {
-    alert("This friend is already in your list!");
-    return;
-  }
-
-  netState.friends.push({
-    tag: normalizedTag,
-    name: friendName,
-    online: Math.random() > 0.35
-  });
-  saveProgress();
 }
 
 const musicEngine = {
@@ -436,6 +566,7 @@ function openPvpLobby() {
   state.accessoriesModalOpen = false;
   state.settingsModalOpen = false;
   state.friendsModalOpen = false;
+  state.inspectedProfile = null;
   netState.myReady = false;
   netState.opponentReady = false;
   netState.guestConnected = false;
@@ -565,6 +696,7 @@ function startTournamentMatch(w, h) {
   state.settingsModalOpen = false;
   state.pvpLobbyOpen = false;
   state.friendsModalOpen = false;
+  state.inspectedProfile = null;
   state.pointerDown = false;
   setupTournamentArena(w || (el.canvas ? el.canvas.width : 800), h || (el.canvas ? el.canvas.height : 450));
 }
@@ -577,11 +709,64 @@ function initMultiplayerClient() {
   socket.on("connect", () => {
     netState.connected = true;
     netState.myId = socket.id;
-    socket.emit("register_player", { id: socket.id, name: getDisplayName(), tag: getUniqueTag() });
+    socket.emit("register_player", {
+      id: socket.id,
+      name: getDisplayName(),
+      tag: getUniqueTag(),
+      level: state.level,
+      coins: state.coins,
+      skin: state.skin
+    });
   });
 
   socket.on("disconnect", () => {
     netState.connected = false;
+  });
+
+  socket.on("player_profile_found", (prof) => {
+    if (prof && prof.tag) {
+      state.inspectedProfile = {
+        tag: prof.tag,
+        name: prof.name || prof.tag.split("#")[0],
+        online: Boolean(prof.online),
+        level: prof.level ?? 1,
+        coins: prof.coins ?? 0,
+        skin: skins[prof.skin] ? prof.skin : "cyber"
+      };
+    }
+  });
+
+  socket.on("incoming_friend_request", (reqData) => {
+    if (!reqData || !reqData.tag) return;
+    if (netState.blockedTags.includes(reqData.tag)) return;
+    if (netState.friends.some((f) => f.tag.toLowerCase() === reqData.tag.toLowerCase())) return;
+    if (!netState.incomingRequests.some((r) => r.tag.toLowerCase() === reqData.tag.toLowerCase())) {
+      netState.incomingRequests.push({
+        tag: reqData.tag,
+        name: reqData.name || reqData.tag.split("#")[0],
+        online: true,
+        level: reqData.level ?? 1,
+        coins: reqData.coins ?? 0,
+        skin: skins[reqData.skin] ? reqData.skin : "cyber"
+      });
+      saveProgress();
+    }
+  });
+
+  socket.on("friend_request_accepted", (friendData) => {
+    if (!friendData || !friendData.tag) return;
+    netState.outgoingRequests = netState.outgoingRequests.filter((t) => t.toLowerCase() !== friendData.tag.toLowerCase());
+    if (!netState.friends.some((f) => f.tag.toLowerCase() === friendData.tag.toLowerCase())) {
+      netState.friends.push({
+        tag: friendData.tag,
+        name: friendData.name || friendData.tag.split("#")[0],
+        online: true,
+        level: friendData.level ?? 1,
+        coins: friendData.coins ?? 0,
+        skin: skins[friendData.skin] ? friendData.skin : "cyber"
+      });
+      saveProgress();
+    }
   });
 
   socket.on("room_1v1_created", ({ code }) => {
@@ -728,7 +913,11 @@ function saveProgress() {
       uniqueTag: state.uniqueTag,
       nameSetOnce: state.nameSetOnce,
       freeNameChangeUsed: state.freeNameChangeUsed,
-      friends: netState.friends
+      friends: netState.friends,
+      incomingRequests: netState.incomingRequests,
+      outgoingRequests: netState.outgoingRequests,
+      blockedTags: netState.blockedTags,
+      reportedTags: netState.reportedTags
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch (err) {}
@@ -745,6 +934,18 @@ function loadProgress() {
     if (typeof data.freeNameChangeUsed === "boolean") state.freeNameChangeUsed = data.freeNameChangeUsed;
     if (Array.isArray(data.friends)) {
       netState.friends = data.friends.filter((f) => f && typeof f.tag === "string" && typeof f.name === "string");
+    }
+    if (Array.isArray(data.incomingRequests)) {
+      netState.incomingRequests = data.incomingRequests.filter((r) => r && typeof r.tag === "string");
+    }
+    if (Array.isArray(data.outgoingRequests)) {
+      netState.outgoingRequests = data.outgoingRequests.filter((t) => typeof t === "string");
+    }
+    if (Array.isArray(data.blockedTags)) {
+      netState.blockedTags = data.blockedTags.filter((t) => typeof t === "string");
+    }
+    if (Array.isArray(data.reportedTags)) {
+      netState.reportedTags = data.reportedTags.filter((t) => typeof t === "string");
     }
     if (state.nameSetOnce && state.playerName) {
       ensureUniquePlayerTag();
@@ -1039,6 +1240,7 @@ function startGameFromHome(mode = "normal") {
   state.settingsModalOpen = false;
   state.pvpLobbyOpen = false;
   state.friendsModalOpen = false;
+  state.inspectedProfile = null;
   state.pointerDown = false;
   state.paused = false;
   if (mode === "tournament") {
@@ -1059,6 +1261,7 @@ function openShopWithTab(tab) {
   state.settingsModalOpen = false;
   state.pvpLobbyOpen = false;
   state.friendsModalOpen = false;
+  state.inspectedProfile = null;
   state.pointerDown = false;
   if (!state.ownedWeapons.includes(selectedShopWeaponId)) {
     selectedShopWeaponId = state.weapon || "pistol";
@@ -1073,6 +1276,7 @@ function openAccessoriesModal() {
   state.settingsModalOpen = false;
   state.pvpLobbyOpen = false;
   state.friendsModalOpen = false;
+  state.inspectedProfile = null;
   state.pointerDown = false;
 }
 
@@ -1084,6 +1288,7 @@ function openSettingsModal() {
   state.accessoriesModalOpen = false;
   state.pvpLobbyOpen = false;
   state.friendsModalOpen = false;
+  state.inspectedProfile = null;
   state.pointerDown = false;
 }
 
@@ -1091,6 +1296,8 @@ function openFriendsModal() {
   musicEngine.ensureCtx();
   musicEngine.startLoop();
   state.friendsModalOpen = true;
+  state.friendsTab = "friends";
+  state.inspectedProfile = null;
   state.settingsModalOpen = false;
   state.shopModalOpen = false;
   state.accessoriesModalOpen = false;
@@ -1104,6 +1311,7 @@ function closeOverlays() {
   state.settingsModalOpen = false;
   state.pvpLobbyOpen = false;
   state.friendsModalOpen = false;
+  state.inspectedProfile = null;
 }
 
 function triggerLossAndResetLevel() {
@@ -2006,69 +2214,286 @@ function drawFriendsModal(w, h) {
   if (!ctx || !state.friendsModalOpen) return;
   friendsOverlayHits = [];
   ctx.save();
-  ctx.fillStyle = "rgba(2, 6, 23, 0.84)";
+
+  const dimGrad = ctx.createLinearGradient(0, 0, 0, h);
+  dimGrad.addColorStop(0, "rgba(2, 6, 23, 0.86)");
+  dimGrad.addColorStop(1, "rgba(15, 23, 42, 0.92)");
+  ctx.fillStyle = dimGrad;
   ctx.fillRect(0, 0, w, h);
 
-  const mw = Math.min(w - 24, 480);
-  const mh = Math.min(h - 24, 350);
+  const mw = Math.min(w - 22, 560);
+  const mh = Math.min(h - 22, 390);
   const mx = (w - mw) * 0.5;
   const my = (h - mh) * 0.5;
 
-  ctx.fillStyle = "#0f172a";
+  ctx.fillStyle = "#0b1324";
   ctx.strokeStyle = "#38bdf8";
   ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 14); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 16); ctx.fill(); ctx.stroke();
 
+  // Header
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 17px sans-serif";
-  ctx.fillText(`Friends  •  My ID: ${getUniqueTag()}`, mx + 16, my + 22);
+  ctx.font = "900 17px sans-serif";
+  ctx.fillText("Social Hub", mx + 18, my + 24);
 
-  const closeBox = { id: "closeFriends", x: mx + mw - 44, y: my + 9, w: 32, h: 26 };
+  ctx.fillStyle = "#fde047";
+  ctx.font = "bold 12px sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText(`My Tag: ${getUniqueTag()}`, mx + mw - 58, my + 24);
+
+  const closeBox = { id: "closeFriends", x: mx + mw - 46, y: my + 11, w: 32, h: 26 };
   friendsOverlayHits.push(closeBox);
   ctx.fillStyle = "#be123c";
-  ctx.beginPath(); ctx.roundRect(closeBox.x, closeBox.y, closeBox.w, closeBox.h, 7); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(closeBox.x, closeBox.y, closeBox.w, closeBox.h, 8); ctx.fill();
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 13px sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("✕", closeBox.x + closeBox.w * 0.5, closeBox.y + closeBox.h * 0.5 + 1);
 
-  const addBtn = { id: "addFriendTag", x: mx + 16, y: my + 44, w: mw - 32, h: 32 };
-  friendsOverlayHits.push(addBtn);
-  ctx.fillStyle = "#0284c7";
-  ctx.strokeStyle = "#7dd3fc";
-  ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.roundRect(addBtn.x, addBtn.y, addBtn.w, addBtn.h, 8); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 12.5px sans-serif";
-  ctx.fillText("+ Add Friend by Unique Tag (Name#1234)", addBtn.x + addBtn.w * 0.5, addBtn.y + 16.5);
+  // Inspected Player Profile View
+  if (state.inspectedProfile) {
+    const prof = state.inspectedProfile;
+    const skObj = skins[prof.skin] || skins.cyber;
+    const isAlreadyFriend = netState.friends.some((f) => f.tag.toLowerCase() === prof.tag.toLowerCase());
+    const isPendingOut = netState.outgoingRequests.some((t) => t.toLowerCase() === prof.tag.toLowerCase());
 
-  const listTop = my + 86;
-  const rowH = 38;
-  const gap = 6;
-  const maxVisible = Math.max(1, Math.floor((mh - 98) / (rowH + gap)));
-
-  netState.friends.slice(0, maxVisible).forEach((fr, idx) => {
-    const ry = listTop + idx * (rowH + gap);
-    ctx.fillStyle = "rgba(30, 41, 59, 0.92)";
-    ctx.strokeStyle = fr.online ? "rgba(52, 211, 153, 0.5)" : "rgba(148, 163, 184, 0.3)";
+    const backBtn = { id: "backFromProfile", x: mx + 18, y: my + 46, w: 96, h: 28 };
+    friendsOverlayHits.push(backBtn);
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "#64748b";
     ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.roundRect(mx + 16, ry, mw - 32, rowH, 8); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(backBtn.x, backBtn.y, backBtn.w, backBtn.h, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText("← Back", backBtn.x + backBtn.w * 0.5, backBtn.y + 14.5);
 
-    ctx.fillStyle = fr.online ? "#34d399" : "#94a3b8";
-    ctx.beginPath(); ctx.arc(mx + 30, ry + rowH * 0.5, 5, 0, Math.PI * 2); ctx.fill();
+    const cardX = mx + 18;
+    const cardY = my + 84;
+    const cardW = mw - 36;
+    const cardH = 196;
 
+    ctx.fillStyle = "rgba(15, 23, 42, 0.95)";
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, cardH, 14); ctx.fill(); ctx.stroke();
+
+    // Avatar box on left
+    ctx.fillStyle = "rgba(30, 41, 59, 0.7)";
+    ctx.beginPath(); ctx.roundRect(cardX + 14, cardY + 16, 104, cardH - 32, 12); ctx.fill();
+    drawCuteRobotToContext(
+      ctx,
+      cardX + 66,
+      cardY + cardH * 0.56,
+      20,
+      0.2,
+      skObj,
+      Math.sin(state.tick * 0.06) * 2,
+      "round",
+      false
+    );
+
+    // Stats on right
+    const infoX = cardX + 134;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 18px sans-serif";
+    ctx.fillText(prof.tag, infoX, cardY + 34);
+
+    ctx.fillStyle = prof.online ? "#34d399" : "#94a3b8";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText(prof.online ? "● Online" : "● Offline", infoX, cardY + 56);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "bold 13px sans-serif";
+    ctx.fillText(`Current Level: Level ${prof.level}`, infoX, cardY + 86);
+
+    ctx.fillStyle = "#fde047";
+    ctx.fillText(`Coins: ${prof.coins} 🪙`, infoX, cardY + 112);
+
+    ctx.fillStyle = "#7dd3fc";
+    ctx.fillText(`Equipped Skin: ${skObj.name}`, infoX, cardY + 138);
+
+    // Action buttons row
+    const actY = cardY + cardH + 14;
+    const gap = 10;
+    const actW = (cardW - gap * 2) / 3;
+    const actH = 36;
+
+    const addBtn = { id: "profileSendRequest", x: cardX, y: actY, w: actW, h: actH };
+    const blockBtn = { id: "profileBlock", x: cardX + actW + gap, y: actY, w: actW, h: actH };
+    const reportBtn = { id: "profileReport", x: cardX + (actW + gap) * 2, y: actY, w: actW, h: actH };
+    friendsOverlayHits.push(addBtn, blockBtn, reportBtn);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = isAlreadyFriend ? "#047857" : isPendingOut ? "#334155" : "#0284c7";
+    ctx.strokeStyle = isAlreadyFriend ? "#6ee7b7" : "#7dd3fc";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(addBtn.x, addBtn.y, addBtn.w, addBtn.h, 9); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText(isAlreadyFriend ? "Friends ✓" : isPendingOut ? "Request Sent" : "Add Friend", addBtn.x + addBtn.w * 0.5, addBtn.y + actH * 0.5 + 1);
+
+    ctx.fillStyle = "#7f1d1d";
+    ctx.strokeStyle = "#fca5a5";
+    ctx.beginPath(); ctx.roundRect(blockBtn.x, blockBtn.y, blockBtn.w, blockBtn.h, 9); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("Block", blockBtn.x + blockBtn.w * 0.5, blockBtn.y + actH * 0.5 + 1);
+
+    ctx.fillStyle = "#78350f";
+    ctx.strokeStyle = "#fde047";
+    ctx.beginPath(); ctx.roundRect(reportBtn.x, reportBtn.y, reportBtn.w, reportBtn.h, 9); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("Report", reportBtn.x + reportBtn.w * 0.5, reportBtn.y + actH * 0.5 + 1);
+
+    ctx.restore();
+    return;
+  }
+
+  // Tabs: Friends | Requests
+  const tabY = my + 46;
+  const tabGap = 8;
+  const tabW = (mw - 36 - tabGap) * 0.5;
+  const tabH = 30;
+  const friendsTabBtn = { id: "tabFriends", x: mx + 18, y: tabY, w: tabW, h: tabH };
+  const requestsTabBtn = { id: "tabRequests", x: mx + 26 + tabW, y: tabY, w: tabW, h: tabH };
+  friendsOverlayHits.push(friendsTabBtn, requestsTabBtn);
+
+  ctx.textAlign = "center";
+  ctx.font = "bold 12.5px sans-serif";
+
+  ctx.fillStyle = state.friendsTab === "friends" ? "#0284c7" : "#1e293b";
+  ctx.strokeStyle = state.friendsTab === "friends" ? "#7dd3fc" : "#475569";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.roundRect(friendsTabBtn.x, friendsTabBtn.y, friendsTabBtn.w, friendsTabBtn.h, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`Friends (${netState.friends.length})`, friendsTabBtn.x + tabW * 0.5, tabY + tabH * 0.5 + 1);
+
+  ctx.fillStyle = state.friendsTab === "requests" ? "#7e22ce" : "#1e293b";
+  ctx.strokeStyle = state.friendsTab === "requests" ? "#e879f9" : "#475569";
+  ctx.beginPath(); ctx.roundRect(requestsTabBtn.x, requestsTabBtn.y, requestsTabBtn.w, requestsTabBtn.h, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`Requests (${netState.incomingRequests.length})`, requestsTabBtn.x + tabW * 0.5, tabY + tabH * 0.5 + 1);
+
+  if (state.friendsTab === "friends") {
+    const searchBtn = { id: "searchByUniqueTag", x: mx + 18, y: my + 86, w: mw - 36, h: 34 };
+    friendsOverlayHits.push(searchBtn);
+    ctx.fillStyle = "#0369a1";
+    ctx.strokeStyle = "#7dd3fc";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(searchBtn.x, searchBtn.y, searchBtn.w, searchBtn.h, 9); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 12.5px sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText(fr.tag, mx + 44, ry + rowH * 0.5);
+    ctx.fillText("🔍 Search Player by Unique Tag (Name#1234)", searchBtn.x + searchBtn.w * 0.5, searchBtn.y + 17.5);
 
-    ctx.fillStyle = fr.online ? "#6ee7b7" : "#94a3b8";
+    const listTop = my + 130;
+    const rowH = 42;
+    const gap = 7;
+    const maxVisible = Math.max(1, Math.floor((mh - 144) / (rowH + gap)));
+
+    if (netState.friends.length === 0) {
+      ctx.fillStyle = "rgba(30, 41, 59, 0.65)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(mx + 18, listTop, mw - 36, 92, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText("No friends added yet", mx + mw * 0.5, listTop + 36);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11.5px sans-serif";
+      ctx.fillText("Search by Unique Tag to view a profile and send a friend request.", mx + mw * 0.5, listTop + 58);
+    } else {
+      netState.friends.slice(0, maxVisible).forEach((fr, idx) => {
+        const ry = listTop + idx * (rowH + gap);
+        ctx.fillStyle = "rgba(30, 41, 59, 0.9)";
+        ctx.strokeStyle = fr.online ? "rgba(52, 211, 153, 0.5)" : "rgba(148, 163, 184, 0.3)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(mx + 18, ry, mw - 36, rowH, 9); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = fr.online ? "#34d399" : "#94a3b8";
+        ctx.beginPath(); ctx.arc(mx + 34, ry + rowH * 0.5, 5.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 13px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`${fr.tag}  •  Lv.${fr.level || 1}`, mx + 48, ry + rowH * 0.5);
+
+        ctx.fillStyle = fr.online ? "#6ee7b7" : "#94a3b8";
+        ctx.font = "bold 11.5px sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(`${fr.online ? "Online" : "Offline"}  •  Profile ›`, mx + mw - 30, ry + rowH * 0.5);
+
+        friendsOverlayHits.push({ id: "openFriendProfile", friend: fr, x: mx + 18, y: ry, w: mw - 36, h: rowH });
+      });
+    }
+  } else {
+    // Requests Column
+    const simBtn = { id: "simulateIncomingRequest", x: mx + 18, y: my + 86, w: mw - 36, h: 30 };
+    friendsOverlayHits.push(simBtn);
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "#c084fc";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(simBtn.x, simBtn.y, simBtn.w, simBtn.h, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e9d5ff";
     ctx.font = "bold 11.5px sans-serif";
-    ctx.textAlign = "right";
-    ctx.fillText(fr.online ? "Online" : "Offline", mx + mw - 28, ry + rowH * 0.5);
-  });
+    ctx.fillText("+ Simulate Incoming Request (Offline Test)", simBtn.x + simBtn.w * 0.5, simBtn.y + 15.5);
+
+    const listTop = my + 126;
+    const rowH = 44;
+    const gap = 8;
+    const maxVisible = Math.max(1, Math.floor((mh - 140) / (rowH + gap)));
+
+    if (netState.incomingRequests.length === 0) {
+      ctx.fillStyle = "rgba(30, 41, 59, 0.65)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(mx + 18, listTop, mw - 36, 92, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText("No pending friend requests", mx + mw * 0.5, listTop + 36);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11.5px sans-serif";
+      ctx.fillText("Incoming requests will appear here with Accept and Decline options.", mx + mw * 0.5, listTop + 58);
+    } else {
+      netState.incomingRequests.slice(0, maxVisible).forEach((reqItem, idx) => {
+        const ry = listTop + idx * (rowH + gap);
+        ctx.fillStyle = "rgba(30, 41, 59, 0.92)";
+        ctx.strokeStyle = "#c084fc";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(mx + 18, ry, mw - 36, rowH, 9); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12.5px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`${reqItem.tag}  (Lv.${reqItem.level || 1})`, mx + 30, ry + rowH * 0.5);
+
+        const decW = 64;
+        const accW = 68;
+        const decX = mx + mw - 28 - decW;
+        const accX = decX - 8 - accW;
+        const btnY = ry + 9;
+        const btnH = rowH - 18;
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#047857";
+        ctx.strokeStyle = "#6ee7b7";
+        ctx.beginPath(); ctx.roundRect(accX, btnY, accW, btnH, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Accept", accX + accW * 0.5, btnY + btnH * 0.5 + 0.5);
+
+        ctx.fillStyle = "#9f1239";
+        ctx.strokeStyle = "#fda4af";
+        ctx.beginPath(); ctx.roundRect(decX, btnY, decW, btnH, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("Decline", decX + decW * 0.5, btnY + btnH * 0.5 + 0.5);
+
+        friendsOverlayHits.push({ id: "acceptRequest", reqItem, x: accX, y: btnY, w: accW, h: btnH });
+        friendsOverlayHits.push({ id: "declineRequest", reqItem, x: decX, y: btnY, w: decW, h: btnH });
+      });
+    }
+  }
 
   ctx.restore();
 }
@@ -3113,7 +3538,6 @@ function drawRiderHomeScreen(w, h) {
   const centerLeft = (w - btnW) * 0.5;
   const centerRight = centerLeft + btnW;
 
-  // 1v1 and Tournament pulled inward toward center and sized prominently without sitting on edges
   const mainModeW = Math.min(148, Math.max(106, centerLeft - 24));
   const mainModeH = 54;
   const mainModeY = h * 0.43;
@@ -3138,13 +3562,13 @@ function drawRiderHomeScreen(w, h) {
     border: "#fde047"
   };
 
-  // Friends button on the left side
+  const reqBadge = netState.incomingRequests.length > 0 ? ` (${netState.incomingRequests.length})` : "";
   const friendsBtn = {
     id: "openFriends",
-    label: "Friends",
+    label: `Friends${reqBadge}`,
     x: 14,
     y: h * 0.64,
-    w: Math.min(126, w * 0.2),
+    w: Math.min(134, w * 0.22),
     h: 34,
     bg: "#1e3a8a",
     border: "#93c5fd"
@@ -3442,7 +3866,17 @@ function handleFriendsOverlayClick(px, py) {
   for (const box of friendsOverlayHits) {
     if (px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h) {
       if (box.id === "closeFriends") closeOverlays();
-      else if (box.id === "addFriendTag") addFriendByUniqueTag();
+      else if (box.id === "tabFriends") { state.friendsTab = "friends"; state.inspectedProfile = null; }
+      else if (box.id === "tabRequests") { state.friendsTab = "requests"; state.inspectedProfile = null; }
+      else if (box.id === "searchByUniqueTag") searchPlayerByUniqueTag();
+      else if (box.id === "openFriendProfile") state.inspectedProfile = buildProfileFromTag(box.friend.tag);
+      else if (box.id === "backFromProfile") state.inspectedProfile = null;
+      else if (box.id === "profileSendRequest") sendFriendRequestToProfile(state.inspectedProfile);
+      else if (box.id === "profileBlock") blockProfile(state.inspectedProfile);
+      else if (box.id === "profileReport") reportProfile(state.inspectedProfile);
+      else if (box.id === "simulateIncomingRequest") simulateIncomingRequestForTesting();
+      else if (box.id === "acceptRequest") acceptFriendRequest(box.reqItem);
+      else if (box.id === "declineRequest") declineFriendRequest(box.reqItem);
       return true;
     }
   }
