@@ -1,33 +1,856 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Robot100</title>
+  <title>לעדי — אריה שלי | מסימבה</title>
   <style>
+    :root {
+      --bg-top: #18101c;
+      --bg-mid: #2b1829;
+      --bg-bot: #120b14;
+      --card: rgba(38, 22, 39, 0.86);
+      --card-border: rgba(251, 191, 36, 0.24);
+      --gold: #fbbf24;
+      --gold-soft: #fde68a;
+      --rose: #fb7185;
+      --text: #fff7ed;
+      --muted: #e7d5dc;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
-    html, body {
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Heebo", sans-serif;
+      background: radial-gradient(circle at top, #3a1d32 0%, var(--bg-top) 45%, var(--bg-bot) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+
+    /* רקע כוכבים ולבבות עדינים */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.22);
+      animation: drift 12s infinite ease-in-out;
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translateY(0px) scale(1); opacity: 0.35; }
+      50% { transform: translateY(-22px) scale(1.2); opacity: 0.75; }
+    }
+
+    /* סרגל ניווט עליון עדין */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(20, 11, 22, 0.78);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.16);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: var(--gold-soft);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: all 0.25s ease;
+    }
+
+    nav a:hover {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.12);
+      color: #ffffff;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 36px 18px 80px;
+    }
+
+    /* כותרת פתיחה */
+    .hero {
+      text-align: center;
+      padding: 44px 22px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(64, 31, 56, 0.75), rgba(26, 15, 28, 0.9));
+      border: 1px solid var(--card-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      margin-bottom: 34px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: var(--gold-soft);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 10px;
+      text-shadow: 0 6px 24px rgba(251, 113, 133, 0.25);
+    }
+
+    h1 span {
+      color: var(--gold);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 620px;
+      margin: 0 auto 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary, .btn-secondary {
+      display: inline-block;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      font-size: 1rem;
+      border: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #fb7185);
+      color: #160912;
+      box-shadow: 0 10px 26px rgba(251, 113, 133, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(251, 113, 133, 0.42);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-2px);
+    }
+
+    /* כרטיסי תוכן */
+    section {
+      margin-bottom: 38px;
+    }
+
+    .section-header {
+      margin-bottom: 18px;
+    }
+
+    .section-header h2 {
+      font-size: 1.65rem;
+      color: var(--gold-soft);
+      font-weight: 800;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+    }
+
+    /* מכתב ההתנצלות */
+    .letter-box {
+      position: relative;
+      border-right: 4px solid var(--gold);
+      padding-right: 20px;
+    }
+
+    .letter-greeting {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .letter-text p {
+      margin-bottom: 16px;
+      font-size: 1.06rem;
+      color: var(--text);
+    }
+
+    .letter-sign {
+      margin-top: 22px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--rose);
+    }
+
+    /* גלריית זיכרונות */
+    .memories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .memory-card {
+      background: rgba(24, 13, 25, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .memory-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    .memory-visual {
+      height: 175px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      position: relative;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .memory-visual img {
       width: 100%;
       height: 100%;
-      background: #070c16;
-      overflow: hidden;
-      font-family: sans-serif;
+      object-fit: cover;
+      display: none;
     }
-    #gameCanvas {
+
+    .memory-visual.has-photo img {
       display: block;
-      width: 100vw;
-      height: 100vh;
+    }
+
+    .memory-visual.has-photo .placeholder-art {
+      display: none;
+    }
+
+    .placeholder-art .emoji-big {
+      font-size: 2.7rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .placeholder-art .place-tag {
+      font-size: 0.82rem;
+      color: var(--gold-soft);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .memory-body {
+      padding: 16px 18px 20px;
+    }
+
+    .memory-body h3 {
+      color: #ffffff;
+      font-size: 1.12rem;
+      margin-bottom: 6px;
+    }
+
+    .memory-body p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .photo-tip {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      color: var(--gold-soft);
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px dashed rgba(251, 191, 36, 0.35);
+      padding: 12px 16px;
+      border-radius: 14px;
+    }
+
+    /* משחק אינטראקטיבי */
+    .game-wrapper {
+      text-align: center;
+    }
+
+    .game-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      background: rgba(18, 9, 20, 0.72);
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(251, 191, 36, 0.2);
+    }
+
+    .hud-pill {
+      font-weight: 700;
+      color: var(--gold-soft);
+      font-size: 0.98rem;
+    }
+
+    canvas#loveGameCanvas {
+      width: 100%;
+      max-width: 780px;
+      height: 360px;
+      display: block;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      border: 2px solid rgba(251, 191, 36, 0.35);
+      background: linear-gradient(180deg, #231229 0%, #140a18 100%);
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .game-controls-hint {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .love-reveal {
+      display: none;
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.16), rgba(251, 191, 36, 0.16));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .love-reveal.visible {
+      display: block;
+      animation: fadeUp 0.45s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .love-reveal h3 {
+      color: var(--gold);
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding-top: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 20px 16px;
+      }
+      canvas#loveGameCanvas {
+        height: 310px;
+      }
     }
   </style>
 </head>
 <body>
-  <canvas id="gameCanvas" width="800" height="450"></canvas>
+  <div class="ambient-layer" id="ambientLayer"></div>
 
-  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-  <script src="game.js"></script>
+  <nav>
+    <a href="#letter">המכתב שלי אלייך</a>
+    <a href="#memories">הזיכרונות שלנו</a>
+    <a href="#game">המשחק של אריה וסימבה</a>
+  </nav>
+
+  <div class="container">
+    <header class="hero">
+      <div class="badge">10 חודשים ביחד • מסימבה לאריה שלי</div>
+      <h1>עדי שלי, <span>אריה שלי</span> 🦁💛</h1>
+      <p class="subtitle">
+        בניתי את המקום הזה בשבילך — על 10 חודשים שלנו, על אתונה ובוקרשט, על כל הדברים שאת אוהבת, ובעיקר כדי להגיד לך את האמת הכי נקייה מהלב.
+      </p>
+      <div class="cta-row">
+        <a href="#letter" class="btn-primary">קראי את המכתב שלי</a>
+        <a href="#game" class="btn-secondary">שחקי במשחק הקטן</a>
+      </div>
+    </header>
+
+    <!-- מכתב ההתנצלות -->
+    <section id="letter">
+      <div class="section-header">
+        <h2>מכתב מהלב — בלי מסכות ובלי לחץ</h2>
+        <p>קחי את הזמן שלך לקרוא מילה במילה, מתי שמתאים לך</p>
+      </div>
+
+      <div class="card">
+        <div class="letter-box">
+          <div class="letter-greeting">עדי שלי, אריה שלי,</div>
+          <div class="letter-text">
+            <p>
+              אני כותב לך מהמקום הכי אמיתי שלי. אני ממש מצטער על מה שעשיתי ב-10 חודשים של הזוגיות שלנו.
+            </p>
+            <p>
+              אני כל כך סבלתי ממקרים אחרים וזה גרם לי לפגוע בדבר שהכי חשוב לי שזה את. אני כל כך מתחרט ומרגיש רע עם עצמי כי אני יודע שזה בחיים לא יקרה שוב. מקווה שיבוא יום ותביני אותי.
+            </p>
+            <p>
+              אני לא מצליח לשכוח אותך — כל פעם שאני עושה משהו את ישר עולה לי לראש. את הדבר הכי טוב שיש לי בחיים, ולא הערכתי את זה מספיק, ואני הבנתי את זה מאוחר מדי.
+            </p>
+            <p>
+              בבקשה תתני לי צ׳אנס. אני לא צריך תשובה עכשיו ולא לוחץ עלייך בכלל — קחי את הזמן, כשתרגישי בנוח תבואי אליי ונדבר. רק תחשבי על זה, וגם אם לא — לפחות ניסית, שזה בכלל לא מובן מאליו.
+            </p>
+            <p>
+              בנוסף, אני מבין שנלחמת בהתחלה הרבה ואני רואה את זה ומעריך, וגם אני מנסה ונלחם עכשיו. אני עדיין רואה שיש בינינו משהו — כפי שאת ראית בשבוע האחרון לא התנתקנו — אבל יכול להיות שמה שאמרת גם נכון, ואני חושב שיש עדיין סיכוי. השתנתי ואני במקום יותר טוב, ואחכה לך, או אם תרצי אפילו — אני פה לעזור לך.
+            </p>
+            <p>
+              אני מצטער ומתחרט שלא סיפרתי לך וזה משהו שילך איתי לכל החיים. טעות אנוש.
+            </p>
+          </div>
+          <div class="letter-sign">אוהב אותך תמיד, סימבה שלך 🦁❤️</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- גלריית זיכרונות -->
+    <section id="memories">
+      <div class="section-header">
+        <h2>הזיכרונות והדברים שהכי שייכים לנו</h2>
+        <p>10 חודשים, רגעים שלא שוכחים, וכל מה שאני אוהב בך</p>
+      </div>
+
+      <div class="card">
+        <div class="memories-grid">
+          <!-- אתונה -->
+          <div class="memory-card">
+            <div class="memory-visual" style="background: linear-gradient(135deg, #1d4ed8, #0284c7);">
+              <img src="athens.jpg" alt="הטיול שלנו באתונה" onload="this.parentElement.classList.add('has-photo')" onerror="this.parentElement.classList.remove('has-photo')" />
+              <div class="placeholder-art">
+                <span class="emoji-big">🏛️☀️</span>
+                <span class="place-tag">הטיול שלנו באתונה</span>
+              </div>
+            </div>
+            <div class="memory-body">
+              <h3>אתונה שלנו</h3>
+              <p>השמש, ההליכות, הצחוקים והרגעים שבהם הרגשתי כמה כיף לטייל איתך בעולם.</p>
+            </div>
+          </div>
+
+          <!-- בוקרשט -->
+          <div class="memory-card">
+            <div class="memory-visual" style="background: linear-gradient(135deg, #7e22ce, #be185d);">
+              <img src="bucharest.jpg" alt="הטיול שלנו בבוקרשט" onload="this.parentElement.classList.add('has-photo')" onerror="this.parentElement.classList.remove('has-photo')" />
+              <div class="placeholder-art">
+                <span class="emoji-big">✨🏙️</span>
+                <span class="place-tag">לא מזמן בבוקרשט</span>
+              </div>
+            </div>
+            <div class="memory-body">
+              <h3>הטיול בבוקרשט</h3>
+              <p>החוויות האחרונות שלנו ביחד, הערב, האורות והזמן שהיינו רק שנינו.</p>
+            </div>
+          </div>
+
+          <!-- אוכל -->
+          <div class="memory-card">
+            <div class="memory-visual" style="background: linear-gradient(135deg, #b45309, #e11d48);">
+              <img src="food.jpg" alt="רגעי אוכל טוב ביחד" onload="this.parentElement.classList.add('has-photo')" onerror="this.parentElement.classList.remove('has-photo')" />
+              <div class="placeholder-art">
+                <span class="emoji-big">🍔🍰</span>
+                <span class="place-tag">אוכל טוב כפול שתיים</span>
+              </div>
+            </div>
+            <div class="memory-body">
+              <h3>האהבה שלך לאוכל</h3>
+              <p>אין דבר שמשמח אותי יותר מלראות אותך נהנית מאוכל טוב — כל ביס וכל דייט איתך.</p>
+            </div>
+          </div>
+
+          <!-- לגו ובובות -->
+          <div class="memory-card">
+            <div class="memory-visual" style="background: linear-gradient(135deg, #0f766e, #2563eb);">
+              <img src="lego_dolls.jpg" alt="לגו ובובות" onload="this.parentElement.classList.add('has-photo')" onerror="this.parentElement.classList.remove('has-photo')" />
+              <div class="placeholder-art">
+                <span class="emoji-big">🧱🧸</span>
+                <span class="place-tag">לגו, בובות והקסם שלך</span>
+              </div>
+            </div>
+            <div class="memory-body">
+              <h3>לגו, בובות והלב שלך</h3>
+              <p>הצד המתוק, היצירתי והמיוחד שלך שגורם לי להתאהב בך מחדש בכל פעם.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="photo-tip">
+          💡 <strong>איך שמים תמונות אמיתיות של שניכם?</strong> שימי באותה תיקייה של הקובץ <code>index.html</code> תמונות בשם <code>athens.jpg</code>, <code>bucharest.jpg</code>, <code>food.jpg</code>, <code>lego_dolls.jpg</code> (או שני את הנתיב בתוך ה-<code>src</code>) — והן יופיעו אוטומטית במקום האיורים!
+        </div>
+      </div>
+    </section>
+
+    <!-- משחק אינטראקטיבי -->
+    <section id="game">
+      <div class="section-header">
+        <h2>המשחק של סימבה ואריה שלי</h2>
+        <p>אספי 10 רגעים מתוקים של אתונה, בוקרשט, לגו, בובות ואוכל כדי לפתוח הודעה מיוחדת</p>
+      </div>
+
+      <div class="card game-wrapper">
+        <div class="game-hud">
+          <div class="hud-pill" id="scoreHud">רגעים שנאספו: 0 / 10</div>
+          <div class="hud-pill" id="statusHud">מצב: מוכן למשחק</div>
+          <button class="btn-primary" id="startGameBtn" type="button">התחל משחק</button>
+        </div>
+
+        <canvas id="loveGameCanvas" width="780" height="360"></canvas>
+
+        <div class="game-controls-hint">
+          הזיזי את סימבה עם <strong>העכבר / מגע</strong> או עם <strong>חיצים / A-D</strong> ואספי את הלבבות, הלגו, הבובות והאוכל!
+        </div>
+
+        <div class="love-reveal" id="loveRevealBox">
+          <h3>אספת את כל 10 הרגעים שלנו, אריה שלי 🦁💛</h3>
+          <p>
+            בדיוק כמו במשחק — כל רגע איתך ב-10 החודשים האלה, באתונה ובבוקרשט, שווה הכל. אני מתחרט מעומק הלב על הפגיעה, לוקח אחריות מלאה, ומחכה לך בסבלנות ובאהבה — מתי ואיך שתרצי.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      נבנה באהבה ובחרטה כנה לעדי • סימבה שלך 🦁❤️
+    </footer>
+  </div>
+
+  <script>
+    // יצירת נקודות אור עדינות ברקע
+    (function createAmbientDots() {
+      const layer = document.getElementById("ambientLayer");
+      if (!layer) return;
+      for (let i = 0; i < 22; i++) {
+        const dot = document.createElement("div");
+        dot.className = "floating-dot";
+        const size = 4 + Math.random() * 8;
+        dot.style.width = size + "px";
+        dot.style.height = size + "px";
+        dot.style.left = Math.random() * 100 + "%";
+        dot.style.top = Math.random() * 100 + "%";
+        dot.style.animationDelay = (Math.random() * 8) + "s";
+        dot.style.animationDuration = (9 + Math.random() * 8) + "s";
+        layer.appendChild(dot);
+      }
+    })();
+
+    // משחק אינטראקטיבי: סימבה אוסף רגעים של עדי
+    const canvas = document.getElementById("loveGameCanvas");
+    const ctx = canvas.getContext("2d");
+    const scoreHud = document.getElementById("scoreHud");
+    const statusHud = document.getElementById("statusHud");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const loveRevealBox = document.getElementById("loveRevealBox");
+
+    const TARGET_SCORE = 10;
+    const itemTypes = [
+      { icon: "💛", label: "לב" },
+      { icon: "🧱", label: "לגו" },
+      { icon: "🧸", label: "בובה" },
+      { icon: "🍔", label: "אוכל" },
+      { icon: "🏛️", label: "אתונה" },
+      { icon: "✨", label: "בוקרשט" }
+    ];
+
+    const game = {
+      running: false,
+      collected: 0,
+      simbaX: canvas.width * 0.5,
+      simbaY: canvas.height - 54,
+      targetX: canvas.width * 0.5,
+      items: [],
+      sparkles: [],
+      spawnTimer: 0,
+      keys: {}
+    };
+
+    function resizeGameCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(300, Math.floor(rect.width || 780));
+      const h = Math.max(260, Math.floor(rect.height || 360));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        game.simbaY = h - 52;
+        game.simbaX = Math.min(w - 36, Math.max(36, game.simbaX));
+        game.targetX = Math.min(w - 36, Math.max(36, game.targetX));
+      }
+    }
+
+    function updateGameHud() {
+      scoreHud.textContent = `רגעים שנאספו: ${game.collected} / ${TARGET_SCORE}`;
+      if (game.collected >= TARGET_SCORE) {
+        statusHud.textContent = "מצב: הושלם בהצלחה! 🦁💛";
+      } else if (game.running) {
+        statusHud.textContent = "מצב: אוספים רגעים...";
+      } else {
+        statusHud.textContent = "מצב: מוכן למשחק";
+      }
+    }
+
+    function startLoveGame() {
+      resizeGameCanvas();
+      game.running = true;
+      game.collected = 0;
+      game.simbaX = canvas.width * 0.5;
+      game.simbaY = canvas.height - 52;
+      game.targetX = game.simbaX;
+      game.items = [];
+      game.sparkles = [];
+      game.spawnTimer = 10;
+      loveRevealBox.classList.remove("visible");
+      updateGameHud();
+    }
+
+    function spawnItem() {
+      const spec = itemTypes[Math.floor(Math.random() * itemTypes.length)];
+      const margin = 38;
+      game.items.push({
+        x: margin + Math.random() * Math.max(40, canvas.width - margin * 2),
+        y: -24,
+        vy: 1.7 + Math.random() * 1.4,
+        radius: 20,
+        icon: spec.icon,
+        wobble: Math.random() * Math.PI * 2
+      });
+    }
+
+    function spawnSparkles(x, y, color = "#fbbf24") {
+      for (let i = 0; i < 10; i++) {
+        const ang = (Math.PI * 2 * i) / 10;
+        const spd = 1.4 + Math.random() * 2.5;
+        game.sparkles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 24,
+          maxLife: 24,
+          color
+        });
+      }
+    }
+
+    function updateGame() {
+      resizeGameCanvas();
+
+      if (game.running) {
+        if (game.keys["ArrowLeft"] || game.keys["KeyA"]) {
+          game.targetX -= 6.5;
+        }
+        if (game.keys["ArrowRight"] || game.keys["KeyD"]) {
+          game.targetX += 6.5;
+        }
+        game.targetX = Math.min(canvas.width - 36, Math.max(36, game.targetX));
+        game.simbaX += (game.targetX - game.simbaX) * 0.18;
+
+        game.spawnTimer -= 1;
+        if (game.spawnTimer <= 0) {
+          spawnItem();
+          game.spawnTimer = 34;
+        }
+
+        for (let i = game.items.length - 1; i >= 0; i--) {
+          const it = game.items[i];
+          it.y += it.vy;
+          it.wobble += 0.07;
+          const drawX = it.x + Math.sin(it.wobble) * 8;
+
+          const dist = Math.hypot(drawX - game.simbaX, it.y - game.simbaY);
+          if (dist < it.radius + 26) {
+            game.collected += 1;
+            spawnSparkles(drawX, it.y, "#fbbf24");
+            game.items.splice(i, 1);
+            updateGameHud();
+
+            if (game.collected >= TARGET_SCORE) {
+              game.running = false;
+              loveRevealBox.classList.add("visible");
+              loveRevealBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+            continue;
+          }
+
+          if (it.y > canvas.height + 30) {
+            game.items.splice(i, 1);
+          }
+        }
+      }
+
+      for (let i = game.sparkles.length - 1; i >= 0; i--) {
+        const sp = game.sparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life -= 1;
+        if (sp.life <= 0) game.sparkles.splice(i, 1);
+      }
+    }
+
+    function drawGame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // קרקע רכה
+      ctx.fillStyle = "rgba(251, 191, 36, 0.08)";
+      ctx.fillRect(0, canvas.height - 22, canvas.width, 22);
+
+      // פריטים נופלים
+      ctx.font = "28px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (const it of game.items) {
+        const drawX = it.x + Math.sin(it.wobble) * 8;
+        ctx.fillText(it.icon, drawX, it.y);
+      }
+
+      // סימבה החמוד
+      ctx.save();
+      ctx.translate(game.simbaX, game.simbaY);
+
+      // רעמת אריה זהובה
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.arc(0, 0, 27, 0, Math.PI * 2);
+      ctx.fill();
+
+      // פנים
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath();
+      ctx.arc(0, 1, 19, 0, Math.PI * 2);
+      ctx.fill();
+
+      // עיניים
+      ctx.fillStyle = "#1e1b24";
+      ctx.beginPath();
+      ctx.arc(-6, -2, 2.7, 0, Math.PI * 2);
+      ctx.arc(6, -2, 2.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // אף וחיוך קטן
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.arc(0, 3, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      // ניצוצות
+      for (const sp of game.sparkles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (!game.running && game.collected < TARGET_SCORE) {
+        ctx.fillStyle = "rgba(15, 8, 20, 0.65)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText("לחצי על ״התחל משחק״ כדי לאסוף 10 רגעים שלנו 🦁", canvas.width * 0.5, canvas.height * 0.5);
+      }
+    }
+
+    function loop() {
+      updateGame();
+      drawGame();
+      requestAnimationFrame(loop);
+    }
+
+    function setPointerTarget(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / Math.max(1, rect.width);
+      game.targetX = (clientX - rect.left) * scaleX;
+    }
+
+    canvas.addEventListener("mousemove", (e) => setPointerTarget(e.clientX));
+    canvas.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 0) {
+        e.preventDefault();
+        setPointerTarget(e.touches[0].clientX);
+      }
+    }, { passive: false });
+    canvas.addEventListener("touchstart", (e) => {
+      if (e.touches.length > 0) {
+        e.preventDefault();
+        setPointerTarget(e.touches[0].clientX);
+      }
+    }, { passive: false });
+
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(e.code)) {
+        game.keys[e.code] = true;
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      game.keys[e.code] = false;
+    });
+
+    startGameBtn.addEventListener("click", startLoveGame);
+    updateGameHud();
+    loop();
+  </script>
 </body>
 </html>
