@@ -6,16 +6,16 @@
   <title>לעדי — אריה שלי | מסימבה</title>
   <style>
     :root {
-      --bg-1: #1d0919;
-      --bg-2: #3b132d;
+      --bg-1: #24091e;
+      --bg-2: #4b1438;
       --gold: #fbbf24;
       --gold-soft: #fde68a;
       --rose: #fb7185;
       --rose-soft: #fda4af;
-      --card: rgba(38, 15, 34, 0.86);
-      --card-border: rgba(253, 224, 71, 0.28);
-      --text: #fff8f6;
-      --muted: #f5dce4;
+      --card: rgba(42, 14, 38, 0.86);
+      --card-border: rgba(253, 224, 71, 0.34);
+      --text: #fff8fa;
+      --muted: #f7dce6;
     }
 
     * {
@@ -35,10 +35,10 @@
       line-height: 1.85;
       overflow-x: hidden;
       background:
-        radial-gradient(circle at 12% 10%, rgba(244, 114, 182, 0.32) 0%, transparent 44%),
-        radial-gradient(circle at 88% 15%, rgba(251, 191, 36, 0.26) 0%, transparent 46%),
-        radial-gradient(circle at 50% 78%, rgba(225, 29, 72, 0.24) 0%, transparent 52%),
-        linear-gradient(155deg, var(--bg-1) 0%, var(--bg-2) 52%, #130712 100%);
+        radial-gradient(circle at 15% 12%, rgba(251, 113, 133, 0.36) 0%, transparent 45%),
+        radial-gradient(circle at 85% 16%, rgba(251, 191, 36, 0.3) 0%, transparent 46%),
+        radial-gradient(circle at 50% 82%, rgba(236, 72, 153, 0.28) 0%, transparent 55%),
+        linear-gradient(155deg, var(--bg-1) 0%, var(--bg-2) 52%, #140513 100%);
     }
 
     .romance-bg {
@@ -52,22 +52,22 @@
     .glow-orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(65px);
-      opacity: 0.45;
+      filter: blur(70px);
+      opacity: 0.48;
       animation: pulseOrb 10s infinite ease-in-out;
     }
 
     .orb-1 {
-      width: 340px;
-      height: 340px;
+      width: 360px;
+      height: 360px;
       background: #f43f5e;
       top: -70px;
       right: -70px;
     }
 
     .orb-2 {
-      width: 380px;
-      height: 380px;
+      width: 400px;
+      height: 400px;
       background: #f59e0b;
       bottom: 6%;
       left: -85px;
@@ -75,33 +75,33 @@
     }
 
     .orb-3 {
-      width: 280px;
-      height: 280px;
+      width: 320px;
+      height: 320px;
       background: #ec4899;
-      top: 42%;
-      left: 45%;
-      opacity: 0.22;
+      top: 40%;
+      left: 42%;
+      opacity: 0.26;
       animation-delay: -7s;
     }
 
     @keyframes pulseOrb {
-      0%, 100% { transform: scale(1); opacity: 0.34; }
-      50% { transform: scale(1.18); opacity: 0.56; }
+      0%, 100% { transform: scale(1); opacity: 0.36; }
+      50% { transform: scale(1.2); opacity: 0.58; }
     }
 
     .floating-heart {
       position: absolute;
       bottom: -40px;
-      color: rgba(251, 207, 232, 0.44);
+      color: rgba(253, 164, 175, 0.52);
       user-select: none;
       animation: floatUp linear infinite;
     }
 
     @keyframes floatUp {
       0% { transform: translateY(0) translateX(0) rotate(0deg) scale(0.9); opacity: 0; }
-      15% { opacity: 0.75; }
-      85% { opacity: 0.55; }
-      100% { transform: translateY(-112vh) translateX(24px) rotate(16deg) scale(1.15); opacity: 0; }
+      15% { opacity: 0.8; }
+      85% { opacity: 0.58; }
+      100% { transform: translateY(-112vh) translateX(26px) rotate(18deg) scale(1.15); opacity: 0; }
     }
 
     nav {
@@ -109,8 +109,8 @@
       top: 0;
       z-index: 25;
       backdrop-filter: blur(18px);
-      background: rgba(22, 9, 22, 0.84);
-      border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+      background: rgba(24, 8, 24, 0.85);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.24);
       padding: 11px 16px;
       display: flex;
       justify-content: center;
@@ -131,15 +131,15 @@
     }
 
     nav a:hover {
-      border-color: rgba(251, 191, 36, 0.45);
-      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.15);
       color: #ffffff;
     }
 
     .music-toggle-btn {
-      background: linear-gradient(135deg, rgba(251, 113, 133, 0.28), rgba(251, 191, 36, 0.28));
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.32), rgba(251, 191, 36, 0.32));
       color: #fffbeb;
-      border: 1px solid rgba(251, 191, 36, 0.52);
+      border: 1px solid rgba(251, 191, 36, 0.56);
       border-radius: 999px;
       padding: 6px 14px;
       font-size: 0.88rem;
@@ -151,7 +151,7 @@
 
     .music-toggle-btn:hover {
       transform: translateY(-1px);
-      background: linear-gradient(135deg, rgba(251, 113, 133, 0.4), rgba(251, 191, 36, 0.38));
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.45), rgba(251, 191, 36, 0.42));
     }
 
     .container {
@@ -164,18 +164,20 @@
 
     .hero {
       text-align: center;
-      padding: 48px 24px;
+      padding: 50px 24px;
       border-radius: 32px;
-      background: linear-gradient(155deg, rgba(92, 30, 65, 0.8), rgba(28, 12, 27, 0.92));
-      border: 1px solid rgba(253, 224, 71, 0.32);
-      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.2), transparent 60%),
+        linear-gradient(155deg, rgba(105, 31, 74, 0.84), rgba(30, 11, 29, 0.94));
+      border: 1px solid rgba(253, 224, 71, 0.38);
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
       margin-bottom: 40px;
     }
 
     .badge {
       display: inline-block;
-      background: rgba(251, 191, 36, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.5);
       color: var(--gold-soft);
       padding: 6px 18px;
       border-radius: 999px;
@@ -189,7 +191,7 @@
       font-weight: 900;
       color: #ffffff;
       margin-bottom: 12px;
-      text-shadow: 0 8px 30px rgba(251, 113, 133, 0.36);
+      text-shadow: 0 8px 30px rgba(251, 113, 133, 0.42);
     }
 
     h1 span { color: var(--gold); }
@@ -227,7 +229,7 @@
       font-size: 1rem;
       background: linear-gradient(135deg, #f59e0b, #fb7185);
       color: #190913;
-      box-shadow: 0 12px 28px rgba(251, 113, 133, 0.34);
+      box-shadow: 0 12px 28px rgba(251, 113, 133, 0.36);
     }
 
     .btn-primary:hover { transform: translateY(-2px); }
@@ -235,13 +237,13 @@
     .btn-secondary {
       padding: 12px 22px;
       font-size: 1rem;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.09);
       color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.24);
     }
 
     .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.16);
       transform: translateY(-2px);
     }
 
@@ -265,7 +267,7 @@
       border: 1px solid var(--card-border);
       border-radius: 28px;
       padding: 30px 24px;
-      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       backdrop-filter: blur(12px);
     }
 
@@ -279,8 +281,8 @@
     }
 
     .timer-box {
-      background: rgba(18, 8, 19, 0.78);
-      border: 1px solid rgba(251, 191, 36, 0.28);
+      background: rgba(18, 7, 20, 0.8);
+      border: 1px solid rgba(251, 191, 36, 0.3);
       border-radius: 18px;
       padding: 14px 10px;
     }
@@ -311,8 +313,8 @@
     }
 
     .inside-item {
-      background: rgba(18, 8, 19, 0.76);
-      border: 1px solid rgba(251, 113, 133, 0.3);
+      background: rgba(18, 7, 20, 0.78);
+      border: 1px solid rgba(251, 113, 133, 0.34);
       border-radius: 20px;
       padding: 20px 18px;
     }
@@ -338,8 +340,8 @@
       text-align: center;
       padding: 30px 22px;
       border-radius: 24px;
-      background: linear-gradient(145deg, rgba(251, 113, 133, 0.14), rgba(251, 191, 36, 0.14));
-      border: 1px dashed rgba(253, 224, 71, 0.48);
+      background: linear-gradient(145deg, rgba(251, 113, 133, 0.16), rgba(251, 191, 36, 0.16));
+      border: 1px dashed rgba(253, 224, 71, 0.5);
     }
 
     .treat-title {
@@ -361,8 +363,8 @@
       margin-top: 16px;
       padding: 16px 18px;
       border-radius: 16px;
-      background: rgba(18, 8, 19, 0.78);
-      border: 1px solid rgba(253, 230, 138, 0.36);
+      background: rgba(18, 7, 20, 0.8);
+      border: 1px solid rgba(253, 230, 138, 0.38);
       color: #fffbeb;
       font-weight: 600;
     }
@@ -373,8 +375,8 @@
       text-align: center;
       padding: 32px 24px;
       border-radius: 24px;
-      background: linear-gradient(145deg, rgba(251, 191, 36, 0.14), rgba(251, 113, 133, 0.14));
-      border: 1px solid rgba(251, 191, 36, 0.4);
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.16), rgba(251, 113, 133, 0.16));
+      border: 1px solid rgba(251, 191, 36, 0.42);
     }
 
     .promise-title {
@@ -405,7 +407,7 @@
       padding: 14px 18px;
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(253, 230, 138, 0.35);
+      border: 1px solid rgba(253, 230, 138, 0.36);
       color: var(--gold-soft);
       font-weight: 600;
     }
@@ -446,8 +448,8 @@
       margin-bottom: 20px;
       padding: 14px 16px;
       border-radius: 16px;
-      background: rgba(18, 8, 19, 0.72);
-      border: 1px solid rgba(251, 191, 36, 0.2);
+      background: rgba(18, 7, 20, 0.74);
+      border: 1px solid rgba(251, 191, 36, 0.22);
     }
 
     .backup-status {
@@ -460,7 +462,7 @@
       font-size: 0.86rem;
       background: rgba(255, 255, 255, 0.09);
       color: var(--text);
-      border: 1px solid rgba(251, 191, 36, 0.3);
+      border: 1px solid rgba(251, 191, 36, 0.32);
       border-radius: 11px;
     }
 
@@ -473,8 +475,8 @@
     }
 
     .memory-card {
-      background: rgba(22, 9, 21, 0.86);
-      border: 1px solid rgba(253, 224, 71, 0.2);
+      background: rgba(22, 8, 22, 0.88);
+      border: 1px solid rgba(253, 224, 71, 0.22);
       border-radius: 22px;
       overflow: hidden;
       display: flex;
@@ -484,7 +486,7 @@
 
     .memory-card:hover {
       transform: translateY(-5px);
-      border-color: rgba(251, 191, 36, 0.55);
+      border-color: rgba(251, 191, 36, 0.58);
     }
 
     .memory-visual {
@@ -557,7 +559,7 @@
       font-size: 0.85rem;
       background: rgba(251, 191, 36, 0.16);
       color: var(--gold-soft);
-      border: 1px solid rgba(251, 191, 36, 0.38);
+      border: 1px solid rgba(251, 191, 36, 0.4);
       border-radius: 10px;
     }
 
@@ -585,12 +587,13 @@
     /* משחק 1: גולף בקלפים */
     .golf-table {
       background:
-        radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.12), transparent 62%),
-        linear-gradient(160deg, rgba(35, 13, 33, 0.94), rgba(18, 7, 19, 0.97));
-      border: 1px solid rgba(251, 191, 36, 0.36);
-      border-radius: 24px;
-      padding: 22px 18px;
-      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.45);
+        radial-gradient(circle at 50% 25%, rgba(251, 191, 36, 0.16), transparent 58%),
+        radial-gradient(circle at 80% 80%, rgba(251, 113, 133, 0.14), transparent 55%),
+        linear-gradient(155deg, rgba(54, 16, 48, 0.96), rgba(22, 7, 23, 0.98));
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      border-radius: 26px;
+      padding: 24px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48), inset 0 0 42px rgba(251, 191, 36, 0.06);
     }
 
     .golf-top-bar {
@@ -602,8 +605,8 @@
       margin-bottom: 16px;
       padding: 12px 16px;
       border-radius: 16px;
-      background: rgba(14, 5, 16, 0.78);
-      border: 1px solid rgba(253, 224, 71, 0.22);
+      background: rgba(15, 5, 17, 0.82);
+      border: 1px solid rgba(253, 224, 71, 0.25);
     }
 
     .golf-rules-strip {
@@ -615,8 +618,8 @@
     }
 
     .rule-chip {
-      background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.34);
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.38);
       color: var(--gold-soft);
       padding: 5px 13px;
       border-radius: 999px;
@@ -626,7 +629,7 @@
 
     .zone-label {
       text-align: center;
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 800;
       color: var(--rose-soft);
       margin-bottom: 10px;
@@ -634,16 +637,16 @@
 
     .cards-grid-6 {
       display: grid;
-      grid-template-columns: repeat(3, minmax(84px, 120px));
+      grid-template-columns: repeat(3, minmax(86px, 124px));
       gap: 12px;
       justify-content: center;
       margin-bottom: 18px;
     }
 
     .playing-card {
-      height: 112px;
+      height: 116px;
       border-radius: 16px;
-      border: 2px solid rgba(253, 224, 71, 0.42);
+      border: 2px solid rgba(253, 224, 71, 0.45);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -653,7 +656,7 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
       position: relative;
       font-weight: 900;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.38);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
     }
 
     .playing-card:hover {
@@ -664,17 +667,17 @@
       background:
         repeating-linear-gradient(
           45deg,
-          rgba(251, 113, 133, 0.22),
-          rgba(251, 113, 133, 0.22) 8px,
-          rgba(251, 191, 36, 0.16) 8px,
-          rgba(251, 191, 36, 0.16) 16px
+          rgba(251, 113, 133, 0.26),
+          rgba(251, 113, 133, 0.26) 8px,
+          rgba(251, 191, 36, 0.18) 8px,
+          rgba(251, 191, 36, 0.18) 16px
         ),
-        linear-gradient(145deg, #4b163a, #240b20);
+        linear-gradient(145deg, #571843, #260a22);
       color: var(--gold-soft);
     }
 
     .playing-card.face-up {
-      background: linear-gradient(165deg, #fffdf9, #ffeef3);
+      background: linear-gradient(165deg, #fffdf9, #ffeef4);
       color: #1f1221;
       border-color: #fde68a;
     }
@@ -683,14 +686,25 @@
       color: #be123c;
     }
 
+    .playing-card.selectable-target {
+      outline: 2.5px dashed #fde047;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+    }
+
     .playing-card.selected {
       outline: 3px solid #fbbf24;
-      transform: translateY(-6px) scale(1.03);
-      box-shadow: 0 14px 28px rgba(251, 191, 36, 0.35);
+      transform: translateY(-6px) scale(1.04);
+      box-shadow: 0 14px 28px rgba(251, 191, 36, 0.42);
+    }
+
+    .playing-card.peeking-now {
+      outline: 3px solid #34d399;
+      transform: translateY(-6px) scale(1.04);
+      box-shadow: 0 14px 30px rgba(52, 211, 153, 0.45);
     }
 
     .playing-card.canceled-col {
-      opacity: 0.48;
+      opacity: 0.52;
       border-style: dashed;
     }
 
@@ -717,7 +731,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 20px;
+      gap: 22px;
       flex-wrap: wrap;
       margin: 14px 0 20px;
     }
@@ -791,8 +805,8 @@
       display: block;
       margin: 0 auto 14px;
       border-radius: 22px;
-      border: 2px solid rgba(251, 191, 36, 0.45);
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.52), 0 0 24px rgba(251, 113, 133, 0.18);
+      border: 2px solid rgba(251, 191, 36, 0.48);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.54), 0 0 28px rgba(251, 113, 133, 0.22);
       touch-action: none;
       cursor: pointer;
     }
@@ -860,7 +874,7 @@
     <a href="#memories">הזיכרונות</a>
     <a href="#golfGame">משחק 1: גולף</a>
     <a href="#game">משחק 2: סימבה</a>
-    <button type="button" class="music-toggle-btn" id="musicToggleBtn">🎵 נגן שיר רקע</button>
+    <button type="button" class="music-toggle-btn" id="musicToggleBtn">🎵 נגן שיר אהבה ישראלי</button>
   </nav>
 
   <div class="container">
@@ -1019,19 +1033,19 @@
       </div>
     </section>
 
-    <!-- משחק מספר 1: גולף בקלפים עם החוקים שלכם -->
+    <!-- משחק מספר 1: גולף בקלפים -->
     <section id="golfGame">
       <div class="section-header">
         <h2>משחק 1: גולף בקלפים — עדי נגד סימבה 🃏⛳</h2>
-        <p>המטרה בגולף: כמה שפחות נקודות! (זוג זהה באותו טור מתבטל ל-0)</p>
+        <p>המטרה: כמה שפחות נקודות! נסיך ומלכה עוברים אוטומטית לקופה הפתוחה ומפעילים כוח מיוחד</p>
       </div>
 
       <div class="card">
         <div class="golf-table">
           <div class="golf-rules-strip">
             <span class="rule-chip">👑 מלך (K) = 0 נק׳</span>
-            <span class="rule-chip">🕵️ נסיך (J) = מציצים בקלף שלך</span>
-            <span class="rule-chip">🔄 מלכה (Q) = מחליפים קלף עם היריב</span>
+            <span class="rule-chip">👀 נסיך (J) = הצצה לקלף סגור</span>
+            <span class="rule-chip">🔄 מלכה (Q) = החלפת כל קלף עם סימבה</span>
             <span class="rule-chip">A = 1 • 2-10 = ערכם</span>
           </div>
 
@@ -1054,12 +1068,12 @@
             </div>
 
             <div class="pile-box">
-              <div class="playing-card face-up" id="golfDiscardPile" title="ערימת זריקה">
+              <div class="playing-card face-up" id="golfDiscardPile" title="ערימת קלפים פתוחה">
                 <div class="card-rank" id="discardRank">-</div>
                 <div class="card-suit" id="discardSuit"></div>
-                <div class="card-pts" id="discardPts">זריקה</div>
+                <div class="card-pts" id="discardPts">קופה פתוחה</div>
               </div>
-              <span class="pile-caption">קופה פתוחה</span>
+              <span class="pile-caption">ערימת קלפים</span>
             </div>
           </div>
 
@@ -1069,7 +1083,7 @@
           <div class="cards-grid-6" id="golfPlayerGrid"></div>
 
           <div class="golf-actions">
-            <button type="button" class="btn-secondary" id="golfDiscardHeldBtn" style="display:none;">זרוק קלף שנמשך</button>
+            <button type="button" class="btn-secondary" id="golfDiscardHeldBtn" style="display:none;">זרוק קלף לקופה</button>
             <button type="button" class="btn-secondary" id="golfCallFinishBtn">סיום סיבוב וחישוב ניקוד</button>
           </div>
 
@@ -1118,8 +1132,8 @@
   </div>
 
   <script>
-    // נגן שיר רקע רך באמצעות Web Audio API
-    (function setupGentleMusic() {
+    // מנגינת אהבה ישראלית קלילה ומתוקה (בהשראת מלודיות אהבה עבריות)
+    (function setupIsraeliLoveMusic() {
       const btn = document.getElementById("musicToggleBtn");
       if (!btn) return;
       let ctx = null;
@@ -1127,29 +1141,30 @@
       let playing = false;
       let step = 0;
 
-      const notes = [
-        261.63, 329.63, 392.00, 493.88,
-        440.00, 392.00, 329.63, 293.66,
-        261.63, 329.63, 392.00, 523.25,
-        493.88, 440.00, 392.00, 329.63
+      // מנגינה עברית חמימה וקלילה
+      const melody = [
+        392.00, 440.00, 523.25, 493.88,
+        440.00, 392.00, 329.63, 392.00,
+        440.00, 523.25, 659.25, 587.33,
+        523.25, 493.88, 440.00, 392.00
       ];
 
-      function playSoftTone(freq) {
+      function playSweetNote(freq) {
         if (!ctx) return;
         const now = ctx.currentTime;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "sine";
+        osc.type = "triangle";
         osc.frequency.setValueAtTime(freq, now);
 
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.035, now + 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+        gain.gain.exponentialRampToValueAtTime(0.045, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.78);
 
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 1.3);
+        osc.stop(now + 0.82);
       }
 
       function startMusic() {
@@ -1158,20 +1173,20 @@
         if (!ctx) ctx = new AudioCtx();
         if (ctx.state === "suspended") ctx.resume();
         playing = true;
-        btn.textContent = "⏸️ כבה מוזיקת רקע";
-        playSoftTone(notes[step % notes.length]);
+        btn.textContent = "⏸️ כבה שיר אהבה";
+        playSweetNote(melody[step % melody.length]);
         step += 1;
         timer = setInterval(() => {
           if (playing) {
-            playSoftTone(notes[step % notes.length]);
+            playSweetNote(melody[step % melody.length]);
             step += 1;
           }
-        }, 720);
+        }, 560);
       }
 
       function stopMusic() {
         playing = false;
-        btn.textContent = "🎵 נגן שיר רקע";
+        btn.textContent = "🎵 נגן שיר אהבה ישראלי";
         if (timer) {
           clearInterval(timer);
           timer = null;
@@ -1241,7 +1256,7 @@
       const bg = document.getElementById("romanceBg");
       if (!bg) return;
       const symbols = ["♥", "♡", "✦", "💛"];
-      for (let i = 0; i < 22; i++) {
+      for (let i = 0; i < 24; i++) {
         const el = document.createElement("div");
         el.className = "floating-heart";
         el.textContent = symbols[i % symbols.length];
@@ -1440,7 +1455,7 @@
 
     renderMemoriesGrid();
 
-    // משחק 1: גולף בקלפים עם חוקי נסיך (הצצה), מלכה (החלפה עם יריב), מלך (0)
+    // משחק 1: גולף בקלפים — נסיך ומלכה עוברים אוטומטית לערימת קלפים
     (function setupGolfCardGame() {
       const suits = [
         { sym: "♥", red: true },
@@ -1469,9 +1484,9 @@
             });
           }
         }
-        // מוסיפים עוד 2 מלכים/נסיכים לכיף החוקים המיוחדים
         deck.push({ rank: "J", suit: "♥", red: true, pts: 10 });
         deck.push({ rank: "Q", suit: "♦", red: true, pts: 10 });
+        deck.push({ rank: "K", suit: "♥", red: true, pts: 0 });
         for (let i = deck.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -1479,16 +1494,20 @@
         return deck;
       }
 
+      let peekTimer = null;
+
       let state = {
         deck: [],
         discard: [],
         playerCards: [],
         playerRevealed: [],
-        playerPeeked: [],
+        tempPeekPlayer: null,
+        tempPeekAi: null,
         aiCards: [],
         aiRevealed: [],
         heldCard: null,
-        mode: "draw", // "draw" | "replaceOrAct" | "peekSelect" | "queenOwnSelect" | "queenAiSelect" | "ended"
+        // "draw" | "replace" | "jackPeek" | "queenMyPick" | "queenAiPick" | "ended"
+        mode: "draw",
         queenMyIndex: null,
         message: ""
       };
@@ -1511,7 +1530,6 @@
       const resultTextEl = document.getElementById("golfResultText");
 
       function computeGridScore(cards, revealedArr) {
-        // 6 קלפים מסודרים ב-2 שורות של 3 -> טורים 0, 1, 2 (אינדקס i ו-i+3)
         let total = 0;
         for (let col = 0; col < 3; col++) {
           const topIdx = col;
@@ -1520,11 +1538,8 @@
           const cBot = cards[botIdx];
           if (!cTop || !cBot) continue;
           const sameRank = cTop.rank === cBot.rank;
-          if (sameRank) {
-            // ביטול טור אם שני הקלפים גלויים או בסוף סיבוב
-            if ((revealedArr[topIdx] && revealedArr[botIdx]) || state.mode === "ended") {
-              continue;
-            }
+          if (sameRank && ((revealedArr[topIdx] && revealedArr[botIdx]) || state.mode === "ended")) {
+            continue;
           }
           total += (revealedArr[topIdx] || state.mode === "ended") ? cTop.pts : 5;
           total += (revealedArr[botIdx] || state.mode === "ended") ? cBot.pts : 5;
@@ -1548,37 +1563,58 @@
       }
 
       function initGolfGame() {
+        if (peekTimer) {
+          clearTimeout(peekTimer);
+          peekTimer = null;
+        }
         const deck = createDeck();
         state.playerCards = deck.splice(0, 6);
         state.aiCards = deck.splice(0, 6);
         state.playerRevealed = [true, true, false, false, false, false];
-        state.playerPeeked = [false, false, false, false, false, false];
         state.aiRevealed = [true, false, false, false, false, false];
+        state.tempPeekPlayer = null;
+        state.tempPeekAi = null;
         state.discard = [deck.pop()];
         state.deck = deck;
         state.heldCard = null;
         state.mode = "draw";
         state.queenMyIndex = null;
-        state.message = "תורך עדי! משכי קלף מהקופה הסגורה או מהקופה הפתוחה.";
+        state.message = "תורך עדי! לחצי על הקופה הסגורה למשיכת קלף או על הערימה הפתוחה.";
         resultBoxEl.classList.remove("visible");
         renderGolf();
       }
 
       function drawFromDeck() {
         if (state.mode !== "draw") return;
-        if (state.deck.length === 0) {
-          state.deck = createDeck();
+        if (state.deck.length === 0) state.deck = createDeck();
+        const drawn = state.deck.pop();
+
+        // אם יצא נסיך או מלכה — עובר אוטומטית לערימת הקלפים ומפעיל כוח מיוחד
+        if (drawn.rank === "J") {
+          state.discard.push(drawn);
+          state.heldCard = null;
+          state.mode = "jackPeek";
+          state.message = "יצא נסיך (J)! עבר אוטומטית לערימה — לחצי על קלף סגור כדי להציץ בו לשנייה!";
+          renderGolf();
+          return;
         }
-        state.heldCard = state.deck.pop();
-        state.mode = "replaceOrAct";
-        if (state.heldCard.rank === "J") {
-          state.message = "משכת נסיך (J)! תוכלי להחליף קלף שלך, לזרוק אותו, או לבחור קלף שלך להציץ בו.";
-        } else if (state.heldCard.rank === "Q") {
-          state.message = "משכת מלכה (Q)! תוכלי להחליף קלף שלך, לזרוק אותה, או ללחוץ על ״הפעילי מלכה (החלפה עם סימבה)״.";
-        } else if (state.heldCard.rank === "K") {
-          state.message = "משכת מלך (K = 0 נק׳)! כדאי להחליף אותו במקום קלף גבוה שלך.";
+
+        if (drawn.rank === "Q") {
+          state.discard.push(drawn);
+          state.heldCard = null;
+          state.mode = "queenMyPick";
+          state.queenMyIndex = null;
+          state.message = "יצאה מלכה (Q)! עברה אוטומטית לערימה — לחצי על כל קלף שלך שבא לך להחליף!";
+          renderGolf();
+          return;
+        }
+
+        state.heldCard = drawn;
+        state.mode = "replace";
+        if (drawn.rank === "K") {
+          state.message = "יצא מלך (K = 0 נק׳)! לחצי על אחד הקלפים שלך להחלפה, או זרקי אותו לערימה.";
         } else {
-          state.message = `משכת ${state.heldCard.rank}${state.heldCard.suit}. לחצי על אחד הקלפים שלך להחלפה או זרקי אותו.`;
+          state.message = `משכת ${drawn.rank}${drawn.suit}. לחצי על קלף שלך להחלפה או זרקי אותו לערימה.`;
         }
         renderGolf();
       }
@@ -1586,102 +1622,87 @@
       function drawFromDiscard() {
         if (state.mode !== "draw" || state.discard.length === 0) return;
         state.heldCard = state.discard.pop();
-        state.mode = "replaceOrAct";
-        state.message = `לקחת מהקופה הפתוחה ${state.heldCard.rank}${state.heldCard.suit}. בחרי קלף שלך להחלפה.`;
+        state.mode = "replace";
+        state.message = `לקחת מהערימה ${state.heldCard.rank}${state.heldCard.suit}. בחרי קלף שלך להחלפה.`;
         renderGolf();
       }
 
       function discardHeldCard() {
-        if (state.mode !== "replaceOrAct" || !state.heldCard) return;
-        const discarded = state.heldCard;
-        state.discard.push(discarded);
+        if (state.mode !== "replace" || !state.heldCard) return;
+        state.discard.push(state.heldCard);
         state.heldCard = null;
+        state.mode = "draw";
+        state.message = "הקלף נזרק לערימה. תור סימבה עכשיו...";
+        renderGolf();
+        setTimeout(aiTurn, 700);
+      }
 
-        if (discarded.rank === "J") {
-          state.mode = "peekSelect";
-          state.message = "כוח נסיך (J): לחצי על אחד הקלפים שלך כדי להציץ בו!";
-          renderGolf();
-          return;
-        }
-        if (discarded.rank === "Q") {
-          state.mode = "queenOwnSelect";
-          state.queenMyIndex = null;
-          state.message = "כוח מלכה (Q): קודם לחצי על קלף שלך, ואז על קלף של סימבה להחלפה!";
-          renderGolf();
-          return;
-        }
+      function triggerMomentaryPeek(side, idx) {
+        if (peekTimer) clearTimeout(peekTimer);
+        state.tempPeekPlayer = side === "player" ? idx : null;
+        state.tempPeekAi = side === "ai" ? idx : null;
+        state.mode = "draw";
+        const cardObj = side === "player" ? state.playerCards[idx] : state.aiCards[idx];
+        state.message = `הצצה לשנייה: ${cardObj.rank}${cardObj.suit}! תור סימבה עכשיו...`;
+        renderGolf();
 
-        endPlayerTurnAndRunAi();
+        peekTimer = setTimeout(() => {
+          state.tempPeekPlayer = null;
+          state.tempPeekAi = null;
+          renderGolf();
+          setTimeout(aiTurn, 450);
+        }, 1200);
       }
 
       function handlePlayerCardClick(idx) {
-        if (state.mode === "peekSelect") {
-          state.playerPeeked[idx] = true;
+        if (state.mode === "jackPeek") {
+          triggerMomentaryPeek("player", idx);
+          return;
+        }
+
+        if (state.mode === "queenMyPick") {
+          state.queenMyIndex = idx;
+          state.mode = "queenAiPick";
+          state.message = "מעולה! עכשיו לחצי על כל קלף של סימבה (גלוי או סגור) כדי להחליף ביניהם.";
+          renderGolf();
+          return;
+        }
+
+        if (state.mode === "replace" && state.heldCard) {
+          const oldCard = state.playerCards[idx];
+          state.playerCards[idx] = state.heldCard;
+          state.playerRevealed[idx] = true;
+          state.discard.push(oldCard);
+          state.heldCard = null;
           state.mode = "draw";
-          state.message = `הצצת בקלף שלך: ${state.playerCards[idx].rank}${state.playerCards[idx].suit}. תור סימבה עכשיו...`;
+          state.message = "החלפת קלף! תור סימבה עכשיו...";
           renderGolf();
           setTimeout(aiTurn, 700);
-          return;
-        }
-
-        if (state.mode === "queenOwnSelect") {
-          state.queenMyIndex = idx;
-          state.mode = "queenAiSelect";
-          state.message = "עכשיו לחצי על אחד הקלפים של סימבה כדי להחליף ביניהם!";
-          renderGolf();
-          return;
-        }
-
-        if (state.mode === "replaceOrAct" && state.heldCard) {
-          const oldCard = state.playerCards[idx];
-          const newCard = state.heldCard;
-          state.playerCards[idx] = newCard;
-          state.playerRevealed[idx] = true;
-          state.playerPeeked[idx] = false;
-          state.heldCard = null;
-          state.discard.push(oldCard);
-
-          if (newCard.rank === "J") {
-            state.mode = "peekSelect";
-            state.message = "שמת נסיך (J)! לחצי על קלף שלך כדי להציץ בו (כוח הנסיך).";
-            renderGolf();
-            return;
-          }
-          if (newCard.rank === "Q") {
-            state.mode = "queenOwnSelect";
-            state.queenMyIndex = null;
-            state.message = "שמת מלכה (Q)! לחצי על קלף שלך ואז על קלף של סימבה להחלפה.";
-            renderGolf();
-            return;
-          }
-
-          endPlayerTurnAndRunAi();
         }
       }
 
       function handleAiCardClick(aiIdx) {
-        if (state.mode !== "queenAiSelect" || state.queenMyIndex === null) return;
-        const myIdx = state.queenMyIndex;
-        const tmp = state.playerCards[myIdx];
-        state.playerCards[myIdx] = state.aiCards[aiIdx];
-        state.aiCards[aiIdx] = tmp;
+        if (state.mode === "jackPeek") {
+          triggerMomentaryPeek("ai", aiIdx);
+          return;
+        }
 
-        const tmpRev = state.playerRevealed[myIdx];
-        state.playerRevealed[myIdx] = state.aiRevealed[aiIdx];
-        state.aiRevealed[aiIdx] = tmpRev;
+        if (state.mode === "queenAiPick" && state.queenMyIndex !== null) {
+          const myIdx = state.queenMyIndex;
+          const tmp = state.playerCards[myIdx];
+          state.playerCards[myIdx] = state.aiCards[aiIdx];
+          state.aiCards[aiIdx] = tmp;
 
-        state.queenMyIndex = null;
-        state.mode = "draw";
-        state.message = "החלפת קלף עם סימבה בעזרת המלכה! תור סימבה עכשיו...";
-        renderGolf();
-        setTimeout(aiTurn, 750);
-      }
+          const tmpRev = state.playerRevealed[myIdx];
+          state.playerRevealed[myIdx] = state.aiRevealed[aiIdx];
+          state.aiRevealed[aiIdx] = tmpRev;
 
-      function endPlayerTurnAndRunAi() {
-        state.mode = "draw";
-        state.message = "סימבה משחק את התור שלו...";
-        renderGolf();
-        setTimeout(aiTurn, 750);
+          state.queenMyIndex = null;
+          state.mode = "draw";
+          state.message = "החלפת קלפים עם סימבה! תור סימבה עכשיו...";
+          renderGolf();
+          setTimeout(aiTurn, 750);
+        }
       }
 
       function aiTurn() {
@@ -1689,7 +1710,16 @@
         if (state.deck.length === 0) state.deck = createDeck();
         const drawn = state.deck.pop();
 
-        // סימבה מחליף קלף אם הקלף החדש הוא K או שווה פחות מ-5
+        if (drawn.rank === "J" || drawn.rank === "Q") {
+          state.discard.push(drawn);
+          let targetIdx = state.aiCards.findIndex((c, i) => !state.aiRevealed[i]);
+          if (targetIdx === -1) targetIdx = 0;
+          state.aiRevealed[targetIdx] = true;
+          state.message = `סימבה משך ${drawn.rank}${drawn.suit} (עבר לערימה) וחשף קלף. תורך עדי!`;
+          renderGolf();
+          return;
+        }
+
         let targetIdx = state.aiCards.findIndex((c, i) => !state.aiRevealed[i] || c.pts > 5);
         if (targetIdx === -1) targetIdx = 0;
 
@@ -1698,18 +1728,24 @@
           state.aiCards[targetIdx] = drawn;
           state.aiRevealed[targetIdx] = true;
           state.discard.push(replaced);
-          state.message = `סימבה משך קלף והחליף את אחד הקלפים שלו. תורך עדי!`;
+          state.message = "סימבה משך קלף והחליף אחד מהקלפים שלו. תורך עדי!";
         } else {
           state.discard.push(drawn);
-          state.message = `סימבה זרק ${drawn.rank}${drawn.suit}. תורך עדי!`;
+          state.message = `סימבה זרק ${drawn.rank}${drawn.suit} לערימה. תורך עדי!`;
         }
         renderGolf();
       }
 
       function finishRound() {
+        if (peekTimer) {
+          clearTimeout(peekTimer);
+          peekTimer = null;
+        }
         state.mode = "ended";
         state.heldCard = null;
         state.queenMyIndex = null;
+        state.tempPeekPlayer = null;
+        state.tempPeekAi = null;
 
         let pSum = 0;
         let aSum = 0;
@@ -1734,7 +1770,7 @@
           resultTextEl.textContent = "ניצחת בגולף כמו מלכה! אני אוהב אותך ומתחרט מכל הלב שפגעתי בך.";
         } else if (aSum < pSum) {
           resultTitleEl.textContent = `סימבה סיים עם ${aSum} נק׳ מול ${pSum} נק׳ של עדי 🦁`;
-          resultTextEl.textContent = "סיבוב צמוד ומגניב — לחצי על ״משחק חדש״ לסיבוב נקמה!";
+          resultTextEl.textContent = "סיבוב צמוד וכיפי — לחצי על ״משחק חדש״ לעוד סיבוב!";
         } else {
           resultTitleEl.textContent = `תיקו מושלם! ${pSum} נק׳ לכל אחד 💛`;
           resultTextEl.textContent = "שיוויון מדויק — סיבוב נוסף יכריע!";
@@ -1759,13 +1795,6 @@
           heldBannerEl.style.display = "block";
           heldBannerEl.textContent = `קלף ביד שלך: ${state.heldCard.rank}${state.heldCard.suit} (${state.heldCard.pts} נק׳)`;
           discardHeldBtn.style.display = "inline-flex";
-          if (state.heldCard.rank === "Q") {
-            discardHeldBtn.textContent = "זרוק מלכה והפעל החלפה עם סימבה";
-          } else if (state.heldCard.rank === "J") {
-            discardHeldBtn.textContent = "זרוק נסיך והצץ בקלף שלך";
-          } else {
-            discardHeldBtn.textContent = "זרוק קלף לקופה הפתוחה";
-          }
         } else {
           heldBannerEl.style.display = "none";
           discardHeldBtn.style.display = "none";
@@ -1774,11 +1803,14 @@
         const pCanceled = getCanceledIndices(state.playerCards, state.playerRevealed);
         playerGridEl.innerHTML = "";
         state.playerCards.forEach((c, i) => {
-          const visible = state.playerRevealed[i] || state.playerPeeked[i] || state.mode === "ended";
+          const isPeeking = state.tempPeekPlayer === i;
+          const visible = state.playerRevealed[i] || isPeeking || state.mode === "ended";
           const el = document.createElement("div");
           let cls = "playing-card " + (visible ? "face-up" : "face-down");
           if (visible && c.red) cls += " red-suit";
           if (state.queenMyIndex === i) cls += " selected";
+          else if (state.mode === "queenMyPick" || (state.mode === "jackPeek" && !state.playerRevealed[i])) cls += " selectable-target";
+          if (isPeeking) cls += " peeking-now";
           if (pCanceled.has(i)) cls += " canceled-col";
           el.className = cls;
 
@@ -1794,11 +1826,13 @@
         const aCanceled = getCanceledIndices(state.aiCards, state.aiRevealed);
         aiGridEl.innerHTML = "";
         state.aiCards.forEach((c, i) => {
-          const visible = state.aiRevealed[i] || state.mode === "ended";
+          const isPeeking = state.tempPeekAi === i;
+          const visible = state.aiRevealed[i] || isPeeking || state.mode === "ended";
           const el = document.createElement("div");
           let cls = "playing-card " + (visible ? "face-up" : "face-down");
           if (visible && c.red) cls += " red-suit";
-          if (state.mode === "queenAiSelect") cls += " selected";
+          if (state.mode === "queenAiPick" || (state.mode === "jackPeek" && !state.aiRevealed[i])) cls += " selectable-target";
+          if (isPeeking) cls += " peeking-now";
           if (aCanceled.has(i)) cls += " canceled-col";
           el.className = cls;
 
@@ -1824,35 +1858,35 @@
     })();
 
     // משחק 2: סימבה אוסף את הרגעים שלנו
-    function drawRomanticArenaBackground(ctx, w, h, tick, accentColor = "rgba(251, 113, 133, 0.22)") {
+    function drawRomanticArenaBackground(ctx, w, h, tick, accentColor = "rgba(251, 113, 133, 0.25)") {
       const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, "#240e28");
-      sky.addColorStop(0.55, "#431736");
-      sky.addColorStop(1, "#1b091c");
+      sky.addColorStop(0, "#290b2a");
+      sky.addColorStop(0.55, "#52163f");
+      sky.addColorStop(1, "#1c081e");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
-      const sunGlow = ctx.createRadialGradient(w * 0.5, h * 0.28, 12, w * 0.5, h * 0.28, Math.max(w, h) * 0.45);
-      sunGlow.addColorStop(0, "rgba(251, 191, 36, 0.22)");
+      const sunGlow = ctx.createRadialGradient(w * 0.5, h * 0.28, 14, w * 0.5, h * 0.28, Math.max(w, h) * 0.48);
+      sunGlow.addColorStop(0, "rgba(251, 191, 36, 0.26)");
       sunGlow.addColorStop(0.5, accentColor);
       sunGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = sunGlow;
       ctx.fillRect(0, 0, w, h);
 
-      for (let i = 0; i < 20; i++) {
-        const sx = ((i * 113 + tick * 0.2) % (w - 24)) + 12;
+      for (let i = 0; i < 22; i++) {
+        const sx = ((i * 113 + tick * 0.22) % (w - 24)) + 12;
         const sy = ((i * 47) % (h * 0.65)) + 14;
-        const alpha = 0.25 + 0.35 * Math.sin(tick * 0.05 + i);
+        const alpha = 0.28 + 0.36 * Math.sin(tick * 0.05 + i);
         ctx.fillStyle = `rgba(254, 243, 199, ${alpha.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(sx, sy, (i % 2) + 1.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      ctx.fillStyle = "rgba(88, 28, 62, 0.36)";
+      ctx.fillStyle = "rgba(104, 29, 71, 0.38)";
       ctx.beginPath();
       ctx.moveTo(0, h - 34);
-      ctx.quadraticCurveTo(w * 0.25, h - 86, w * 0.5, h - 42);
+      ctx.quadraticCurveTo(w * 0.25, h - 88, w * 0.5, h - 42);
       ctx.quadraticCurveTo(w * 0.76, h - 8, w, h - 54);
       ctx.lineTo(w, h);
       ctx.lineTo(0, h);
@@ -1860,12 +1894,12 @@
       ctx.fill();
 
       const ground = ctx.createLinearGradient(0, h - 32, 0, h);
-      ground.addColorStop(0, "rgba(251, 191, 36, 0.22)");
-      ground.addColorStop(1, "rgba(24, 9, 25, 0.92)");
+      ground.addColorStop(0, "rgba(251, 191, 36, 0.24)");
+      ground.addColorStop(1, "rgba(24, 9, 25, 0.94)");
       ctx.fillStyle = ground;
       ctx.fillRect(0, h - 30, w, 30);
 
-      ctx.strokeStyle = "rgba(253, 230, 138, 0.45)";
+      ctx.strokeStyle = "rgba(253, 230, 138, 0.48)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(0, h - 30);
@@ -1878,12 +1912,12 @@
       ctx.save();
       ctx.translate(x, y);
 
-      const halo = ctx.createRadialGradient(0, 0, 10, 0, 0, maneRadius + 12);
-      halo.addColorStop(0, "rgba(251, 191, 36, 0.28)");
+      const halo = ctx.createRadialGradient(0, 0, 10, 0, 0, maneRadius + 14);
+      halo.addColorStop(0, "rgba(251, 191, 36, 0.32)");
       halo.addColorStop(1, "rgba(251, 191, 36, 0)");
       ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(0, 0, maneRadius + 12, 0, Math.PI * 2);
+      ctx.arc(0, 0, maneRadius + 14, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = "#d97706";
@@ -1908,7 +1942,7 @@
       ctx.arc(7, -2.5, 3, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "rgba(251, 113, 133, 0.45)";
+      ctx.fillStyle = "rgba(251, 113, 133, 0.48)";
       ctx.beginPath();
       ctx.arc(-12, 3, 4.2, 0, Math.PI * 2);
       ctx.arc(12, 3, 4.2, 0, Math.PI * 2);
@@ -2061,64 +2095,3 @@
     }
 
     function drawLoop1() {
-      drawRomanticArenaBackground(ctx1, canvas1.width, canvas1.height, game1.tick, "rgba(251, 113, 133, 0.22)");
-
-      ctx1.font = "30px sans-serif";
-      ctx1.textAlign = "center";
-      ctx1.textBaseline = "middle";
-      for (const d of game1.drops) {
-        const drawX = d.x + Math.sin(d.wobble) * 9;
-        ctx1.fillText(d.icon, drawX, d.y);
-      }
-
-      drawSimbaCharacter(ctx1, game1.simbaX, game1.simbaY, game1.tick);
-
-      for (const p of game1.particles) {
-        ctx1.save();
-        ctx1.globalAlpha = Math.max(0, p.life / p.maxLife);
-        ctx1.fillStyle = p.color;
-        ctx1.beginPath(); ctx1.arc(p.x, p.y, 4.4, 0, Math.PI * 2); ctx1.fill();
-        ctx1.restore();
-      }
-
-      if (!game1.running && game1.points < TARGET_POINTS) {
-        ctx1.fillStyle = "rgba(18, 7, 22, 0.64)";
-        ctx1.fillRect(0, 0, canvas1.width, canvas1.height);
-        ctx1.fillStyle = "#fffbeb";
-        ctx1.font = "bold 20px sans-serif";
-        ctx1.textAlign = "center";
-        ctx1.fillText("לחצי על ״התחל משחק 2״ והובילי את סימבה אל 15 נקודות אהבה 🦁", canvas1.width * 0.5, canvas1.height * 0.5);
-      }
-    }
-
-    function setTarget1(clientX) {
-      const rect = canvas1.getBoundingClientRect();
-      const scaleX = canvas1.width / Math.max(1, rect.width);
-      game1.targetX = (clientX - rect.left) * scaleX;
-    }
-
-    canvas1.addEventListener("mousemove", (e) => setTarget1(e.clientX));
-    canvas1.addEventListener("touchmove", (e) => {
-      if (e.touches.length > 0) { e.preventDefault(); setTarget1(e.touches[0].clientX); }
-    }, { passive: false });
-    canvas1.addEventListener("touchstart", (e) => {
-      if (e.touches.length > 0) { e.preventDefault(); setTarget1(e.touches[0].clientX); }
-    }, { passive: false });
-
-    window.addEventListener("keydown", (e) => {
-      if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(e.code)) game1.keys[e.code] = true;
-    });
-    window.addEventListener("keyup", (e) => { game1.keys[e.code] = false; });
-    startGameBtn.addEventListener("click", startGame1);
-    updateHud1();
-
-    function masterFrame() {
-      updateLoop1();
-      drawLoop1();
-      requestAnimationFrame(masterFrame);
-    }
-
-    masterFrame();
-  </script>
-</body>
-</html>
