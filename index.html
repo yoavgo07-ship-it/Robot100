@@ -371,6 +371,98 @@
 
     .treat-note.visible { display: block; }
 
+    /* גלגל הפינוקים */
+    .wheel-section-card {
+      text-align: center;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: 290px;
+      height: 290px;
+      margin: 18px auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      font-size: 1.9rem;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+    }
+
+    .wheel-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 4px solid rgba(253, 224, 71, 0.72);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5), 0 0 28px rgba(251, 113, 133, 0.25);
+      position: relative;
+      transition: transform 3.4s cubic-bezier(0.18, 0.88, 0.22, 1);
+      background: conic-gradient(
+        #be123c 0deg 60deg,
+        #b45309 60deg 120deg,
+        #7e22ce 120deg 180deg,
+        #db2777 180deg 240deg,
+        #0f766e 240deg 300deg,
+        #c2410c 300deg 360deg
+      );
+    }
+
+    .wheel-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .wheel-slice-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-origin: 0 0;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #fffbeb;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+      white-space: nowrap;
+    }
+
+    .wheel-center-cap {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #2b0c26, #150613);
+      border: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      z-index: 3;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .wheel-result-box {
+      display: none;
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(18, 7, 20, 0.82);
+      border: 1px solid rgba(253, 224, 71, 0.42);
+      color: #fffbeb;
+      font-weight: 700;
+    }
+
+    .wheel-result-box.visible {
+      display: block;
+      animation: fadeUp 0.4s ease;
+    }
+
     .promise-card {
       text-align: center;
       padding: 32px 24px;
@@ -584,7 +676,6 @@
     .memory-card.has-saved-photo .btn-clear-photo { display: inline-block; }
     .hidden-file-input { display: none; }
 
-    /* משחק 1: גולף בקלפים */
     .golf-table {
       background:
         radial-gradient(circle at 50% 25%, rgba(251, 191, 36, 0.16), transparent 58%),
@@ -659,9 +750,7 @@
       box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
     }
 
-    .playing-card:hover {
-      transform: translateY(-4px);
-    }
+    .playing-card:hover { transform: translateY(-4px); }
 
     .playing-card.face-down {
       background:
@@ -682,9 +771,7 @@
       border-color: #fde68a;
     }
 
-    .playing-card.red-suit {
-      color: #be123c;
-    }
+    .playing-card.red-suit { color: #be123c; }
 
     .playing-card.selectable-target {
       outline: 2.5px dashed #fde047;
@@ -708,15 +795,8 @@
       border-style: dashed;
     }
 
-    .card-rank {
-      font-size: 1.55rem;
-      line-height: 1.1;
-    }
-
-    .card-suit {
-      font-size: 1.25rem;
-      margin-top: 2px;
-    }
+    .card-rank { font-size: 1.55rem; line-height: 1.1; }
+    .card-suit { font-size: 1.25rem; margin-top: 2px; }
 
     .card-pts {
       font-size: 0.76rem;
@@ -776,7 +856,6 @@
       min-height: 28px;
     }
 
-    /* משחק 2: קנבס סימבה */
     .game-wrapper { text-align: center; }
 
     .game-hud {
@@ -869,6 +948,7 @@
     <a href="#timer">הטיימר</a>
     <a href="#inside">רק שנינו</a>
     <a href="#treat">שובר פינוק</a>
+    <a href="#treatsWheel">גלגל הפינוקים</a>
     <a href="#promise">ההבטחה</a>
     <a href="#letter">המכתב</a>
     <a href="#memories">הזיכרונות</a>
@@ -886,8 +966,8 @@
       </p>
       <div class="cta-row">
         <a href="#letter" class="btn-primary">קראי את המכתב שלי</a>
+        <a href="#treatsWheel" class="btn-secondary">גלגל הפינוקים 🎡</a>
         <a href="#golfGame" class="btn-secondary">שחקי גולף בקלפים 🃏</a>
-        <a href="#game" class="btn-secondary">משחק 2: סימבה 🦁</a>
       </div>
     </header>
 
@@ -963,6 +1043,28 @@
       </div>
     </section>
 
+    <!-- גלגל הפינוקים -->
+    <section id="treatsWheel">
+      <div class="section-header">
+        <h2>גלגל הפינוקים של עדי 🎡🍽️</h2>
+        <p>סובבי ובחרי מה מתחשק לך: איטלקי, בשרים, אסייתי, קינוחים, ארוחת בוקר טובה או שווארמה</p>
+      </div>
+
+      <div class="card wheel-section-card">
+        <div class="wheel-stage">
+          <div class="wheel-pointer">🔻</div>
+          <div class="wheel-disc" id="wheelDisc">
+            <div class="wheel-labels" id="wheelLabels"></div>
+          </div>
+          <div class="wheel-center-cap">🦁</div>
+        </div>
+
+        <button type="button" class="btn-primary" id="spinWheelBtn">סובבי את גלגל הפינוקים</button>
+
+        <div class="wheel-result-box" id="wheelResultBox"></div>
+      </div>
+    </section>
+
     <section id="promise">
       <div class="card promise-card">
         <div class="promise-title">ההבטחה שלי אלייך, אריה שלי 🦁💛</div>
@@ -1033,7 +1135,6 @@
       </div>
     </section>
 
-    <!-- משחק מספר 1: גולף בקלפים -->
     <section id="golfGame">
       <div class="section-header">
         <h2>משחק 1: גולף בקלפים — עדי נגד סימבה 🃏⛳</h2>
@@ -1097,7 +1198,6 @@
       </div>
     </section>
 
-    <!-- משחק מספר 2: סימבה אוסף רגעים -->
     <section id="game">
       <div class="section-header">
         <h2>משחק 2: סימבה אוסף את הרגעים שלנו 🦁💛</h2>
@@ -1132,7 +1232,6 @@
   </div>
 
   <script>
-    // מנגינת אהבה ישראלית קלילה ומתוקה (בהשראת מלודיות אהבה עבריות)
     (function setupIsraeliLoveMusic() {
       const btn = document.getElementById("musicToggleBtn");
       if (!btn) return;
@@ -1141,7 +1240,6 @@
       let playing = false;
       let step = 0;
 
-      // מנגינה עברית חמימה וקלילה
       const melody = [
         392.00, 440.00, 523.25, 493.88,
         440.00, 392.00, 329.63, 392.00,
@@ -1205,6 +1303,61 @@
       if (!btn || !note) return;
       btn.addEventListener("click", () => {
         note.classList.toggle("visible");
+      });
+    })();
+
+    // גלגל הפינוקים — 6 אופציות
+    (function setupTreatsWheel() {
+      const options = [
+        { label: "🍝 איטלקי", note: "פסטה מפנקת, פיצה טובה וערב רגוע בלי לחשוב פעמיים — עליי מכל הלב 💛" },
+        { label: "🥩 בשרים", note: "ארוחת בשרים שווה ומפנקת בדיוק כמו שאנחנו אוהבים להגזים באוכל 🥩🔥" },
+        { label: "🍣 אסייתי", note: "סושי, נודלס וכל מה שטעים באסייתי — בלי שום תנאים ולחץ 🍣✨" },
+        { label: "🍰 קינוחים", note: "שחיתות מתוקה של קינוחים כי לאריה שלי מגיע הכי מתוק שיש 🍰💛" },
+        { label: "🥞 ארוחת בוקר", note: "ארוחת בוקר טובה ורגועה מתי שמתחשק לך לפתוח את היום בנחת ☕🥞" },
+        { label: "🌯 שווארמה", note: "שווארמה מפנקת, חמה וטעימה — מתי שנוח ובלי לחץ 🌯😄" }
+      ];
+
+      const discEl = document.getElementById("wheelDisc");
+      const labelsEl = document.getElementById("wheelLabels");
+      const spinBtn = document.getElementById("spinWheelBtn");
+      const resultBox = document.getElementById("wheelResultBox");
+
+      if (!discEl || !labelsEl || !spinBtn || !resultBox) return;
+
+      const sliceAngle = 360 / options.length;
+      options.forEach((opt, i) => {
+        const midAngle = i * sliceAngle + sliceAngle / 2 - 90;
+        const lbl = document.createElement("div");
+        lbl.className = "wheel-slice-label";
+        lbl.style.transform = `rotate(${midAngle}deg) translate(68px, -50%)`;
+        lbl.textContent = opt.label;
+        labelsEl.appendChild(lbl);
+      });
+
+      let currentDeg = 0;
+      let spinning = false;
+
+      spinBtn.addEventListener("click", () => {
+        if (spinning) return;
+        spinning = true;
+        resultBox.classList.remove("visible");
+
+        const chosenIndex = Math.floor(Math.random() * options.length);
+        const chosenSliceCenter = chosenIndex * sliceAngle + sliceAngle / 2;
+        const targetMod = (360 - chosenSliceCenter) % 360;
+        const currentMod = ((currentDeg % 360) + 360) % 360;
+        let delta = targetMod - currentMod;
+        if (delta < 0) delta += 360;
+
+        currentDeg += 360 * 5 + delta;
+        discEl.style.transform = `rotate(${currentDeg}deg)`;
+
+        setTimeout(() => {
+          const picked = options[chosenIndex];
+          resultBox.innerHTML = `<div style="font-size:1.25rem; color:#fde68a; margin-bottom:6px;">יצא: ${picked.label}</div><div>${picked.note}</div>`;
+          resultBox.classList.add("visible");
+          spinning = false;
+        }, 3450);
       });
     })();
 
@@ -1455,7 +1608,6 @@
 
     renderMemoriesGrid();
 
-    // משחק 1: גולף בקלפים — נסיך ומלכה עוברים אוטומטית לערימת קלפים
     (function setupGolfCardGame() {
       const suits = [
         { sym: "♥", red: true },
@@ -1506,7 +1658,6 @@
         aiCards: [],
         aiRevealed: [],
         heldCard: null,
-        // "draw" | "replace" | "jackPeek" | "queenMyPick" | "queenAiPick" | "ended"
         mode: "draw",
         queenMyIndex: null,
         message: ""
@@ -1589,7 +1740,6 @@
         if (state.deck.length === 0) state.deck = createDeck();
         const drawn = state.deck.pop();
 
-        // אם יצא נסיך או מלכה — עובר אוטומטית לערימת הקלפים ומפעיל כוח מיוחד
         if (drawn.rank === "J") {
           state.discard.push(drawn);
           state.heldCard = null;
@@ -1857,7 +2007,6 @@
       initGolfGame();
     })();
 
-    // משחק 2: סימבה אוסף את הרגעים שלנו
     function drawRomanticArenaBackground(ctx, w, h, tick, accentColor = "rgba(251, 113, 133, 0.25)") {
       const sky = ctx.createLinearGradient(0, 0, 0, h);
       sky.addColorStop(0, "#290b2a");
