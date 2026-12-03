@@ -371,7 +371,6 @@
 
     .treat-note.visible { display: block; }
 
-    /* גלגל הפינוקים */
     .wheel-section-card {
       text-align: center;
     }
@@ -954,7 +953,7 @@
     <a href="#memories">הזיכרונות</a>
     <a href="#golfGame">משחק 1: גולף</a>
     <a href="#game">משחק 2: סימבה</a>
-    <button type="button" class="music-toggle-btn" id="musicToggleBtn">🎵 נגן שיר אהבה ישראלי</button>
+    <button type="button" class="music-toggle-btn" id="musicToggleBtn">🌙 נגן מוזיקה רומנטית שקטה</button>
   </nav>
 
   <div class="container">
@@ -1043,7 +1042,6 @@
       </div>
     </section>
 
-    <!-- גלגל הפינוקים -->
     <section id="treatsWheel">
       <div class="section-header">
         <h2>גלגל הפינוקים של עדי 🎡🍽️</h2>
@@ -1232,37 +1230,83 @@
   </div>
 
   <script>
-    (function setupIsraeliLoveMusic() {
+    // מוזיקה רומנטית שקטה ואיטית — אקורדים רכים ופעימת פסנתר עדינה
+    (function setupQuietRomanticMusic() {
       const btn = document.getElementById("musicToggleBtn");
       if (!btn) return;
       let ctx = null;
       let timer = null;
       let playing = false;
-      let step = 0;
+      let barIndex = 0;
 
-      const melody = [
-        392.00, 440.00, 523.25, 493.88,
-        440.00, 392.00, 329.63, 392.00,
-        440.00, 523.25, 659.25, 587.33,
-        523.25, 493.88, 440.00, 392.00
+      // מהלך אקורדים רומנטי רגוע: Fmaj7 -> Em7 -> Dm7 -> Cmaj7
+      const chords = [
+        { pad: [174.61, 220.00, 261.63, 329.63], arp: [261.63, 329.63, 440.00, 329.63] },
+        { pad: [164.81, 196.00, 246.94, 392.00], arp: [246.94, 329.63, 392.00, 329.63] },
+        { pad: [146.83, 220.00, 261.63, 349.23], arp: [220.00, 261.63, 349.23, 261.63] },
+        { pad: [130.81, 196.00, 246.94, 329.63], arp: [196.00, 246.94, 329.63, 246.94] }
       ];
 
-      function playSweetNote(freq) {
+      function playSoftPad(freqs, durationSec) {
         if (!ctx) return;
         const now = ctx.currentTime;
+        freqs.forEach((f) => {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now);
+
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(750, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.011, now + 1.1);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + durationSec + 0.05);
+        });
+      }
+
+      function playSoftNote(freq, delaySec = 0) {
+        if (!ctx) return;
+        const t = ctx.currentTime + delaySec;
         const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
         const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, now);
 
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.045, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.78);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
 
-        osc.connect(gain);
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(920, t);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.016, t + 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.65);
+
+        osc.connect(filter);
+        filter.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.82);
+
+        osc.start(t);
+        osc.stop(t + 1.7);
+      }
+
+      function triggerBar() {
+        if (!playing) return;
+        const chord = chords[barIndex % chords.length];
+        playSoftPad(chord.pad, 3.8);
+        chord.arp.forEach((noteFreq, idx) => {
+          playSoftNote(noteFreq, idx * 0.9);
+        });
+        barIndex += 1;
       }
 
       function startMusic() {
@@ -1271,20 +1315,14 @@
         if (!ctx) ctx = new AudioCtx();
         if (ctx.state === "suspended") ctx.resume();
         playing = true;
-        btn.textContent = "⏸️ כבה שיר אהבה";
-        playSweetNote(melody[step % melody.length]);
-        step += 1;
-        timer = setInterval(() => {
-          if (playing) {
-            playSweetNote(melody[step % melody.length]);
-            step += 1;
-          }
-        }, 560);
+        btn.textContent = "⏸️ כבה מוזיקה שקטה";
+        triggerBar();
+        timer = setInterval(triggerBar, 3600);
       }
 
       function stopMusic() {
         playing = false;
-        btn.textContent = "🎵 נגן שיר אהבה ישראלי";
+        btn.textContent = "🌙 נגן מוזיקה רומנטית שקטה";
         if (timer) {
           clearInterval(timer);
           timer = null;
@@ -1306,7 +1344,6 @@
       });
     })();
 
-    // גלגל הפינוקים — 6 אופציות
     (function setupTreatsWheel() {
       const options = [
         { label: "🍝 איטלקי", note: "פסטה מפנקת, פיצה טובה וערב רגוע בלי לחשוב פעמיים — עליי מכל הלב 💛" },
