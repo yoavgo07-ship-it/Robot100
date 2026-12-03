@@ -6,17 +6,16 @@
   <title>לעדי — אריה שלי | מסימבה</title>
   <style>
     :root {
-      --bg-1: #1c0c19;
-      --bg-2: #36142b;
-      --bg-3: #521d37;
+      --bg-1: #1e0b1a;
+      --bg-2: #3d152e;
       --gold: #fbbf24;
       --gold-soft: #fde68a;
       --rose: #fb7185;
       --rose-soft: #fda4af;
-      --card: rgba(34, 15, 31, 0.84);
-      --card-border: rgba(253, 224, 71, 0.24);
-      --text: #fff8f5;
-      --muted: #f3dbe2;
+      --card: rgba(38, 15, 34, 0.84);
+      --card-border: rgba(253, 224, 71, 0.28);
+      --text: #fff8f6;
+      --muted: #f5dce4;
     }
 
     * {
@@ -36,13 +35,12 @@
       line-height: 1.85;
       overflow-x: hidden;
       background:
-        radial-gradient(circle at 15% 12%, rgba(251, 113, 133, 0.28) 0%, transparent 42%),
-        radial-gradient(circle at 85% 18%, rgba(251, 191, 36, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 50% 80%, rgba(190, 24, 93, 0.22) 0%, transparent 50%),
-        linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 52%, #130812 100%);
+        radial-gradient(circle at 12% 10%, rgba(244, 114, 182, 0.3) 0%, transparent 44%),
+        radial-gradient(circle at 88% 15%, rgba(251, 191, 36, 0.25) 0%, transparent 46%),
+        radial-gradient(circle at 50% 78%, rgba(225, 29, 72, 0.24) 0%, transparent 52%),
+        linear-gradient(155deg, var(--bg-1) 0%, var(--bg-2) 52%, #130712 100%);
     }
 
-    /* רקע רומנטי מונפש של כוכבים ולבבות */
     .romance-bg {
       position: fixed;
       inset: 0;
@@ -54,69 +52,70 @@
     .glow-orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(55px);
+      filter: blur(65px);
       opacity: 0.45;
-      animation: pulseOrb 9s infinite ease-in-out;
+      animation: pulseOrb 10s infinite ease-in-out;
     }
 
     .orb-1 {
-      width: 320px;
-      height: 320px;
-      background: #e11d48;
-      top: -60px;
-      right: -60px;
+      width: 340px;
+      height: 340px;
+      background: #f43f5e;
+      top: -70px;
+      right: -70px;
     }
 
     .orb-2 {
-      width: 360px;
-      height: 360px;
-      background: #d97706;
-      bottom: 8%;
-      left: -80px;
-      animation-delay: -3.5s;
+      width: 380px;
+      height: 380px;
+      background: #f59e0b;
+      bottom: 6%;
+      left: -85px;
+      animation-delay: -4s;
+    }
+
+    .orb-3 {
+      width: 280px;
+      height: 280px;
+      background: #ec4899;
+      top: 42%;
+      left: 45%;
+      opacity: 0.22;
+      animation-delay: -7s;
     }
 
     @keyframes pulseOrb {
-      0%, 100% { transform: scale(1); opacity: 0.35; }
-      50% { transform: scale(1.16); opacity: 0.58; }
+      0%, 100% { transform: scale(1); opacity: 0.34; }
+      50% { transform: scale(1.18); opacity: 0.56; }
     }
 
     .floating-heart {
       position: absolute;
       bottom: -40px;
-      color: rgba(253, 164, 175, 0.38);
+      color: rgba(251, 207, 232, 0.44);
       user-select: none;
       animation: floatUp linear infinite;
     }
 
     @keyframes floatUp {
-      0% {
-        transform: translateY(0) translateX(0) rotate(0deg) scale(0.9);
-        opacity: 0;
-      }
-      15% {
-        opacity: 0.7;
-      }
-      85% {
-        opacity: 0.55;
-      }
-      100% {
-        transform: translateY(-112vh) translateX(22px) rotate(16deg) scale(1.15);
-        opacity: 0;
-      }
+      0% { transform: translateY(0) translateX(0) rotate(0deg) scale(0.9); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(-112vh) translateX(24px) rotate(16deg) scale(1.15); opacity: 0; }
     }
 
     nav {
       position: sticky;
       top: 0;
       z-index: 25;
-      backdrop-filter: blur(16px);
-      background: rgba(22, 9, 21, 0.78);
-      border-bottom: 1px solid rgba(251, 191, 36, 0.18);
-      padding: 12px 18px;
+      backdrop-filter: blur(18px);
+      background: rgba(22, 9, 22, 0.82);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+      padding: 11px 16px;
       display: flex;
       justify-content: center;
-      gap: 10px;
+      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -124,8 +123,8 @@
       color: var(--gold-soft);
       text-decoration: none;
       font-weight: 700;
-      font-size: 0.94rem;
-      padding: 6px 15px;
+      font-size: 0.92rem;
+      padding: 6px 13px;
       border-radius: 999px;
       border: 1px solid transparent;
       transition: all 0.25s ease;
@@ -137,28 +136,46 @@
       color: #ffffff;
     }
 
+    .music-toggle-btn {
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.25), rgba(251, 191, 36, 0.25));
+      color: #fffbeb;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .music-toggle-btn:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.38), rgba(251, 191, 36, 0.35));
+    }
+
     .container {
       position: relative;
       z-index: 1;
       max-width: 980px;
       margin: 0 auto;
-      padding: 34px 18px 86px;
+      padding: 34px 18px 88px;
     }
 
     .hero {
       text-align: center;
-      padding: 46px 24px;
-      border-radius: 30px;
-      background: linear-gradient(155deg, rgba(78, 28, 56, 0.78), rgba(27, 12, 26, 0.92));
-      border: 1px solid rgba(253, 224, 71, 0.28);
-      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      padding: 48px 24px;
+      border-radius: 32px;
+      background: linear-gradient(155deg, rgba(92, 30, 65, 0.8), rgba(28, 12, 27, 0.92));
+      border: 1px solid rgba(253, 224, 71, 0.32);
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
       margin-bottom: 40px;
     }
 
     .badge {
       display: inline-block;
-      background: rgba(251, 191, 36, 0.15);
-      border: 1px solid rgba(251, 191, 36, 0.42);
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
       color: var(--gold-soft);
       padding: 6px 18px;
       border-radius: 999px;
@@ -168,21 +185,19 @@
     }
 
     h1 {
-      font-size: clamp(2.1rem, 5.2vw, 3.25rem);
+      font-size: clamp(2.15rem, 5.3vw, 3.35rem);
       font-weight: 900;
       color: #ffffff;
       margin-bottom: 12px;
-      text-shadow: 0 8px 28px rgba(251, 113, 133, 0.32);
+      text-shadow: 0 8px 30px rgba(251, 113, 133, 0.36);
     }
 
-    h1 span {
-      color: var(--gold);
-    }
+    h1 span { color: var(--gold); }
 
     .subtitle {
       color: var(--muted);
       font-size: 1.08rem;
-      max-width: 650px;
+      max-width: 660px;
       margin: 0 auto 26px;
     }
 
@@ -193,7 +208,7 @@
       flex-wrap: wrap;
     }
 
-    .btn-primary, .btn-secondary, .btn-upload {
+    .btn-primary, .btn-secondary, .btn-upload, .btn-small {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -212,13 +227,10 @@
       font-size: 1rem;
       background: linear-gradient(135deg, #f59e0b, #fb7185);
       color: #190913;
-      box-shadow: 0 12px 28px rgba(251, 113, 133, 0.32);
+      box-shadow: 0 12px 28px rgba(251, 113, 133, 0.34);
     }
 
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 15px 34px rgba(251, 113, 133, 0.45);
-    }
+    .btn-primary:hover { transform: translateY(-2px); }
 
     .btn-secondary {
       padding: 12px 22px;
@@ -233,13 +245,9 @@
       transform: translateY(-2px);
     }
 
-    section {
-      margin-bottom: 42px;
-    }
+    section { margin-bottom: 42px; }
 
-    .section-header {
-      margin-bottom: 18px;
-    }
+    .section-header { margin-bottom: 18px; }
 
     .section-header h2 {
       font-size: 1.7rem;
@@ -255,13 +263,156 @@
     .card {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 26px;
+      border-radius: 28px;
       padding: 30px 24px;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(10px);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(12px);
     }
 
-    /* מכתב */
+    .timer-card { text-align: center; }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin: 18px 0 14px;
+    }
+
+    .timer-box {
+      background: rgba(18, 8, 19, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 18px;
+      padding: 14px 10px;
+    }
+
+    .timer-num {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.2;
+    }
+
+    .timer-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .timer-note {
+      font-size: 0.95rem;
+      color: var(--rose-soft);
+      font-weight: 700;
+    }
+
+    .inside-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .inside-item {
+      background: rgba(18, 8, 19, 0.76);
+      border: 1px solid rgba(251, 113, 133, 0.3);
+      border-radius: 20px;
+      padding: 20px 18px;
+    }
+
+    .inside-item .inside-emoji {
+      font-size: 1.8rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .inside-item h3 {
+      color: var(--gold-soft);
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .inside-item p {
+      color: var(--text);
+      font-size: 0.98rem;
+    }
+
+    /* כרטיס שובר פינוק בלי תנאים */
+    .treat-card {
+      text-align: center;
+      padding: 30px 22px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(251, 113, 133, 0.14), rgba(251, 191, 36, 0.14));
+      border: 1px dashed rgba(253, 224, 71, 0.48);
+    }
+
+    .treat-title {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .treat-sub {
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto 18px;
+      font-size: 0.98rem;
+    }
+
+    .treat-note {
+      display: none;
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(18, 8, 19, 0.78);
+      border: 1px solid rgba(253, 230, 138, 0.36);
+      color: #fffbeb;
+      font-weight: 600;
+    }
+
+    .treat-note.visible { display: block; }
+
+    .promise-card {
+      text-align: center;
+      padding: 32px 24px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.14), rgba(251, 113, 133, 0.14));
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .promise-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .promise-main {
+      font-size: 1.16rem;
+      font-weight: 700;
+      color: #ffffff;
+      max-width: 720px;
+      margin: 0 auto 14px;
+    }
+
+    .promise-sub {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 680px;
+      margin: 0 auto 18px;
+    }
+
+    .calm-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      color: var(--gold-soft);
+      font-weight: 600;
+    }
+
+    .calm-box.visible { display: block; }
+
     .letter-box {
       border-right: 4px solid var(--gold);
       padding-right: 22px;
@@ -287,7 +438,35 @@
       color: var(--rose-soft);
     }
 
-    /* גלריית זיכרונות */
+    .backup-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(18, 8, 19, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+    }
+
+    .backup-status {
+      font-size: 0.9rem;
+      color: var(--gold-soft);
+    }
+
+    .btn-small {
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 11px;
+    }
+
+    .btn-small:hover { background: rgba(251, 191, 36, 0.18); }
+
     .memories-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
@@ -301,13 +480,12 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      transition: transform 0.25s ease, border-color 0.25s ease;
     }
 
     .memory-card:hover {
       transform: translateY(-5px);
       border-color: rgba(251, 191, 36, 0.55);
-      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.35);
     }
 
     .memory-visual {
@@ -329,19 +507,13 @@
       display: none;
     }
 
-    .memory-visual.has-photo img {
-      display: block;
-    }
-
-    .memory-visual.has-photo .placeholder-art {
-      display: none;
-    }
+    .memory-visual.has-photo img { display: block; }
+    .memory-visual.has-photo .placeholder-art { display: none; }
 
     .placeholder-art .emoji-big {
       font-size: 2.75rem;
       margin-bottom: 6px;
       display: block;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
     }
 
     .placeholder-art .place-tag {
@@ -408,18 +580,10 @@
       display: none;
     }
 
-    .memory-card.has-saved-photo .btn-clear-photo {
-      display: inline-block;
-    }
+    .memory-card.has-saved-photo .btn-clear-photo { display: inline-block; }
+    .hidden-file-input { display: none; }
 
-    .hidden-file-input {
-      display: none;
-    }
-
-    /* משחק מושקע */
-    .game-wrapper {
-      text-align: center;
-    }
+    .game-wrapper { text-align: center; }
 
     .game-hud {
       display: flex;
@@ -440,10 +604,10 @@
       font-size: 0.98rem;
     }
 
-    canvas#loveGameCanvas {
+    canvas.game-canvas {
       width: 100%;
       max-width: 820px;
-      height: 390px;
+      height: 380px;
       display: block;
       margin: 0 auto 14px;
       border-radius: 20px;
@@ -493,12 +657,8 @@
     }
 
     @media (max-width: 600px) {
-      .card {
-        padding: 20px 15px;
-      }
-      canvas#loveGameCanvas {
-        height: 330px;
-      }
+      .card { padding: 20px 15px; }
+      canvas.game-canvas { height: 320px; }
     }
   </style>
 </head>
@@ -506,32 +666,128 @@
   <div class="romance-bg" id="romanceBg">
     <div class="glow-orb orb-1"></div>
     <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
   </div>
 
   <nav>
-    <a href="#letter">המכתב שלי</a>
-    <a href="#memories">הזיכרונות שלנו</a>
-    <a href="#game">המשחק של סימבה ואריה</a>
+    <a href="#timer">הטיימר</a>
+    <a href="#inside">רק שנינו</a>
+    <a href="#treat">שובר פינוק</a>
+    <a href="#promise">ההבטחה</a>
+    <a href="#letter">המכתב</a>
+    <a href="#memories">הזיכרונות</a>
+    <a href="#game">משחק 1</a>
+    <a href="#bowlingGame">משחק 2</a>
+    <button type="button" class="music-toggle-btn" id="musicToggleBtn">🎵 נגן שיר רקע</button>
   </nav>
 
   <div class="container">
     <header class="hero">
-      <div class="badge">10 חודשים ביחד • מסימבה לאריה שלי</div>
+      <div class="badge">מאז 6 בינואר • מסימבה לאריה שלי</div>
       <h1>עדי שלי, <span>אריה שלי</span> 🦁💛</h1>
       <p class="subtitle">
-        אתר שנבנה במיוחד בשבילך — על 10 חודשים, על אתונה ובוקרשט, על כל הרגעים הקטנים והמצחיקים שלנו, ועל התנצלות אחת אמיתית מהלב.
+        מקום קטן, חם ורומנטי שנוצר בשבילך — על הזמן שלנו מאז 6 בינואר, על כל הרגעים היפים והמצחיקים שלנו, ועל התנצלות כנה ועמוקה מהלב.
       </p>
       <div class="cta-row">
         <a href="#letter" class="btn-primary">קראי את המכתב שלי</a>
-        <a href="#game" class="btn-secondary">שחקי במשחק של סימבה</a>
+        <a href="#treat" class="btn-secondary">שובר פינוק בלי תנאים</a>
+        <a href="#game" class="btn-secondary">משחקי האהבה</a>
       </div>
     </header>
 
-    <!-- מכתב -->
+    <section id="timer">
+      <div class="section-header">
+        <h2>הזמן שלנו מאז 6 בינואר ⏳💛</h2>
+        <p>10 חודשים של זוגיות — ועוד מעט 11</p>
+      </div>
+
+      <div class="card timer-card">
+        <div class="timer-grid">
+          <div class="timer-box">
+            <div class="timer-num" id="tMonths">10</div>
+            <div class="timer-label">חודשים</div>
+          </div>
+          <div class="timer-box">
+            <div class="timer-num" id="tDays">0</div>
+            <div class="timer-label">ימים</div>
+          </div>
+          <div class="timer-box">
+            <div class="timer-num" id="tHours">0</div>
+            <div class="timer-label">שעות</div>
+          </div>
+          <div class="timer-box">
+            <div class="timer-num" id="tMinutes">0</div>
+            <div class="timer-label">דקות</div>
+          </div>
+          <div class="timer-box">
+            <div class="timer-num" id="tSeconds">0</div>
+            <div class="timer-label">שניות</div>
+          </div>
+        </div>
+        <div class="timer-note" id="tTotalDays">מחשבים את הזמן שלנו יחד מאז 6 בינואר</div>
+      </div>
+    </section>
+
+    <section id="inside">
+      <div class="section-header">
+        <h2>משהו קטן שרק שנינו יודעים 😉</h2>
+        <p>הבדיחות והרגעים הקטנים שלנו</p>
+      </div>
+
+      <div class="card">
+        <div class="inside-grid">
+          <div class="inside-item">
+            <span class="inside-emoji">🏆😉</span>
+            <h3>תמיד מנצח — אבל טועה</h3>
+            <p>
+              החוק הקבוע שלנו: אני תמיד ״מנצח״ — אבל תכל׳ס טועה, ואת צודקת כרגיל 😉
+            </p>
+          </div>
+          <div class="inside-item">
+            <span class="inside-emoji">🦟🍔</span>
+            <h3>״אני לא רעבה״ ואז זבוב קטן אוכל</h3>
+            <p>
+              תמיד כשאת אומרת שאת לא רעבה ואני מזמין — איכשהו איזה זבוב קטן אוכל ונותן לי ביסים 😄
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- כרטיס שובר פינוק בלי תנאים -->
+    <section id="treat">
+      <div class="card treat-card">
+        <div class="treat-title">שובר פינוק בלי תנאים 🎁💛</div>
+        <p class="treat-sub">
+          מתי שיתחשק לך — פינוק מכל הלב, בלי שום תנאי ובלי לצפות למשהו בתמורה.
+        </p>
+        <button type="button" class="btn-primary" id="openTreatBtn">פתחי שובר פינוק</button>
+        <div class="treat-note" id="treatNote">
+          שובר תקף תמיד עבור אריה שלי: ארוחה טעימה בלי לחשוב פעמיים, לגו או בובה חמודה, או ערב רגוע ונעים מתי שנוח לך 🦁🍔🧱🧸
+        </div>
+      </div>
+    </section>
+
+    <section id="promise">
+      <div class="card promise-card">
+        <div class="promise-title">ההבטחה שלי אלייך, אריה שלי 🦁💛</div>
+        <p class="promise-main">
+          אני מבטיח מכל הלב שאני בחיים לא אפגע בך שוב — לעולם.
+        </p>
+        <p class="promise-sub">
+          זו לא הבטחה באוויר — למדתי, לקחתי אחריות מלאה, ואני במקום טוב ושלם יותר. בלי שום לחץ עלייך.
+        </p>
+        <button type="button" class="btn-secondary" id="calmBtn">קחי את הזמן שלך (בלי לחץ)</button>
+        <div class="calm-box" id="calmBox">
+          אין שום לחץ על תשובה עכשיו, אריה שלי. קחי את כל הזמן שצריך כדי להרגיש בנוח — אני פה בכבוד, בסבלנות ובאהבה.
+        </div>
+      </div>
+    </section>
+
     <section id="letter">
       <div class="section-header">
         <h2>מכתב מהמקום הכי אמיתי שלי</h2>
-        <p>קחי את כל הזמן שבעולם לקרוא ולהרגיש בנוח</p>
+        <p>קחי את הזמן שלך לקרוא מילה במילה</p>
       </div>
 
       <div class="card">
@@ -562,42 +818,77 @@
       </div>
     </section>
 
-    <!-- גלריית זיכרונות -->
     <section id="memories">
       <div class="section-header">
         <h2>הזיכרונות והדברים שהכי שלנו</h2>
-        <p>אפשר ללחוץ על ״הוסף תמונה״ בכל כרטיס כדי לצרף תמונה אמיתית שלכם</p>
+        <p>אתונה, בוקרשט, באולינג, מוזיקה, שינה, אוכל, משחק הקלפים ״גולף״, לגו ובובות</p>
       </div>
 
       <div class="card">
+        <div class="backup-bar">
+          <span class="backup-status" id="backupStatus">מוכן לשמירה אוטומטית</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-small" id="exportBackupBtn">הורד גיבוי תמונות</button>
+            <button type="button" class="btn-small" id="importBackupBtn">שחזר מגיבוי</button>
+            <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden-file-input" />
+          </div>
+        </div>
+
         <div class="memories-grid" id="memoriesGrid"></div>
       </div>
     </section>
 
-    <!-- משחק מושקע -->
     <section id="game">
       <div class="section-header">
-        <h2>המשחק של סימבה ואריה שלי</h2>
-        <p>עזרי לסימבה לאסוף 15 נקודות אהבה מרגעים שלנו — לבבות זהב שווים +2 נקודות!</p>
+        <h2>משחק 1: סימבה אוסף את הרגעים שלנו</h2>
+        <p>אספי 15 נקודות אהבה מרגעים שלנו — לבבות זהב שווים +2 נקודות!</p>
       </div>
 
       <div class="card game-wrapper">
         <div class="game-hud">
           <div class="hud-pill" id="scoreHud">נקודות אהבה: 0 / 15</div>
           <div class="hud-pill" id="statusHud">מצב: מוכן למשחק</div>
-          <button class="btn-primary" id="startGameBtn" type="button">התחל משחק</button>
+          <button class="btn-primary" id="startGameBtn" type="button">התחל משחק 1</button>
         </div>
 
-        <canvas id="loveGameCanvas" width="820" height="390"></canvas>
+        <canvas id="loveGameCanvas" class="game-canvas" width="820" height="380"></canvas>
 
         <div class="game-controls-hint">
-          הזיזי את סימבה עם <strong>העכבר / מגע</strong> או עם <strong>חיצים / A-D</strong> • היזהרי מענני עייפות/רוח אפורים ☁️
+          הזיזי את סימבה עם <strong>העכבר / מגע</strong> או עם <strong>חיצים / A-D</strong> • היזהרי מעננים אפורים ☁️
         </div>
 
         <div class="love-reveal" id="loveRevealBox">
           <h3>אספת את כל 15 נקודות האהבה שלנו, אריה שלי 🦁💛</h3>
           <p>
-            אין משחק שמשתווה למה שהרגשתי איתך ב-10 החודשים שלנו — באתונה, בבוקרשט, בבאולינג, בגולף, באוכל ובשינה. אני מתחרט מעומק הלב שפגעתי בך, מבטיח שזו טעות שלא תחזור לעולם, ומחכה לך ברוגע ובאהבה.
+            כל רגע איתך מאז 6 בינואר יקר לי מכל. אני מתחרט מעומק הלב שפגעתי בך, מבטיח שזה לא יקרה שוב לעולם, ומחכה לך בסבלנות ובאהבה.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="bowlingGame">
+      <div class="section-header">
+        <h2>משחק 2: גלגול ללב (באולינג &amp; גולף של סימבה)</h2>
+        <p>כווני את הזווית ושגרי 5 כדורים אל הלב הזהב — בלי לפגוע בענן האפור!</p>
+      </div>
+
+      <div class="card game-wrapper">
+        <div class="game-hud">
+          <div class="hud-pill" id="aimScoreHud">פגיעות בול: 0 / 5</div>
+          <div class="hud-pill" id="aimStatusHud">מצב: לחצי על הלוח או ״שגר כדור״</div>
+          <button class="btn-primary" id="launchBallBtn" type="button">שגר כדור 🎯</button>
+        </div>
+
+        <canvas id="aimGameCanvas" class="game-canvas" width="820" height="380"></canvas>
+
+        <div class="game-controls-hint">
+          הזיזי את העכבר או האצבע על הלוח כדי לכוון, ולחצי (או לחצי על <strong>שגר כדור</strong>) כדי לגלגל אל הלב 💛
+        </div>
+
+        <div class="love-reveal" id="aimRevealBox">
+          <h3>פגיעה בול בלב של סימבה, אריה שלי ⛳🎳💛</h3>
+          <p>
+            כמו במשחקי באולינג וגולף שלנו — הכי כיף כשזה איתך. אני אוהב אותך, מתחרט על מה שפגע בך, ומחכה לך ברוגע מתי שתרגישי מוכנה.
           </p>
         </div>
       </div>
@@ -609,12 +900,129 @@
   </div>
 
   <script>
-    // יצירת לבבות רומנטיים עולים ברקע
+    (function setupGentleMusic() {
+      const btn = document.getElementById("musicToggleBtn");
+      if (!btn) return;
+      let ctx = null;
+      let timer = null;
+      let playing = false;
+      let step = 0;
+
+      const notes = [
+        261.63, 329.63, 392.00, 493.88,
+        440.00, 392.00, 329.63, 293.66,
+        261.63, 329.63, 392.00, 523.25,
+        493.88, 440.00, 392.00, 329.63
+      ];
+
+      function playSoftTone(freq) {
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.035, now + 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.3);
+      }
+
+      function startMusic() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === "suspended") ctx.resume();
+        playing = true;
+        btn.textContent = "⏸️ כבה מוזיקת רקע";
+        playSoftTone(notes[step % notes.length]);
+        step += 1;
+        timer = setInterval(() => {
+          if (playing) {
+            playSoftTone(notes[step % notes.length]);
+            step += 1;
+          }
+        }, 720);
+      }
+
+      function stopMusic() {
+        playing = false;
+        btn.textContent = "🎵 נגן שיר רקע";
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      btn.addEventListener("click", () => {
+        if (!playing) startMusic();
+        else stopMusic();
+      });
+    })();
+
+    (function setupTreatButton() {
+      const btn = document.getElementById("openTreatBtn");
+      const note = document.getElementById("treatNote");
+      if (!btn || !note) return;
+      btn.addEventListener("click", () => {
+        note.classList.toggle("visible");
+      });
+    })();
+
+    (function setupCalmButton() {
+      const btn = document.getElementById("calmBtn");
+      const box = document.getElementById("calmBox");
+      if (!btn || !box) return;
+      btn.addEventListener("click", () => {
+        box.classList.toggle("visible");
+      });
+    })();
+
+    function updateRelationshipTimer() {
+      const now = new Date();
+      let startYear = now.getFullYear();
+      let candidateStart = new Date(startYear, 0, 6, 0, 0, 0);
+      if (candidateStart > now) {
+        startYear -= 1;
+        candidateStart = new Date(startYear, 0, 6, 0, 0, 0);
+      }
+
+      let months = (now.getFullYear() - candidateStart.getFullYear()) * 12 + (now.getMonth() - candidateStart.getMonth());
+      let anchor = new Date(candidateStart.getFullYear(), candidateStart.getMonth() + months, candidateStart.getDate(), 0, 0, 0);
+      if (anchor > now) {
+        months -= 1;
+        anchor = new Date(candidateStart.getFullYear(), candidateStart.getMonth() + months, candidateStart.getDate(), 0, 0, 0);
+      }
+
+      const diffMs = Math.max(0, now - anchor);
+      const totalSeconds = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      const totalDaysAll = Math.floor((now - candidateStart) / 86400000);
+
+      document.getElementById("tMonths").textContent = String(months);
+      document.getElementById("tDays").textContent = String(days);
+      document.getElementById("tHours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("tMinutes").textContent = String(minutes).padStart(2, "0");
+      document.getElementById("tSeconds").textContent = String(seconds).padStart(2, "0");
+      document.getElementById("tTotalDays").textContent = `סה״כ ${totalDaysAll} ימים של זוגיות מאז 6 בינואר • בדרך ל-11 חודשים 💛`;
+    }
+
+    updateRelationshipTimer();
+    setInterval(updateRelationshipTimer, 1000);
+
     (function initRomanticBackground() {
       const bg = document.getElementById("romanceBg");
       if (!bg) return;
       const symbols = ["♥", "♡", "✦", "💛"];
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 22; i++) {
         const el = document.createElement("div");
         el.className = "floating-heart";
         el.textContent = symbols[i % symbols.length];
@@ -626,91 +1034,78 @@
       }
     })();
 
-    // כרטיסי זיכרונות עם אפשרות העלאת תמונה לכל כרטיס
     const memoriesData = [
-      {
-        id: "athens",
-        title: "הטיול שלנו באתונה",
-        desc: "השמש, ההליכות, האווירה והרגעים שבהם הרגשתי כמה כיף לטייל איתך.",
-        emoji: "🏛️☀️",
-        tag: "אתונה שלנו",
-        defaultFile: "athens.jpg",
-        gradient: "linear-gradient(135deg, #1d4ed8, #0ea5e9)"
-      },
-      {
-        id: "bucharest",
-        title: "הטיול שלנו בבוקרשט",
-        desc: "החוויות האחרונות שלנו ביחד, הערב, האורות והזמן שהיינו רק שנינו.",
-        emoji: "✨🏙️",
-        tag: "לא מזמן בבוקרשט",
-        defaultFile: "bucharest.jpg",
-        gradient: "linear-gradient(135deg, #7e22ce, #db2777)"
-      },
-      {
-        id: "bowling",
-        title: "משחקים באולינג ביחד",
-        desc: "התחרות הכיפית, הצחוקים והסטרייקים שלנו — תמיד כיף איתך.",
-        emoji: "🎳🏆",
-        tag: "באולינג ביחד",
-        defaultFile: "bowling.jpg",
-        gradient: "linear-gradient(135deg, #0f766e, #10b981)"
-      },
-      {
-        id: "music",
-        title: "הטעם החמוד שלך במוזיקה",
-        desc: "להקשיב לשירים שאת אוהבת ולחייך לעצמי עם גיחוך קטן על הטעם החמוד שלך 😉🎶",
-        emoji: "🎶😉",
-        tag: "הפלייליסט שלך",
-        defaultFile: "music.jpg",
-        gradient: "linear-gradient(135deg, #9d174d, #f43f5e)"
-      },
-      {
-        id: "sleep",
-        title: "אוהבים לישון",
-        desc: "הרגעים השקטים, הפוך והמנוחה הכי טובה כשאנחנו עייפים ביחד.",
-        emoji: "😴💤",
-        tag: "לישון ביחד",
-        defaultFile: "sleep.jpg",
-        gradient: "linear-gradient(135deg, #312e81, #6366f1)"
-      },
-      {
-        id: "food_excess",
-        title: "להגזים באוכל",
-        desc: "להזמין יותר מדי, לטעום הכל ולהגזים באוכל בלי שום רגשות אשמה — הכי כיף איתך.",
-        emoji: "🍔🍕🍰",
-        tag: "מגזימים באוכל",
-        defaultFile: "food.jpg",
-        gradient: "linear-gradient(135deg, #b45309, #ef4444)"
-      },
-      {
-        id: "golf_cards",
-        title: "משחק הקלפים ״גולף״ שיצרנו",
-        desc: "המשחק שלנו שיצרנו ביחד — צחוקים, אסטרטגיה ורגעים שאין לאף אחד אחר.",
-        emoji: "🃏⛳",
-        tag: "גולף — המשחק שלנו",
-        defaultFile: "golf.jpg",
-        gradient: "linear-gradient(135deg, #15803d, #ca8a04)"
-      },
-      {
-        id: "lego_dolls",
-        title: "לגו, בובות והלב המתוק שלך",
-        desc: "הלגו, הבובות והקסם שלך שעושים לי טוב על הלב בכל פעם מחדש.",
-        emoji: "🧱🧸💛",
-        tag: "לגו ובובות",
-        defaultFile: "lego_dolls.jpg",
-        gradient: "linear-gradient(135deg, #be123c, #f59e0b)"
-      }
+      { id: "athens", title: "הטיול שלנו באתונה", desc: "השמש, ההליכות, האווירה והרגעים שבהם הרגשתי כמה כיף לטייל איתך.", emoji: "🏛️☀️", tag: "אתונה שלנו", defaultFile: "athens.jpg", gradient: "linear-gradient(135deg, #1d4ed8, #0ea5e9)" },
+      { id: "bucharest", title: "הטיול שלנו בבוקרשט", desc: "החוויות האחרונות שלנו ביחד, הערב, האורות והזמן שהיינו רק שנינו.", emoji: "✨🏙️", tag: "לא מזמן בבוקרשט", defaultFile: "bucharest.jpg", gradient: "linear-gradient(135deg, #7e22ce, #db2777)" },
+      { id: "bowling", title: "משחקים באולינג ביחד", desc: "התחרות הכיפית, הצחוקים והסטרייקים שלנו — תמיד כיף איתך.", emoji: "🎳🏆", tag: "באולינג ביחד", defaultFile: "bowling.jpg", gradient: "linear-gradient(135deg, #0f766e, #10b981)" },
+      { id: "music", title: "הטעם החמוד שלך במוזיקה", desc: "להקשיב לשירים שאת אוהבת ולחייך לעצמי עם גיחוך קטן על הטעם החמוד שלך 😉🎶", emoji: "🎶😉", tag: "הפלייליסט שלך", defaultFile: "music.jpg", gradient: "linear-gradient(135deg, #9d174d, #f43f5e)" },
+      { id: "sleep", title: "אוהבים לישון", desc: "הרגעים השקטים, הפוך והמנוחה הכי טובה כשאנחנו עייפים ביחד.", emoji: "😴💤", tag: "לישון ביחד", defaultFile: "sleep.jpg", gradient: "linear-gradient(135deg, #312e81, #6366f1)" },
+      { id: "food_excess", title: "להגזים באוכל", desc: "להזמין יותר מדי, לטעום הכל ולהגזים באוכל בלי שום רגשות אשמה — הכי כיף איתך.", emoji: "🍔🍕🍰", tag: "מגזימים באוכל", defaultFile: "food.jpg", gradient: "linear-gradient(135deg, #b45309, #ef4444)" },
+      { id: "golf_cards", title: "משחק הקלפים ״גולף״ שיצרנו", desc: "המשחק שלנו שיצרנו ביחד — צחוקים, אסטרטגיה ורגעים שאין לאף אחד אחר.", emoji: "🃏⛳", tag: "גולף — המשחק שלנו", defaultFile: "golf.jpg", gradient: "linear-gradient(135deg, #15803d, #ca8a04)" },
+      { id: "lego_dolls", title: "לגו, בובות והלב המתוק שלך", desc: "הלגו, הבובות והקסם שלך שעושים לי טוב על הלב בכל פעם מחדש.", emoji: "🧱🧸💛", tag: "לגו ובובות", defaultFile: "lego_dolls.jpg", gradient: "linear-gradient(135deg, #be123c, #f59e0b)" }
     ];
 
-    const PHOTO_STORAGE_PREFIX = "adi_simba_photo_v1_";
+    const PHOTO_STORAGE_PREFIX = "adi_simba_photo_v3_";
+    const backupStatusEl = document.getElementById("backupStatus");
+
+    function getSavedPhoto(id) {
+      try {
+        return window.localStorage.getItem(PHOTO_STORAGE_PREFIX + id);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setSavedPhoto(id, dataUrl) {
+      try {
+        window.localStorage.setItem(PHOTO_STORAGE_PREFIX + id, dataUrl);
+        backupStatusEl.textContent = "התמונה נשמרה בהצלחה בדפדפן";
+        return true;
+      } catch (e) {
+        backupStatusEl.textContent = "הדפדפן הגיע למגבלת נפח — מומלץ להוריד גיבוי";
+        return false;
+      }
+    }
+
+    function removeSavedPhoto(id) {
+      try {
+        window.localStorage.removeItem(PHOTO_STORAGE_PREFIX + id);
+        backupStatusEl.textContent = "התמונה הוסרה";
+      } catch (e) {}
+    }
+
+    function compressImageFile(file, maxWidth = 900, quality = 0.76) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const ratio = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvasTmp = document.createElement("canvas");
+            canvasTmp.width = Math.max(1, Math.round(img.width * ratio));
+            canvasTmp.height = Math.max(1, Math.round(img.height * ratio));
+            const ctxTmp = canvasTmp.getContext("2d");
+            ctxTmp.drawImage(img, 0, 0, canvasTmp.width, canvasTmp.height);
+            resolve(canvasTmp.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
 
     function renderMemoriesGrid() {
       const grid = document.getElementById("memoriesGrid");
       if (!grid) return;
       grid.innerHTML = "";
+      let savedCount = 0;
 
       memoriesData.forEach((item) => {
-        const savedDataUrl = window.localStorage ? window.localStorage.getItem(PHOTO_STORAGE_PREFIX + item.id) : null;
+        const savedDataUrl = getSavedPhoto(item.id);
+        if (savedDataUrl) savedCount += 1;
+
         const card = document.createElement("div");
         card.className = "memory-card" + (savedDataUrl ? " has-saved-photo" : "");
 
@@ -720,14 +1115,8 @@
 
         const img = document.createElement("img");
         img.alt = item.title;
-        img.onload = function () {
-          visual.classList.add("has-photo");
-        };
-        img.onerror = function () {
-          if (!savedDataUrl) {
-            visual.classList.remove("has-photo");
-          }
-        };
+        img.onload = function () { visual.classList.add("has-photo"); };
+        img.onerror = function () { if (!savedDataUrl) visual.classList.remove("has-photo"); };
         img.src = savedDataUrl || item.defaultFile;
 
         const placeholder = document.createElement("div");
@@ -762,26 +1151,18 @@
         clearBtn.className = "btn-clear-photo";
         clearBtn.textContent = "הסר";
         clearBtn.addEventListener("click", () => {
-          try {
-            window.localStorage.removeItem(PHOTO_STORAGE_PREFIX + item.id);
-          } catch (e) {}
+          removeSavedPhoto(item.id);
           renderMemoriesGrid();
         });
 
-        fileInput.addEventListener("change", (e) => {
+        fileInput.addEventListener("change", async (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function (ev) {
-            const result = ev.target && ev.target.result;
-            if (typeof result === "string") {
-              try {
-                window.localStorage.setItem(PHOTO_STORAGE_PREFIX + item.id, result);
-              } catch (err) {}
-              renderMemoriesGrid();
-            }
-          };
-          reader.readAsDataURL(file);
+          try {
+            const compressed = await compressImageFile(file);
+            setSavedPhoto(item.id, compressed);
+            renderMemoriesGrid();
+          } catch (err) {}
         });
 
         actions.appendChild(uploadBtn);
@@ -795,13 +1176,53 @@
         card.appendChild(body);
         grid.appendChild(card);
       });
+
+      backupStatusEl.textContent = `תמונות שמורות בדפדפן: ${savedCount} מתוך ${memoriesData.length}`;
     }
+
+    document.getElementById("exportBackupBtn").addEventListener("click", () => {
+      const bundle = {};
+      memoriesData.forEach((m) => {
+        const val = getSavedPhoto(m.id);
+        if (val) bundle[m.id] = val;
+      });
+      const blob = new Blob([JSON.stringify(bundle)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "adi-simba-memories-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      backupStatusEl.textContent = "קובץ הגיבוי הורד בהצלחה";
+    });
+
+    const importBackupInput = document.getElementById("importBackupInput");
+    document.getElementById("importBackupBtn").addEventListener("click", () => importBackupInput.click());
+    importBackupInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && typeof parsed === "object") {
+            Object.keys(parsed).forEach((key) => {
+              if (typeof parsed[key] === "string" && parsed[key].startsWith("data:image/")) {
+                setSavedPhoto(key, parsed[key]);
+              }
+            });
+            renderMemoriesGrid();
+            backupStatusEl.textContent = "התמונות שוחזרו מהגיבוי";
+          }
+        } catch (err) {}
+      };
+      reader.readAsText(file);
+    });
 
     renderMemoriesGrid();
 
-    // משחק מושקע יותר: סימבה אוסף רגעים של עדי
-    const canvas = document.getElementById("loveGameCanvas");
-    const ctx = canvas.getContext("2d");
+    const canvas1 = document.getElementById("loveGameCanvas");
+    const ctx1 = canvas1.getContext("2d");
     const scoreHud = document.getElementById("scoreHud");
     const statusHud = document.getElementById("statusHud");
     const startGameBtn = document.getElementById("startGameBtn");
@@ -809,22 +1230,22 @@
 
     const TARGET_POINTS = 15;
     const goodDrops = [
-      { icon: "💛", points: 2, label: "לב זהב" },
-      { icon: "🧱", points: 1, label: "לגו" },
-      { icon: "🧸", points: 1, label: "בובה" },
-      { icon: "🍔", points: 1, label: "אוכל" },
-      { icon: "🎳", points: 1, label: "באולינג" },
-      { icon: "🃏", points: 1, label: "גולף" },
-      { icon: "🎶", points: 1, label: "מוזיקה" },
-      { icon: "😴", points: 1, label: "שינה" }
+      { icon: "💛", points: 2 },
+      { icon: "🧱", points: 1 },
+      { icon: "🧸", points: 1 },
+      { icon: "🍔", points: 1 },
+      { icon: "🎳", points: 1 },
+      { icon: "🃏", points: 1 },
+      { icon: "🎶", points: 1 },
+      { icon: "😴", points: 1 }
     ];
 
-    const game = {
+    const game1 = {
       running: false,
       points: 0,
-      simbaX: canvas.width * 0.5,
-      simbaY: canvas.height - 56,
-      targetX: canvas.width * 0.5,
+      simbaX: canvas1.width * 0.5,
+      simbaY: canvas1.height - 54,
+      targetX: canvas1.width * 0.5,
       drops: [],
       particles: [],
       spawnTimer: 0,
@@ -832,259 +1253,364 @@
       keys: {}
     };
 
-    function resizeGame() {
-      const rect = canvas.getBoundingClientRect();
+    function resizeGame1() {
+      const rect = canvas1.getBoundingClientRect();
       const w = Math.max(300, Math.floor(rect.width || 820));
-      const h = Math.max(280, Math.floor(rect.height || 390));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-        game.simbaY = h - 54;
-        game.simbaX = Math.min(w - 38, Math.max(38, game.simbaX));
-        game.targetX = Math.min(w - 38, Math.max(38, game.targetX));
+      const h = Math.max(270, Math.floor(rect.height || 380));
+      if (canvas1.width !== w || canvas1.height !== h) {
+        canvas1.width = w;
+        canvas1.height = h;
+        game1.simbaY = h - 52;
+        game1.simbaX = Math.min(w - 38, Math.max(38, game1.simbaX));
+        game1.targetX = Math.min(w - 38, Math.max(38, game1.targetX));
       }
     }
 
-    function updateHud() {
-      scoreHud.textContent = `נקודות אהבה: ${game.points} / ${TARGET_POINTS}`;
-      if (game.points >= TARGET_POINTS) {
-        statusHud.textContent = "מצב: הושלם! 🦁💛";
-      } else if (game.running) {
-        statusHud.textContent = "מצב: אוספים רגעים...";
-      } else {
-        statusHud.textContent = "מצב: מוכן למשחק";
-      }
+    function updateHud1() {
+      scoreHud.textContent = `נקודות אהבה: ${game1.points} / ${TARGET_POINTS}`;
+      if (game1.points >= TARGET_POINTS) statusHud.textContent = "מצב: הושלם! 🦁💛";
+      else if (game1.running) statusHud.textContent = "מצב: אוספים רגעים...";
+      else statusHud.textContent = "מצב: מוכן למשחק";
     }
 
-    function startGame() {
-      resizeGame();
-      game.running = true;
-      game.points = 0;
-      game.simbaX = canvas.width * 0.5;
-      game.simbaY = canvas.height - 54;
-      game.targetX = game.simbaX;
-      game.drops = [];
-      game.particles = [];
-      game.spawnTimer = 6;
+    function startGame1() {
+      resizeGame1();
+      game1.running = true;
+      game1.points = 0;
+      game1.simbaX = canvas1.width * 0.5;
+      game1.simbaY = canvas1.height - 52;
+      game1.targetX = game1.simbaX;
+      game1.drops = [];
+      game1.particles = [];
+      game1.spawnTimer = 6;
       loveRevealBox.classList.remove("visible");
-      updateHud();
+      updateHud1();
     }
 
-    function spawnDrop() {
+    function spawnDrop1() {
       const margin = 42;
       const isHazard = Math.random() < 0.18;
       if (isHazard) {
-        game.drops.push({
-          x: margin + Math.random() * Math.max(40, canvas.width - margin * 2),
-          y: -26,
-          vy: 2.1 + Math.random() * 1.1,
-          radius: 19,
-          icon: "☁️",
-          points: -1,
-          hazard: true,
-          wobble: Math.random() * Math.PI * 2
-        });
+        game1.drops.push({ x: margin + Math.random() * Math.max(40, canvas1.width - margin * 2), y: -26, vy: 2.1 + Math.random() * 1.1, radius: 19, icon: "☁️", points: -1, hazard: true, wobble: Math.random() * Math.PI * 2 });
         return;
       }
-
       const spec = goodDrops[Math.floor(Math.random() * goodDrops.length)];
-      game.drops.push({
-        x: margin + Math.random() * Math.max(40, canvas.width - margin * 2),
-        y: -26,
-        vy: 1.85 + Math.random() * 1.35,
-        radius: 21,
-        icon: spec.icon,
-        points: spec.points,
-        hazard: false,
-        wobble: Math.random() * Math.PI * 2
-      });
+      game1.drops.push({ x: margin + Math.random() * Math.max(40, canvas1.width - margin * 2), y: -26, vy: 1.85 + Math.random() * 1.35, radius: 21, icon: spec.icon, points: spec.points, hazard: false, wobble: Math.random() * Math.PI * 2 });
     }
 
-    function addParticles(x, y, color, count = 12) {
+    function addParticles1(x, y, color, count = 12) {
       for (let i = 0; i < count; i++) {
         const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
         const spd = 1.5 + Math.random() * 3.2;
-        game.particles.push({
-          x,
-          y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 0.6,
-          life: 28,
-          maxLife: 28,
-          color
-        });
+        game1.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.6, life: 28, maxLife: 28, color });
       }
     }
 
-    function updateLoop() {
-      resizeGame();
-      game.tick += 1;
+    function updateLoop1() {
+      resizeGame1();
+      game1.tick += 1;
 
-      if (game.running) {
-        if (game.keys["ArrowLeft"] || game.keys["KeyA"]) game.targetX -= 7;
-        if (game.keys["ArrowRight"] || game.keys["KeyD"]) game.targetX += 7;
-        game.targetX = Math.min(canvas.width - 38, Math.max(38, game.targetX));
-        game.simbaX += (game.targetX - game.simbaX) * 0.2;
+      if (game1.running) {
+        if (game1.keys["ArrowLeft"] || game1.keys["KeyA"]) game1.targetX -= 7;
+        if (game1.keys["ArrowRight"] || game1.keys["KeyD"]) game1.targetX += 7;
+        game1.targetX = Math.min(canvas1.width - 38, Math.max(38, game1.targetX));
+        game1.simbaX += (game1.targetX - game1.simbaX) * 0.2;
 
-        game.spawnTimer -= 1;
-        if (game.spawnTimer <= 0) {
-          spawnDrop();
-          game.spawnTimer = 28;
-        }
+        game1.spawnTimer -= 1;
+        if (game1.spawnTimer <= 0) { spawnDrop1(); game1.spawnTimer = 28; }
 
-        for (let i = game.drops.length - 1; i >= 0; i--) {
-          const d = game.drops[i];
+        for (let i = game1.drops.length - 1; i >= 0; i--) {
+          const d = game1.drops[i];
           d.y += d.vy;
           d.wobble += 0.065;
           const drawX = d.x + Math.sin(d.wobble) * 9;
 
-          if (Math.hypot(drawX - game.simbaX, d.y - game.simbaY) < d.radius + 28) {
-            if (d.hazard) {
-              game.points = Math.max(0, game.points - 1);
-              addParticles(drawX, d.y, "#cbd5e1", 9);
-            } else {
-              game.points = Math.min(TARGET_POINTS, game.points + d.points);
-              addParticles(drawX, d.y, d.points > 1 ? "#fde047" : "#fb7185", d.points > 1 ? 18 : 11);
-            }
-            game.drops.splice(i, 1);
-            updateHud();
+          if (Math.hypot(drawX - game1.simbaX, d.y - game1.simbaY) < d.radius + 28) {
+            if (d.hazard) { game1.points = Math.max(0, game1.points - 1); addParticles1(drawX, d.y, "#cbd5e1", 9); }
+            else { game1.points = Math.min(TARGET_POINTS, game1.points + d.points); addParticles1(drawX, d.y, d.points > 1 ? "#fde047" : "#fb7185", d.points > 1 ? 18 : 11); }
+            game1.drops.splice(i, 1);
+            updateHud1();
 
-            if (game.points >= TARGET_POINTS) {
-              game.running = false;
-              addParticles(game.simbaX, game.simbaY - 12, "#fbbf24", 32);
+            if (game1.points >= TARGET_POINTS) {
+              game1.running = false;
+              addParticles1(game1.simbaX, game1.simbaY - 12, "#fbbf24", 32);
               loveRevealBox.classList.add("visible");
               loveRevealBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
             }
             continue;
           }
-
-          if (d.y > canvas.height + 32) {
-            game.drops.splice(i, 1);
-          }
+          if (d.y > canvas1.height + 32) game1.drops.splice(i, 1);
         }
       }
 
-      for (let i = game.particles.length - 1; i >= 0; i--) {
-        const p = game.particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= 1;
-        if (p.life <= 0) game.particles.splice(i, 1);
+      for (let i = game1.particles.length - 1; i >= 0; i--) {
+        const p = game1.particles[i];
+        p.x += p.vx; p.y += p.vy; p.life -= 1;
+        if (p.life <= 0) game1.particles.splice(i, 1);
       }
     }
 
-    function drawLoop() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // כוכבים עדינים בתוך הבמה
-      ctx.fillStyle = "rgba(253, 230, 138, 0.35)";
+    function drawLoop1() {
+      ctx1.clearRect(0, 0, canvas1.width, canvas1.height);
+      ctx1.fillStyle = "rgba(253, 230, 138, 0.35)";
       for (let i = 0; i < 14; i++) {
-        const sx = ((i * 97 + game.tick * 0.25) % (canvas.width - 20)) + 10;
-        const sy = ((i * 53) % (canvas.height - 90)) + 16;
-        ctx.beginPath();
-        ctx.arc(sx, sy, (i % 2) + 1.2, 0, Math.PI * 2);
-        ctx.fill();
+        const sx = ((i * 97 + game1.tick * 0.25) % (canvas1.width - 20)) + 10;
+        const sy = ((i * 53) % (canvas1.height - 90)) + 16;
+        ctx1.beginPath(); ctx1.arc(sx, sy, (i % 2) + 1.2, 0, Math.PI * 2); ctx1.fill();
       }
+      ctx1.fillStyle = "rgba(251, 191, 36, 0.1)";
+      ctx1.fillRect(0, canvas1.height - 24, canvas1.width, 24);
 
-      // שביל קרקע חמים
-      ctx.fillStyle = "rgba(251, 191, 36, 0.1)";
-      ctx.fillRect(0, canvas.height - 24, canvas.width, 24);
-
-      // פריטים נופלים
-      ctx.font = "29px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      for (const d of game.drops) {
+      ctx1.font = "29px sans-serif";
+      ctx1.textAlign = "center";
+      ctx1.textBaseline = "middle";
+      for (const d of game1.drops) {
         const drawX = d.x + Math.sin(d.wobble) * 9;
-        ctx.fillText(d.icon, drawX, d.y);
+        ctx1.fillText(d.icon, drawX, d.y);
       }
 
-      // סימבה עם רעמה מתנפנפת קלות
-      const manePulse = 28 + Math.sin(game.tick * 0.12) * 1.5;
-      ctx.save();
-      ctx.translate(game.simbaX, game.simbaY);
+      const manePulse = 28 + Math.sin(game1.tick * 0.12) * 1.5;
+      ctx1.save();
+      ctx1.translate(game1.simbaX, game1.simbaY);
+      ctx1.fillStyle = "#f59e0b";
+      ctx1.beginPath(); ctx1.arc(0, 0, manePulse, 0, Math.PI * 2); ctx1.fill();
+      ctx1.fillStyle = "#fde68a";
+      ctx1.beginPath(); ctx1.arc(0, 1, 20, 0, Math.PI * 2); ctx1.fill();
+      ctx1.fillStyle = "#1e1b24";
+      ctx1.beginPath(); ctx1.arc(-6.5, -2, 2.8, 0, Math.PI * 2); ctx1.arc(6.5, -2, 2.8, 0, Math.PI * 2); ctx1.fill();
+      ctx1.fillStyle = "#e11d48";
+      ctx1.beginPath(); ctx1.arc(0, 3.5, 3.4, 0, Math.PI * 2); ctx1.fill();
+      ctx1.restore();
 
-      ctx.fillStyle = "#f59e0b";
-      ctx.beginPath();
-      ctx.arc(0, 0, manePulse, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#fde68a";
-      ctx.beginPath();
-      ctx.arc(0, 1, 20, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#1e1b24";
-      ctx.beginPath();
-      ctx.arc(-6.5, -2, 2.8, 0, Math.PI * 2);
-      ctx.arc(6.5, -2, 2.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#e11d48";
-      ctx.beginPath();
-      ctx.arc(0, 3.5, 3.4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-
-      // חלקיקים וניצוצות
-      for (const p of game.particles) {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+      for (const p of game1.particles) {
+        ctx1.save();
+        ctx1.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx1.fillStyle = p.color;
+        ctx1.beginPath(); ctx1.arc(p.x, p.y, 4.2, 0, Math.PI * 2); ctx1.fill();
+        ctx1.restore();
       }
 
-      if (!game.running && game.points < TARGET_POINTS) {
-        ctx.fillStyle = "rgba(16, 7, 18, 0.68)";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 20px sans-serif";
-        ctx.fillText("לחצי על ״התחל משחק״ והובילי את סימבה אל 15 נקודות אהבה 🦁", canvas.width * 0.5, canvas.height * 0.5);
+      if (!game1.running && game1.points < TARGET_POINTS) {
+        ctx1.fillStyle = "rgba(16, 7, 18, 0.68)";
+        ctx1.fillRect(0, 0, canvas1.width, canvas1.height);
+        ctx1.fillStyle = "#ffffff";
+        ctx1.font = "bold 20px sans-serif";
+        ctx1.fillText("לחצי על ״התחל משחק 1״ והובילי את סימבה אל 15 נקודות אהבה 🦁", canvas1.width * 0.5, canvas1.height * 0.5);
       }
     }
 
-    function runFrame() {
-      updateLoop();
-      drawLoop();
-      requestAnimationFrame(runFrame);
+    function setTarget1(clientX) {
+      const rect = canvas1.getBoundingClientRect();
+      const scaleX = canvas1.width / Math.max(1, rect.width);
+      game1.targetX = (clientX - rect.left) * scaleX;
     }
 
-    function updateTargetFromClientX(clientX) {
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / Math.max(1, rect.width);
-      game.targetX = (clientX - rect.left) * scaleX;
-    }
-
-    canvas.addEventListener("mousemove", (e) => updateTargetFromClientX(e.clientX));
-    canvas.addEventListener("touchmove", (e) => {
-      if (e.touches.length > 0) {
-        e.preventDefault();
-        updateTargetFromClientX(e.touches[0].clientX);
-      }
+    canvas1.addEventListener("mousemove", (e) => setTarget1(e.clientX));
+    canvas1.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 0) { e.preventDefault(); setTarget1(e.touches[0].clientX); }
     }, { passive: false });
-    canvas.addEventListener("touchstart", (e) => {
-      if (e.touches.length > 0) {
-        e.preventDefault();
-        updateTargetFromClientX(e.touches[0].clientX);
-      }
+    canvas1.addEventListener("touchstart", (e) => {
+      if (e.touches.length > 0) { e.preventDefault(); setTarget1(e.touches[0].clientX); }
     }, { passive: false });
 
     window.addEventListener("keydown", (e) => {
-      if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(e.code)) {
-        game.keys[e.code] = true;
-      }
+      if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(e.code)) game1.keys[e.code] = true;
     });
-    window.addEventListener("keyup", (e) => {
-      game.keys[e.code] = false;
-    });
+    window.addEventListener("keyup", (e) => { game1.keys[e.code] = false; });
+    startGameBtn.addEventListener("click", startGame1);
+    updateHud1();
 
-    startGameBtn.addEventListener("click", startGame);
-    updateHud();
-    runFrame();
+    const canvas2 = document.getElementById("aimGameCanvas");
+    const ctx2 = canvas2.getContext("2d");
+    const aimScoreHud = document.getElementById("aimScoreHud");
+    const aimStatusHud = document.getElementById("aimStatusHud");
+    const launchBallBtn = document.getElementById("launchBallBtn");
+    const aimRevealBox = document.getElementById("aimRevealBox");
+
+    const TARGET_HITS = 5;
+    const game2 = {
+      hits: 0,
+      aimX: canvas2.width * 0.5,
+      ballActive: false,
+      ballX: canvas2.width * 0.5,
+      ballY: canvas2.height - 44,
+      vx: 0,
+      vy: 0,
+      heartX: canvas2.width * 0.5,
+      heartY: 88,
+      heartDir: 1.6,
+      cloudX: canvas2.width * 0.35,
+      cloudY: 185,
+      cloudDir: 2.0,
+      sparks: []
+    };
+
+    function resizeGame2() {
+      const rect = canvas2.getBoundingClientRect();
+      const w = Math.max(300, Math.floor(rect.width || 820));
+      const h = Math.max(270, Math.floor(rect.height || 380));
+      if (canvas2.width !== w || canvas2.height !== h) {
+        canvas2.width = w;
+        canvas2.height = h;
+        game2.heartY = 86;
+        game2.cloudY = Math.round(h * 0.48);
+        if (!game2.ballActive) {
+          game2.ballX = w * 0.5;
+          game2.ballY = h - 42;
+        }
+      }
+    }
+
+    function updateHud2() {
+      aimScoreHud.textContent = `פגיעות בול: ${game2.hits} / ${TARGET_HITS}`;
+      if (game2.hits >= TARGET_HITS) {
+        aimStatusHud.textContent = "מצב: פגיעה בול! ⛳💛";
+      } else if (game2.ballActive) {
+        aimStatusHud.textContent = "מצב: הכדור בדרך...";
+      } else {
+        aimStatusHud.textContent = "מצב: כווני ושגרי";
+      }
+    }
+
+    function spawnSparks2(x, y, color, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count;
+        const spd = 1.6 + Math.random() * 3;
+        game2.sparks.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 26, maxLife: 26, color });
+      }
+    }
+
+    function resetBall2() {
+      game2.ballActive = false;
+      game2.ballX = canvas2.width * 0.5;
+      game2.ballY = canvas2.height - 42;
+      game2.vx = 0;
+      game2.vy = 0;
+      updateHud2();
+    }
+
+    function launchBall2() {
+      resizeGame2();
+      if (game2.ballActive) return;
+      if (game2.hits >= TARGET_HITS) {
+        game2.hits = 0;
+        aimRevealBox.classList.remove("visible");
+      }
+      const dx = game2.aimX - game2.ballX;
+      const dy = game2.heartY - game2.ballY;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const speed = 7.4;
+      game2.vx = (dx / len) * speed;
+      game2.vy = (dy / len) * speed;
+      game2.ballActive = true;
+      updateHud2();
+    }
+
+    function updateLoop2() {
+      resizeGame2();
+
+      game2.heartX += game2.heartDir;
+      if (game2.heartX < 70 || game2.heartX > canvas2.width - 70) game2.heartDir *= -1;
+
+      game2.cloudX += game2.cloudDir;
+      if (game2.cloudX < 80 || game2.cloudX > canvas2.width - 80) game2.cloudDir *= -1;
+
+      if (game2.ballActive) {
+        game2.ballX += game2.vx;
+        game2.ballY += game2.vy;
+
+        if (Math.hypot(game2.ballX - game2.cloudX, game2.ballY - game2.cloudY) < 34) {
+          spawnSparks2(game2.ballX, game2.ballY, "#cbd5e1", 10);
+          resetBall2();
+          return;
+        }
+
+        if (Math.hypot(game2.ballX - game2.heartX, game2.ballY - game2.heartY) < 36) {
+          game2.hits = Math.min(TARGET_HITS, game2.hits + 1);
+          spawnSparks2(game2.heartX, game2.heartY, "#fbbf24", 20);
+          resetBall2();
+          if (game2.hits >= TARGET_HITS) {
+            aimRevealBox.classList.add("visible");
+            aimRevealBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+          return;
+        }
+
+        if (game2.ballX < -30 || game2.ballX > canvas2.width + 30 || game2.ballY < -30 || game2.ballY > canvas2.height + 30) {
+          resetBall2();
+        }
+      }
+
+      for (let i = game2.sparks.length - 1; i >= 0; i--) {
+        const s = game2.sparks[i];
+        s.x += s.vx; s.y += s.vy; s.life -= 1;
+        if (s.life <= 0) game2.sparks.splice(i, 1);
+      }
+    }
+
+    function drawLoop2() {
+      ctx2.clearRect(0, 0, canvas2.width, canvas2.height);
+
+      if (!game2.ballActive) {
+        ctx2.save();
+        ctx2.setLineDash([7, 7]);
+        ctx2.strokeStyle = "rgba(253, 230, 138, 0.45)";
+        ctx2.lineWidth = 2;
+        ctx2.beginPath();
+        ctx2.moveTo(canvas2.width * 0.5, canvas2.height - 42);
+        ctx2.lineTo(game2.aimX, game2.heartY);
+        ctx2.stroke();
+        ctx2.restore();
+      }
+
+      ctx2.font = "34px sans-serif";
+      ctx2.textAlign = "center";
+      ctx2.textBaseline = "middle";
+      ctx2.fillText("💛", game2.heartX, game2.heartY);
+      ctx2.fillText("☁️", game2.cloudX, game2.cloudY);
+
+      const bx = game2.ballActive ? game2.ballX : canvas2.width * 0.5;
+      const by = game2.ballActive ? game2.ballY : canvas2.height - 42;
+      ctx2.font = "28px sans-serif";
+      ctx2.fillText("⛳", bx, by);
+
+      for (const s of game2.sparks) {
+        ctx2.save();
+        ctx2.globalAlpha = Math.max(0, s.life / s.maxLife);
+        ctx2.fillStyle = s.color;
+        ctx2.beginPath();
+        ctx2.arc(s.x, s.y, 4, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.restore();
+      }
+    }
+
+    function setAim2(clientX) {
+      const rect = canvas2.getBoundingClientRect();
+      const scaleX = canvas2.width / Math.max(1, rect.width);
+      game2.aimX = Math.min(canvas2.width - 30, Math.max(30, (clientX - rect.left) * scaleX));
+    }
+
+    canvas2.addEventListener("mousemove", (e) => setAim2(e.clientX));
+    canvas2.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 0) { e.preventDefault(); setAim2(e.touches[0].clientX); }
+    }, { passive: false });
+    canvas2.addEventListener("click", (e) => {
+      setAim2(e.clientX);
+      launchBall2();
+    });
+    launchBallBtn.addEventListener("click", launchBall2);
+    updateHud2();
+
+    function masterFrame() {
+      updateLoop1();
+      drawLoop1();
+      updateLoop2();
+      drawLoop2();
+      requestAnimationFrame(masterFrame);
+    }
+
+    masterFrame();
   </script>
 </body>
 </html>
