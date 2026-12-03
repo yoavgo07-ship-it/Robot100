@@ -2095,3 +2095,64 @@
     }
 
     function drawLoop1() {
+      drawRomanticArenaBackground(ctx1, canvas1.width, canvas1.height, game1.tick, "rgba(251, 113, 133, 0.25)");
+
+      ctx1.font = "30px sans-serif";
+      ctx1.textAlign = "center";
+      ctx1.textBaseline = "middle";
+      for (const d of game1.drops) {
+        const drawX = d.x + Math.sin(d.wobble) * 9;
+        ctx1.fillText(d.icon, drawX, d.y);
+      }
+
+      drawSimbaCharacter(ctx1, game1.simbaX, game1.simbaY, game1.tick);
+
+      for (const p of game1.particles) {
+        ctx1.save();
+        ctx1.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx1.fillStyle = p.color;
+        ctx1.beginPath(); ctx1.arc(p.x, p.y, 4.4, 0, Math.PI * 2); ctx1.fill();
+        ctx1.restore();
+      }
+
+      if (!game1.running && game1.points < TARGET_POINTS) {
+        ctx1.fillStyle = "rgba(18, 7, 22, 0.64)";
+        ctx1.fillRect(0, 0, canvas1.width, canvas1.height);
+        ctx1.fillStyle = "#fffbeb";
+        ctx1.font = "bold 20px sans-serif";
+        ctx1.textAlign = "center";
+        ctx1.fillText("לחצי על ״התחל משחק 2״ והובילי את סימבה אל 15 נקודות אהבה 🦁", canvas1.width * 0.5, canvas1.height * 0.5);
+      }
+    }
+
+    function setTarget1(clientX) {
+      const rect = canvas1.getBoundingClientRect();
+      const scaleX = canvas1.width / Math.max(1, rect.width);
+      game1.targetX = (clientX - rect.left) * scaleX;
+    }
+
+    canvas1.addEventListener("mousemove", (e) => setTarget1(e.clientX));
+    canvas1.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 0) { e.preventDefault(); setTarget1(e.touches[0].clientX); }
+    }, { passive: false });
+    canvas1.addEventListener("touchstart", (e) => {
+      if (e.touches.length > 0) { e.preventDefault(); setTarget1(e.touches[0].clientX); }
+    }, { passive: false });
+
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(e.code)) game1.keys[e.code] = true;
+    });
+    window.addEventListener("keyup", (e) => { game1.keys[e.code] = false; });
+    startGameBtn.addEventListener("click", startGame1);
+    updateHud1();
+
+    function masterFrame() {
+      updateLoop1();
+      drawLoop1();
+      requestAnimationFrame(masterFrame);
+    }
+
+    masterFrame();
+  </script>
+</body>
+</html>
