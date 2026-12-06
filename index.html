@@ -257,7 +257,7 @@
   .wall-layer {
     position: absolute;
     inset: 0;
-    transition: opacity 0.28s ease;
+    transition: opacity 0.25s ease;
   }
 
   .wall-layer.hidden {
@@ -302,10 +302,11 @@
       linear-gradient(to bottom, #16101c 0%, #0e0a12 72%, #1d1312 72%, #120c0b 100%);
   }
 
-  /* Fixed Room Props (Non-moving) */
+  /* Static Room Props */
   .prop {
     position: absolute;
     pointer-events: none;
+    transform: none !important;
   }
 
   .fireplace {
@@ -327,12 +328,6 @@
     border-radius: 26px 26px 0 0;
     background: radial-gradient(circle at 50% 80%, #fff29c, #ff8c24 55%, #c92a3f 90%);
     box-shadow: 0 0 28px rgba(255, 130, 30, 0.65);
-    animation: flicker 0.35s infinite alternate;
-  }
-
-  @keyframes flicker {
-    0% { transform: scaleY(0.96); opacity: 0.92; }
-    100% { transform: scaleY(1.04); opacity: 1; }
   }
 
   .desk-prop {
@@ -417,11 +412,10 @@
     background: rgba(20, 14, 24, 0.78);
     border: 1.5px solid rgba(231, 194, 125, 0.55);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
-    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
   }
 
   .hotspot:hover {
-    transform: scale(1.04);
     border-color: var(--gold-bright);
     box-shadow: 0 0 18px rgba(231, 194, 125, 0.35);
   }
@@ -432,7 +426,23 @@
     margin-bottom: 2px;
   }
 
-  /* ONLY these two items move on click: Pillow on South wall & Sliding Picture on East wall */
+  /* Key hidden beneath the South wall pillow */
+  #hiddenKeyUnderPillow {
+    position: absolute;
+    bottom: 29%;
+    left: 24%;
+    z-index: 7;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(231, 194, 125, 0.22);
+    border: 1px solid var(--gold-bright);
+    color: var(--gold-bright);
+    font-size: 0.78rem;
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  /* Moving items: Pillow on South wall & Sliding Picture on East wall */
   #pillowItem {
     bottom: 29%;
     left: 23%;
@@ -441,7 +451,7 @@
     background: linear-gradient(135deg, #b8293d, #7a1422);
     border-color: #ff9aa8;
     border-radius: 12px;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   #pillowItem.lifted {
@@ -738,18 +748,18 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 42%;
-    width: 16%;
-    background: rgba(46, 204, 113, 0.65);
-    border-left: 2px solid #8bffb8;
-    border-right: 2px solid #8bffb8;
+    left: 46.5%;
+    width: 7%;
+    background: rgba(46, 204, 113, 0.85);
+    border-left: 2px solid #b5ffd2;
+    border-right: 2px solid #b5ffd2;
   }
 
   .bowling-cursor {
     position: absolute;
     top: 2px;
     bottom: 2px;
-    width: 12px;
+    width: 10px;
     border-radius: 6px;
     background: var(--gold-bright);
     box-shadow: 0 0 12px #fff;
@@ -875,13 +885,11 @@
         <div class="wall-label">קיר מזרח • לוח הראיות והתמונה</div>
         <div class="prop corkboard-prop"></div>
 
-        <!-- Secret compartment revealed behind sliding picture -->
         <button type="button" class="hotspot" id="secretWallSlotBtn" style="top: 19%; right: 18%; width: 116px; height: 104px; background: rgba(18, 12, 22, 0.95);">
           <span class="hs-icon">🧩</span>
           <span id="secretSlotLabel">תא נסתר בקיר</span>
         </button>
 
-        <!-- Moving item #2: Sliding Picture -->
         <button type="button" class="hotspot" id="slidingPicture">
           <span class="hs-icon">🖼️</span>
           <span>תמונה מסתורית</span>
@@ -899,7 +907,8 @@
         <div class="prop sofa-prop"></div>
         <div class="prop bowling-lane-prop"></div>
 
-        <!-- Moving item #1: Pillow on sofa -->
+        <div id="hiddenKeyUnderPillow">🔑 מפתח</div>
+
         <button type="button" class="hotspot" id="pillowItem">
           <span class="hs-icon">🛋️</span>
           <span>כרית</span>
@@ -926,7 +935,7 @@
         </button>
       </div>
 
-      <!-- ARCHIVE ROOM (Second Room) -->
+      <!-- ARCHIVE ROOM -->
       <div class="wall-layer wall-archive hidden" data-wall="archive">
         <div class="wall-label">חדר הארכיון הסודי</div>
         <button type="button" class="hotspot" id="archiveClueBtn" style="top: 24%; left: 22%; width: 155px; height: 120px;">
@@ -947,7 +956,7 @@
       <div id="uvOverlay">
         <div id="uvBeam"></div>
         <div class="uv-secret-note" style="top: 16%; left: 20%;">דיו UV: המספר שלנו + הסדרה הראשונה</div>
-        <div class="uv-secret-note" style="bottom: 24%; right: 18%;">דיו UV: כווני לירוק בבאולינג לסטרייק!</div>
+        <div class="uv-secret-note" style="bottom: 24%; right: 18%;">דיו UV: עצרי בדיוק בירוק הקטן בבאולינג לסטרייק!</div>
       </div>
 
       <button type="button" class="turn-btn" id="turnRightBtn" title="הסתובבי ימינה">❯</button>
@@ -1011,10 +1020,10 @@
 <!-- ================= BOWLING MODAL ================= -->
 <div class="modal-backdrop" id="bowlingModal">
   <div class="modal-box">
-    <h3>🎳 אתגר הבאולינג — סטרייק בלבד</h3>
-    <p>עצרי את הסמן בדיוק בתוך <strong>האזור הירוק</strong> כדי להפיל את כל הפינים בסטרייק!</p>
-    <div class="bowling-track">
-      <div class="bowling-green-zone"></div>
+    <h3>🎳 אתגר הבאולינג — סטרייק באזור הירוק</h3>
+    <p>הסמן נע לאט — עצרי אותו בדיוק בתוך <strong>האזור הירוק הקטן</strong> לסטרייק בטוח!</p>
+    <div class="bowling-track" id="bowlingTrack">
+      <div class="bowling-green-zone" id="bowlingGreenZone"></div>
       <div class="bowling-cursor" id="bowlingCursor"></div>
     </div>
     <div class="feedback-msg" id="bowlingFeedback"></div>
@@ -1100,11 +1109,11 @@
     player: { r: 1, c: 1 },
     heartsCollected: 0,
     bowlingAnimId: null,
-    bowlingPos: 0,
+    bowlingLastTs: 0,
+    bowlingPosPct: 0,
     bowlingDir: 1
   };
 
-  // DOM references
   const homeScreen = document.getElementById("homeScreen");
   const gameShell = document.getElementById("gameShell");
   const startGameBtn = document.getElementById("startGameBtn");
@@ -1131,6 +1140,8 @@
   const mazeStatusText = document.getElementById("mazeStatusText");
 
   const bowlingModal = document.getElementById("bowlingModal");
+  const bowlingTrack = document.getElementById("bowlingTrack");
+  const bowlingGreenZone = document.getElementById("bowlingGreenZone");
   const bowlingCursor = document.getElementById("bowlingCursor");
   const bowlingFeedback = document.getElementById("bowlingFeedback");
   const bowlingThrowBtn = document.getElementById("bowlingThrowBtn");
@@ -1253,7 +1264,6 @@
     setStatus(`קיבלת לתיק: ${label}`);
   }
 
-  // Inventory slot selection
   document.querySelectorAll(".inv-slot").forEach((slot) => {
     slot.addEventListener("click", () => {
       const key = slot.id.replace("slot-", "");
@@ -1276,7 +1286,6 @@
     syncInventoryUI();
   });
 
-  // UV beam pointer tracking
   roomScene.addEventListener("pointermove", (e) => {
     if (!state.uvOn || !state.items.uvLight) return;
     const rect = roomScene.getBoundingClientRect();
@@ -1284,33 +1293,40 @@
     uvBeam.style.top = `${e.clientY - rect.top}px`;
   });
 
-  // Wall navigation buttons
   document.getElementById("turnRightBtn").addEventListener("click", () => turnWall(1));
   document.getElementById("turnLeftBtn").addEventListener("click", () => turnWall(-1));
   document.querySelectorAll(".wall-tab").forEach((tab) => {
     tab.addEventListener("click", () => setWall(tab.dataset.wall));
   });
 
-  // Step 1: South wall pillow -> Drawer Key
   const pillowItem = document.getElementById("pillowItem");
-  pillowItem.addEventListener("click", () => {
+  pillowItem.addEventListener("click", (e) => {
+    e.stopPropagation();
     state.pillowLifted = !state.pillowLifted;
     pillowItem.classList.toggle("lifted", state.pillowLifted);
     if (!state.items.drawerKey) {
       grantItem("drawerKey", "מפתח מגירה");
       openModal(
         "🔑 מצאת מפתח מתחת לכרית!",
-        "<p>הרמת את הכרית על הספה וגילית מפתח קטן. נסי לפתוח איתו את המגירה שבקיר צפון.</p>",
+        "<p>הזזת את הכרית על הספה וגילית מתחתיה מפתח. נסי לפתוח איתו את המגירה שבקיר צפון.</p>",
         '<button type="button" class="btn-gold" id="closeModalBtn">מעולה</button>'
       );
       document.getElementById("closeModalBtn").addEventListener("click", () => closeModal(infoModal));
     } else {
-      setStatus("הרמת את הכרית — המפתח כבר בתיק שלך.");
+      setStatus("הזזת את הכרית — המפתח כבר בתיק שלך.");
     }
   });
 
-  // Step 2: North wall drawer -> UV Flashlight
-  document.getElementById("drawerBtn").addEventListener("click", () => {
+  const slidingPicture = document.getElementById("slidingPicture");
+  slidingPicture.addEventListener("click", (e) => {
+    e.stopPropagation();
+    state.pictureSlid = !state.pictureSlid;
+    slidingPicture.classList.toggle("slid", state.pictureSlid);
+    setStatus(state.pictureSlid ? "התמונה זזה הצידה וחשפה תא נסתר בקיר!" : "התמונה הוחזרה למקומה.");
+  });
+
+  document.getElementById("drawerBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
     if (state.items.uvLight) {
       openModal(
         "🔦 המגירה כבר נפתחה",
@@ -1334,15 +1350,15 @@
     } else {
       openModal(
         "🔒 המגירה נעולה",
-        "<p>המגירה נעולה במנעול קטן. חפשי מפתח בחדר (אולי מתחת לכרית על הספה...).</p>",
+        "<p>המגירה נעולה במנעול קטן. חפשי מפתח בחדר (מתחת לכרית על הספה...).</p>",
         '<button type="button" class="btn-gold" id="closeModalBtn">הבנתי</button>'
       );
       document.getElementById("closeModalBtn").addEventListener("click", () => closeModal(infoModal));
     }
   });
 
-  // Step 3: North wall series box -> Unlocks Archive Key & reveals East picture clue
-  document.getElementById("seriesBoxBtn").addEventListener("click", () => {
+  document.getElementById("seriesBoxBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
     if (state.seriesSolved) {
       openModal(
         "🎬 תיבת הסדרה פתוחה",
@@ -1381,8 +1397,8 @@
     });
   });
 
-  // Step 4: North wall Archive Door -> Enters Archive Room
-  document.getElementById("archiveDoorBtn").addEventListener("click", () => {
+  document.getElementById("archiveDoorBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
     if (state.items.archiveKey) {
       state.archiveUnlocked = true;
       setWall("archive");
@@ -1397,8 +1413,8 @@
     }
   });
 
-  // Archive Room items
-  document.getElementById("archiveClueBtn").addEventListener("click", () => {
+  document.getElementById("archiveClueBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
     state.favoriteNumberKnown = true;
     openModal(
       "📜 תיק המספר האהוב",
@@ -1408,7 +1424,8 @@
     document.getElementById("closeModalBtn").addEventListener("click", () => closeModal(infoModal));
   });
 
-  document.getElementById("archivePassBtn").addEventListener("click", () => {
+  document.getElementById("archivePassBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
     openModal(
       "🎟️ כרטיס כניסה לבאולינג",
       "<p>בארכיון מונח פתק: כדי להשיג את <strong>כרטיס הכניסה לבאולינג</strong>, הזיזי את התמונה בקיר מזרח וחפשי בתא הנסתר.</p>",
@@ -1417,20 +1434,14 @@
     document.getElementById("closeModalBtn").addEventListener("click", () => closeModal(infoModal));
   });
 
-  document.getElementById("exitArchiveBtn").addEventListener("click", () => {
+  document.getElementById("exitArchiveBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
     setWall("north");
     setStatus("חזרת לחדר הראשי.");
   });
 
-  // East wall sliding picture & secret wall slot
-  const slidingPicture = document.getElementById("slidingPicture");
-  slidingPicture.addEventListener("click", () => {
-    state.pictureSlid = !state.pictureSlid;
-    slidingPicture.classList.toggle("slid", state.pictureSlid);
-    setStatus(state.pictureSlid ? "התמונה זזה הצידה וחשפה תא נסתר בקיר!" : "התמונה הוחזרה למקומה.");
-  });
-
-  document.getElementById("secretWallSlotBtn").addEventListener("click", () => {
+  document.getElementById("secretWallSlotBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
     if (!state.pictureSlid) {
       openModal(
         "🖼️ יש כאן תמונה",
@@ -1471,7 +1482,8 @@
     }
   });
 
-  document.getElementById("tripsNoteBtn").addEventListener("click", () => {
+  document.getElementById("tripsNoteBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
     openModal(
       "✈️ הטיסות שלנו",
       "<p>מזכרת מהטיסות שלנו ל<strong>אתונה</strong> ול<strong>בוקרשט</strong> — כמה כיף איתך בכל מקום בעולם.</p>",
@@ -1480,7 +1492,7 @@
     document.getElementById("closeModalBtn").addEventListener("click", () => closeModal(infoModal));
   });
 
-  // South wall: Arcade Maze (15x15)
+  // Arcade Maze (15x15)
   function resetMazeGame() {
     state.mazeGrid = BASE_MAZE.map((row) => row.slice());
     state.player = { r: 1, c: 1 };
@@ -1535,7 +1547,6 @@
     const nr = state.player.r + dr;
     const nc = state.player.c + dc;
 
-    // Touching any wall immediately resets the maze from scratch
     if (
       nr < 0 ||
       nc < 0 ||
@@ -1574,7 +1585,8 @@
     drawMaze();
   }
 
-  document.getElementById("arcadeCabinetBtn").addEventListener("click", () => {
+  document.getElementById("arcadeCabinetBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
     resetMazeGame();
     mazeModal.classList.add("open");
   });
@@ -1594,31 +1606,56 @@
     else if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); movePlayer(0, 1); }
   });
 
-  // South wall: Bowling Green-Zone Strike
+  // Bowling Green-Zone Strike
+  function renderBowlingCursor() {
+    const trackW = bowlingTrack.clientWidth || 300;
+    const cursorW = bowlingCursor.offsetWidth || 10;
+    const maxLeft = Math.max(0, trackW - cursorW);
+    const leftPx = (state.bowlingPosPct / 100) * maxLeft;
+    bowlingCursor.style.left = `${leftPx}px`;
+  }
+
+  function isCursorInsideGreenZone() {
+    const cursorRect = bowlingCursor.getBoundingClientRect();
+    const greenRect = bowlingGreenZone.getBoundingClientRect();
+    if (!cursorRect.width || !greenRect.width) return false;
+    return cursorRect.right >= greenRect.left && cursorRect.left <= greenRect.right;
+  }
+
   function startBowlingLoop() {
     cancelAnimationFrame(state.bowlingAnimId);
-    state.bowlingPos = 0;
+    state.bowlingPosPct = 0;
     state.bowlingDir = 1;
+    state.bowlingLastTs = performance.now();
     bowlingFeedback.textContent = "";
     bowlingFeedback.className = "feedback-msg";
     bowlingThrowBtn.disabled = false;
+    renderBowlingCursor();
 
-    const step = () => {
-      state.bowlingPos += state.bowlingDir * 2.2;
-      if (state.bowlingPos >= 94) {
-        state.bowlingPos = 94;
+    const speedPctPerSec = 34;
+
+    const step = (now) => {
+      const dt = Math.min(0.05, Math.max(0, (now - state.bowlingLastTs) / 1000));
+      state.bowlingLastTs = now;
+
+      state.bowlingPosPct += state.bowlingDir * speedPctPerSec * dt;
+      if (state.bowlingPosPct >= 100) {
+        state.bowlingPosPct = 100;
         state.bowlingDir = -1;
-      } else if (state.bowlingPos <= 0) {
-        state.bowlingPos = 0;
+      } else if (state.bowlingPosPct <= 0) {
+        state.bowlingPosPct = 0;
         state.bowlingDir = 1;
       }
-      bowlingCursor.style.left = `${state.bowlingPos}%`;
+
+      renderBowlingCursor();
       state.bowlingAnimId = requestAnimationFrame(step);
     };
+
     state.bowlingAnimId = requestAnimationFrame(step);
   }
 
-  document.getElementById("bowlingBtn").addEventListener("click", () => {
+  document.getElementById("bowlingBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
     if (!state.items.bowlingPass) {
       openModal(
         "🎟️ חסר כרטיס כניסה לבאולינג",
@@ -1630,24 +1667,24 @@
     }
 
     bowlingModal.classList.add("open");
-    startBowlingLoop();
+    requestAnimationFrame(() => {
+      startBowlingLoop();
+    });
   });
 
   bowlingThrowBtn.addEventListener("click", () => {
     cancelAnimationFrame(state.bowlingAnimId);
-    // Green zone is 42% to 58% (cursor width ~4% of track)
-    const center = state.bowlingPos + 2;
-    if (center >= 42 && center <= 58) {
+    if (isCursorInsideGreenZone()) {
       state.bowlingCompleted = true;
       grantItem("strikeToken", "אסימון סטרייק");
-      bowlingFeedback.textContent = "🎳 STRIKE מושלם! קיבלת אסימון סטרייק לכספת!";
+      bowlingFeedback.textContent = "🎳 STRIKE בטוח! עצרת בירוק — קיבלת אסימון סטרייק!";
       bowlingFeedback.className = "feedback-msg ok";
       bowlingThrowBtn.disabled = true;
       setTimeout(() => {
         closeModal(bowlingModal);
       }, 900);
     } else {
-      bowlingFeedback.textContent = "החטאת את האזור הירוק! אין סטרייק — נסי שוב.";
+      bowlingFeedback.textContent = "מחוץ לאזור הירוק! אין סטרייק — נסי שוב.";
       bowlingFeedback.className = "feedback-msg err";
       setTimeout(() => {
         if (bowlingModal.classList.contains("open")) startBowlingLoop();
@@ -1660,8 +1697,9 @@
     closeModal(bowlingModal);
   });
 
-  // West wall: Final Safe (never reveals phone passcode digits in code prompts)
-  document.getElementById("safeBtn").addEventListener("click", () => {
+  // Final Safe
+  document.getElementById("safeBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
     if (!state.items.strikeToken) {
       openModal(
         "🔐 הכספת נעולה באסימון סטרייק",
@@ -1693,9 +1731,8 @@
     });
   });
 
-  // Hint button
   hintBtn.addEventListener("click", () => {
-    let hintText = "התחילי מהכרית על הספה בקיר דרום כדי למצוא את מפתח המגירה.";
+    let hintText = "התחילי מהכרית על הספה בקיר דרום כדי למצוא את המפתח שמתחתיה.";
     if (state.items.drawerKey && !state.items.uvLight) {
       hintText = "יש לך מפתח מגירה — פתחי את המגירה שבקיר צפון כדי לקבל פנס UV.";
     } else if (state.items.uvLight && !state.seriesSolved) {
@@ -1703,7 +1740,7 @@
     } else if (state.seriesSolved && !state.items.bowlingPass) {
       hintText = "השתמשי במפתח הארכיון בדלת שבקיר צפון והזיזי את התמונה בקיר מזרח כדי להשיג כרטיס באולינג.";
     } else if (state.items.bowlingPass && !state.items.strikeToken) {
-      hintText = "לכי לקיר דרום למסלול הבאולינג ועצרי את הסמן בדיוק באזור הירוק לסטרייק.";
+      hintText = "לכי לקיר דרום למסלול הבאולינג ועצרי את הסמן האיטי בירוק הקטן לסטרייק.";
     } else if (state.items.strikeToken) {
       hintText = "לכי לקיר מערב לכספת והזיני את סיסמת הטלפון שלי יחד עם המספר האהוב עלינו.";
     }
@@ -1716,7 +1753,6 @@
     document.getElementById("closeModalBtn").addEventListener("click", () => closeModal(infoModal));
   });
 
-  // Scratch card setup
   function initScratchCard() {
     scratchCtx.globalCompositeOperation = "source-over";
     scratchCtx.fillStyle = "#b8924a";
