@@ -44,7 +44,7 @@
     outline: none;
   }
 
-  /* ================= ROMANTIC HOME SCREEN (KEPT AS LIKED) ================= */
+  /* ================= ROMANTIC HOME SCREEN ================= */
   #homeScreen {
     position: fixed;
     inset: 0;
@@ -335,7 +335,6 @@
       0 0 36px rgba(245, 185, 66, 0.1);
   }
 
-  /* Ambient neon / spotlight strips */
   .neon-strip-top {
     position: absolute;
     top: 0;
@@ -381,7 +380,6 @@
     pointer-events: none;
   }
 
-  /* Dark Noir Detective Walls + Moody Floor */
   .scene-north {
     background:
       radial-gradient(circle at 18% 28%, rgba(225, 29, 72, 0.22), transparent 36%),
@@ -451,7 +449,6 @@
     background: linear-gradient(90deg, rgba(245, 185, 66, 0.15), rgba(245, 185, 66, 0.55), rgba(245, 185, 66, 0.15));
   }
 
-  /* Noir Neon Window / Sign */
   .noir-window {
     top: 12%;
     left: 9%;
@@ -565,7 +562,6 @@
     box-shadow: 0 14px 26px rgba(0, 0, 0, 0.68);
   }
 
-  /* Detective Neon-Edged Hotspots */
   .spot {
     position: absolute;
     z-index: 8;
@@ -601,25 +597,31 @@
     margin-bottom: 3px;
   }
 
+  /* Clickable key button revealed under pillow */
   #hiddenKeyUnderPillow {
     position: absolute;
-    bottom: 30%;
+    bottom: 29%;
     left: 24%;
-    z-index: 7;
-    padding: 4px 10px;
-    border-radius: 10px;
-    background: rgba(245, 185, 66, 0.24);
-    border: 1.5px solid var(--neon-gold-soft);
-    color: var(--neon-gold-soft);
-    font-size: 0.8rem;
-    font-weight: 800;
-    pointer-events: none;
-    box-shadow: 0 0 14px rgba(245, 185, 66, 0.45);
+    z-index: 9;
+    padding: 7px 12px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #fde047, #eab308);
+    border: 2px solid #fffbeb;
+    color: #1e1518;
+    font-size: 0.84rem;
+    font-weight: 900;
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.75);
+    transition: transform 0.14s ease;
+  }
+
+  #hiddenKeyUnderPillow:hover {
+    transform: scale(1.06);
   }
 
   #pillowItem {
     bottom: 29%;
     left: 23%;
+    z-index: 10;
     width: 80px;
     height: 50px;
     background: linear-gradient(135deg, #e11d48, #881337);
@@ -629,7 +631,7 @@
   }
 
   #pillowItem.lifted {
-    transform: translate(-40px, -26px) rotate(-18deg);
+    transform: translate(-54px, -28px) rotate(-20deg);
   }
 
   #slidingPicture {
@@ -850,7 +852,6 @@
     margin-top: 14px;
   }
 
-  /* 14-Letter Builder for פאודה */
   .assembled-word-box {
     min-height: 48px;
     margin: 10px auto 12px;
@@ -908,9 +909,10 @@
     border: 2px solid rgba(245, 185, 66, 0.45);
     background: #0b0814;
     color: var(--neon-gold-soft);
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     text-align: center;
     font-weight: 800;
+    letter-spacing: 2px;
   }
 
   .msg-line {
@@ -923,7 +925,6 @@
   .msg-line.bad { color: #fb7185; }
   .msg-line.good { color: #4ade80; }
 
-  /* Maze */
   #mazeCanvas {
     display: block;
     margin: 0 auto;
@@ -956,7 +957,6 @@
     visibility: hidden;
   }
 
-  /* Bowling */
   .lane-meter {
     position: relative;
     width: 100%;
@@ -990,7 +990,6 @@
     left: 0;
   }
 
-  /* Scratch Card */
   .scratch-box {
     position: relative;
     width: 296px;
@@ -1145,7 +1144,7 @@
         <div class="deco plush-sofa"></div>
         <div class="deco bowling-floor"></div>
 
-        <div id="hiddenKeyUnderPillow">🔑 מפתח</div>
+        <button type="button" id="hiddenKeyUnderPillow">🔑 קחי מפתח</button>
 
         <button type="button" class="spot" id="pillowItem">
           <span class="ic">🛋️</span>
@@ -1183,7 +1182,7 @@
         <div class="deco skirting"></div>
         <button type="button" class="spot" id="archiveClueBtn" style="top: 24%; left: 22%; width: 158px; height: 122px;">
           <span class="ic">📜</span>
-          <span>תיק המספר שלנו</span>
+          <span>תיק המספרים הסודי</span>
         </button>
         <button type="button" class="spot" id="archivePassBtn" style="top: 24%; right: 22%; width: 158px; height: 122px;">
           <span class="ic">🎟️</span>
@@ -1198,7 +1197,7 @@
       <!-- UV Flashlight Layer -->
       <div id="uvOverlay">
         <div id="uvBeam"></div>
-        <div class="uv-clue" style="top: 17%; left: 20%;">UV: הרכיבי את הסדרה שלנו (5 אותיות)</div>
+        <div class="uv-clue" style="top: 17%; left: 20%;">UV: קוד הטלפון 159159 + החודש שהכרנו (6)</div>
         <div class="uv-clue" style="bottom: 24%; right: 18%;">UV: עצרי בול בירוק בבאולינג לסטרייק!</div>
       </div>
 
@@ -1307,9 +1306,8 @@
   const CONFIG = {
     totalSeconds: 15 * 60,
     seriesTargetWord: "פאודה",
-    // 14 distinct Hebrew letters including פ, א, ו, ד, ה
     seriesPoolLetters: ["פ", "א", "ו", "ד", "ה", "ר", "מ", "ל", "ת", "ס", "נ", "י", "כ", "ב"],
-    safeCode: "11"
+    safeCode: "1591596"
   };
 
   const WALL_ORDER = ["north", "east", "south", "west"];
@@ -1590,24 +1588,34 @@
     infoModal.classList.remove("open");
   }
 
-  /* South: Pillow & Hidden Key */
+  /* South: Pillow & Clickable Hidden Key */
   const pillowItem = document.getElementById("pillowItem");
   const hiddenKeyUnderPillow = document.getElementById("hiddenKeyUnderPillow");
+
+  function collectHiddenKey() {
+    if (state.items.drawerKey) return;
+    grantItem("drawerKey", "🔑 מפתח מגירה");
+    hiddenKeyUnderPillow.style.display = "none";
+    openModal({
+      title: "🔑 מצאת מפתח!",
+      bodyHtml: "<p>לקחת את המפתח שהיה מתחת לכרית! הוא פותח את המגירה הנעולה שעל השולחן שבקיר צפון.</p>",
+      actions: [{ label: "מעולה", primary: true, onClick: closeModal }]
+    });
+  }
+
+  hiddenKeyUnderPillow.addEventListener("click", (e) => {
+    e.stopPropagation();
+    collectHiddenKey();
+  });
 
   pillowItem.addEventListener("click", () => {
     sfxTap();
     if (!state.pillowLifted) {
       state.pillowLifted = true;
       pillowItem.classList.add("lifted");
-      setStatus("הזזת את הכרית! יש מתחתיה מפתח קטן.");
+      setStatus("הזזת את הכרית! לחצי על '🔑 קחי מפתח' שנחשף מתחתיה.");
     } else if (!state.items.drawerKey) {
-      grantItem("drawerKey", "🔑 מפתח מגירה");
-      hiddenKeyUnderPillow.style.display = "none";
-      openModal({
-        title: "🔑 מצאת מפתח!",
-        bodyHtml: "<p>מתחת לכרית הסתתר מפתח קטן למגירה הנעולה שעל השולחן שבקיר צפון.</p>",
-        actions: [{ label: "מעולה", primary: true, onClick: closeModal }]
-      });
+      collectHiddenKey();
     } else {
       setStatus("כבר לקחת את המפתח שהיה מתחת לכרית.");
     }
@@ -1625,7 +1633,7 @@
       return;
     }
 
-    const pickedHistory = []; // stores { letter, btnEl }
+    const pickedHistory = [];
 
     const tilesHtml = CONFIG.seriesPoolLetters
       .map((ch, idx) => `<button type="button" class="letter-tile" data-idx="${idx}" data-ch="${ch}">${ch}</button>`)
@@ -1716,7 +1724,7 @@
       sfxFail();
       openModal({
         title: "🗄️ מגירה נעולה",
-        bodyHtml: "<p>המגירה נעולה. חפשי מפתח קטן בחדר (אולי מתחת לכרית שבקיר דרום?).</p>",
+        bodyHtml: "<p>המגירה נעולה. חפשי מפתח קטן בחדר (הוא מסתתר מתחת לכרית שבקיר דרום).</p>",
         actions: [{ label: "הבנתי", primary: true, onClick: closeModal }]
       });
     }
@@ -1756,9 +1764,15 @@
   document.getElementById("archiveClueBtn").addEventListener("click", () => {
     sfxTap();
     openModal({
-      title: "📜 תיק המספר שלנו",
-      bodyHtml: `<p>כתוב כאן בכתב יד: <em>"המספר שמלווה אותנו הוא <strong>${CONFIG.safeCode}</strong> — מספר החודשים שלנו ביחד."</em></p>`,
-      actions: [{ label: "שמרתי בראש", primary: true, onClick: closeModal }]
+      title: "📜 תיק המספרים הסודי לכספת",
+      bodyHtml: `
+        <p>בתיק כתוב בכתב יד:</p>
+        <p style="color: var(--neon-gold-soft); font-weight: 800;">
+          • 6 הספרות הראשונות הן הקוד של הטלפון שלי: <strong>159159</strong><br/>
+          • הספרה האחרונה היא המספר של החודש שבו הכרנו: <strong>6</strong>
+        </p>
+      `,
+      actions: [{ label: "רשמתי לעצמי", primary: true, onClick: closeModal }]
     });
   });
 
@@ -1805,7 +1819,7 @@
       sfxWin();
       openModal({
         title: "🧩 התא הושלם!",
-        bodyHtml: "<p>אסימון הסטרייק במקומו! קוד הכספת בקיר מערב הוא מספר החודשים שלנו ביחד.</p>",
+        bodyHtml: "<p>אסימון הסטרייק במקומו! זכרי: הקוד לכספת משלב את קוד הטלפון (159159) ואת החודש שהכרנו (6).</p>",
         actions: [{ label: "מעולה", primary: true, onClick: closeModal }]
       });
     } else {
@@ -2006,8 +2020,8 @@
     openModal({
       title: "🔐 הכספת הסודית",
       bodyHtml: `
-        <p>הקלידי את הקוד הסודי (מספר החודשים שלנו ביחד):</p>
-        <input type="text" id="safeCodeInput" class="answer-box" placeholder="קוד הכספת" maxlength="4" autocomplete="off" />
+        <p>הקלידי את הקוד הסודי (קוד הטלפון שלי + החודש שבו הכרנו):</p>
+        <input type="text" id="safeCodeInput" class="answer-box" placeholder="הקלידי קוד" maxlength="8" autocomplete="off" />
       `,
       actions: [
         {
@@ -2022,7 +2036,7 @@
               openFinale();
             } else {
               sfxFail();
-              modalFeedback.textContent = "קוד לא נכון — בדקי את התיק שבארון הארכיון.";
+              modalFeedback.textContent = "קוד לא נכון — רמז: קוד הטלפון (159159) + החודש שהכרנו.";
               modalFeedback.className = "msg-line bad";
             }
           }
@@ -2082,12 +2096,12 @@
   hintBtn.addEventListener("click", () => {
     sfxTap();
     let tip = "הסתובבי בין הקירות (צפון, מזרח, דרום, מערב) ובדקי כל חפץ.";
-    if (!state.items.drawerKey) tip = "בקיר דרום יש כרית — לחצי עליה כדי להזיז אותה ולמצוא מפתח.";
+    if (!state.items.drawerKey) tip = "בקיר דרום יש כרית — לחצי עליה להזיז אותה ואז לחצי על '🔑 קחי מפתח'.";
     else if (!state.items.archiveKey) tip = "יש לך מפתח מגירה! פתחי איתו את המגירה הנעולה בקיר צפון.";
     else if (!state.archiveUnlocked) tip = "יש לך מפתח ארכיון — פתחי את דלת הארכיון שבקיר צפון.";
-    else if (!state.items.bowlingPass) tip = "בארכיון תמצאי את המספר לכספת וכרטיס לבאולינג.";
+    else if (!state.items.bowlingPass) tip = "בארכיון תמצאי את הרמז לקוד לכספת וכרטיס לבאולינג.";
     else if (!state.bowlingCompleted) tip = "גשי לבאולינג בקיר דרום ועצרי את הסמן בדיוק בירוק.";
-    else tip = `קוד הכספת בקיר מערב הוא ${CONFIG.safeCode}.`;
+    else tip = "קוד הכספת הוא קוד הטלפון (159159) + מספר החודש שבו הכרנו (6).";
 
     openModal({
       title: "💡 רמז מהיר",
