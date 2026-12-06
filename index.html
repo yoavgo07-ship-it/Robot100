@@ -52,17 +52,17 @@
         }
 
         .wall-stage {
-            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
             transform-style: preserve-3d;
         }
 
         .wall-exit-left {
-            transform: translateX(-18%) rotateY(16deg) scale(0.95);
+            transform: translateX(-16%) rotateY(14deg) scale(0.96);
             opacity: 0;
         }
 
         .wall-exit-right {
-            transform: translateX(18%) rotateY(-16deg) scale(0.95);
+            transform: translateX(16%) rotateY(-14deg) scale(0.96);
             opacity: 0;
         }
 
@@ -76,7 +76,7 @@
 
         .room-hotspot:hover {
             filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.75)) brightness(1.1);
-            transform: scale(1.025);
+            transform: scale(1.02);
         }
 
         /* Active Selected Inventory Item */
@@ -84,7 +84,7 @@
             border-color: #34d399 !important;
             background-color: rgba(6, 78, 59, 0.85) !important;
             box-shadow: 0 0 14px rgba(52, 211, 153, 0.55);
-            transform: scale(1.05);
+            transform: scale(1.04);
         }
 
         /* UV Blacklight Layer & Dynamic Beam */
@@ -103,14 +103,14 @@
             pointer-events: none;
             background: radial-gradient(
                 circle 145px at var(--uv-x, 50%) var(--uv-y, 50%),
-                rgba(139, 92, 246, 0.14) 0%,
+                rgba(139, 92, 246, 0.16) 0%,
                 rgba(59, 7, 100, 0.48) 55%,
-                rgba(3, 5, 16, 0.93) 100%
+                rgba(3, 5, 16, 0.92) 100%
             );
-            transition: opacity 0.35s ease;
+            transition: opacity 0.3s ease;
         }
 
-        /* Candle Flicker */
+        /* Candle & Flame Flicker */
         @keyframes candleFlicker {
             0%, 100% { opacity: 0.92; transform: scale(1); }
             50% { opacity: 0.72; transform: scale(0.96); }
@@ -152,23 +152,12 @@
             animation: floatRomantic var(--dur, 11s) linear var(--delay, 0s) infinite;
             filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.55));
         }
-
-        /* Realistic Wood & Cork Framing */
-        .cork-surface {
-            background-color: #7c4722;
-            background-image:
-                radial-gradient(rgba(45, 21, 7, 0.28) 1px, transparent 0),
-                radial-gradient(rgba(253, 224, 71, 0.08) 1px, transparent 0);
-            background-size: 14px 14px;
-            background-position: 0 0, 7px 7px;
-            box-shadow: inset 0 0 38px rgba(20, 8, 2, 0.72), 0 18px 40px rgba(0, 0, 0, 0.65);
-        }
     </style>
 </head>
 <body class="flex flex-col justify-between relative">
 
     <!-- ========================================================= -->
-    <!-- 1. ROMANTIC ATMOSPHERIC INTRO SCREEN (מסך בית)            -->
+    <!-- 1. ROMANTIC ATMOSPHERIC LANDING SCREEN (מסך בית)           -->
     <!-- ========================================================= -->
     <div id="intro-modal" class="fixed inset-0 z-50 bg-gradient-to-b from-[#060814] via-[#1c070c] to-[#070913] flex items-center justify-center p-4 overflow-y-auto">
         <!-- Ambient Floating Hearts & Gold Sparks -->
@@ -199,31 +188,39 @@
                 <p class="text-rose-100/85 text-xs sm:text-sm">
                     הסתובבי בין 4 קירות החדר, חפשי רמזים אמיתיים, הרימי כריות, השתמשי בפנס UV, עברי את אתגרי הארקייד והבאולינג ופתחי את הכספת.
                 </p>
-                <div class="flex items-center justify-between gap-2 bg-rose-950/45 border border-rose-500/30 rounded-xl px-3.5 py-2.5 text-amber-200 font-bold text-xs sm:text-sm">
+
+                <!-- Timer, Sound & Quick Hint Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-rose-950/45 border border-rose-500/30 rounded-xl px-3.5 py-2.5 text-amber-200 font-bold text-xs sm:text-sm">
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-stopwatch text-lg text-amber-400 shrink-0"></i>
-                        <span>טיימר משימה: <strong>15:00 דקות</strong></span>
+                        <span>טיימר: <strong>15:00</strong></span>
                     </div>
-                    <button type="button" onclick="toggleMute()" class="px-2.5 py-1 rounded-lg bg-black/40 hover:bg-black/60 border border-amber-500/30 text-xs flex items-center gap-1.5 cursor-pointer">
-                        <i id="intro-mute-icon" class="fa-solid fa-volume-high text-amber-300"></i>
-                        <span id="intro-mute-label">סאונד פעיל</span>
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleMute()" class="px-2.5 py-1 rounded-lg bg-black/40 hover:bg-black/60 border border-amber-500/30 text-xs flex items-center gap-1.5 cursor-pointer">
+                            <i id="intro-mute-icon" class="fa-solid fa-volume-high text-amber-300"></i>
+                            <span id="intro-mute-label">סאונד פעיל</span>
+                        </button>
+                        <button type="button" onclick="openWalkieTalkie()" class="px-2.5 py-1 rounded-lg bg-amber-600/30 hover:bg-amber-600/50 border border-amber-400/40 text-xs flex items-center gap-1 text-amber-100 cursor-pointer">
+                            <i class="fa-solid fa-walkie-talkie text-amber-300"></i>
+                            <span>רמזים</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <button onclick="startEscapeRoom()" class="mt-6 w-full bg-gradient-to-l from-rose-800 via-amber-600 to-rose-800 hover:brightness-110 text-white font-rubik font-black text-lg py-4 rounded-2xl shadow-xl shadow-rose-950/60 border border-amber-300/40 transition active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
-                <span>כניסה לחדר</span>
+            <button id="start-mission-btn" type="button" onclick="startEscapeRoom()" class="mt-6 w-full bg-gradient-to-l from-rose-800 via-amber-600 to-rose-800 hover:brightness-110 text-white font-rubik font-black text-lg py-4 rounded-2xl shadow-xl shadow-rose-950/60 border border-amber-300/40 transition active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
+                <span>התחל את המשימה</span>
                 <i class="fa-solid fa-door-open"></i>
             </button>
         </div>
     </div>
 
     <!-- ========================================================= -->
-    <!-- 2. TOP HUD: COMPASS, TIMER & WALKIE-TALKIE                -->
+    <!-- 2. TOP HUD: COMPASS, WALL TABS, TIMER & WALKIE-TALKIE     -->
     <!-- ========================================================= -->
     <header class="z-30 bg-slate-950/90 backdrop-blur-md border-b border-amber-500/25 px-3 sm:px-6 py-2 flex items-center justify-between gap-2 shrink-0">
-        
-        <!-- Compass & Current Wall Name -->
+
+        <!-- Compass & Current Wall Name + Tabs -->
         <div class="flex items-center gap-2.5">
             <div class="relative w-10 h-10 rounded-full bg-slate-900 border-2 border-amber-500/50 flex items-center justify-center shadow-inner shrink-0" title="מצפן החדר">
                 <i id="compass-needle" class="fa-solid fa-compass text-amber-400 text-xl transition-transform duration-500"></i>
@@ -233,12 +230,12 @@
                     <span id="wall-direction-badge" class="text-[11px] font-rubik font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">צפון</span>
                     <h2 id="wall-title" class="font-noir font-bold text-sm sm:text-lg text-amber-100 truncate">שולחן הבלש והאח</h2>
                 </div>
-                <!-- 4 Wall Dots -->
-                <div class="flex items-center gap-1.5 mt-1">
-                    <button onclick="goToWall(0)" id="dot-0" class="w-5 h-1.5 rounded-full bg-amber-400 transition-all cursor-pointer"></button>
-                    <button onclick="goToWall(1)" id="dot-1" class="w-5 h-1.5 rounded-full bg-slate-700 transition-all cursor-pointer"></button>
-                    <button onclick="goToWall(2)" id="dot-2" class="w-5 h-1.5 rounded-full bg-slate-700 transition-all cursor-pointer"></button>
-                    <button onclick="goToWall(3)" id="dot-3" class="w-5 h-1.5 rounded-full bg-slate-700 transition-all cursor-pointer"></button>
+                <!-- 4 Wall Tabs -->
+                <div class="flex items-center gap-1 mt-1">
+                    <button type="button" onclick="goToWall(0)" id="wall-tab-0" class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-400 text-slate-950 transition cursor-pointer">צפון</button>
+                    <button type="button" onclick="goToWall(1)" id="wall-tab-1" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">מזרח</button>
+                    <button type="button" onclick="goToWall(2)" id="wall-tab-2" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">דרום</button>
+                    <button type="button" onclick="goToWall(3)" id="wall-tab-3" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">מערב</button>
                 </div>
             </div>
         </div>
@@ -251,12 +248,12 @@
 
         <!-- Walkie-Talkie Hint & Audio Toggle -->
         <div class="flex items-center gap-2">
-            <button onclick="openWalkieTalkie()" class="bg-gradient-to-r from-amber-600/30 to-red-900/30 hover:from-amber-600/50 hover:to-red-900/50 border border-amber-400/50 text-amber-200 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow transition active:scale-95 cursor-pointer">
+            <button type="button" onclick="openWalkieTalkie()" class="bg-gradient-to-r from-amber-600/30 to-red-900/30 hover:from-amber-600/50 hover:to-red-900/50 border border-amber-400/50 text-amber-200 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow transition active:scale-95 cursor-pointer">
                 <i class="fa-solid fa-walkie-talkie text-amber-400"></i>
-                <span class="hidden md:inline">קשר ישיר אליי 💬</span>
+                <span class="hidden md:inline">רמזים 💬</span>
                 <span class="md:hidden">רמז</span>
             </button>
-            <button onclick="toggleMute()" class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center transition cursor-pointer" title="צלילים">
+            <button type="button" onclick="toggleMute()" class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center transition cursor-pointer" title="צלילים">
                 <i id="mute-icon" class="fa-solid fa-volume-high"></i>
             </button>
         </div>
@@ -273,17 +270,17 @@
         <!-- Floating Subtitle / Detective Thought Bar -->
         <div id="detective-narration" class="absolute top-3 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-xl text-center pointer-events-none">
             <div class="inline-block bg-slate-950/85 backdrop-blur-md border border-amber-500/35 text-amber-100 text-xs sm:text-sm px-4 py-1.5 rounded-full shadow-xl">
-                🔍 הסתובבי בחדר (חצים בצדדים או גרירה) וחפשי רמזים נסתרים...
+                🔍 הסתובבי בחדר (חצים, לשוניות או גרירה) וחפשי רמזים נסתרים...
             </div>
         </div>
 
         <!-- Left / Right 360° Look-Around Buttons -->
-        <button onclick="rotateRoom(1)" aria-label="הסתובבי ימינה" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-11 h-14 sm:w-12 sm:h-16 rounded-2xl bg-slate-950/75 hover:bg-amber-600/80 border border-amber-500/40 text-amber-200 hover:text-white flex flex-col items-center justify-center shadow-2xl backdrop-blur-sm transition active:scale-90 cursor-pointer">
+        <button type="button" onclick="rotateRoom(1)" aria-label="הסתובבי ימינה" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-11 h-14 sm:w-12 sm:h-16 rounded-2xl bg-slate-950/75 hover:bg-amber-600/80 border border-amber-500/40 text-amber-200 hover:text-white flex flex-col items-center justify-center shadow-2xl backdrop-blur-sm transition active:scale-90 cursor-pointer">
             <i class="fa-solid fa-chevron-right text-lg sm:text-xl"></i>
             <span class="text-[9px] font-bold mt-0.5">ימינה</span>
         </button>
 
-        <button onclick="rotateRoom(-1)" aria-label="הסתובבי שמאלה" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-11 h-14 sm:w-12 sm:h-16 rounded-2xl bg-slate-950/75 hover:bg-amber-600/80 border border-amber-500/40 text-amber-200 hover:text-white flex flex-col items-center justify-center shadow-2xl backdrop-blur-sm transition active:scale-90 cursor-pointer">
+        <button type="button" onclick="rotateRoom(-1)" aria-label="הסתובבי שמאלה" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-11 h-14 sm:w-12 sm:h-16 rounded-2xl bg-slate-950/75 hover:bg-amber-600/80 border border-amber-500/40 text-amber-200 hover:text-white flex flex-col items-center justify-center shadow-2xl backdrop-blur-sm transition active:scale-90 cursor-pointer">
             <i class="fa-solid fa-chevron-left text-lg sm:text-xl"></i>
             <span class="text-[9px] font-bold mt-0.5">שמאלה</span>
         </button>
@@ -300,8 +297,8 @@
                 <svg viewBox="0 0 1000 580" class="w-full h-full max-h-[78dvh] rounded-3xl shadow-2xl border-2 border-amber-900/40 bg-[#0b0f1d]" preserveAspectRatio="xMidYMid meet">
                     <defs>
                         <radialGradient id="fireplaceGlow" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.45"/>
-                            <stop offset="60%" stop-color="#b45309" stop-opacity="0.15"/>
+                            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.48"/>
+                            <stop offset="60%" stop-color="#b45309" stop-opacity="0.16"/>
                             <stop offset="100%" stop-color="#0b0f1d" stop-opacity="0"/>
                         </radialGradient>
                         <linearGradient id="mahoganyGrad" x1="0" y1="0" x2="0" y2="1">
@@ -325,20 +322,19 @@
                     <g transform="translate(80, 120)">
                         <rect x="0" y="0" width="230" height="250" rx="8" fill="#1c1917" stroke="#57534e" stroke-width="3"/>
                         <rect x="-12" y="-12" width="254" height="22" rx="4" fill="#451a03" stroke="#92400e" stroke-width="2"/>
-                        <!-- Fire Hearth -->
                         <rect x="35" y="65" width="160" height="185" rx="75" fill="#090707"/>
-                        <circle cx="115" cy="175" r="110" fill="url(#fireplaceGlow)" class="candle-glow"/>
-                        <!-- Flames -->
+                        <circle cx="115" cy="175" r="115" fill="url(#fireplaceGlow)" class="candle-glow"/>
                         <path d="M85,235 Q95,155 115,135 Q135,165 145,235 Z" fill="#ea580c" class="candle-glow"/>
                         <path d="M98,235 Q108,175 118,160 Q130,180 135,235 Z" fill="#fbbf24"/>
-                        <!-- Mantlepiece Candlesticks & Photo Frame -->
                         <rect x="25" y="-58" width="42" height="46" rx="3" fill="#292524" stroke="#d4af37" stroke-width="2"/>
                         <text x="46" y="-30" fill="#fde68a" font-size="18" text-anchor="middle">❤️</text>
                         <rect x="180" y="-42" width="12" height="30" fill="#d4af37"/>
                         <circle cx="186" cy="-50" r="6" fill="#fef08a" class="candle-glow"/>
+                        <!-- UV Secret on Fireplace Mantel -->
+                        <text x="115" y="-26" class="uv-ink" fill="#e879f9" font-size="12" font-weight="bold" text-anchor="middle">UV: סדרה ראשונה = פאודה</text>
                     </g>
 
-                    <!-- Framed Detective Clue Poster on Wall (Right of Fireplace) -->
+                    <!-- Framed Detective Clue Poster on Wall -->
                     <g class="room-hotspot" onclick="openInspection('north-poster')">
                         <rect x="365" y="75" width="220" height="155" rx="6" fill="#1e1b18" stroke="#b45309" stroke-width="5"/>
                         <rect x="377" y="87" width="196" height="131" fill="#f5efe6"/>
@@ -346,8 +342,7 @@
                         <text x="475" y="146" fill="#292524" font-size="13" text-anchor="middle">"11 חודשים של רגעים קטנים</text>
                         <text x="475" y="166" fill="#292524" font-size="13" text-anchor="middle">שהפכו לסיפור הכי גדול שלנו"</text>
                         <text x="475" y="196" fill="#92400e" font-size="12" font-weight="bold" text-anchor="middle">🔍 לחצי לקריאה מקרוב</text>
-                        <!-- Hidden UV Secret on Poster -->
-                        <text x="475" y="212" class="uv-ink" fill="#e879f9" font-size="13" font-weight="bold" text-anchor="middle">UV: הסיסמה לטלפון + 6</text>
+                        <text x="475" y="212" class="uv-ink" fill="#e879f9" font-size="13" font-weight="bold" text-anchor="middle">UV: סיסמת טלפון 159159 + 6</text>
                     </g>
 
                     <!-- Vintage Wall Clock (11 O'Clock) -->
@@ -363,11 +358,8 @@
 
                     <!-- MAIN MAHOGANY DETECTIVE DESK -->
                     <g transform="translate(260, 290)">
-                        <!-- Desk Top Surface -->
                         <polygon points="30,0 650,0 690,45 -10,45" fill="#5c2408" stroke="#92400e" stroke-width="2"/>
-                        <!-- Desk Body -->
                         <rect x="0" y="45" width="680" height="215" rx="6" fill="url(#mahoganyGrad)" stroke="#78350f" stroke-width="3"/>
-                        <!-- Center Leg Knee-Hole -->
                         <rect x="235" y="115" width="210" height="145" fill="#090707" rx="4"/>
 
                         <!-- INTERACTIVE OBJECT 1: LOCKED BRASS DRAWER (Left) -->
@@ -378,11 +370,9 @@
                             <text id="svg-drawer-label" x="119" y="130" fill="#fde68a" font-size="12" font-weight="bold" text-anchor="middle">🔒 מגירה נעולה</text>
                         </g>
 
-                        <!-- Lower Left Drawer -->
+                        <!-- Lower Left & Right Drawers -->
                         <rect x="22" y="152" width="195" height="85" rx="5" fill="#321203" stroke="#78350f" stroke-width="2"/>
                         <circle cx="119" cy="194" r="9" fill="#92400e"/>
-
-                        <!-- Right Drawers -->
                         <rect x="463" y="65" width="195" height="75" rx="5" fill="#321203" stroke="#78350f" stroke-width="2"/>
                         <circle cx="560" cy="102" r="9" fill="#92400e"/>
                         <rect x="463" y="152" width="195" height="85" rx="5" fill="#321203" stroke="#78350f" stroke-width="2"/>
@@ -420,38 +410,34 @@
             <!-- ================================================= -->
             <div id="wall-1" class="wall-panel hidden w-full h-full max-w-5xl flex items-center justify-center">
                 <svg viewBox="0 0 1000 580" class="w-full h-full max-h-[78dvh] rounded-3xl shadow-2xl border-2 border-amber-900/40 bg-[#0b0f1d]" preserveAspectRatio="xMidYMid meet">
-                    <!-- Wall Background -->
                     <rect width="1000" height="580" fill="#0e1428"/>
                     <rect y="430" width="1000" height="150" fill="#170f0b"/>
 
-                    <!-- LARGE CORK EVIDENCE BOARD (Left/Center) -->
+                    <!-- LARGE CORK EVIDENCE BOARD -->
                     <g transform="translate(55, 55)">
                         <rect x="0" y="0" width="560" height="390" rx="14" fill="#3b1d0e" stroke="#a16207" stroke-width="6"/>
                         <rect x="16" y="16" width="528" height="358" rx="8" fill="#7c4722"/>
                         <rect x="16" y="16" width="528" height="358" rx="8" fill="#2d1507" opacity="0.22"/>
 
-                        <!-- Subtle Cork Board Title Tag -->
                         <rect x="180" y="24" width="200" height="26" rx="13" fill="#1c1917" stroke="#d4af37" stroke-width="1.5"/>
                         <text x="280" y="41" fill="#fde68a" font-size="12" font-weight="bold" text-anchor="middle">📌 לוח ראיות • 11 חודשים שלנו</text>
 
-                        <!-- Red Detective Threads connecting evidence cleanly -->
                         <line x1="120" y1="128" x2="280" y2="132" stroke="#dc2626" stroke-width="2" opacity="0.75"/>
                         <line x1="280" y1="132" x2="440" y2="128" stroke="#dc2626" stroke-width="2" opacity="0.75"/>
 
-                        <!-- PINNED ITEM 1: VINTAGE FLIGHT STUBS (ATHENS & BUCHAREST) -->
+                        <!-- PINNED ITEM 1: FLIGHT STUBS (BUCHAREST & ATHENS) -->
                         <g class="room-hotspot" onclick="openInspection('evidence-flights')" transform="translate(36, 72) rotate(-2)">
                             <rect x="0" y="0" width="168" height="116" rx="6" fill="#fafaf9" stroke="#d6d3d1" stroke-width="2"/>
                             <rect x="0" y="0" width="168" height="24" rx="6" fill="#1e293b"/>
                             <circle cx="84" cy="8" r="5.5" fill="#ef4444"/>
                             <text x="84" y="42" fill="#0f172a" font-weight="900" font-size="13" text-anchor="middle">✈️ כרטיסי טיסה</text>
-                            <text x="84" y="64" fill="#b45309" font-weight="bold" font-size="13" text-anchor="middle">אתונה • בוקרשט</text>
+                            <text x="84" y="64" fill="#b45309" font-weight="bold" font-size="13" text-anchor="middle">בוקרשט • אתונה</text>
                             <text x="84" y="84" fill="#57534e" font-size="11" text-anchor="middle">הטיסות הכי כיפיות שלנו</text>
-                            <!-- Hidden UV Ink -->
                             <rect x="12" y="90" width="144" height="20" rx="4" fill="#1e1b4b" class="uv-ink"/>
-                            <text x="84" y="104" class="uv-ink" fill="#e879f9" font-weight="bold" font-size="11" text-anchor="middle">UV: זיכרון חו"ל אהוב</text>
+                            <text x="84" y="104" class="uv-ink" fill="#e879f9" font-weight="bold" font-size="10.5" text-anchor="middle">UV: בוקרשט + אתונה</text>
                         </g>
 
-                        <!-- PINNED ITEM 2: BOWLING & ARCADE PASS -->
+                        <!-- PINNED ITEM 2: BOWLING & ARCADE TOKEN -->
                         <g class="room-hotspot" onclick="openInspection('evidence-bowling')" transform="translate(216, 76) rotate(1.5)">
                             <rect x="0" y="0" width="168" height="116" rx="6" fill="#fefce8" stroke="#fde047" stroke-width="2"/>
                             <rect x="0" y="0" width="168" height="24" rx="6" fill="#78350f"/>
@@ -459,9 +445,8 @@
                             <text x="84" y="42" fill="#78350f" font-weight="900" font-size="13" text-anchor="middle">🎳 באולינג ומשחקייה</text>
                             <text x="84" y="64" fill="#92400e" font-weight="bold" font-size="12" text-anchor="middle">כרטיס משחקים וסטרייק</text>
                             <text x="84" y="84" fill="#78350f" font-size="11" text-anchor="middle">תחרות צמודה תמיד</text>
-                            <!-- Hidden UV Ink -->
                             <rect x="12" y="90" width="144" height="20" rx="4" fill="#1e1b4b" class="uv-ink"/>
-                            <text x="84" y="104" class="uv-ink" fill="#22d3ee" font-weight="bold" font-size="11" text-anchor="middle">UV: מפתח הכספת בסטרייק</text>
+                            <text x="84" y="104" class="uv-ink" fill="#22d3ee" font-weight="bold" font-size="10.5" text-anchor="middle">UV: באולינג + משחקייה</text>
                         </g>
 
                         <!-- PINNED ITEM 3: FAVORITE FOOD & DATE NOTE -->
@@ -470,14 +455,13 @@
                             <rect x="0" y="0" width="132" height="24" rx="6" fill="#881337"/>
                             <circle cx="66" cy="8" r="5.5" fill="#dc2626"/>
                             <text x="66" y="42" fill="#881337" font-weight="900" font-size="13" text-anchor="middle">🍔 האוכל שלנו</text>
-                            <text x="66" y="64" fill="#9f1239" font-weight="bold" font-size="11.5" text-anchor="middle">המבורגר ופינוקים</text>
+                            <text x="66" y="64" fill="#9f1239" font-weight="bold" font-size="11.5" text-anchor="middle">אוכל טוב ביחד</text>
                             <text x="66" y="84" fill="#881337" font-size="11" text-anchor="middle">אף פעם לא מתלבטים</text>
-                            <!-- Hidden UV Ink -->
                             <rect x="10" y="90" width="112" height="20" rx="4" fill="#1e1b4b" class="uv-ink"/>
-                            <text x="66" y="104" class="uv-ink" fill="#f472b6" font-weight="bold" font-size="10.5" text-anchor="middle">UV: דייט + Violent Night 2</text>
+                            <text x="66" y="104" class="uv-ink" fill="#f472b6" font-weight="bold" font-size="10" text-anchor="middle">UV: קוד 1591596</text>
                         </g>
 
-                        <!-- CLEAN EVIDENCE NOTE PANEL (NO AWKWARD SEQUENCE BUTTONS) -->
+                        <!-- EVIDENCE NOTE PANEL -->
                         <g transform="translate(42, 214)">
                             <rect x="0" y="0" width="476" height="142" rx="12" fill="#14110f" stroke="#b45309" stroke-width="2"/>
                             <text x="238" y="30" fill="#fde68a" font-weight="bold" font-size="14" text-anchor="middle">
@@ -495,18 +479,17 @@
                         </g>
                     </g>
 
-                    <!-- SLIDING PAINTING & RECESSED SECRET WALL COMPARTMENT (Right side of East Wall) -->
+                    <!-- SLIDING PAINTING & RECESSED SECRET WALL COMPARTMENT -->
                     <g transform="translate(665, 95)">
-                        <!-- Recessed Secret Wall Compartment -->
                         <rect x="20" y="20" width="230" height="270" rx="10" fill="#090d16" stroke="#d4af37" stroke-width="3"/>
                         <text x="135" y="58" fill="#fde68a" font-family="Frank Ruhl Libre" font-weight="900" font-size="18" text-anchor="middle">תא סודי בקיר</text>
-                        
+
                         <g class="room-hotspot" onclick="interactCardReader()">
                             <rect x="50" y="82" width="170" height="156" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
                             <rect x="72" y="102" width="126" height="14" rx="4" fill="#090d16" stroke="#38bdf8" stroke-width="1.5"/>
                             <text id="svg-card-reader-status" x="135" y="144" fill="#7dd3fc" font-weight="900" font-size="13.5" text-anchor="middle">💳 העבירי כרטיס מגנטי</text>
                             <text x="135" y="168" fill="#cbd5e1" font-size="11" text-anchor="middle">כרטיס ממכונת הארקייד</text>
-                            <text x="135" y="188" fill="#fde68a" font-size="11" text-anchor="middle">פותח רמז לסדרה שלנו</text>
+                            <text x="135" y="188" fill="#fde68a" font-size="11" text-anchor="middle">פותח קוד כספת (1591596)</text>
                             <circle id="svg-card-led" cx="135" cy="214" r="7" fill="#ef4444"/>
                         </g>
 
@@ -529,7 +512,6 @@
             <!-- ================================================= -->
             <div id="wall-2" class="wall-panel hidden w-full h-full max-w-5xl flex items-center justify-center">
                 <svg viewBox="0 0 1000 580" class="w-full h-full max-h-[78dvh] rounded-3xl shadow-2xl border-2 border-amber-900/40 bg-[#0b0f1d]" preserveAspectRatio="xMidYMid meet">
-                    <!-- Wall & Wooden Floor -->
                     <rect width="1000" height="580" fill="#0c1122"/>
                     <rect y="410" width="1000" height="170" fill="#1c110a"/>
                     <line x1="0" y1="410" x2="1000" y2="410" stroke="#78350f" stroke-width="4"/>
@@ -543,14 +525,10 @@
 
                     <!-- BURGUNDY VELVET SOFA (Left) -->
                     <g transform="translate(45, 225)">
-                        <!-- Sofa Backrest -->
                         <rect x="20" y="20" width="460" height="135" rx="28" fill="#7f1d1d" stroke="#450a0a" stroke-width="4"/>
-                        <!-- Sofa Seat Base -->
                         <rect x="10" y="125" width="480" height="75" rx="18" fill="#991b1b" stroke="#450a0a" stroke-width="4"/>
-                        <!-- Left & Right Armrests -->
                         <rect x="0" y="85" width="55" height="115" rx="22" fill="#6b1414" stroke="#450a0a" stroke-width="3"/>
                         <rect x="445" y="85" width="55" height="115" rx="22" fill="#6b1414" stroke="#450a0a" stroke-width="3"/>
-                        <!-- Brass Legs -->
                         <rect x="35" y="200" width="14" height="24" rx="3" fill="#d4af37"/>
                         <rect x="450" y="200" width="14" height="24" rx="3" fill="#d4af37"/>
 
@@ -570,7 +548,7 @@
                             <text x="122" y="102" fill="#fee2e2" font-size="12" font-weight="bold" text-anchor="middle">כרית שמאלית</text>
                         </g>
 
-                        <!-- INTERACTIVE RIGHT VELVET PILLOW (Slides up when clicked!) -->
+                        <!-- INTERACTIVE RIGHT VELVET PILLOW -->
                         <g id="right-velvet-pillow" class="room-hotspot" onclick="liftRightPillow(event)" style="transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);">
                             <rect x="315" y="55" width="115" height="88" rx="18" fill="#dc2626" stroke="#fde68a" stroke-width="2.5" transform="rotate(6 372 98)"/>
                             <text x="372" y="95" fill="#fef2f2" font-size="13" font-weight="bold" text-anchor="middle">כרית קטיפה</text>
@@ -582,17 +560,13 @@
                     <g transform="translate(555, 78)">
                         <g class="room-hotspot" onclick="openArcadeMazeModal(event)">
                             <path d="M20,0 L195,0 L212,115 L212,345 L4,345 L4,115 Z" fill="#1e1b4b" stroke="#6366f1" stroke-width="4"/>
-                            <!-- Arcade Marquee -->
                             <rect x="22" y="14" width="172" height="38" rx="6" fill="#4f46e5"/>
                             <text x="108" y="39" fill="#fde047" font-family="Rubik" font-weight="900" font-size="16" text-anchor="middle">LOVE MAZE 🕹️</text>
-                            <!-- Arcade CRT Screen -->
                             <rect x="24" y="64" width="168" height="118" rx="10" fill="#090d16" stroke="#38bdf8" stroke-width="3"/>
                             <text x="108" y="102" fill="#38bdf8" font-family="Rubik" font-weight="bold" font-size="13" text-anchor="middle">מיני-משחק חובה #1</text>
                             <text x="108" y="125" fill="#f472b6" font-weight="bold" font-size="13" text-anchor="middle">❤️ מבוך הלבבות ❤️</text>
                             <text id="svg-arcade-status" x="108" y="152" fill="#fde047" font-weight="bold" font-size="11" text-anchor="middle">👆 לחצי לשחק ולנצח!</text>
-                            <!-- UV Secret Number on Arcade -->
                             <text x="108" y="172" class="uv-ink" fill="#22d3ee" font-weight="900" font-size="13" text-anchor="middle">UV: המספר שלנו = 6</text>
-                            <!-- Joystick & Buttons -->
                             <polygon points="12,195 204,195 212,225 4,225" fill="#312e81"/>
                             <circle cx="65" cy="208" r="9" fill="#ef4444"/>
                             <circle cx="135" cy="208" r="7" fill="#eab308"/>
@@ -606,24 +580,20 @@
                             <rect x="0" y="0" width="175" height="305" rx="16" fill="#172554" stroke="#38bdf8" stroke-width="3.5"/>
                             <rect x="14" y="14" width="147" height="44" rx="8" fill="#0284c7"/>
                             <text x="87" y="42" fill="#ffffff" font-family="Rubik" font-weight="900" font-size="16" text-anchor="middle">🎳 STRIKE LANE</text>
-                            
-                            <!-- Wooden Bowling Lane Graphic -->
                             <polygon points="48,74 126,74 148,245 26,245" fill="#d97706" stroke="#92400e" stroke-width="2"/>
-                            <!-- Pins -->
                             <circle cx="87" cy="92" r="6" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
                             <circle cx="77" cy="103" r="6" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
                             <circle cx="97" cy="103" r="6" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
                             <circle cx="67" cy="114" r="6" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
                             <circle cx="87" cy="114" r="6" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
                             <circle cx="107" cy="114" r="6" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
-                            <!-- Bowling Ball -->
                             <circle cx="87" cy="205" r="22" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
                             <circle cx="81" cy="197" r="3" fill="#38bdf8"/>
                             <circle cx="92" cy="197" r="3" fill="#38bdf8"/>
                             <circle cx="87" cy="206" r="3" fill="#38bdf8"/>
-
                             <rect x="12" y="254" width="151" height="38" rx="8" fill="#090d16" stroke="#f59e0b" stroke-width="1.5"/>
                             <text id="svg-bowling-status" x="87" y="277" fill="#fde047" font-weight="bold" font-size="11" text-anchor="middle">👆 עשי סטרייק למפתח!</text>
+                            <text x="87" y="152" class="uv-ink" fill="#22d3ee" font-weight="900" font-size="11" text-anchor="middle">UV: 159159</text>
                         </g>
                     </g>
                 </svg>
@@ -642,43 +612,36 @@
                         </linearGradient>
                     </defs>
 
-                    <!-- Reinforced Concrete & Brick Vault Wall -->
                     <rect width="1000" height="580" fill="#0a0e1a"/>
                     <rect y="450" width="1000" height="130" fill="#111827"/>
 
-                    <!-- VINTAGE GRAMOPHONE ON SIDE TABLE (Left) -->
+                    <!-- VINTAGE GRAMOPHONE ON SIDE TABLE -->
                     <g class="room-hotspot" onclick="playRomanticVinyl()" transform="translate(95, 225)">
-                        <!-- Side Table -->
                         <rect x="10" y="135" width="150" height="16" rx="4" fill="#451a03"/>
                         <rect x="28" y="151" width="14" height="110" fill="#290f02"/>
                         <rect x="128" y="151" width="14" height="110" fill="#290f02"/>
-                        <!-- Gramophone Box & Brass Horn -->
                         <rect x="25" y="95" width="120" height="40" rx="6" fill="#78350f" stroke="#d4af37" stroke-width="2"/>
                         <ellipse cx="85" cy="92" rx="48" ry="10" fill="#090d16" stroke="#475569" stroke-width="2"/>
                         <path d="M105,88 Q125,35 165,15 L178,75 Q130,72 105,88 Z" fill="url(#brassGrad)" stroke="#fde68a" stroke-width="2"/>
-                        <text x="85" y="178" fill="#fde68a" font-size="12" font-weight="bold" text-anchor="middle">🎵 גרמופון (הפעל מנגינה)</text>
+                        <text id="svg-gramophone-label" x="85" y="178" fill="#fde68a" font-size="12" font-weight="bold" text-anchor="middle">🎵 גרמופון (הפעל/עצור)</text>
                     </g>
 
-                    <!-- MASSIVE STEEL BANK VAULT DOOR (Center) -->
+                    <!-- MASSIVE STEEL BANK VAULT DOOR -->
                     <g transform="translate(335, 55)">
-                        <!-- Outer Steel Frame -->
                         <rect x="0" y="0" width="380" height="440" rx="24" fill="#0f172a" stroke="#64748b" stroke-width="8"/>
-                        <!-- Main Vault Door -->
                         <rect x="20" y="20" width="340" height="400" rx="18" fill="url(#steelVaultGrad)" stroke="#94a3b8" stroke-width="4"/>
 
-                        <!-- Heavy Locking Steel Bolts (Right Side) -->
                         <rect x="342" y="75" width="28" height="22" rx="4" fill="#cbd5e1"/>
                         <rect x="342" y="165" width="28" height="22" rx="4" fill="#cbd5e1"/>
                         <rect x="342" y="255" width="28" height="22" rx="4" fill="#cbd5e1"/>
                         <rect x="342" y="345" width="28" height="22" rx="4" fill="#cbd5e1"/>
 
-                        <!-- Vault Header Banner -->
                         <rect x="55" y="42" width="270" height="42" rx="8" fill="#090d16" stroke="#d4af37" stroke-width="2"/>
                         <text x="190" y="69" fill="#fde68a" font-family="Frank Ruhl Libre" font-weight="900" font-size="22" text-anchor="middle">
                             הכספת הראשית • נעילה כפולה
                         </text>
 
-                        <!-- Spoked Vault Wheel & Silver Keyhole (Left) -->
+                        <!-- Spoked Vault Wheel & Silver Keyhole -->
                         <g class="room-hotspot" onclick="useSilverVaultKey()" transform="translate(115, 215)">
                             <circle cx="0" cy="0" r="58" fill="none" stroke="#d4af37" stroke-width="10"/>
                             <circle cx="0" cy="0" r="22" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
@@ -690,14 +653,12 @@
                             <text id="svg-silver-key-status" x="0" y="82" fill="#fde047" font-size="11" font-weight="bold" text-anchor="middle">🔑 דרוש מפתח כסוף</text>
                         </g>
 
-                        <!-- INTERACTIVE DIGITAL KEYPAD PANEL (Click to zoom & enter 7-digit code!) -->
+                        <!-- INTERACTIVE DIGITAL KEYPAD PANEL -->
                         <g class="room-hotspot" onclick="openVaultKeypadModal()" transform="translate(198, 125)">
                             <rect x="0" y="0" width="135" height="215" rx="14" fill="#090d16" stroke="#f59e0b" stroke-width="3"/>
-                            <!-- LED Screen -->
                             <rect x="12" y="14" width="111" height="36" rx="6" fill="#022c22" stroke="#10b981" stroke-width="1.5"/>
                             <text id="svg-vault-led" x="67" y="38" fill="#34d399" font-family="Rubik" font-weight="bold" font-size="14" text-anchor="middle" dir="ltr">_ _ _ _ _ _ _</text>
-                            
-                            <!-- Mini Keypad Grid Graphic -->
+
                             <g fill="#1e293b" stroke="#475569" stroke-width="1">
                                 <rect x="16" y="62" width="30" height="26" rx="4"/><rect x="52" y="62" width="30" height="26" rx="4"/><rect x="88" y="62" width="30" height="26" rx="4"/>
                                 <rect x="16" y="95" width="30" height="26" rx="4"/><rect x="52" y="95" width="30" height="26" rx="4"/><rect x="88" y="95" width="30" height="26" rx="4"/>
@@ -732,8 +693,7 @@
                 <span class="text-xs text-slate-500 italic">עדיין לא אספת חפצים... לחצי על פריטים בחדר!</span>
             </div>
 
-            <!-- Quick UV Toggle Button (Appears once UV Flashlight is found) -->
-            <button id="uv-hud-toggle" onclick="toggleUVLight()" class="hidden shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm border transition flex items-center gap-2 cursor-pointer bg-purple-950/80 border-purple-500 text-purple-200 shadow-lg shadow-purple-900/40">
+            <button id="uv-hud-toggle" type="button" onclick="toggleUVLight()" class="hidden shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm border transition flex items-center gap-2 cursor-pointer bg-purple-950/80 border-purple-500 text-purple-200 shadow-lg shadow-purple-900/40">
                 <i class="fa-solid fa-flashlight"></i>
                 <span id="uv-hud-label">פנס UV: כבוי</span>
             </button>
@@ -747,7 +707,7 @@
     <!-- MINI-GAME 1: RETRO ARCADE LOVE & DETECTIVE MAZE MODAL -->
     <div id="arcade-maze-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-3 sm:p-4">
         <div class="bg-slate-950 border-4 border-indigo-500 rounded-3xl max-w-md w-full p-4 sm:p-6 text-center shadow-2xl relative">
-            <button onclick="closeModal('arcade-maze-modal')" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+            <button type="button" onclick="closeModal('arcade-maze-modal')" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
@@ -764,17 +724,15 @@
                 <span id="maze-feedback" class="text-amber-300">השתמשי בחצים!</span>
             </div>
 
-            <!-- Maze Grid Canvas -->
             <div id="maze-grid" class="grid grid-cols-9 gap-1 bg-slate-900 p-2 rounded-2xl border-2 border-indigo-500/60 mx-auto max-w-[310px] aspect-square shadow-inner" dir="ltr"></div>
 
-            <!-- Touch & Mouse D-Pad Controls -->
             <div class="mt-4 grid grid-cols-3 gap-2 max-w-[190px] mx-auto" dir="ltr">
                 <div></div>
-                <button onclick="moveMazePlayer(0, -1)" class="bg-indigo-600 hover:bg-indigo-500 active:scale-90 text-white py-3 rounded-xl font-bold shadow cursor-pointer"><i class="fa-solid fa-arrow-up"></i></button>
+                <button type="button" onclick="moveMazePlayer(0, -1)" class="bg-indigo-600 hover:bg-indigo-500 active:scale-90 text-white py-3 rounded-xl font-bold shadow cursor-pointer"><i class="fa-solid fa-arrow-up"></i></button>
                 <div></div>
-                <button onclick="moveMazePlayer(-1, 0)" class="bg-indigo-600 hover:bg-indigo-500 active:scale-90 text-white py-3 rounded-xl font-bold shadow cursor-pointer"><i class="fa-solid fa-arrow-left"></i></button>
-                <button onclick="moveMazePlayer(0, 1)" class="bg-indigo-600 hover:bg-indigo-500 active:scale-90 text-white py-3 rounded-xl font-bold shadow cursor-pointer"><i class="fa-solid fa-arrow-down"></i></button>
-                <button onclick="moveMazePlayer(1, 0)" class="bg-indigo-600 hover:bg-indigo-500 active:scale-90 text-white py-3 rounded-xl font-bold shadow cursor-pointer"><i class="fa-solid fa-arrow-right"></i></button>
+                <button type="button" onclick="moveMazePlayer(-1, 0)" class="bg-indigo-600 hover:bg-indigo-500 active:scale-90 text-white py-3 rounded-xl font-bold shadow cursor-pointer"><i class="fa-solid fa-arrow-left"></i></button>
+                <button type="button" onclick="moveMazePlayer(0, 1)" class="bg-indigo-600 hover:bg-indigo-500 active:scale-90 text-white py-3 rounded-xl font-bold shadow cursor-pointer"><i class="fa-solid fa-arrow-down"></i></button>
+                <button type="button" onclick="moveMazePlayer(1, 0)" class="bg-indigo-600 hover:bg-indigo-500 active:scale-90 text-white py-3 rounded-xl font-bold shadow cursor-pointer"><i class="fa-solid fa-arrow-right"></i></button>
             </div>
         </div>
     </div>
@@ -782,7 +740,7 @@
     <!-- MINI-GAME 2: INTERACTIVE BOWLING STRIKE MODAL -->
     <div id="bowling-game-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-3 sm:p-4">
         <div class="bg-slate-950 border-4 border-sky-500 rounded-3xl max-w-md w-full p-4 sm:p-6 text-center shadow-2xl relative">
-            <button onclick="closeBowlingModal()" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+            <button type="button" onclick="closeBowlingModal()" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
@@ -794,7 +752,6 @@
                 עצרי את הכוונת במרכז הירוק וזרקי את הכדור כדי לחשוף את <strong>מפתח הכספת הכסוף</strong>!
             </p>
 
-            <!-- Bowling Canvas -->
             <div class="relative rounded-2xl overflow-hidden border-2 border-amber-500/70 bg-slate-900 mx-auto max-w-[320px]">
                 <canvas id="bowling-canvas" width="320" height="320" class="w-full h-auto block"></canvas>
             </div>
@@ -803,7 +760,7 @@
                 לחצי על הכפתור כשהסמן באזור הירוק!
             </div>
 
-            <button id="bowling-action-btn" onclick="triggerBowlingThrow()" class="mt-3 w-full bg-gradient-to-l from-sky-600 via-emerald-500 to-sky-600 hover:brightness-110 text-slate-950 font-rubik font-black text-lg py-3.5 rounded-2xl shadow-xl transition active:scale-95 cursor-pointer">
+            <button id="bowling-action-btn" type="button" onclick="triggerBowlingThrow()" class="mt-3 w-full bg-gradient-to-l from-sky-600 via-emerald-500 to-sky-600 hover:brightness-110 text-slate-950 font-rubik font-black text-lg py-3.5 rounded-2xl shadow-xl transition active:scale-95 cursor-pointer">
                 🎳 זרקי כדור!
             </button>
         </div>
@@ -812,11 +769,11 @@
     <!-- A. Close-Up Clue / Document Inspection Modal -->
     <div id="inspection-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="dossier-paper border-4 border-amber-800/60 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
-            <button onclick="closeModal('inspection-modal')" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-stone-900/15 hover:bg-stone-900/25 text-stone-900 flex items-center justify-center cursor-pointer">
+            <button type="button" onclick="closeModal('inspection-modal')" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-stone-900/15 hover:bg-stone-900/25 text-stone-900 flex items-center justify-center cursor-pointer">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <div id="inspection-body" class="space-y-3 text-stone-900"></div>
-            <button onclick="closeModal('inspection-modal')" class="mt-5 w-full bg-stone-900 hover:bg-stone-800 text-amber-100 font-bold py-3 rounded-xl transition cursor-pointer">
+            <button type="button" onclick="closeModal('inspection-modal')" class="mt-5 w-full bg-stone-900 hover:bg-stone-800 text-amber-100 font-bold py-3 rounded-xl transition cursor-pointer">
                 חזרה לחדר
             </button>
         </div>
@@ -825,7 +782,7 @@
     <!-- B. Cryptex Hebrew Word Lock Modal ("פאודה") -->
     <div id="cryptex-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-slate-900 border-2 border-amber-500/60 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl relative">
-            <button onclick="closeModal('cryptex-modal')" class="absolute top-4 left-4 text-slate-400 hover:text-white text-xl cursor-pointer">
+            <button type="button" onclick="closeModal('cryptex-modal')" class="absolute top-4 left-4 text-slate-400 hover:text-white text-xl cursor-pointer">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <div class="w-12 h-12 rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto mb-3 text-xl">
@@ -836,10 +793,9 @@
                 סובבי את גלגלות האותיות לשם של <strong>הסדרה הראשונה שראינו ביחד</strong> (5 אותיות):
             </p>
 
-            <!-- 5 Rotating Hebrew Wheels (RTL: Right to Left) -->
             <div id="cryptex-wheels-container" class="flex items-center justify-center gap-2 mb-6" dir="rtl"></div>
 
-            <button onclick="verifyCryptex()" class="w-full bg-gradient-to-l from-amber-700 to-amber-500 hover:from-amber-600 hover:to-amber-400 text-slate-950 font-black py-3.5 rounded-xl shadow-lg transition active:scale-95 cursor-pointer">
+            <button type="button" onclick="verifyCryptex()" class="w-full bg-gradient-to-l from-amber-700 to-amber-500 hover:from-amber-600 hover:to-amber-400 text-slate-950 font-black py-3.5 rounded-xl shadow-lg transition active:scale-95 cursor-pointer">
                 פתח תיבת צופן
             </button>
         </div>
@@ -848,7 +804,7 @@
     <!-- C. Heavy Vault Door Keypad Modal -->
     <div id="vault-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-slate-900 border-2 border-amber-500/60 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl relative">
-            <button onclick="closeModal('vault-modal')" class="absolute top-4 left-4 text-slate-400 hover:text-white text-xl cursor-pointer">
+            <button type="button" onclick="closeModal('vault-modal')" class="absolute top-4 left-4 text-slate-400 hover:text-white text-xl cursor-pointer">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
@@ -863,18 +819,18 @@
             </div>
 
             <div class="grid grid-cols-3 gap-2.5 mb-4" dir="ltr">
-                <button onclick="vaultType('1')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">1</button>
-                <button onclick="vaultType('2')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">2</button>
-                <button onclick="vaultType('3')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">3</button>
-                <button onclick="vaultType('4')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">4</button>
-                <button onclick="vaultType('5')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">5</button>
-                <button onclick="vaultType('6')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">6</button>
-                <button onclick="vaultType('7')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">7</button>
-                <button onclick="vaultType('8')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">8</button>
-                <button onclick="vaultType('9')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">9</button>
-                <button onclick="vaultClear()" class="bg-red-950 hover:bg-red-900 text-red-200 font-bold text-xs py-3 rounded-xl border border-red-800 cursor-pointer">נקה</button>
-                <button onclick="vaultType('0')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">0</button>
-                <button onclick="vaultSubmit()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm py-3 rounded-xl shadow cursor-pointer">פתח</button>
+                <button type="button" onclick="vaultType('1')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">1</button>
+                <button type="button" onclick="vaultType('2')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">2</button>
+                <button type="button" onclick="vaultType('3')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">3</button>
+                <button type="button" onclick="vaultType('4')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">4</button>
+                <button type="button" onclick="vaultType('5')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">5</button>
+                <button type="button" onclick="vaultType('6')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">6</button>
+                <button type="button" onclick="vaultType('7')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">7</button>
+                <button type="button" onclick="vaultType('8')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">8</button>
+                <button type="button" onclick="vaultType('9')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">9</button>
+                <button type="button" onclick="vaultClear()" class="bg-red-950 hover:bg-red-900 text-red-200 font-bold text-xs py-3 rounded-xl border border-red-800 cursor-pointer">נקה</button>
+                <button type="button" onclick="vaultType('0')" class="bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3 rounded-xl border border-slate-600 cursor-pointer">0</button>
+                <button type="button" onclick="vaultSubmit()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm py-3 rounded-xl shadow cursor-pointer">פתח</button>
             </div>
         </div>
     </div>
@@ -882,7 +838,7 @@
     <!-- D. Walkie-Talkie Direct Hint Modal -->
     <div id="walkie-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-slate-900 border-2 border-amber-500/60 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
-            <button onclick="closeModal('walkie-modal')" class="absolute top-4 left-4 text-slate-400 hover:text-white text-xl cursor-pointer">
+            <button type="button" onclick="closeModal('walkie-modal')" class="absolute top-4 left-4 text-slate-400 hover:text-white text-xl cursor-pointer">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <div class="flex items-center gap-3 mb-4">
@@ -891,11 +847,11 @@
                 </div>
                 <div>
                     <h3 class="font-bold text-lg text-amber-200">קשר ישיר אליי 💬</h3>
-                    <p class="text-xs text-slate-400">רמז אישי לפי הנקודה שבה את נמצאת כרגע</p>
+                    <p class="text-xs text-slate-400">רמז אישי להתקדמות שלך בחדר</p>
                 </div>
             </div>
             <div id="walkie-message" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-sm text-slate-200 leading-relaxed mb-5"></div>
-            <button onclick="closeModal('walkie-modal')" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-xl cursor-pointer">
+            <button type="button" onclick="closeModal('walkie-modal')" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-xl cursor-pointer">
                 קיבלתי, חוזרת לחדר!
             </button>
         </div>
@@ -911,7 +867,7 @@
             <p class="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed">
                 15 הדקות חלפו... אבל בשביל הבלשית הכי טובה שלי תמיד יש עוד הזדמנות ❤️
             </p>
-            <button onclick="restartRoom()" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3.5 rounded-xl shadow-lg cursor-pointer">
+            <button type="button" onclick="restartRoom()" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3.5 rounded-xl shadow-lg cursor-pointer">
                 <i class="fa-solid fa-rotate-right ml-2"></i> נסי שוב (15:00 דקות חדשות)
             </button>
         </div>
@@ -930,7 +886,7 @@
             </h2>
 
             <p class="text-stone-800 text-sm sm:text-base leading-relaxed mb-4">
-                שלא הצלחנו לקבוע חדר בריחה שנינו אז הכנתי בשבילך את זה כי אני אוהב אותך ומגיע לך הכל.
+                לא הצלחנו לקבוע חדר בריחה שנינו אז הכנתי בשבילך את זה כי אני אוהב אותך ומגיע לך הכל.
             </p>
 
             <!-- Golden Scratch-Off VIP Cinema Ticket -->
@@ -940,7 +896,6 @@
                 </div>
 
                 <div class="relative w-full h-36 sm:h-40 rounded-xl overflow-hidden bg-gradient-to-r from-amber-950 via-red-950 to-amber-950 flex flex-col items-center justify-center p-3 border border-amber-400/50">
-                    <!-- Secret Reward Underneath -->
                     <div class="text-center z-0">
                         <div class="text-xs text-amber-300 font-bold">המשימה הרומנטית הבאה שלנו:</div>
                         <div class="font-rubik font-black text-xl sm:text-2xl text-white mt-0.5">
@@ -950,15 +905,13 @@
                             + ארוחה מפנקת בדיוק כמו שאנחנו אוהבים 🍔🍝❤️
                         </div>
                     </div>
-
-                    <!-- Interactive Scratch Foil Canvas -->
                     <canvas id="scratch-canvas" class="absolute inset-0 w-full h-full z-10"></canvas>
                 </div>
                 <p id="scratch-status-text" class="text-[11px] text-slate-400 mt-1.5">העבירי את האצבע על הזהב כדי לגרד ✨</p>
             </div>
 
             <p class="text-xs sm:text-sm text-stone-700 font-bold italic">
-                "אוהב אותך הכי בעולם, ומחכה לעוד המון חודשים ושנים ביחד."
+                לא הצלחנו לקבוע חדר בריחה שנינו אז הכנתי בשבילך את זה כי אני אוהב אותך ומגיע לך הכל.
             </p>
         </div>
     </div>
@@ -967,23 +920,30 @@
     <!-- 6. 360° ROOM ENGINE, AUDIO SYNTH & PUZZLE LOGIC           -->
     <!-- ========================================================= -->
     <script>
-        // --- WEB AUDIO API SOUND EFFECTS ---
+        // --- WEB AUDIO API SOUND EFFECTS & GRAMOPHONE LOOP ---
         class DetectiveAudio {
             constructor() {
                 this.ctx = null;
                 this.muted = false;
+                this.musicTimer = null;
+                this.musicPlaying = false;
             }
             init() {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    this.ctx = new AudioCtx();
-                }
-                if (this.ctx.state === 'suspended') this.ctx.resume();
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) this.ctx = new AudioCtx();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(() => {});
+                    }
+                } catch (e) {}
             }
             tone(freq, type = 'sine', dur = 0.14, vol = 0.14, delay = 0) {
                 if (this.muted) return;
                 try {
                     this.init();
+                    if (!this.ctx) return;
                     const o = this.ctx.createOscillator();
                     const g = this.ctx.createGain();
                     o.type = type;
@@ -1018,10 +978,29 @@
                     this.tone(f, 'sine', 0.45, 0.2, i * 0.12);
                 });
             }
-            melody() {
-                [392, 440, 493.88, 523.25, 493.88, 440, 392].forEach((f, i) => {
-                    this.tone(f, 'triangle', 0.25, 0.1, i * 0.22);
-                });
+            toggleGramophone() {
+                this.init();
+                const label = document.getElementById('svg-gramophone-label');
+                if (this.musicPlaying) {
+                    clearInterval(this.musicTimer);
+                    this.musicTimer = null;
+                    this.musicPlaying = false;
+                    if (label) label.textContent = '🎵 גרמופון (הפעל מנגינה)';
+                    return false;
+                }
+                this.musicPlaying = true;
+                if (label) label.textContent = '⏸️ גרמופון מנגן (לחצי לעצירה)';
+                const notes = [392, 440, 493.88, 523.25, 493.88, 440, 392, 329.63];
+                let step = 0;
+                const playBar = () => {
+                    if (!this.musicPlaying) return;
+                    notes.forEach((f, idx) => this.tone(f, 'triangle', 0.24, 0.08, idx * 0.22));
+                    step++;
+                    if (step > 4) this.toggleGramophone();
+                };
+                playBar();
+                this.musicTimer = setInterval(playBar, 1850);
+                return true;
             }
         }
         const audio = new DetectiveAudio();
@@ -1053,8 +1032,6 @@
             hasSilverKey: false,
             silverKeyTurned: false,
             cardSwiped: false,
-            pinSequence: [],
-            boardSolved: false,
             paintingSlid: false,
             cryptexSolved: false,
             vaultSolved: false,
@@ -1066,21 +1043,39 @@
         // Cryptex Letters ("פאודה")
         const CRYPTEX_TARGET = ['פ', 'א', 'ו', 'ד', 'ה'];
         const CRYPTEX_COLS = [
-            ['א', 'ב', 'מ', 'פ', 'ש'], // פ
-            ['א', 'ה', 'ו', 'י', 'ע'], // א
-            ['ב', 'ד', 'ו', 'ל', 'נ'], // ו
-            ['ג', 'ד', 'ז', 'ס', 'צ'], // ד
-            ['א', 'ה', 'ו', 'ם', 'ת']  // ה
+            ['א', 'ב', 'מ', 'פ', 'ש'],
+            ['א', 'ה', 'ו', 'י', 'ע'],
+            ['ב', 'ד', 'ו', 'ל', 'נ'],
+            ['ג', 'ד', 'ז', 'ס', 'צ'],
+            ['א', 'ה', 'ו', 'ם', 'ת']
         ];
         let cryptexIdx = [0, 1, 0, 0, 0];
 
         // --- START & TIMER ---
         function startEscapeRoom() {
-            audio.init();
-            audio.unlock();
-            document.getElementById('intro-modal').classList.add('hidden');
+            try {
+                audio.init();
+                audio.unlock();
+            } catch (e) {}
+
+            try {
+                const intro = document.getElementById('intro-modal');
+                if (intro) {
+                    intro.classList.add('hidden');
+                    intro.style.display = 'none';
+                }
+            } catch (e) {}
+
             gameActive = true;
-            renderCryptexModalWheels();
+
+            try {
+                renderCryptexModalWheels();
+                updateCryptexSVGPreview();
+                syncVaultDisplays();
+                goToWall(0, 1);
+                narrate('🕵️‍♀️ נכנסת לחדר הבריחה! חפשי רמזים, פתחי מנעולים והגיעי לכספת.');
+            } catch (e) {}
+
             startCountdown();
         }
 
@@ -1091,305 +1086,341 @@
                 if (!gameActive) return;
                 timeLeft--;
                 updateTimerDisplay();
-                if (timeLeft <= 120 && timeLeft > 0) audio.tick();
+                if (timeLeft <= 120 && timeLeft > 0) {
+                    try { audio.tick(); } catch (e) {}
+                }
                 if (timeLeft <= 0) {
                     clearInterval(timerId);
                     gameActive = false;
-                    audio.error();
-                    document.getElementById('timeout-modal').classList.remove('hidden');
-                    document.getElementById('timeout-modal').classList.add('flex');
+                    try { audio.error(); } catch (e) {}
+                    const timeoutModal = document.getElementById('timeout-modal');
+                    if (timeoutModal) {
+                        timeoutModal.classList.remove('hidden');
+                        timeoutModal.classList.add('flex');
+                    }
                 }
             }, 1000);
         }
 
         function updateTimerDisplay() {
-            const m = Math.floor(Math.max(0, timeLeft) / 60);
-            const s = Math.max(0, timeLeft) % 60;
+            const safeSec = Math.max(0, timeLeft);
+            const m = Math.floor(safeSec / 60);
+            const s = safeSec % 60;
             const el = document.getElementById('timer-display');
             const box = document.getElementById('timer-container');
-            el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-            if (timeLeft <= 120) {
-                el.classList.replace('text-amber-300', 'text-red-500');
-                el.classList.add('animate-pulse');
-                box.classList.add('border-red-500');
-            } else {
-                el.classList.replace('text-red-500', 'text-amber-300');
-                el.classList.remove('animate-pulse');
-                box.classList.remove('border-red-500');
+            if (el) el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            if (el && box) {
+                if (safeSec <= 120) {
+                    el.classList.replace('text-amber-300', 'text-red-500');
+                    el.classList.add('animate-pulse');
+                    box.classList.add('border-red-500');
+                } else {
+                    el.classList.replace('text-red-500', 'text-amber-300');
+                    el.classList.remove('animate-pulse');
+                    box.classList.remove('border-red-500');
+                }
             }
         }
 
         function restartRoom() {
-            audio.click();
-            clearInterval(timerId);
-            cancelAnimationFrame(bowlingAnimId);
+            try {
+                audio.click();
+                clearInterval(timerId);
+                if (typeof bowlingAnimId !== 'undefined') cancelAnimationFrame(bowlingAnimId);
 
-            // Reset game state cleanly
-            gameState.pillowLifted = false;
-            gameState.hasBrassKey = false;
-            gameState.drawerUnlocked = false;
-            gameState.hasUVLight = false;
-            gameState.uvOn = false;
-            gameState.lampBright = true;
-            gameState.arcadeWon = false;
-            gameState.hasMagneticCard = false;
-            gameState.bowlingWon = false;
-            gameState.hasSilverKey = false;
-            gameState.silverKeyTurned = false;
-            gameState.cardSwiped = false;
-            gameState.pinSequence = [];
-            gameState.boardSolved = false;
-            gameState.paintingSlid = false;
-            gameState.cryptexSolved = false;
-            gameState.vaultSolved = false;
-            gameState.vaultCode = '';
-            gameState.selectedItemId = null;
-            gameState.inventory = [];
+                gameState.pillowLifted = false;
+                gameState.hasBrassKey = false;
+                gameState.drawerUnlocked = false;
+                gameState.hasUVLight = false;
+                gameState.uvOn = false;
+                gameState.lampBright = true;
+                gameState.arcadeWon = false;
+                gameState.hasMagneticCard = false;
+                gameState.bowlingWon = false;
+                gameState.hasSilverKey = false;
+                gameState.silverKeyTurned = false;
+                gameState.cardSwiped = false;
+                gameState.paintingSlid = false;
+                gameState.cryptexSolved = false;
+                gameState.vaultSolved = false;
+                gameState.vaultCode = '';
+                gameState.selectedItemId = null;
+                gameState.inventory = [];
 
-            cryptexIdx = [0, 1, 0, 0, 0];
-            timeLeft = 15 * 60;
-            gameActive = true;
+                cryptexIdx = [0, 1, 0, 0, 0];
+                timeLeft = 15 * 60;
+                gameActive = true;
 
-            // Reset visual elements
-            document.body.classList.remove('uv-mode-on');
-            document.getElementById('uv-beam-overlay').classList.add('hidden');
-            document.getElementById('uv-hud-toggle').classList.add('hidden');
-            document.getElementById('uv-hud-label').textContent = 'פנס UV: כבוי';
-            document.getElementById('inventory-bar').innerHTML = '<span class="text-xs text-slate-500 italic">עדיין לא אספת חפצים... לחצי על פריטים בחדר!</span>';
+                document.body.classList.remove('uv-mode-on');
+                document.getElementById('uv-beam-overlay').classList.add('hidden');
+                document.getElementById('uv-hud-toggle').classList.add('hidden');
+                document.getElementById('uv-hud-label').textContent = 'פנס UV: כבוי';
+                document.getElementById('inventory-bar').innerHTML = '<span class="text-xs text-slate-500 italic">עדיין לא אספת חפצים... לחצי על פריטים בחדר!</span>';
 
-            const rightPillow = document.getElementById('right-velvet-pillow');
-            if (rightPillow) rightPillow.style.transform = '';
-            const sofaKey = document.getElementById('hidden-sofa-key');
-            if (sofaKey) sofaKey.classList.add('hidden');
+                const rightPillow = document.getElementById('right-velvet-pillow');
+                if (rightPillow) rightPillow.style.transform = '';
+                const sofaKey = document.getElementById('hidden-sofa-key');
+                if (sofaKey) sofaKey.classList.add('hidden');
 
-            const slidingPainting = document.getElementById('sliding-painting');
-            if (slidingPainting) slidingPainting.style.transform = '';
+                const slidingPainting = document.getElementById('sliding-painting');
+                if (slidingPainting) slidingPainting.style.transform = '';
 
-            const drawerLabel = document.getElementById('svg-drawer-label');
-            if (drawerLabel) drawerLabel.textContent = '🔒 מגירה נעולה';
-            const arcadeStatus = document.getElementById('svg-arcade-status');
-            if (arcadeStatus) arcadeStatus.textContent = '👆 לחצי לשחק ולנצח!';
-            const bowlingStatus = document.getElementById('svg-bowling-status');
-            if (bowlingStatus) bowlingStatus.textContent = '👆 עשי סטרייק למפתח!';
-            const silverStatus = document.getElementById('svg-silver-key-status');
-            if (silverStatus) {
-                silverStatus.textContent = '🔑 דרוש מפתח כסוף';
-                silverStatus.setAttribute('fill', '#fde047');
-            }
-            const cardReaderStatus = document.getElementById('svg-card-reader-status');
-            if (cardReaderStatus) cardReaderStatus.textContent = '💳 העבירי כרטיס ארקייד';
-            const cardLed = document.getElementById('svg-card-led');
-            if (cardLed) cardLed.setAttribute('fill', '#ef4444');
-            const paintingHint = document.getElementById('painting-lock-hint');
-            if (paintingHint) paintingHint.textContent = '🔒 פתחי את לוח הראיות כדי להזיז';
-            const boardStatus = document.getElementById('board-puzzle-status');
-            if (boardStatus) {
-                boardStatus.textContent = 'הסדר הנכון יפתח את התא הסודי שמאחורי התמונה מימין!';
-                boardStatus.setAttribute('fill', '#fbbf24');
-            }
-            resetPinBadges();
-            syncVaultDisplays();
-            updateCryptexSVGPreview();
-            renderCryptexModalWheels();
+                document.getElementById('svg-drawer-label').textContent = '🔒 מגירה נעולה';
+                document.getElementById('svg-arcade-status').textContent = '👆 לחצי לשחק ולנצח!';
+                document.getElementById('svg-bowling-status').textContent = '👆 עשי סטרייק למפתח!';
+                const silverStatus = document.getElementById('svg-silver-key-status');
+                if (silverStatus) {
+                    silverStatus.textContent = '🔑 דרוש מפתח כסוף';
+                    silverStatus.setAttribute('fill', '#fde047');
+                }
+                document.getElementById('svg-card-reader-status').textContent = '💳 העבירי כרטיס מגנטי';
+                document.getElementById('svg-card-led').setAttribute('fill', '#ef4444');
+                document.getElementById('painting-lock-hint').textContent = '👆 לחצי להזיז את התמונה';
+                document.getElementById('svg-cryptex-status').textContent = '🔐 תיבת צופן (סדרה #1)';
 
-            closeModal('timeout-modal');
-            closeModal('victory-modal');
-            goToWall(0);
-            narrate('🔄 החדר אופס! 15:00 דקות חדשות התחילו — בהצלחה בלשית!');
-            startCountdown();
+                syncVaultDisplays();
+                updateCryptexSVGPreview();
+                renderCryptexModalWheels();
+
+                closeModal('timeout-modal');
+                closeModal('victory-modal');
+                goToWall(0, 1);
+                narrate('🔄 החדר אופס! 15:00 דקות חדשות התחילו — בהצלחה בלשית!');
+                startCountdown();
+            } catch (e) {}
         }
 
         // --- 360° WALL ROTATION & NAVIGATION ---
         function rotateRoom(step) {
-            if (!gameActive) return;
+            if (!gameActive) gameActive = true;
             const nextWall = (currentWall + step + WALLS.length) % WALLS.length;
             goToWall(nextWall, step);
         }
 
         function goToWall(targetIndex, step = 1) {
-            if (targetIndex < 0 || targetIndex >= WALLS.length) return;
-            audio.whoosh();
+            try {
+                if (targetIndex < 0 || targetIndex >= WALLS.length) return;
+                audio.whoosh();
 
-            const stage = document.getElementById('wall-stage');
-            const exitClass = step >= 0 ? 'wall-exit-left' : 'wall-exit-right';
-            stage.classList.add(exitClass);
+                const stage = document.getElementById('wall-stage');
+                const exitClass = step >= 0 ? 'wall-exit-left' : 'wall-exit-right';
+                if (stage) stage.classList.add(exitClass);
 
-            setTimeout(() => {
-                currentWall = targetIndex;
-                for (let i = 0; i < WALLS.length; i++) {
-                    const panel = document.getElementById(`wall-${i}`);
-                    const dot = document.getElementById(`dot-${i}`);
-                    if (panel) {
-                        if (i === currentWall) panel.classList.remove('hidden');
-                        else panel.classList.add('hidden');
-                    }
-                    if (dot) {
-                        if (i === currentWall) {
-                            dot.classList.remove('bg-slate-700');
-                            dot.classList.add('bg-amber-400');
-                        } else {
-                            dot.classList.remove('bg-amber-400');
-                            dot.classList.add('bg-slate-700');
+                setTimeout(() => {
+                    currentWall = targetIndex;
+                    for (let i = 0; i < WALLS.length; i++) {
+                        const panel = document.getElementById(`wall-${i}`);
+                        const tab = document.getElementById(`wall-tab-${i}`);
+                        if (panel) {
+                            if (i === currentWall) panel.classList.remove('hidden');
+                            else panel.classList.add('hidden');
+                        }
+                        if (tab) {
+                            if (i === currentWall) {
+                                tab.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-400 text-slate-950 transition cursor-pointer';
+                            } else {
+                                tab.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
+                            }
                         }
                     }
-                }
 
-                const wallMeta = WALLS[currentWall];
-                document.getElementById('wall-direction-badge').textContent = wallMeta.dir;
-                document.getElementById('wall-title').textContent = wallMeta.title;
-                document.getElementById('compass-needle').style.transform = `rotate(${wallMeta.angle}deg)`;
+                    const wallMeta = WALLS[currentWall];
+                    const badge = document.getElementById('wall-direction-badge');
+                    const title = document.getElementById('wall-title');
+                    const needle = document.getElementById('compass-needle');
+                    if (badge) badge.textContent = wallMeta.dir;
+                    if (title) title.textContent = wallMeta.title;
+                    if (needle) needle.style.transform = `rotate(${wallMeta.angle}deg)`;
 
-                stage.classList.remove('wall-exit-left', 'wall-exit-right');
-            }, 180);
+                    if (stage) stage.classList.remove('wall-exit-left', 'wall-exit-right');
+                }, 150);
+            } catch (e) {}
         }
 
         // --- MUTE TOGGLE ---
         function toggleMute() {
-            audio.muted = !audio.muted;
-            const icon = document.getElementById('mute-icon');
-            if (icon) {
-                icon.className = audio.muted ? 'fa-solid fa-volume-xmark text-red-400' : 'fa-solid fa-volume-high';
-            }
-            const introIcon = document.getElementById('intro-mute-icon');
-            const introLabel = document.getElementById('intro-mute-label');
-            if (introIcon) {
-                introIcon.className = audio.muted ? 'fa-solid fa-volume-xmark text-rose-400' : 'fa-solid fa-volume-high text-amber-300';
-            }
-            if (introLabel) {
-                introLabel.textContent = audio.muted ? 'סאונד מושתק' : 'סאונד פעיל';
-            }
+            try {
+                audio.muted = !audio.muted;
+                const icon = document.getElementById('mute-icon');
+                if (icon) {
+                    icon.className = audio.muted ? 'fa-solid fa-volume-xmark text-red-400' : 'fa-solid fa-volume-high';
+                }
+                const introIcon = document.getElementById('intro-mute-icon');
+                const introLabel = document.getElementById('intro-mute-label');
+                if (introIcon) {
+                    introIcon.className = audio.muted ? 'fa-solid fa-volume-xmark text-rose-400' : 'fa-solid fa-volume-high text-amber-300';
+                }
+                if (introLabel) {
+                    introLabel.textContent = audio.muted ? 'סאונד מושתק' : 'סאונד פעיל';
+                }
+            } catch (e) {}
         }
 
-        // Spawn gentle floating hearts & gold sparkles on the romantic start screen
+        // Spawn gentle floating hearts & gold sparkles on the romantic landing screen
         (function initRomanticParticles() {
-            const container = document.getElementById('romantic-particles');
-            if (!container) return;
-            const glyphs = ['❤️', '✨', '🕯️', '💛'];
-            for (let i = 0; i < 14; i++) {
-                const el = document.createElement('span');
-                el.className = 'ambient-sparkle text-base sm:text-lg';
-                el.textContent = glyphs[i % glyphs.length];
-                el.style.left = `${(i * 7.3) % 96}%`;
-                el.style.setProperty('--dur', `${9 + (i % 6) * 2}s`);
-                el.style.setProperty('--delay', `${-(i * 1.4)}s`);
-                container.appendChild(el);
-            }
+            try {
+                const container = document.getElementById('romantic-particles');
+                if (!container) return;
+                const glyphs = ['❤️', '✨', '🕯️', '💛'];
+                for (let i = 0; i < 14; i++) {
+                    const el = document.createElement('span');
+                    el.className = 'ambient-sparkle text-base sm:text-lg';
+                    el.textContent = glyphs[i % glyphs.length];
+                    el.style.left = `${(i * 7.3) % 96}%`;
+                    el.style.setProperty('--dur', `${9 + (i % 6) * 2}s`);
+                    el.style.setProperty('--delay', `${-(i * 1.4)}s`);
+                    container.appendChild(el);
+                }
+            } catch (e) {}
         })();
 
-        // Keyboard Arrow Support & Touch/Mouse Swipe-to-Look (Ignore modals & interactive hotspots!)
+        // Keyboard Arrow Support & Touch/Mouse Swipe-to-Look
         document.addEventListener('keydown', (e) => {
-            if (!gameActive) return;
-            // If Arcade Maze is open, arrows control the maze player
-            if (!document.getElementById('arcade-maze-modal').classList.contains('hidden')) {
-                if (e.key === 'ArrowUp') { e.preventDefault(); moveMazePlayer(0, -1); }
-                if (e.key === 'ArrowDown') { e.preventDefault(); moveMazePlayer(0, 1); }
-                if (e.key === 'ArrowLeft') { e.preventDefault(); moveMazePlayer(-1, 0); }
-                if (e.key === 'ArrowRight') { e.preventDefault(); moveMazePlayer(1, 0); }
-                return;
-            }
-            // Don't rotate room if any modal is open
-            const anyModalOpen = ['inspection-modal', 'cryptex-modal', 'vault-modal', 'walkie-modal', 'bowling-game-modal']
-                .some(id => !document.getElementById(id).classList.contains('hidden'));
-            if (anyModalOpen) return;
+            try {
+                if (!gameActive) return;
+                const mazeModal = document.getElementById('arcade-maze-modal');
+                if (mazeModal && !mazeModal.classList.contains('hidden')) {
+                    if (e.key === 'ArrowUp') { e.preventDefault(); moveMazePlayer(0, -1); }
+                    if (e.key === 'ArrowDown') { e.preventDefault(); moveMazePlayer(0, 1); }
+                    if (e.key === 'ArrowLeft') { e.preventDefault(); moveMazePlayer(-1, 0); }
+                    if (e.key === 'ArrowRight') { e.preventDefault(); moveMazePlayer(1, 0); }
+                    return;
+                }
+                const anyModalOpen = ['inspection-modal', 'cryptex-modal', 'vault-modal', 'walkie-modal', 'bowling-game-modal']
+                    .some(id => {
+                        const el = document.getElementById(id);
+                        return el && !el.classList.contains('hidden');
+                    });
+                if (anyModalOpen) return;
 
-            if (e.key === 'ArrowRight') rotateRoom(1);
-            if (e.key === 'ArrowLeft') rotateRoom(-1);
+                if (e.key === 'ArrowRight') rotateRoom(1);
+                if (e.key === 'ArrowLeft') rotateRoom(-1);
+            } catch (err) {}
         });
 
         let dragStartX = null;
         let dragStartedOnHotspot = false;
         const viewport = document.getElementById('room-viewport');
 
-        viewport.addEventListener('touchstart', (e) => {
-            if (e.target.closest('.room-hotspot') || e.target.closest('button')) {
-                dragStartedOnHotspot = true;
+        if (viewport) {
+            viewport.addEventListener('touchstart', (e) => {
+                if (e.target.closest('.room-hotspot') || e.target.closest('button')) {
+                    dragStartedOnHotspot = true;
+                    dragStartX = null;
+                    return;
+                }
+                dragStartedOnHotspot = false;
+                dragStartX = e.touches[0].clientX;
+            }, { passive: true });
+
+            viewport.addEventListener('touchend', (e) => {
+                if (dragStartedOnHotspot || dragStartX === null) return;
+                const diff = e.changedTouches[0].clientX - dragStartX;
+                if (Math.abs(diff) > 65) {
+                    rotateRoom(diff > 0 ? -1 : 1);
+                }
                 dragStartX = null;
-                return;
-            }
-            dragStartedOnHotspot = false;
-            dragStartX = e.touches[0].clientX;
-        }, { passive: true });
+            });
 
-        viewport.addEventListener('touchend', (e) => {
-            if (dragStartedOnHotspot || dragStartX === null) return;
-            const diff = e.changedTouches[0].clientX - dragStartX;
-            if (Math.abs(diff) > 65) {
-                rotateRoom(diff > 0 ? -1 : 1);
-            }
-            dragStartX = null;
-        });
+            viewport.addEventListener('mousedown', (e) => {
+                if (e.target.closest('.room-hotspot') || e.target.closest('button')) {
+                    dragStartedOnHotspot = true;
+                    dragStartX = null;
+                    return;
+                }
+                dragStartedOnHotspot = false;
+                dragStartX = e.clientX;
+            });
 
-        function narrate(text, isHighlight = false) {
-            const box = document.getElementById('detective-narration');
-            const style = isHighlight
-                ? 'bg-emerald-950/90 border-emerald-400/60 text-emerald-200'
-                : 'bg-slate-950/85 border-amber-500/35 text-amber-100';
-            box.innerHTML = `<div class="inline-block backdrop-blur-md border ${style} text-xs sm:text-sm px-4 py-1.5 rounded-full shadow-xl transition-all">${text}</div>`;
+            viewport.addEventListener('mouseup', (e) => {
+                if (dragStartedOnHotspot || dragStartX === null) return;
+                const diff = e.clientX - dragStartX;
+                if (Math.abs(diff) > 80) {
+                    rotateRoom(diff > 0 ? -1 : 1);
+                }
+                dragStartX = null;
+            });
         }
 
-        // --- INVENTORY MANAGEMENT (WITH CLICK-TO-SELECT & DRAG SUPPORT) ---
+        function narrate(text, isHighlight = false) {
+            try {
+                const box = document.getElementById('detective-narration');
+                if (!box) return;
+                const style = isHighlight
+                    ? 'bg-emerald-950/90 border-emerald-400/60 text-emerald-200'
+                    : 'bg-slate-950/85 border-amber-500/35 text-amber-100';
+                box.innerHTML = `<div class="inline-block backdrop-blur-md border ${style} text-xs sm:text-sm px-4 py-1.5 rounded-full shadow-xl transition-all">${text}</div>`;
+            } catch (e) {}
+        }
+
+        // --- INVENTORY MANAGEMENT ---
         function addItem(id, label, icon, onClick) {
-            if (gameState.inventory.some(i => i.id === id)) return;
-            gameState.inventory.push({ id, label, icon, onClick });
-            renderInventory();
+            try {
+                if (gameState.inventory.some(i => i.id === id)) return;
+                gameState.inventory.push({ id, label, icon, onClick });
+                renderInventory();
+            } catch (e) {}
         }
 
         function selectInventoryItem(id) {
-            audio.click();
-            gameState.selectedItemId = (gameState.selectedItemId === id) ? null : id;
-            renderInventory();
+            try {
+                audio.click();
+                gameState.selectedItemId = (gameState.selectedItemId === id) ? null : id;
+                renderInventory();
+            } catch (e) {}
         }
 
         function renderInventory() {
-            const bar = document.getElementById('inventory-bar');
-            if (gameState.inventory.length === 0) return;
-            bar.innerHTML = '';
-            gameState.inventory.forEach(item => {
-                const isSelected = gameState.selectedItemId === item.id;
-                const btn = document.createElement('button');
-                btn.draggable = true;
-                btn.className = `flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-amber-200 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition active:scale-95 cursor-pointer ${isSelected ? 'inv-selected' : ''}`;
-                btn.innerHTML = `<i class="${item.icon} text-amber-400"></i><span>${item.label}</span>`;
-                btn.onclick = () => {
-                    selectInventoryItem(item.id);
-                    if (item.onClick) item.onClick();
-                };
-                btn.ondragstart = (e) => {
-                    gameState.selectedItemId = item.id;
-                    e.dataTransfer.setData('text/plain', item.id);
-                };
-                bar.appendChild(btn);
-            });
+            try {
+                const bar = document.getElementById('inventory-bar');
+                if (!bar || gameState.inventory.length === 0) return;
+                bar.innerHTML = '';
+                gameState.inventory.forEach(item => {
+                    const isSelected = gameState.selectedItemId === item.id;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-amber-200 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition active:scale-95 cursor-pointer ${isSelected ? 'inv-selected' : ''}`;
+                    btn.innerHTML = `<i class="${item.icon} text-amber-400"></i><span>${item.label}</span>`;
+                    btn.onclick = () => {
+                        selectInventoryItem(item.id);
+                        if (item.onClick) item.onClick();
+                    };
+                    bar.appendChild(btn);
+                });
+            } catch (e) {}
         }
 
         // --- DYNAMIC UV FLASHLIGHT BEAM TRACKING ---
         function toggleUVLight() {
-            if (!gameState.hasUVLight) {
-                audio.error();
-                narrate('🔦 עדיין אין לך את פנס ה-UV! מצאי את מפתח הנחושת ופתחי את המגירה בשולחן הבלש.');
-                return;
-            }
-            audio.click();
-            gameState.uvOn = !gameState.uvOn;
-            const overlay = document.getElementById('uv-beam-overlay');
-            const label = document.getElementById('uv-hud-label');
+            try {
+                if (!gameState.hasUVLight) {
+                    audio.error();
+                    narrate('🔦 עדיין אין לך את פנס ה-UV! מצאי את מפתח הנחושת ופתחי את המגירה בשולחן הבלש.');
+                    return;
+                }
+                audio.click();
+                gameState.uvOn = !gameState.uvOn;
+                const overlay = document.getElementById('uv-beam-overlay');
+                const label = document.getElementById('uv-hud-label');
 
-            if (gameState.uvOn) {
-                document.body.classList.add('uv-mode-on');
-                overlay.classList.remove('hidden');
-                if (label) label.textContent = 'פנס UV: דולק';
-                narrate('🔦 פנס ה-UV דולק! הזיזי את הסמן או האצבע כדי לחשוף כתובות בדיו סתרים.', true);
-            } else {
-                document.body.classList.remove('uv-mode-on');
-                overlay.classList.add('hidden');
-                if (label) label.textContent = 'פנס UV: כבוי';
-                narrate('💡 כיבית את פנס ה-UV.');
-            }
+                if (gameState.uvOn) {
+                    document.body.classList.add('uv-mode-on');
+                    if (overlay) overlay.classList.remove('hidden');
+                    if (label) label.textContent = 'פנס UV: דולק';
+                    narrate('🔦 פנס ה-UV דולק! הזיזי את הסמן או האצבע כדי לחשוף כתובות בדיו סתרים.', true);
+                } else {
+                    document.body.classList.remove('uv-mode-on');
+                    if (overlay) overlay.classList.add('hidden');
+                    if (label) label.textContent = 'פנס UV: כבוי';
+                    narrate('💡 כיבית את פנס ה-UV.');
+                }
+            } catch (e) {}
         }
 
         function updateUVBeamPosition(clientX, clientY) {
             if (!gameState.uvOn) return;
             const overlay = document.getElementById('uv-beam-overlay');
+            if (!overlay) return;
             overlay.style.setProperty('--uv-x', `${clientX}px`);
             overlay.style.setProperty('--uv-y', `${clientY}px`);
         }
@@ -1413,9 +1444,11 @@
             audio.click();
             if (!gameState.pillowLifted) {
                 gameState.pillowLifted = true;
-                document.getElementById('right-velvet-pillow').style.transform = 'translate(-55px, -42px) rotate(-18deg)';
+                const pillow = document.getElementById('right-velvet-pillow');
+                if (pillow) pillow.style.transform = 'translate(-55px, -42px) rotate(-18deg)';
                 if (!gameState.hasBrassKey) {
-                    document.getElementById('hidden-sofa-key').classList.remove('hidden');
+                    const keyEl = document.getElementById('hidden-sofa-key');
+                    if (keyEl) keyEl.classList.remove('hidden');
                     narrate('👀 הזזת את כרית הקטיפה ומצאת מפתח נחושת מנצנץ מתחתיה! לחצי עליו כדי לאסוף.', true);
                 }
             } else {
@@ -1429,7 +1462,8 @@
             gameState.hasBrassKey = true;
             gameState.selectedItemId = 'brass-key';
             audio.pickup();
-            document.getElementById('hidden-sofa-key').classList.add('hidden');
+            const keyEl = document.getElementById('hidden-sofa-key');
+            if (keyEl) keyEl.classList.add('hidden');
             addItem('brass-key', 'מפתח נחושת', 'fa-solid fa-key', () => {
                 narrate('🗝️ מפתח נחושת נבחר! לחצי על המגירה הנעולה בשולחן הבלש (קיר צפון) כדי לפתוח אותה.');
             });
@@ -1439,7 +1473,6 @@
         // =============================================================
         // MINI-GAME 1: RETRO ARCADE LOVE MAZE (MANDATORY FOR CARD + 6)
         // =============================================================
-        // 0 = path, 1 = wall, 2 = heart, 3 = exit
         const MAZE_TEMPLATE = [
             [1,1,1,1,1,1,1,1,1],
             [1,0,0,0,1,2,0,0,1],
@@ -1463,8 +1496,9 @@
                 return;
             }
             resetMazeGame();
-            document.getElementById('arcade-maze-modal').classList.remove('hidden');
-            document.getElementById('arcade-maze-modal').classList.add('flex');
+            const modal = document.getElementById('arcade-maze-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
         function resetMazeGame() {
@@ -1478,6 +1512,7 @@
 
         function renderMazeGrid() {
             const grid = document.getElementById('maze-grid');
+            if (!grid) return;
             grid.innerHTML = '';
             for (let y = 0; y < 9; y++) {
                 for (let x = 0; x < 9; x++) {
@@ -1530,7 +1565,6 @@
                     audio.error();
                     document.getElementById('maze-feedback').textContent = '⚠️ חסרים לך לבבות! אספי את כל ה-3 לפני היציאה.';
                 } else {
-                    // WIN ARCADE MAZE!
                     gameState.arcadeWon = true;
                     gameState.hasMagneticCard = true;
                     gameState.selectedItemId = 'magnetic-card';
@@ -1539,7 +1573,7 @@
                     addItem('magnetic-card', 'כרטיס מגנטי (6)', 'fa-solid fa-id-card', () => openInspection('arcade-won-card'));
                     setTimeout(() => {
                         closeModal('arcade-maze-modal');
-                        narrate('🏆 ניצחת במבוך! מכונת הארקייד פלטה כרטיס מגנטי סודי עם המספר המשותף שלנו (6)!', true);
+                        narrate('🏆 ניצחת במבוך! קיבלת כרטיס מגנטי + רמז #1: המספר האהוב עלינו הוא 6!', true);
                         openInspection('arcade-won-card');
                     }, 350);
                 }
@@ -1553,7 +1587,7 @@
         let bowlingAnimId = null;
         let bowlerAimX = 160;
         let bowlerAimDir = 3.4;
-        let bowlingState = 'aiming'; // 'aiming' | 'rolling' | 'won'
+        let bowlingState = 'aiming';
         let ballPos = { x: 160, y: 275 };
         let ballVel = { x: 0, y: 0 };
         let pinsData = [];
@@ -1578,8 +1612,9 @@
                 openInspection('bowling-won-note');
                 return;
             }
-            document.getElementById('bowling-game-modal').classList.remove('hidden');
-            document.getElementById('bowling-game-modal').classList.add('flex');
+            const modal = document.getElementById('bowling-game-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
             resetBowlingAttempt();
             startBowlingLoop();
         }
@@ -1604,7 +1639,6 @@
             bowlingState = 'rolling';
             document.getElementById('bowling-action-btn').disabled = true;
             ballPos = { x: bowlerAimX, y: 272 };
-            // Slight aim convergence toward center so good timing gives a satisfying Strike!
             const targetX = 160 + (bowlerAimX - 160) * 0.72;
             ballVel = { x: (targetX - bowlerAimX) / 28, y: -6.8 };
         }
@@ -1612,12 +1646,12 @@
         function startBowlingLoop() {
             cancelAnimationFrame(bowlingAnimId);
             const canvas = document.getElementById('bowling-canvas');
+            if (!canvas) return;
             const ctx = canvas.getContext('2d');
 
             function loop() {
                 ctx.clearRect(0, 0, 320, 320);
 
-                // Draw Lane Gutters & Wood Plank
                 ctx.fillStyle = '#0f172a';
                 ctx.fillRect(0, 0, 320, 320);
                 ctx.fillStyle = '#b45309';
@@ -1629,17 +1663,14 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Center Strike Sweet-Spot Guide
                 ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
                 ctx.fillRect(142, 25, 36, 285);
 
-                // Update Aiming Meter
                 if (bowlingState === 'aiming') {
                     bowlerAimX += bowlerAimDir;
                     if (bowlerAimX > 240 || bowlerAimX < 80) bowlerAimDir *= -1;
                     ballPos.x = bowlerAimX;
 
-                    // Draw Aiming Bar at bottom
                     ctx.fillStyle = '#1e293b';
                     ctx.fillRect(70, 296, 180, 12);
                     ctx.fillStyle = '#10b981';
@@ -1648,12 +1679,10 @@
                     ctx.fillRect(bowlerAimX - 4, 293, 8, 18);
                 }
 
-                // Update Rolling Ball
                 if (bowlingState === 'rolling') {
                     ballPos.x += ballVel.x;
                     ballPos.y += ballVel.y;
 
-                    // Check collision with pins
                     const distToHeadPin = Math.hypot(ballPos.x - 160, ballPos.y - 95);
                     if (distToHeadPin < 42) {
                         const isStrike = Math.abs(ballPos.x - 160) <= 22;
@@ -1679,7 +1708,7 @@
                             addItem('silver-key', 'מפתח כסוף לכספת', 'fa-solid fa-key', () => openInspection('bowling-won-note'));
                             setTimeout(() => {
                                 closeBowlingModal();
-                                narrate('🎳 STRIKE מטורף!! מנגנון הפינים ירד וחשף את מפתח הכספת הכסוף + רמז לקוד!', true);
+                                narrate('🎳 STRIKE מטורף!! קיבלת את מפתח הכספת הכסוף + רמז #2 (159159)!', true);
                                 openInspection('bowling-won-note');
                             }, 950);
                         } else {
@@ -1693,7 +1722,6 @@
                     }
                 }
 
-                // Draw Pins
                 pinsData.forEach(p => {
                     if (p.knocked) {
                         p.x += p.vx;
@@ -1712,7 +1740,6 @@
                     ctx.restore();
                 });
 
-                // Draw Bowling Ball
                 ctx.fillStyle = '#0f172a';
                 ctx.beginPath();
                 ctx.arc(ballPos.x, ballPos.y, 16, 0, Math.PI * 2);
@@ -1730,7 +1757,8 @@
         function toggleDeskLamp() {
             audio.click();
             gameState.lampBright = !gameState.lampBright;
-            document.getElementById('desk-lamp-glow').setAttribute('opacity', gameState.lampBright ? '0.35' : '0.05');
+            const glow = document.getElementById('desk-lamp-glow');
+            if (glow) glow.setAttribute('opacity', gameState.lampBright ? '0.35' : '0.05');
             narrate(gameState.lampBright ? '💡 הדלקת את מנורת הבלש הירוקה.' : '🕯️ עמעמת את המנורה לאווירה רומנטית לאור האח.');
         }
 
@@ -1755,63 +1783,14 @@
             openInspection('drawer-contents');
         }
 
-        // --- WALL 1 (EAST): EVIDENCE BOARD PINS, SLIDING PAINTING & MAGNETIC CARD ---
-        function pressBoardPin(pinId) {
-            if (gameState.boardSolved) {
-                narrate('✅ כבר פתחת את מנגנון לוח הראיות! לחצי על התמונה מימין כדי להזיז אותה.');
-                return;
-            }
-            audio.keypad();
-
-            if (gameState.pinSequence.includes(pinId)) {
-                gameState.pinSequence = [];
-                resetPinBadges();
-                narrate('איפסת את הבחירה. לחצי לפי הסדר שמתגלה באור ה-UV (1 ← 2 ← 3).');
-                return;
-            }
-
-            gameState.pinSequence.push(pinId);
-            const stepNum = gameState.pinSequence.length;
-            document.getElementById(`pin-badge-${pinId}`).textContent = `נבחר #${stepNum}`;
-            document.getElementById(`pin-badge-${pinId}`).setAttribute('fill', '#34d399');
-
-            if (gameState.pinSequence.length === 3) {
-                const [first, second, third] = gameState.pinSequence;
-                if (first === 'flights' && second === 'bowling' && third === 'food') {
-                    gameState.boardSolved = true;
-                    audio.unlock();
-                    document.getElementById('board-puzzle-status').textContent = '✅ המנגנון נפתח! לחצי על התמונה מימין להזזה!';
-                    document.getElementById('board-puzzle-status').setAttribute('fill', '#34d399');
-                    document.getElementById('painting-lock-hint').textContent = '👆 לחצי להזיז את התמונה הצידה!';
-                    narrate('🎉 כל הכבוד! נשמע קליק מאחורי התמונה שעל הקיר — לחצי עליה כדי להזיז אותה!', true);
-                } else {
-                    audio.error();
-                    narrate('❌ הסדר לא מדויק! הדליקי את פנס ה-UV על הכרטיסים שלמעלה כדי לראות מה שלב 1, 2 ו-3.');
-                    setTimeout(() => {
-                        gameState.pinSequence = [];
-                        resetPinBadges();
-                    }, 900);
-                }
-            }
-        }
-
-        function resetPinBadges() {
-            ['flights', 'bowling', 'food'].forEach(id => {
-                const el = document.getElementById(`pin-badge-${id}`);
-                el.textContent = 'לחצי לבחירה';
-                el.setAttribute('fill', '#94a3b8');
-            });
-        }
-
-        function trySlidePainting() {
-            if (!gameState.boardSolved) {
-        // --- WALL 1 (EAST): EVIDENCE BOARD INSPECTIONS, SLIDING PAINTING & MAGNETIC CARD ---
+        // --- WALL 1 (EAST): SLIDING PAINTING & MAGNETIC CARD ---
         function trySlidePainting() {
             audio.click();
             if (!gameState.paintingSlid) {
                 gameState.paintingSlid = true;
                 audio.unlock();
-                document.getElementById('sliding-painting').style.transform = 'translateX(-185px)';
+                const painting = document.getElementById('sliding-painting');
+                if (painting) painting.style.transform = 'translateX(-185px)';
                 document.getElementById('painting-lock-hint').textContent = '🔓 התמונה הוזזה • לחצי על התא';
                 narrate('🤫 הזזת את התמונה הצידה וחשפת תא סודי בקיר! העבירי בו את הכרטיס המגנטי מהארקייד.', true);
             } else {
@@ -1833,7 +1812,7 @@
             audio.unlock();
             document.getElementById('svg-card-reader-status').textContent = '✅ כרטיס אושר! לחצי לקריאה';
             document.getElementById('svg-card-led').setAttribute('fill', '#22c55e');
-            narrate('💳 הכרטיס המגנטי אושר! התא הסודי נפתח וחושף את הרמז לסדרה הראשונה שלנו!', true);
+            narrate('💳 הכרטיס המגנטי אושר! התא הסודי חושף את הרמז לקוד הכספת (1591596)!', true);
             openInspection('hidden-niche-note');
         }
 
@@ -1845,8 +1824,9 @@
                 return;
             }
             renderCryptexModalWheels();
-            document.getElementById('cryptex-modal').classList.remove('hidden');
-            document.getElementById('cryptex-modal').classList.add('flex');
+            const modal = document.getElementById('cryptex-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
         function renderCryptexModalWheels() {
@@ -1926,8 +1906,8 @@
 
         // --- WALL 3 (WEST): DOUBLE-LOCKED VAULT DOOR & GRAMOPHONE ---
         function playRomanticVinyl() {
-            audio.melody();
-            narrate('🎵 התקליט מסתובב ומנגן מנגינה רומנטית נעימה בחדר...');
+            const playing = audio.toggleGramophone();
+            narrate(playing ? '🎵 התקליט מסתובב ומנגן מנגינה רומנטית בחדר...' : '⏹️ עצרת את מנגינת הגרמופון.');
         }
 
         function useSilverVaultKey() {
@@ -1959,8 +1939,9 @@
                     return;
                 }
             }
-            document.getElementById('vault-modal').classList.remove('hidden');
-            document.getElementById('vault-modal').classList.add('flex');
+            const modal = document.getElementById('vault-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
         function vaultType(digit) {
@@ -1980,8 +1961,10 @@
 
         function syncVaultDisplays() {
             const formatted = gameState.vaultCode.padEnd(7, '_').split('').join(' ');
-            document.getElementById('vault-modal-digits').textContent = formatted;
-            document.getElementById('svg-vault-led').textContent = formatted;
+            const modalDigits = document.getElementById('vault-modal-digits');
+            const svgLed = document.getElementById('svg-vault-led');
+            if (modalDigits) modalDigits.textContent = formatted;
+            if (svgLed) svgLed.textContent = formatted;
         }
 
         function vaultSubmit() {
@@ -2002,18 +1985,18 @@
                 audio.victory();
                 closeModal('vault-modal');
 
-                const m = Math.floor(timeLeft / 60);
-                const s = timeLeft % 60;
+                const m = Math.floor(Math.max(0, timeLeft) / 60);
+                const s = Math.max(0, timeLeft) % 60;
                 document.getElementById('victory-time-left').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
                 launchVictoryFinale();
             } else if (gameState.vaultCode === '159159') {
                 audio.error();
-                fb.textContent = 'כמעט! זו סיסמת הטלפון שלי — הוסיפי בסוף את המספר האהוב על שנינו (מהארקייד)!';
+                fb.textContent = 'כמעט! זו סיסמת הטלפון שלי — הוסיפי בסוף את המספר האהוב על שנינו (6)!';
                 scr.classList.add('animate-shake');
                 setTimeout(() => scr.classList.remove('animate-shake'), 400);
             } else {
                 audio.error();
-                fb.textContent = 'קוד שגוי! חברי את סיסמת הטלפון (6 ספרות מהבאולינג) + המספר המשותף (מהארקייד).';
+                fb.textContent = 'קוד שגוי! חברי את סיסמת הטלפון (159159) + המספר המשותף (6) = 1591596.';
                 scr.classList.add('animate-shake');
                 setTimeout(() => scr.classList.remove('animate-shake'), 400);
             }
@@ -2054,8 +2037,8 @@
                        </div>`
             },
             'evidence-flights': {
-                title: 'ראיה #01: אתונה ובוקרשט ✈️',
-                html: `<p>כרטיסי עלייה למטוס מ<strong>אתונה 🇬🇷</strong> ומ<strong>בוקרשט 🇷🇴</strong>.</p>
+                title: 'ראיה #01: בוקרשט ואתונה ✈️',
+                html: `<p>כרטיסי עלייה למטוס מ<strong>בוקרשט 🇷🇴</strong> ומ<strong>אתונה 🇬🇷</strong>.</p>
                        <p>אין על הטיולים שלנו בחו"ל, האוכל, הרחובות והרגעים שרק שנינו מבינים.</p>`
             },
             'evidence-bowling': {
@@ -2069,8 +2052,7 @@
             'hidden-niche-note': {
                 title: 'התא הסודי נפתח עם הכרטיס! 🤫',
                 html: `<p class="font-bold text-amber-900">הכרטיס המגנטי פתח את הכספת הקטנה בקיר!</p>
-                       <p>כדי לפתוח את <strong>תיבת הצופן שעל שולחן הבלש (קיר צפון)</strong>, תצטרכי להזין את השם של <strong>הסדרה הראשונה שראינו ביחד</strong>.</p>
-                       <p class="text-xs text-stone-600">(רמז: סדרת אקשן ישראלית מפורסמת בת 5 אותיות 😉)</p>`
+                       <p>בפנים נמצא פתק עם הקוד לכספת הראשית: <strong>1591596</strong> (הסיסמה לטלפון + המספר האהוב עלינו 6), ורמז לתיבת הצופן: <strong>הסדרה הראשונה שראינו ביחד (פאודה)</strong>.</p>`
             },
             'cryptex-unlocked-note': {
                 title: 'נוסחת הכספת הסופית! 🔐',
@@ -2084,112 +2066,129 @@
         };
 
         function openInspection(key) {
-            audio.click();
-            const item = CLUES[key];
-            if (!item) return;
-            document.getElementById('inspection-body').innerHTML = `
-                <h3 class="font-noir text-2xl font-black text-stone-900 border-b border-stone-400 pb-2">${item.title}</h3>
-                <div class="text-sm sm:text-base leading-relaxed space-y-2 pt-1">${item.html}</div>
-            `;
-            document.getElementById('inspection-modal').classList.remove('hidden');
-            document.getElementById('inspection-modal').classList.add('flex');
+            try {
+                audio.click();
+                const item = CLUES[key];
+                if (!item) return;
+                document.getElementById('inspection-body').innerHTML = `
+                    <h3 class="font-noir text-2xl font-black text-stone-900 border-b border-stone-400 pb-2">${item.title}</h3>
+                    <div class="text-sm sm:text-base leading-relaxed space-y-2 pt-1">${item.html}</div>
+                `;
+                const modal = document.getElementById('inspection-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } catch (e) {}
         }
 
         function openWalkieTalkie() {
-            audio.click();
-            let msg = '';
-            if (!gameState.hasBrassKey) {
-                msg = '🛋️ <strong>רמז 1:</strong> הסתובבי לקיר <strong>דרום (ספת הקטיפה)</strong>, הרימי את <strong>כרית הקטיפה הימנית</strong> ולחצי על <strong>מפתח הנחושת</strong> שמתחתיה.';
-            } else if (!gameState.drawerUnlocked) {
-                msg = '🗝️ <strong>רמז 2:</strong> יש לך מפתח נחושת! עברי לקיר <strong>צפון (שולחן הבלש)</strong> ולחצי על <strong>המגירה הנעולה</strong> כדי להשיג פנס UV.';
-            } else if (!gameState.arcadeWon) {
-                msg = '🕹️ <strong>רמז 3:</strong> עברי לקיר <strong>דרום</strong> ולחצי על <strong>מכונת הארקייד (LOVE MAZE)</strong> — נצחי במבוך הלבבות כדי לקבל כרטיס מגנטי ואת הספרה <strong>6</strong>!';
-            } else if (!gameState.bowlingWon) {
-                msg = '🎳 <strong>רמז 4:</strong> לחצי על <strong>מסלול הבאולינג (STRIKE LANE)</strong> בקיר <strong>דרום</strong> ועשי <strong>STRIKE</strong> כדי להשיג את המפתח הכסוף לכספת!';
-            } else if (!gameState.paintingSlid) {
-                msg = '🖼️ <strong>רמז 5:</strong> עברי לקיר <strong>מזרח (לוח הראיות)</strong>, הארי בפנס ה-UV על הפריטים ולחצי על <strong>התמונה</strong> כדי להזיז אותה הצידה.';
-            } else if (!gameState.cardSwiped) {
-                msg = '💳 <strong>רמז 6:</strong> לחצי על <strong>סורק הכרטיס המגנטי</strong> שבתוך התא הסודי בקיר מזרח כדי להעביר את הכרטיס מהארקייד.';
-            } else if (!gameState.cryptexSolved) {
-                msg = '🔐 <strong>רמז 7:</strong> על שולחן הבלש (קיר <strong>צפון</strong>) נמצאת <strong>תיבת הצופן</strong>. סובבי את האותיות למילה <strong>פ-א-ו-ד-ה</strong>.';
-            } else {
-                msg = '🗝️ <strong>הכספת (קיר מערב):</strong> לחצי קודם על גלגל הכספת כדי לסובב את <strong>המפתח הכסוף</strong>, ואז הקישי את הקוד <strong>1591596</strong>!';
-            }
-            document.getElementById('walkie-message').innerHTML = msg;
-            document.getElementById('walkie-modal').classList.remove('hidden');
-            document.getElementById('walkie-modal').classList.add('flex');
+            try {
+                audio.click();
+                let msg = '';
+                if (!gameState.hasBrassKey) {
+                    msg = '🛋️ <strong>רמז 1:</strong> הסתובבי לקיר <strong>דרום (ספת הקטיפה)</strong>, הרימי את <strong>כרית הקטיפה הימנית</strong> ולחצי על <strong>מפתח הנחושת</strong> שמתחתיה.';
+                } else if (!gameState.drawerUnlocked) {
+                    msg = '🗝️ <strong>רמז 2:</strong> יש לך מפתח נחושת! עברי לקיר <strong>צפון (שולחן הבלש)</strong> ולחצי על <strong>המגירה הנעולה</strong> כדי להשיג פנס UV.';
+                } else if (!gameState.arcadeWon) {
+                    msg = '🕹️ <strong>רמז 3:</strong> עברי לקיר <strong>דרום</strong> ולחצי על <strong>מכונת הארקייד (LOVE MAZE)</strong> — נצחי במבוך הלבבות כדי לקבל כרטיס מגנטי ואת הספרה <strong>6</strong>!';
+                } else if (!gameState.bowlingWon) {
+                    msg = '🎳 <strong>רמז 4:</strong> לחצי על <strong>מסלול הבאולינג (STRIKE LANE)</strong> בקיר <strong>דרום</strong> ועשי <strong>STRIKE</strong> כדי להשיג את המפתח הכסוף לכספת!';
+                } else if (!gameState.paintingSlid) {
+                    msg = '🖼️ <strong>רמז 5:</strong> עברי לקיר <strong>מזרח (לוח הראיות)</strong>, הארי בפנס ה-UV על הפריטים ולחצי על <strong>התמונה</strong> כדי להזיז אותה הצידה.';
+                } else if (!gameState.cardSwiped) {
+                    msg = '💳 <strong>רמז 6:</strong> לחצי על <strong>סורק הכרטיס המגנטי</strong> שבתוך התא הסודי בקיר מזרח כדי להעביר את הכרטיס מהארקייד.';
+                } else if (!gameState.cryptexSolved) {
+                    msg = '🔐 <strong>רמז 7:</strong> על שולחן הבלש (קיר <strong>צפון</strong>) נמצאת <strong>תיבת הצופן</strong>. סובבי את האותיות למילה <strong>פ-א-ו-ד-ה</strong>.';
+                } else {
+                    msg = '🗝️ <strong>הכספת (קיר מערב):</strong> לחצי קודם על גלגל הכספת כדי לסובב את <strong>המפתח הכסוף</strong>, ואז הקישי את הקוד <strong>1591596</strong>!';
+                }
+                document.getElementById('walkie-message').innerHTML = msg;
+                const modal = document.getElementById('walkie-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } catch (e) {}
         }
 
         function closeModal(id) {
-            audio.click();
-            document.getElementById(id).classList.add('hidden');
-            document.getElementById(id).classList.remove('flex');
+            try {
+                audio.click();
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            } catch (e) {}
         }
 
         // --- GRAND FINALE & SCRATCH-OFF CANVAS ---
         function launchVictoryFinale() {
-            const modal = document.getElementById('victory-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            try {
+                const modal = document.getElementById('victory-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
 
-            if (typeof confetti === 'function') {
-                confetti({ particleCount: 100, spread: 75, origin: { y: 0.6 }, colors: ['#d4af37', '#ef4444', '#fde68a'] });
-                setTimeout(() => {
-                    confetti({ particleCount: 65, angle: 60, spread: 55, origin: { x: 0 } });
-                    confetti({ particleCount: 65, angle: 120, spread: 55, origin: { x: 1 } });
-                }, 400);
-            }
-            setupScratchCanvas();
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 100, spread: 75, origin: { y: 0.6 }, colors: ['#d4af37', '#ef4444', '#fde68a'] });
+                    setTimeout(() => {
+                        confetti({ particleCount: 65, angle: 60, spread: 55, origin: { x: 0 } });
+                        confetti({ particleCount: 65, angle: 120, spread: 55, origin: { x: 1 } });
+                    }, 400);
+                }
+                setupScratchCanvas();
+            } catch (e) {}
         }
 
         function setupScratchCanvas() {
-            const canvas = document.getElementById('scratch-canvas');
-            const ctx = canvas.getContext('2d');
-            const box = canvas.parentElement.getBoundingClientRect();
-            canvas.width = box.width;
-            canvas.height = box.height;
+            try {
+                const canvas = document.getElementById('scratch-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const box = canvas.parentElement.getBoundingClientRect();
+                canvas.width = Math.max(240, box.width || 300);
+                canvas.height = Math.max(120, box.height || 140);
 
-            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-            grad.addColorStop(0, '#b45309');
-            grad.addColorStop(0.5, '#fbbf24');
-            grad.addColorStop(1, '#92400e');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                grad.addColorStop(0, '#b45309');
+                grad.addColorStop(0.5, '#fbbf24');
+                grad.addColorStop(1, '#92400e');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            ctx.fillStyle = '#451a03';
-            ctx.font = 'bold 17px Rubik, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('✨ גרדי כאן לחשיפת ההפתעה ✨', canvas.width / 2, canvas.height / 2);
+                ctx.fillStyle = '#451a03';
+                ctx.font = 'bold 17px Rubik, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('✨ גרדי כאן לחשיפת ההפתעה ✨', canvas.width / 2, canvas.height / 2);
 
-            let scratching = false;
-            let count = 0;
+                let scratching = false;
+                let count = 0;
 
-            function scratchAt(x, y) {
-                ctx.globalCompositeOperation = 'destination-out';
-                ctx.beginPath();
-                ctx.arc(x, y, 22, 0, Math.PI * 2);
-                ctx.fill();
-                count++;
-                if (count > 30) {
-                    document.getElementById('scratch-status-text').textContent = '🎉 איזה כיף! מחכה כבר לדייט שלנו ❤️';
+                function scratchAt(x, y) {
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                    count++;
+                    if (count > 25) {
+                        const statusEl = document.getElementById('scratch-status-text');
+                        if (statusEl) statusEl.textContent = '🎉 איזה כיף! מחכה כבר ל-Violent Night 2 ואוכל טוב ביחד ❤️';
+                    }
                 }
-            }
 
-            function getPos(e) {
-                const r = canvas.getBoundingClientRect();
-                const cx = e.touches ? e.touches[0].clientX : e.clientX;
-                const cy = e.touches ? e.touches[0].clientY : e.clientY;
-                return { x: cx - r.left, y: cy - r.top };
-            }
+                function getPos(e) {
+                    const r = canvas.getBoundingClientRect();
+                    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                    return { x: cx - r.left, y: cy - r.top };
+                }
 
-            canvas.addEventListener('mousedown', (e) => { scratching = true; const p = getPos(e); scratchAt(p.x, p.y); });
-            canvas.addEventListener('mousemove', (e) => { if (!scratching) return; const p = getPos(e); scratchAt(p.x, p.y); });
-            window.addEventListener('mouseup', () => { scratching = false; });
+                canvas.addEventListener('mousedown', (e) => { scratching = true; const p = getPos(e); scratchAt(p.x, p.y); });
+                canvas.addEventListener('mousemove', (e) => { if (!scratching) return; const p = getPos(e); scratchAt(p.x, p.y); });
+                window.addEventListener('mouseup', () => { scratching = false; });
 
-            canvas.addEventListener('touchstart', (e) => { e.preventDefault(); scratching = true; const p = getPos(e); scratchAt(p.x, p.y); }, { passive: false });
-            canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (!scratching) return; const p = getPos(e); scratchAt(p.x, p.y); }, { passive: false });
-            canvas.addEventListener('touchend', () => { scratching = false; });
+                canvas.addEventListener('touchstart', (e) => { e.preventDefault(); scratching = true; const p = getPos(e); scratchAt(p.x, p.y); }, { passive: false });
+                canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (!scratching) return; const p = getPos(e); scratchAt(p.x, p.y); }, { passive: false });
+                canvas.addEventListener('touchend', () => { scratching = false; });
+            } catch (e) {}
         }
     </script>
 </body>
