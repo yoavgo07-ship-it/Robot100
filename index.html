@@ -52,9 +52,9 @@
     justify-content: center;
     padding: 20px;
     background:
-      radial-gradient(circle at 20% 20%, rgba(143, 29, 44, 0.34), transparent 48%),
-      radial-gradient(circle at 80% 30%, rgba(231, 194, 125, 0.16), transparent 45%),
-      radial-gradient(circle at 50% 85%, rgba(120, 40, 80, 0.25), transparent 55%),
+      radial-gradient(circle at 20% 20%, rgba(143, 29, 44, 0.38), transparent 48%),
+      radial-gradient(circle at 80% 30%, rgba(231, 194, 125, 0.18), transparent 45%),
+      radial-gradient(circle at 50% 85%, rgba(120, 40, 80, 0.28), transparent 55%),
       linear-gradient(160deg, #090609 0%, #150b12 50%, #09070a 100%);
     overflow-y: auto;
   }
@@ -63,12 +63,12 @@
     position: relative;
     width: 100%;
     max-width: 560px;
-    background: rgba(19, 13, 22, 0.92);
-    border: 1px solid rgba(231, 194, 125, 0.36);
+    background: rgba(19, 13, 22, 0.93);
+    border: 1px solid rgba(231, 194, 125, 0.4);
     border-radius: 24px;
     padding: 32px 26px;
     text-align: center;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8), 0 0 40px rgba(201, 42, 63, 0.18);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 44px rgba(201, 42, 63, 0.22);
   }
 
   .badge {
@@ -76,7 +76,7 @@
     padding: 6px 14px;
     border-radius: 999px;
     background: rgba(143, 29, 44, 0.35);
-    border: 1px solid rgba(231, 194, 125, 0.4);
+    border: 1px solid rgba(231, 194, 125, 0.42);
     color: var(--gold-bright);
     font-size: 0.85rem;
     letter-spacing: 0.4px;
@@ -87,7 +87,7 @@
     margin: 0 0 10px;
     font-size: clamp(1.8rem, 5vw, 2.5rem);
     color: var(--gold-bright);
-    text-shadow: 0 2px 18px rgba(231, 194, 125, 0.28);
+    text-shadow: 0 2px 18px rgba(231, 194, 125, 0.3);
   }
 
   .home-sub {
@@ -108,7 +108,7 @@
 
   .feat-box {
     background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(231, 194, 125, 0.18);
+    border: 1px solid rgba(231, 194, 125, 0.2);
     border-radius: 14px;
     padding: 11px 12px;
     font-size: 0.88rem;
@@ -229,7 +229,7 @@
     flex-shrink: 0;
   }
 
-  /* ---------- ROOM STAGE ---------- */
+  /* ---------- ROOM STAGE (RESTORED ORIGINAL BACKDROP & REALISTIC DEPTH) ---------- */
   .stage-wrap {
     position: relative;
     flex: 1;
@@ -238,7 +238,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at center, #1d1322 0%, #09070a 82%);
+    background:
+      radial-gradient(circle at 50% 42%, rgba(231, 194, 125, 0.09), transparent 55%),
+      radial-gradient(circle at center, #1d1322 0%, #09070a 84%);
   }
 
   .room-scene {
@@ -249,9 +251,9 @@
     max-height: 540px;
     margin: 0 12px;
     border-radius: 18px;
-    border: 2px solid rgba(231, 194, 125, 0.28);
+    border: 2px solid rgba(231, 194, 125, 0.34);
     overflow: hidden;
-    box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.85), 0 16px 40px rgba(0, 0, 0, 0.7);
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.85), 0 18px 46px rgba(0, 0, 0, 0.78);
   }
 
   .wall-layer {
@@ -270,53 +272,68 @@
     top: 12px;
     right: 14px;
     z-index: 6;
-    background: rgba(10, 8, 12, 0.72);
-    border: 1px solid rgba(231, 194, 125, 0.3);
+    background: rgba(10, 8, 12, 0.78);
+    border: 1px solid rgba(231, 194, 125, 0.35);
     color: var(--gold-bright);
-    padding: 4px 12px;
+    padding: 5px 13px;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   }
 
-  /* Wall Backdrops */
+  /* Realistic Wall Backdrops with Subtle Wainscoting & Warm Wood Floor */
   .wall-north {
     background:
-      linear-gradient(to bottom, #1c121d 0%, #140d15 68%, #261712 68%, #1a100d 100%);
+      radial-gradient(circle at 22% 52%, rgba(255, 145, 50, 0.14), transparent 36%),
+      radial-gradient(circle at 52% 45%, rgba(231, 194, 125, 0.08), transparent 45%),
+      linear-gradient(to bottom, #211522 0%, #160e18 67%, #2a1813 67%, #180e0b 100%);
   }
   .wall-east {
     background:
-      linear-gradient(to bottom, #171422 0%, #100e18 68%, #221614 68%, #150e0d 100%);
+      radial-gradient(circle at 26% 32%, rgba(231, 194, 125, 0.09), transparent 42%),
+      linear-gradient(to bottom, #1a1626 0%, #110e1b 67%, #251713 67%, #150e0b 100%);
   }
   .wall-south {
     background:
-      linear-gradient(to bottom, #1a1118 0%, #120b11 68%, #241513 68%, #170e0c 100%);
+      radial-gradient(circle at 28% 72%, rgba(143, 29, 44, 0.16), transparent 42%),
+      linear-gradient(to bottom, #1e131c 0%, #130c12 67%, #281713 67%, #160e0b 100%);
   }
   .wall-west {
     background:
-      linear-gradient(to bottom, #12151e 0%, #0d1017 68%, #1e1614 68%, #130e0c 100%);
+      radial-gradient(circle at 50% 45%, rgba(231, 194, 125, 0.1), transparent 48%),
+      linear-gradient(to bottom, #151824 0%, #0e111a 67%, #221713 67%, #140d0b 100%);
   }
   .wall-archive {
     background:
-      radial-gradient(circle at 50% 35%, rgba(231, 194, 125, 0.14), transparent 55%),
-      linear-gradient(to bottom, #16101c 0%, #0e0a12 72%, #1d1312 72%, #120c0b 100%);
+      radial-gradient(circle at 50% 35%, rgba(231, 194, 125, 0.16), transparent 55%),
+      linear-gradient(to bottom, #191220 0%, #0f0a14 71%, #201412 71%, #120c0b 100%);
   }
 
-  /* Static Room Props */
+  /* Static Room Props — realistic styling, locked in place */
   .prop {
     position: absolute;
     pointer-events: none;
     transform: none !important;
   }
 
+  .wall-molding {
+    top: 67%;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(to right, rgba(231, 194, 125, 0.12), rgba(231, 194, 125, 0.32), rgba(231, 194, 125, 0.12));
+  }
+
   .fireplace {
-    bottom: 32%;
-    left: 10%;
-    width: 140px;
-    height: 118px;
-    background: #2b1d1a;
-    border: 3px solid #593c32;
-    border-radius: 10px 10px 0 0;
+    bottom: 33%;
+    left: 9%;
+    width: 146px;
+    height: 122px;
+    background: linear-gradient(to bottom, #3a2722, #241714);
+    border: 3px solid #6b483c;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
   }
 
   .fireplace-fire {
@@ -324,82 +341,86 @@
     bottom: 0;
     left: 22px;
     right: 22px;
-    height: 62px;
-    border-radius: 26px 26px 0 0;
-    background: radial-gradient(circle at 50% 80%, #fff29c, #ff8c24 55%, #c92a3f 90%);
-    box-shadow: 0 0 28px rgba(255, 130, 30, 0.65);
+    height: 64px;
+    border-radius: 28px 28px 0 0;
+    background: radial-gradient(circle at 50% 82%, #fff5a8, #ff9129 52%, #c92a3f 92%);
+    box-shadow: 0 0 32px rgba(255, 138, 36, 0.72);
   }
 
   .desk-prop {
-    bottom: 14%;
-    left: 34%;
-    width: 250px;
-    height: 86px;
-    background: linear-gradient(to bottom, #593424, #3b2116);
-    border: 2px solid #7a4b35;
-    border-radius: 8px;
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65);
+    bottom: 13%;
+    left: 33%;
+    width: 256px;
+    height: 90px;
+    background: linear-gradient(to bottom, #663c29, #3f2317);
+    border: 2px solid #88543c;
+    border-radius: 9px;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.72);
   }
 
   .lamp-prop {
-    bottom: 31%;
-    left: 38%;
-    width: 44px;
-    height: 46px;
+    bottom: 31.5%;
+    left: 37.5%;
+    width: 46px;
+    height: 48px;
   }
 
   .lamp-shade {
-    width: 44px;
-    height: 22px;
-    background: linear-gradient(to bottom, #257a52, #154b32);
+    width: 46px;
+    height: 23px;
+    background: linear-gradient(to bottom, #2c8f60, #175438);
     border-radius: 18px 18px 4px 4px;
-    border: 1px solid #49b884;
+    border: 1px solid #59cc95;
+    box-shadow: 0 6px 18px rgba(89, 204, 149, 0.25);
   }
 
   .lamp-stand {
     width: 6px;
-    height: 24px;
-    background: var(--gold);
+    height: 25px;
+    background: linear-gradient(to bottom, var(--gold-bright), #9b7a3e);
     margin: 0 auto;
   }
 
   .corkboard-prop {
     top: 14%;
-    left: 12%;
-    width: 240px;
-    height: 175px;
-    background: #7d5333;
-    border: 6px solid #472c18;
-    border-radius: 8px;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+    left: 11%;
+    width: 248px;
+    height: 180px;
+    background:
+      radial-gradient(circle at 30% 35%, rgba(255, 220, 160, 0.08), transparent 60%),
+      #845836;
+    border: 6px solid #492d19;
+    border-radius: 10px;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.68);
   }
 
   .sofa-prop {
-    bottom: 16%;
-    left: 14%;
-    width: 230px;
-    height: 92px;
-    background: linear-gradient(to bottom, #8f1d2c, #5e111b);
-    border: 2px solid #b82d40;
-    border-radius: 16px 16px 6px 6px;
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65);
+    bottom: 15%;
+    left: 13%;
+    width: 236px;
+    height: 96px;
+    background: linear-gradient(to bottom, #9c2031, #5f111c);
+    border: 2px solid #c93448;
+    border-radius: 18px 18px 8px 8px;
+    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.72);
   }
 
   .bowling-lane-prop {
-    bottom: 15%;
-    right: 12%;
-    width: 230px;
-    height: 92px;
-    background: linear-gradient(90deg, #6e472b, #9c6b43 75%, #d6b485);
-    border: 2px solid #c99b6b;
-    border-radius: 8px;
+    bottom: 14%;
+    right: 11%;
+    width: 236px;
+    height: 96px;
+    background: linear-gradient(90deg, #694328, #9e6c44 74%, #dec094);
+    border: 2px solid #d4a674;
+    border-radius: 9px;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65);
   }
 
   /* Interactive Hotspots */
   .hotspot {
     position: absolute;
     z-index: 8;
-    border-radius: 12px;
+    border-radius: 13px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -409,21 +430,21 @@
     font-size: 0.8rem;
     font-weight: 700;
     color: #fff;
-    background: rgba(20, 14, 24, 0.78);
-    border: 1.5px solid rgba(231, 194, 125, 0.55);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    background: linear-gradient(160deg, rgba(28, 19, 34, 0.88), rgba(15, 10, 19, 0.92));
+    border: 1.5px solid rgba(231, 194, 125, 0.52);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.62);
     transition: border-color 0.16s ease, box-shadow 0.16s ease;
   }
 
   .hotspot:hover {
     border-color: var(--gold-bright);
-    box-shadow: 0 0 18px rgba(231, 194, 125, 0.35);
+    box-shadow: 0 0 20px rgba(231, 194, 125, 0.34);
   }
 
   .hotspot .hs-icon {
-    font-size: 1.35rem;
+    font-size: 1.38rem;
     line-height: 1.1;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
   }
 
   /* Key hidden beneath the South wall pillow */
@@ -432,9 +453,9 @@
     bottom: 29%;
     left: 24%;
     z-index: 7;
-    padding: 4px 8px;
+    padding: 4px 9px;
     border-radius: 8px;
-    background: rgba(231, 194, 125, 0.22);
+    background: rgba(231, 194, 125, 0.24);
     border: 1px solid var(--gold-bright);
     color: var(--gold-bright);
     font-size: 0.78rem;
@@ -446,11 +467,11 @@
   #pillowItem {
     bottom: 29%;
     left: 23%;
-    width: 74px;
-    height: 46px;
-    background: linear-gradient(135deg, #b8293d, #7a1422);
-    border-color: #ff9aa8;
-    border-radius: 12px;
+    width: 76px;
+    height: 48px;
+    background: linear-gradient(135deg, #c42d42, #7a1422);
+    border-color: #ffa6b3;
+    border-radius: 13px;
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -461,11 +482,11 @@
   #slidingPicture {
     top: 16%;
     right: 16%;
-    width: 146px;
-    height: 132px;
-    background: linear-gradient(145deg, #3a2638, #1f1420);
+    width: 148px;
+    height: 134px;
+    background: linear-gradient(145deg, #3e283c, #1f1420);
     border: 4px solid var(--gold);
-    border-radius: 10px;
+    border-radius: 11px;
     transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -520,8 +541,8 @@
     width: 44px;
     height: 64px;
     border-radius: 12px;
-    background: rgba(16, 12, 20, 0.85);
-    border: 1px solid rgba(231, 194, 125, 0.45);
+    background: rgba(16, 12, 20, 0.88);
+    border: 1px solid rgba(231, 194, 125, 0.48);
     color: var(--gold-bright);
     font-size: 1.4rem;
     display: flex;
@@ -530,7 +551,7 @@
   }
 
   .turn-btn:hover {
-    background: rgba(231, 194, 125, 0.2);
+    background: rgba(231, 194, 125, 0.22);
   }
 
   #turnRightBtn { right: 8px; }
@@ -611,7 +632,7 @@
     position: fixed;
     inset: 0;
     z-index: 80;
-    background: rgba(4, 3, 6, 0.82);
+    background: rgba(4, 3, 6, 0.84);
     display: none;
     align-items: center;
     justify-content: center;
@@ -627,10 +648,10 @@
     width: 100%;
     max-width: 520px;
     background: #17101b;
-    border: 1px solid rgba(231, 194, 125, 0.45);
+    border: 1px solid rgba(231, 194, 125, 0.48);
     border-radius: 20px;
     padding: 22px 20px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.88);
     text-align: center;
     position: relative;
   }
@@ -857,6 +878,7 @@
       <!-- NORTH WALL -->
       <div class="wall-layer wall-north" data-wall="north">
         <div class="wall-label">קיר צפון • שולחן הבלש</div>
+        <div class="prop wall-molding"></div>
         <div class="prop fireplace"><div class="fireplace-fire"></div></div>
         <div class="prop desk-prop"></div>
         <div class="prop lamp-prop">
@@ -883,6 +905,7 @@
       <!-- EAST WALL -->
       <div class="wall-layer wall-east hidden" data-wall="east">
         <div class="wall-label">קיר מזרח • לוח הראיות והתמונה</div>
+        <div class="prop wall-molding"></div>
         <div class="prop corkboard-prop"></div>
 
         <button type="button" class="hotspot" id="secretWallSlotBtn" style="top: 19%; right: 18%; width: 116px; height: 104px; background: rgba(18, 12, 22, 0.95);">
@@ -904,6 +927,7 @@
       <!-- SOUTH WALL -->
       <div class="wall-layer wall-south hidden" data-wall="south">
         <div class="wall-label">קיר דרום • ספה, ארקייד ובאולינג</div>
+        <div class="prop wall-molding"></div>
         <div class="prop sofa-prop"></div>
         <div class="prop bowling-lane-prop"></div>
 
@@ -928,6 +952,7 @@
       <!-- WEST WALL -->
       <div class="wall-layer wall-west hidden" data-wall="west">
         <div class="wall-label">קיר מערב • הכספת הסופית</div>
+        <div class="prop wall-molding"></div>
         <button type="button" class="hotspot" id="safeBtn" style="top: 22%; left: 39%; width: 175px; height: 185px; background: linear-gradient(145deg, #2c313c, #171a21); border-color: var(--gold);">
           <span class="hs-icon" style="font-size: 2.2rem;">🔐</span>
           <span>הכספת הסופית</span>
@@ -1254,6 +1279,11 @@
       } else {
         slotLabel.textContent = "תא נעול";
       }
+    }
+
+    const safeSub = document.getElementById("safeStatusSub");
+    if (safeSub) {
+      safeSub.textContent = state.items.strikeToken ? "אסימון סטרייק מוכן" : "נעולה";
     }
   }
 
@@ -1753,6 +1783,19 @@
     document.getElementById("closeModalBtn").addEventListener("click", () => closeModal(infoModal));
   });
 
+  let scratchBound = false;
+  let scratching = false;
+
+  function scratchAt(clientX, clientY) {
+    const rect = scratchCanvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    scratchCtx.globalCompositeOperation = "destination-out";
+    scratchCtx.beginPath();
+    scratchCtx.arc(x, y, 18, 0, Math.PI * 2);
+    scratchCtx.fill();
+  }
+
   function initScratchCard() {
     scratchCtx.globalCompositeOperation = "source-over";
     scratchCtx.fillStyle = "#b8924a";
@@ -1762,33 +1805,30 @@
     scratchCtx.textAlign = "center";
     scratchCtx.fillText("גרדי כאן עם האצבע או העכבר", scratchCanvas.width / 2, scratchCanvas.height / 2);
 
-    let scratching = false;
-    const scratchAt = (clientX, clientY) => {
-      const rect = scratchCanvas.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-      scratchCtx.globalCompositeOperation = "destination-out";
-      scratchCtx.beginPath();
-      scratchCtx.arc(x, y, 18, 0, Math.PI * 2);
-      scratchCtx.fill();
-    };
-
-    scratchCanvas.onpointerdown = (e) => {
-      scratching = true;
-      scratchAt(e.clientX, e.clientY);
-    };
-    window.addEventListener("pointermove", (e) => {
-      if (!scratching) return;
-      scratchAt(e.clientX, e.clientY);
-    });
-    window.addEventListener("pointerup", () => {
-      scratching = false;
-    });
+    if (!scratchBound) {
+      scratchBound = true;
+      scratchCanvas.addEventListener("pointerdown", (e) => {
+        scratching = true;
+        scratchAt(e.clientX, e.clientY);
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!scratching) return;
+        scratchAt(e.clientX, e.clientY);
+      });
+      window.addEventListener("pointerup", () => {
+        scratching = false;
+      });
+    }
   }
 
   function resetAllState(keepGameOpen) {
     clearInterval(state.timerId);
     cancelAnimationFrame(state.bowlingAnimId);
+    closeModal(infoModal);
+    closeModal(mazeModal);
+    closeModal(bowlingModal);
+    closeModal(finaleModal);
+
     state.secondsLeft = TOTAL_SECONDS;
     state.currentWall = "north";
     state.selectedItem = null;
@@ -1834,7 +1874,6 @@
   });
 
   document.getElementById("finaleRestartBtn").addEventListener("click", () => {
-    closeModal(finaleModal);
     resetAllState(true);
   });
 })();
