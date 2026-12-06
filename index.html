@@ -138,47 +138,81 @@
             touch-action: none;
             cursor: crosshair;
         }
+
+        /* Romantic Floating Ambient Particles on Home Screen */
+        @keyframes floatRomantic {
+            0% { transform: translateY(105vh) scale(0.75) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.55; }
+            85% { opacity: 0.45; }
+            100% { transform: translateY(-15vh) scale(1.1) rotate(18deg); opacity: 0; }
+        }
+        .ambient-sparkle {
+            position: absolute;
+            pointer-events: none;
+            animation: floatRomantic var(--dur, 11s) linear var(--delay, 0s) infinite;
+            filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.55));
+        }
+
+        /* Realistic Wood & Cork Framing */
+        .cork-surface {
+            background-color: #7c4722;
+            background-image:
+                radial-gradient(rgba(45, 21, 7, 0.28) 1px, transparent 0),
+                radial-gradient(rgba(253, 224, 71, 0.08) 1px, transparent 0);
+            background-size: 14px 14px;
+            background-position: 0 0, 7px 7px;
+            box-shadow: inset 0 0 38px rgba(20, 8, 2, 0.72), 0 18px 40px rgba(0, 0, 0, 0.65);
+        }
     </style>
 </head>
 <body class="flex flex-col justify-between relative">
 
     <!-- ========================================================= -->
-    <!-- 1. INTRO BRIEFING MODAL                                   -->
+    <!-- 1. ROMANTIC ATMOSPHERIC INTRO SCREEN (מסך בית)            -->
     <!-- ========================================================= -->
-    <div id="intro-modal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-        <div class="max-w-lg w-full dossier-paper rounded-3xl p-6 sm:p-8 border-4 border-amber-700/70 shadow-2xl relative my-auto">
-            <div class="absolute -top-4 left-6 bg-red-900 text-amber-100 font-rubik font-black text-xs px-4 py-1.5 rounded-lg border-2 border-red-950 -rotate-3 shadow-lg">
-                תיק מסווג #11 • גישה מוגבלת
+    <div id="intro-modal" class="fixed inset-0 z-50 bg-gradient-to-b from-[#060814] via-[#1c070c] to-[#070913] flex items-center justify-center p-4 overflow-y-auto">
+        <!-- Ambient Floating Hearts & Gold Sparks -->
+        <div id="romantic-particles" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+        <div class="max-w-lg w-full bg-[#12090d]/95 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border-2 border-amber-400/45 shadow-[0_25px_80px_rgba(0,0,0,0.85)] relative z-10 my-auto text-center">
+            <div class="inline-flex items-center gap-2 bg-rose-950/80 border border-amber-400/35 text-amber-200 font-rubik font-bold text-xs px-4 py-1.5 rounded-full mb-4 shadow-md">
+                <i class="fa-solid fa-heart text-rose-400 animate-pulse"></i>
+                <span>11 חודשים ביחד • מהדורת בלשים רומנטית</span>
             </div>
 
-            <div class="text-center mt-2">
-                <div class="w-16 h-16 rounded-2xl bg-amber-900/15 border border-amber-800/30 text-amber-900 flex items-center justify-center mx-auto mb-3 text-3xl shadow-inner">
-                    <i class="fa-solid fa-magnifying-glass-location"></i>
-                </div>
-                <h1 class="font-noir text-3xl sm:text-4xl font-black text-stone-900">
-                    תיק סודי: 11 חודשים של אהבה
-                </h1>
-                <p class="text-amber-900 font-bold text-sm sm:text-base mt-1">
-                    חדר בריחה תלת-ממדי שנבנה במיוחד בשבילך ❤️
-                </p>
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-900/60 to-amber-900/40 border border-amber-400/40 text-amber-300 flex items-center justify-center mx-auto mb-3 text-3xl shadow-inner">
+                <i class="fa-solid fa-key"></i>
             </div>
 
-            <div class="mt-4 bg-stone-900/5 border border-stone-400/50 rounded-2xl p-4 space-y-2.5 text-sm sm:text-base text-stone-800 leading-relaxed">
+            <h1 class="font-noir text-3xl sm:text-4xl font-black text-amber-100 leading-tight">
+                תיק סודי: 11 חודשים של אהבה
+            </h1>
+            <p class="text-rose-200/90 font-semibold text-sm sm:text-base mt-1.5">
+                חדר בריחה פרטי של 360° שנבנה במיוחד בשבילך ✨
+            </p>
+
+            <div class="mt-4 bg-black/45 border border-amber-500/25 rounded-2xl p-4 sm:p-5 space-y-2.5 text-sm sm:text-base text-amber-50/90 leading-relaxed text-right">
                 <p>
                     <strong>אהובה שלי,</strong><br>
-                    בדיוק לפני <strong>11 חודשים</strong> נכנסנו להרפתקה הכי מדהימה בחיים שלי. את נמצאת כרגע בתוך חדר הבלשים הסודי שלנו.
+                    כבר <strong>11 חודשים</strong> שאנחנו כותבים יחד את הסיפור הכי יפה שלי — מטיולים ב<strong>אתונה</strong> ו<strong>בוקרשט</strong>, סדרות כמו <strong>פאודה</strong>, ועד ערבים של אוכל טוב, באולינג ומשחקייה.
                 </p>
-                <p>
-                    הסתובבי בין <strong>4 קירות החדר</strong> (בעזרת החצים בצדדים או גרירת המסך), הרימי כריות, הזיזי תמונות, השתמשי בפנס אולטרה-סגול ופתחי את הכספת!
+                <p class="text-rose-100/85 text-xs sm:text-sm">
+                    הסתובבי בין 4 קירות החדר, חפשי רמזים אמיתיים, הרימי כריות, השתמשי בפנס UV, עברי את אתגרי הארקייד והבאולינג ופתחי את הכספת.
                 </p>
-                <div class="flex items-center gap-3 bg-red-950/10 border border-red-900/30 rounded-xl p-3 text-red-950 font-bold text-xs sm:text-sm">
-                    <i class="fa-solid fa-stopwatch text-xl text-red-800 shrink-0"></i>
-                    <span>יש לך <strong>15:00 דקות</strong> לפצח את כל החדר לפני שהכספת ננעלת!</span>
+                <div class="flex items-center justify-between gap-2 bg-rose-950/45 border border-rose-500/30 rounded-xl px-3.5 py-2.5 text-amber-200 font-bold text-xs sm:text-sm">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-stopwatch text-lg text-amber-400 shrink-0"></i>
+                        <span>טיימר משימה: <strong>15:00 דקות</strong></span>
+                    </div>
+                    <button type="button" onclick="toggleMute()" class="px-2.5 py-1 rounded-lg bg-black/40 hover:bg-black/60 border border-amber-500/30 text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i id="intro-mute-icon" class="fa-solid fa-volume-high text-amber-300"></i>
+                        <span id="intro-mute-label">סאונד פעיל</span>
+                    </button>
                 </div>
             </div>
 
-            <button onclick="startEscapeRoom()" class="mt-6 w-full bg-gradient-to-l from-amber-800 via-amber-600 to-amber-800 hover:from-amber-700 hover:to-amber-500 text-white font-rubik font-bold text-lg py-4 rounded-2xl shadow-xl shadow-amber-950/40 transition active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
-                <span>התחל את המשימה • כניסה לחדר</span>
+            <button onclick="startEscapeRoom()" class="mt-6 w-full bg-gradient-to-l from-rose-800 via-amber-600 to-rose-800 hover:brightness-110 text-white font-rubik font-black text-lg py-4 rounded-2xl shadow-xl shadow-rose-950/60 border border-amber-300/40 transition active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
+                <span>כניסה לחדר</span>
                 <i class="fa-solid fa-door-open"></i>
             </button>
         </div>
@@ -392,110 +426,99 @@
 
                     <!-- LARGE CORK EVIDENCE BOARD (Left/Center) -->
                     <g transform="translate(55, 55)">
-                        <rect x="0" y="0" width="560" height="390" rx="12" fill="#3b1d0e" stroke="#92400e" stroke-width="6"/>
-                        <rect x="16" y="16" width="528" height="358" rx="6" fill="#78350f"/>
-                        <!-- Cork Texture Dots -->
-                        <rect x="16" y="16" width="528" height="358" rx="6" fill="#92400e" opacity="0.45"/>
+                        <rect x="0" y="0" width="560" height="390" rx="14" fill="#3b1d0e" stroke="#a16207" stroke-width="6"/>
+                        <rect x="16" y="16" width="528" height="358" rx="8" fill="#7c4722"/>
+                        <rect x="16" y="16" width="528" height="358" rx="8" fill="#2d1507" opacity="0.22"/>
 
-                        <!-- Red Detective Strings connecting clues -->
-                        <line x1="125" y1="105" x2="290" y2="115" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6,4"/>
-                        <line x1="290" y1="115" x2="435" y2="105" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6,4"/>
-                        <line x1="125" y1="105" x2="210" y2="265" stroke="#ef4444" stroke-width="2.5"/>
-                        <line x1="435" y1="105" x2="365" y2="265" stroke="#ef4444" stroke-width="2.5"/>
+                        <!-- Subtle Cork Board Title Tag -->
+                        <rect x="180" y="24" width="200" height="26" rx="13" fill="#1c1917" stroke="#d4af37" stroke-width="1.5"/>
+                        <text x="280" y="41" fill="#fde68a" font-size="12" font-weight="bold" text-anchor="middle">📌 לוח ראיות • 11 חודשים שלנו</text>
 
-                        <!-- PINNED ITEM 1: ATHENS & BUCHAREST BOARDING PASSES -->
-                        <g class="room-hotspot" onclick="openInspection('evidence-flights')" transform="translate(38, 42) rotate(-3)">
-                            <rect x="0" y="0" width="165" height="125" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-                            <circle cx="82" cy="10" r="6" fill="#dc2626"/>
-                            <text x="82" y="34" fill="#0f172a" font-weight="900" font-size="14" text-anchor="middle">✈️ כרטיסי טיסה</text>
-                            <text x="82" y="56" fill="#b45309" font-weight="bold" font-size="13" text-anchor="middle">אתונה 🇬🇷 • בוקרשט 🇷🇴</text>
-                            <text x="82" y="78" fill="#475569" font-size="11" text-anchor="middle">הטיולים הכי שווים שלנו</text>
-                            <!-- UV Secret -->
-                            <rect x="12" y="88" width="141" height="26" rx="4" fill="#1e1b4b" class="uv-ink"/>
-                            <text x="82" y="105" class="uv-ink" fill="#c084fc" font-weight="bold" font-size="12" text-anchor="middle">שלב 1: אתונה ובוקרשט</text>
+                        <!-- Red Detective Threads connecting evidence cleanly -->
+                        <line x1="120" y1="128" x2="280" y2="132" stroke="#dc2626" stroke-width="2" opacity="0.75"/>
+                        <line x1="280" y1="132" x2="440" y2="128" stroke="#dc2626" stroke-width="2" opacity="0.75"/>
+
+                        <!-- PINNED ITEM 1: VINTAGE FLIGHT STUBS (ATHENS & BUCHAREST) -->
+                        <g class="room-hotspot" onclick="openInspection('evidence-flights')" transform="translate(36, 72) rotate(-2)">
+                            <rect x="0" y="0" width="168" height="116" rx="6" fill="#fafaf9" stroke="#d6d3d1" stroke-width="2"/>
+                            <rect x="0" y="0" width="168" height="24" rx="6" fill="#1e293b"/>
+                            <circle cx="84" cy="8" r="5.5" fill="#ef4444"/>
+                            <text x="84" y="42" fill="#0f172a" font-weight="900" font-size="13" text-anchor="middle">✈️ כרטיסי טיסה</text>
+                            <text x="84" y="64" fill="#b45309" font-weight="bold" font-size="13" text-anchor="middle">אתונה • בוקרשט</text>
+                            <text x="84" y="84" fill="#57534e" font-size="11" text-anchor="middle">הטיסות הכי כיפיות שלנו</text>
+                            <!-- Hidden UV Ink -->
+                            <rect x="12" y="90" width="144" height="20" rx="4" fill="#1e1b4b" class="uv-ink"/>
+                            <text x="84" y="104" class="uv-ink" fill="#e879f9" font-weight="bold" font-size="11" text-anchor="middle">UV: זיכרון חו"ל אהוב</text>
                         </g>
 
-                        <!-- PINNED ITEM 2: BOWLING & ARCADE TICKET -->
-                        <g class="room-hotspot" onclick="openInspection('evidence-bowling')" transform="translate(215, 48) rotate(2)">
-                            <rect x="0" y="0" width="160" height="125" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-                            <circle cx="80" cy="10" r="6" fill="#eab308"/>
-                            <text x="80" y="34" fill="#78350f" font-weight="900" font-size="14" text-anchor="middle">🎳 באולינג ומשחקייה</text>
-                            <text x="80" y="56" fill="#92400e" font-weight="bold" font-size="12" text-anchor="middle">סטרייקים ואסימונים</text>
-                            <text x="80" y="78" fill="#78350f" font-size="11" text-anchor="middle">ערב של צחוקים ותחרות</text>
-                            <!-- UV Secret -->
-                            <rect x="10" y="88" width="140" height="26" rx="4" fill="#1e1b4b" class="uv-ink"/>
-                            <text x="80" y="105" class="uv-ink" fill="#22d3ee" font-weight="bold" font-size="12" text-anchor="middle">שלב 2: באולינג ומשחקייה</text>
+                        <!-- PINNED ITEM 2: BOWLING & ARCADE PASS -->
+                        <g class="room-hotspot" onclick="openInspection('evidence-bowling')" transform="translate(216, 76) rotate(1.5)">
+                            <rect x="0" y="0" width="168" height="116" rx="6" fill="#fefce8" stroke="#fde047" stroke-width="2"/>
+                            <rect x="0" y="0" width="168" height="24" rx="6" fill="#78350f"/>
+                            <circle cx="84" cy="8" r="5.5" fill="#eab308"/>
+                            <text x="84" y="42" fill="#78350f" font-weight="900" font-size="13" text-anchor="middle">🎳 באולינג ומשחקייה</text>
+                            <text x="84" y="64" fill="#92400e" font-weight="bold" font-size="12" text-anchor="middle">כרטיס משחקים וסטרייק</text>
+                            <text x="84" y="84" fill="#78350f" font-size="11" text-anchor="middle">תחרות צמודה תמיד</text>
+                            <!-- Hidden UV Ink -->
+                            <rect x="12" y="90" width="144" height="20" rx="4" fill="#1e1b4b" class="uv-ink"/>
+                            <text x="84" y="104" class="uv-ink" fill="#22d3ee" font-weight="bold" font-size="11" text-anchor="middle">UV: מפתח הכספת בסטרייק</text>
                         </g>
 
-                        <!-- PINNED ITEM 3: FAVORITE FOOD / DINNER DATE -->
-                        <g class="room-hotspot" onclick="openInspection('evidence-food')" transform="translate(388, 42) rotate(-2)">
-                            <rect x="0" y="0" width="145" height="125" rx="6" fill="#fff1f2" stroke="#fda4af" stroke-width="2"/>
-                            <circle cx="72" cy="10" r="6" fill="#dc2626"/>
-                            <text x="72" y="34" fill="#881337" font-weight="900" font-size="14" text-anchor="middle">🍔 דייט קולינרי</text>
-                            <text x="72" y="56" fill="#9f1239" font-weight="bold" font-size="12" text-anchor="middle">האוכל שאנחנו אוהבים</text>
-                            <text x="72" y="78" fill="#881337" font-size="11" text-anchor="middle">המבורגר / מסעדה טובה</text>
-                            <!-- UV Secret -->
-                            <rect x="10" y="88" width="125" height="26" rx="4" fill="#1e1b4b" class="uv-ink"/>
-                            <text x="72" y="105" class="uv-ink" fill="#e879f9" font-weight="bold" font-size="12" text-anchor="middle">שלב 3: דייט אוכל</text>
+                        <!-- PINNED ITEM 3: FAVORITE FOOD & DATE NOTE -->
+                        <g class="room-hotspot" onclick="openInspection('evidence-food')" transform="translate(396, 72) rotate(-1.5)">
+                            <rect x="0" y="0" width="132" height="116" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="2"/>
+                            <rect x="0" y="0" width="132" height="24" rx="6" fill="#881337"/>
+                            <circle cx="66" cy="8" r="5.5" fill="#dc2626"/>
+                            <text x="66" y="42" fill="#881337" font-weight="900" font-size="13" text-anchor="middle">🍔 האוכל שלנו</text>
+                            <text x="66" y="64" fill="#9f1239" font-weight="bold" font-size="11.5" text-anchor="middle">המבורגר ופינוקים</text>
+                            <text x="66" y="84" fill="#881337" font-size="11" text-anchor="middle">אף פעם לא מתלבטים</text>
+                            <!-- Hidden UV Ink -->
+                            <rect x="10" y="90" width="112" height="20" rx="4" fill="#1e1b4b" class="uv-ink"/>
+                            <text x="66" y="104" class="uv-ink" fill="#f472b6" font-weight="bold" font-size="10.5" text-anchor="middle">UV: דייט + Violent Night 2</text>
                         </g>
 
-                        <!-- INTERACTIVE BOARD CONSOLE: CLICK PINS IN ORDER -->
-                        <g transform="translate(45, 200)">
-                            <rect x="0" y="0" width="470" height="152" rx="10" fill="#1c1917" stroke="#d97706" stroke-width="2.5"/>
-                            <text x="235" y="26" fill="#fde68a" font-weight="bold" font-size="14" text-anchor="middle">
-                                🔦 הארי בפנס UV על הכרטיסים למעלה, ולחצי על הכפתורים לפי הסדר (1 ← 2 ← 3):
+                        <!-- CLEAN EVIDENCE NOTE PANEL (NO AWKWARD SEQUENCE BUTTONS) -->
+                        <g transform="translate(42, 214)">
+                            <rect x="0" y="0" width="476" height="142" rx="12" fill="#14110f" stroke="#b45309" stroke-width="2"/>
+                            <text x="238" y="30" fill="#fde68a" font-weight="bold" font-size="14" text-anchor="middle">
+                                🔦 הארי בפנס ה-UV על הפריטים למעלה ולחצי עליהם לקריאה מקרוב
                             </text>
-
-                            <!-- 3 Interactive Pin Buttons -->
-                            <g class="room-hotspot" onclick="pressBoardPin('food')" transform="translate(25, 44)">
-                                <rect width="130" height="58" rx="8" fill="#292524" stroke="#f59e0b" stroke-width="2"/>
-                                <text x="65" y="26" fill="#fef3c7" font-weight="bold" font-size="13" text-anchor="middle">🍔 דייט אוכל</text>
-                                <text id="pin-badge-food" x="65" y="46" fill="#94a3b8" font-size="11" text-anchor="middle">לחצי לבחירה</text>
-                            </g>
-
-                            <g class="room-hotspot" onclick="pressBoardPin('flights')" transform="translate(170, 44)">
-                                <rect width="130" height="58" rx="8" fill="#292524" stroke="#f59e0b" stroke-width="2"/>
-                                <text x="65" y="26" fill="#fef3c7" font-weight="bold" font-size="13" text-anchor="middle">✈️ אתונה ובוקרשט</text>
-                                <text id="pin-badge-flights" x="65" y="46" fill="#94a3b8" font-size="11" text-anchor="middle">לחצי לבחירה</text>
-                            </g>
-
-                            <g class="room-hotspot" onclick="pressBoardPin('bowling')" transform="translate(315, 44)">
-                                <rect width="130" height="58" rx="8" fill="#292524" stroke="#f59e0b" stroke-width="2"/>
-                                <text x="65" y="26" fill="#fef3c7" font-weight="bold" font-size="13" text-anchor="middle">🎳 באולינג ומשחקייה</text>
-                                <text id="pin-badge-bowling" x="65" y="46" fill="#94a3b8" font-size="11" text-anchor="middle">לחצי לבחירה</text>
-                            </g>
-
-                            <text id="board-puzzle-status" x="235" y="132" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">
-                                הסדר הנכון יפתח את התא הסודי שמאחורי התמונה מימין!
+                            <text x="238" y="58" fill="#e7e5e4" font-size="12.5" text-anchor="middle">
+                                התמונה הממוסגרת מימין מחליקה הצידה וחושפת תא סודי בקיר.
+                            </text>
+                            <text x="238" y="84" fill="#fcd34d" font-size="12.5" font-weight="bold" text-anchor="middle">
+                                כדי לפתוח את התא הסודי, נצחי במבוך הלבבות בארקייד (קיר דרום)
+                            </text>
+                            <text x="238" y="110" fill="#7dd3fc" font-size="12" text-anchor="middle">
+                                והעבירי את הכרטיס המגנטי שתקבלי בסורק שבתוך התא.
                             </text>
                         </g>
                     </g>
 
-                    <!-- SLIDING PAINTING & HIDDEN WALL COMPARTMENT (Right side of East Wall) -->
+                    <!-- SLIDING PAINTING & RECESSED SECRET WALL COMPARTMENT (Right side of East Wall) -->
                     <g transform="translate(665, 95)">
-                        <!-- Hidden Wall Niche (Revealed when painting slides) -->
-                        <rect x="25" y="25" width="220" height="260" rx="8" fill="#090d16" stroke="#d4af37" stroke-width="3"/>
-                        <text x="135" y="65" fill="#fde68a" font-family="Frank Ruhl Libre" font-weight="900" font-size="18" text-anchor="middle">תא כרטיס מגנטי!</text>
+                        <!-- Recessed Secret Wall Compartment -->
+                        <rect x="20" y="20" width="230" height="270" rx="10" fill="#090d16" stroke="#d4af37" stroke-width="3"/>
+                        <text x="135" y="58" fill="#fde68a" font-family="Frank Ruhl Libre" font-weight="900" font-size="18" text-anchor="middle">תא סודי בקיר</text>
                         
                         <g class="room-hotspot" onclick="interactCardReader()">
-                            <rect x="55" y="88" width="160" height="145" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
-                            <rect x="75" y="106" width="120" height="14" rx="4" fill="#090d16" stroke="#38bdf8" stroke-width="1.5"/>
-                            <text id="svg-card-reader-status" x="135" y="148" fill="#7dd3fc" font-weight="900" font-size="14" text-anchor="middle">💳 העבירי כרטיס ארקייד</text>
-                            <text x="135" y="172" fill="#cbd5e1" font-size="11" text-anchor="middle">סורק כרטיסים מוגן</text>
-                            <text x="135" y="192" fill="#fde68a" font-size="11" text-anchor="middle">(נצחי במבוך בארקייד)</text>
+                            <rect x="50" y="82" width="170" height="156" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+                            <rect x="72" y="102" width="126" height="14" rx="4" fill="#090d16" stroke="#38bdf8" stroke-width="1.5"/>
+                            <text id="svg-card-reader-status" x="135" y="144" fill="#7dd3fc" font-weight="900" font-size="13.5" text-anchor="middle">💳 העבירי כרטיס מגנטי</text>
+                            <text x="135" y="168" fill="#cbd5e1" font-size="11" text-anchor="middle">כרטיס ממכונת הארקייד</text>
+                            <text x="135" y="188" fill="#fde68a" font-size="11" text-anchor="middle">פותח רמז לסדרה שלנו</text>
                             <circle id="svg-card-led" cx="135" cy="214" r="7" fill="#ef4444"/>
                         </g>
 
-                        <!-- Sliding Romantic Painting Frame -->
+                        <!-- Sliding Romantic Framed Artwork -->
                         <g id="sliding-painting" class="room-hotspot" onclick="trySlidePainting()" style="transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);">
                             <rect x="0" y="0" width="270" height="310" rx="10" fill="#451a03" stroke="#d4af37" stroke-width="6"/>
                             <rect x="18" y="18" width="234" height="274" fill="#1e1b4b"/>
-                            <!-- Romantic Night Sky & Two Silhouettes Art -->
                             <circle cx="195" cy="70" r="24" fill="#fef08a" opacity="0.85"/>
                             <path d="M18,220 Q95,180 165,215 T252,200 L252,292 L18,292 Z" fill="#0f172a"/>
-                            <text x="135" y="145" fill="#fde68a" font-family="Frank Ruhl Libre" font-weight="900" font-size="22" text-anchor="middle">11 חודשים</text>
-                            <text x="135" y="172" fill="#cbd5e1" font-size="12" text-anchor="middle">התמונה נעולה למסילה בקיר</text>
-                            <text id="painting-lock-hint" x="135" y="265" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">🔒 פתחי את לוח הראיות כדי להזיז</text>
+                            <text x="135" y="142" fill="#fde68a" font-family="Frank Ruhl Libre" font-weight="900" font-size="22" text-anchor="middle">11 חודשים</text>
+                            <text x="135" y="170" fill="#e2e8f0" font-size="12" text-anchor="middle">תמונה על מסילה בקיר</text>
+                            <text id="painting-lock-hint" x="135" y="258" fill="#fde047" font-size="12.5" font-weight="bold" text-anchor="middle">👆 לחצי להזיז את התמונה</text>
                         </g>
                     </g>
                 </svg>
@@ -907,7 +930,7 @@
             </h2>
 
             <p class="text-stone-800 text-sm sm:text-base leading-relaxed mb-4">
-                מאתונה ועד בוקרשט, מבינג' של פאודה ועד ערבים של באולינג, משחקייה ואוכל טוב — כל רגע איתך ב-11 החודשים האחרונים הוא המתנה הכי גדולה שלי.
+                שלא הצלחנו לקבוע חדר בריחה שנינו אז הכנתי בשבילך את זה כי אני אוהב אותך ומגיע לך הכל.
             </p>
 
             <!-- Golden Scratch-Off VIP Cinema Ticket -->
@@ -1227,7 +1250,31 @@
             if (icon) {
                 icon.className = audio.muted ? 'fa-solid fa-volume-xmark text-red-400' : 'fa-solid fa-volume-high';
             }
+            const introIcon = document.getElementById('intro-mute-icon');
+            const introLabel = document.getElementById('intro-mute-label');
+            if (introIcon) {
+                introIcon.className = audio.muted ? 'fa-solid fa-volume-xmark text-rose-400' : 'fa-solid fa-volume-high text-amber-300';
+            }
+            if (introLabel) {
+                introLabel.textContent = audio.muted ? 'סאונד מושתק' : 'סאונד פעיל';
+            }
         }
+
+        // Spawn gentle floating hearts & gold sparkles on the romantic start screen
+        (function initRomanticParticles() {
+            const container = document.getElementById('romantic-particles');
+            if (!container) return;
+            const glyphs = ['❤️', '✨', '🕯️', '💛'];
+            for (let i = 0; i < 14; i++) {
+                const el = document.createElement('span');
+                el.className = 'ambient-sparkle text-base sm:text-lg';
+                el.textContent = glyphs[i % glyphs.length];
+                el.style.left = `${(i * 7.3) % 96}%`;
+                el.style.setProperty('--dur', `${9 + (i % 6) * 2}s`);
+                el.style.setProperty('--delay', `${-(i * 1.4)}s`);
+                container.appendChild(el);
+            }
+        })();
 
         // Keyboard Arrow Support & Touch/Mouse Swipe-to-Look (Ignore modals & interactive hotspots!)
         document.addEventListener('keydown', (e) => {
@@ -1758,15 +1805,15 @@
 
         function trySlidePainting() {
             if (!gameState.boardSolved) {
-                audio.error();
-                narrate('🖼️ התמונה תפוסה לקיר במנגנון נסתר. פתחי קודם את חידת לוח הראיות שלידה!');
-                return;
-            }
+        // --- WALL 1 (EAST): EVIDENCE BOARD INSPECTIONS, SLIDING PAINTING & MAGNETIC CARD ---
+        function trySlidePainting() {
+            audio.click();
             if (!gameState.paintingSlid) {
                 gameState.paintingSlid = true;
                 audio.unlock();
                 document.getElementById('sliding-painting').style.transform = 'translateX(-185px)';
-                narrate('🤫 הזזת את התמונה הצידה וחשפת סורק כרטיס מגנטי בקיר! העבירי את הכרטיס מהארקייד.', true);
+                document.getElementById('painting-lock-hint').textContent = '🔓 התמונה הוזזה • לחצי על התא';
+                narrate('🤫 הזזת את התמונה הצידה וחשפת תא סודי בקיר! העבירי בו את הכרטיס המגנטי מהארקייד.', true);
             } else {
                 interactCardReader();
             }
@@ -2059,14 +2106,14 @@
                 msg = '🕹️ <strong>רמז 3:</strong> עברי לקיר <strong>דרום</strong> ולחצי על <strong>מכונת הארקייד (LOVE MAZE)</strong> — נצחי במבוך הלבבות כדי לקבל כרטיס מגנטי ואת הספרה <strong>6</strong>!';
             } else if (!gameState.bowlingWon) {
                 msg = '🎳 <strong>רמז 4:</strong> לחצי על <strong>מסלול הבאולינג (STRIKE LANE)</strong> בקיר <strong>דרום</strong> ועשי <strong>STRIKE</strong> כדי להשיג את המפתח הכסוף לכספת!';
-            } else if (!gameState.boardSolved) {
-                msg = '🔦 <strong>רמז 5:</strong> הדליקי את <strong>פנס ה-UV</strong> למטה, עברי לקיר <strong>מזרח (קיר הראיות)</strong>, ולחצי בלוח לפי הסדר: <strong>1. אתונה ובוקרשט ← 2. באולינג ומשחקייה ← 3. דייט אוכל</strong>.';
+            } else if (!gameState.paintingSlid) {
+                msg = '🖼️ <strong>רמז 5:</strong> עברי לקיר <strong>מזרח (לוח הראיות)</strong>, הארי בפנס ה-UV על הפריטים ולחצי על <strong>התמונה</strong> כדי להזיז אותה הצידה.';
             } else if (!gameState.cardSwiped) {
-                msg = '💳 <strong>רמז 6:</strong> לחצי על <strong>התמונה</strong> בקיר מזרח כדי להזיז אותה, ואז לחצי על <strong>סורק הכרטיס המגנטי</strong> שבפנים.';
+                msg = '💳 <strong>רמז 6:</strong> לחצי על <strong>סורק הכרטיס המגנטי</strong> שבתוך התא הסודי בקיר מזרח כדי להעביר את הכרטיס מהארקייד.';
             } else if (!gameState.cryptexSolved) {
-                msg = '📺 <strong>רמז 7:</strong> על שולחן הבלש (קיר <strong>צפון</strong>) נמצאת <strong>תיבת הצופן</strong>. סובבי את האותיות למילה <strong>פ-א-ו-ד-ה</strong>.';
+                msg = '🔐 <strong>רמז 7:</strong> על שולחן הבלש (קיר <strong>צפון</strong>) נמצאת <strong>תיבת הצופן</strong>. סובבי את האותיות למילה <strong>פ-א-ו-ד-ה</strong>.';
             } else {
-                msg = '🔐 <strong>הכספת (קיר מערב):</strong> לחצי קודם על גלגל הכספת כדי לסובב את <strong>המפתח הכסוף</strong>, ואז הקישי את הקוד <strong>1591596</strong>!';
+                msg = '🗝️ <strong>הכספת (קיר מערב):</strong> לחצי קודם על גלגל הכספת כדי לסובב את <strong>המפתח הכסוף</strong>, ואז הקישי את הקוד <strong>1591596</strong>!';
             }
             document.getElementById('walkie-message').innerHTML = msg;
             document.getElementById('walkie-modal').classList.remove('hidden');
