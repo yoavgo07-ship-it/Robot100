@@ -3,19 +3,23 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>תיק סודי: 11 חודשים של אהבה</title>
+<title>11 חודשים איתך — חדר בריחה רומנטי</title>
 <style>
   :root {
-    --bg-dark: #09070d;
-    --bg-panel: #150f1d;
-    --gold: #e7c27d;
-    --gold-bright: #ffe09e;
-    --crimson: #8f1d2c;
-    --crimson-glow: #d43349;
-    --emerald: #2ecc71;
-    --uv-purple: #a855ff;
-    --text: #fbf5ee;
-    --muted: #c2b2c7;
+    --sunset-1: #ff9a76;
+    --sunset-2: #ff6b8b;
+    --sunset-3: #6a4c93;
+    --cream: #fff7ed;
+    --cream-2: #f6e7d4;
+    --wood-light: #b87a4b;
+    --wood-mid: #7d4c2a;
+    --wood-dark: #492914;
+    --rose: #e11d48;
+    --rose-deep: #9f1239;
+    --gold: #eab308;
+    --gold-soft: #fde68a;
+    --ink: #1e1518;
+    --ink-muted: #5c4950;
   }
 
   * {
@@ -29,8 +33,8 @@
     padding: 0;
     width: 100%;
     height: 100%;
-    background: var(--bg-dark);
-    color: var(--text);
+    background: #1b111a;
+    color: var(--ink);
     font-family: "Segoe UI", "Heebo", Tahoma, Arial, sans-serif;
     overflow: hidden;
   }
@@ -42,112 +46,156 @@
     outline: none;
   }
 
-  /* ---------- HOME / START SCREEN ---------- */
+  /* ================= ROMANTIC HOME SCREEN ================= */
   #homeScreen {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 60;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 18px;
     background:
-      radial-gradient(circle at 18% 22%, rgba(212, 51, 73, 0.28), transparent 46%),
-      radial-gradient(circle at 82% 28%, rgba(231, 194, 125, 0.16), transparent 44%),
-      radial-gradient(circle at 50% 88%, rgba(168, 85, 255, 0.16), transparent 55%),
-      linear-gradient(155deg, #09060c 0%, #170d1f 52%, #09070d 100%);
+      radial-gradient(circle at 20% 20%, rgba(255, 224, 150, 0.45), transparent 42%),
+      radial-gradient(circle at 82% 24%, rgba(255, 130, 165, 0.35), transparent 46%),
+      linear-gradient(140deg, #ffecd2 0%, #fcb69f 38%, #ee9ca7 72%, #ffdde1 100%);
     overflow-y: auto;
+  }
+
+  .floating-hearts {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .float-heart {
+    position: absolute;
+    bottom: -40px;
+    font-size: 1.4rem;
+    opacity: 0.45;
+    animation: riseHeart linear infinite;
+  }
+
+  @keyframes riseHeart {
+    0% {
+      transform: translateY(0) translateX(0) scale(0.85) rotate(-8deg);
+      opacity: 0;
+    }
+    15% { opacity: 0.55; }
+    85% { opacity: 0.45; }
+    100% {
+      transform: translateY(-108vh) translateX(24px) scale(1.15) rotate(12deg);
+      opacity: 0;
+    }
   }
 
   .home-card {
     position: relative;
+    z-index: 2;
     width: 100%;
-    max-width: 570px;
-    background: linear-gradient(180deg, rgba(25, 17, 31, 0.95), rgba(14, 10, 19, 0.97));
-    border: 1px solid rgba(231, 194, 125, 0.38);
-    border-radius: 26px;
-    padding: 32px 26px;
+    max-width: 560px;
+    background: rgba(255, 250, 245, 0.92);
+    backdrop-filter: blur(14px);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 30px;
+    padding: 32px 24px;
     text-align: center;
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88), 0 0 50px rgba(212, 51, 73, 0.18);
+    box-shadow: 0 28px 70px rgba(136, 38, 66, 0.24);
   }
 
-  .badge {
-    display: inline-block;
-    padding: 6px 15px;
+  .love-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
     border-radius: 999px;
-    background: rgba(212, 51, 73, 0.22);
-    border: 1px solid rgba(231, 194, 125, 0.38);
-    color: var(--gold-bright);
-    font-size: 0.85rem;
+    background: linear-gradient(135deg, #ffe4e6, #fecdd3);
+    color: var(--rose-deep);
+    font-weight: 800;
+    font-size: 0.88rem;
     margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.14);
   }
 
   .home-title {
     margin: 0 0 10px;
-    font-size: clamp(1.85rem, 5vw, 2.55rem);
-    color: var(--gold-bright);
-    text-shadow: 0 3px 22px rgba(231, 194, 125, 0.28);
+    font-size: clamp(1.95rem, 5.2vw, 2.7rem);
+    line-height: 1.15;
+    color: var(--ink);
   }
 
-  .home-sub {
+  .home-title .accent {
+    background: linear-gradient(135deg, var(--rose), #f97316);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .home-letter {
     margin: 0 auto 22px;
-    max-width: 470px;
-    color: var(--text);
-    line-height: 1.7;
-    font-size: 1rem;
+    max-width: 460px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: #fff9f2;
+    border: 1px dashed rgba(225, 29, 72, 0.35);
+    color: var(--ink-muted);
+    line-height: 1.68;
+    font-size: 0.98rem;
   }
 
-  .features-grid {
+  .perks-row {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 11px;
+    gap: 10px;
     margin-bottom: 24px;
     text-align: right;
   }
 
-  .feat-box {
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid rgba(231, 194, 125, 0.18);
-    border-radius: 15px;
-    padding: 12px 13px;
-    font-size: 0.88rem;
-    color: var(--muted);
-    line-height: 1.45;
+  .perk {
+    background: #ffffff;
+    border: 1px solid rgba(225, 29, 72, 0.14);
+    border-radius: 16px;
+    padding: 11px 13px;
+    box-shadow: 0 6px 16px rgba(136, 38, 66, 0.06);
   }
 
-  .feat-box strong {
+  .perk strong {
     display: block;
-    color: var(--gold);
-    margin-bottom: 3px;
-    font-size: 0.94rem;
+    color: var(--ink);
+    font-size: 0.92rem;
+    margin-bottom: 2px;
   }
 
-  .start-btn {
+  .perk span {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .romantic-start-btn {
     width: 100%;
-    padding: 15px 24px;
-    border-radius: 15px;
-    font-size: 1.15rem;
+    padding: 16px 24px;
+    border-radius: 18px;
+    font-size: 1.18rem;
     font-weight: 800;
-    color: #191006;
-    background: linear-gradient(135deg, #ffe5ad, var(--gold));
-    box-shadow: 0 12px 30px rgba(231, 194, 125, 0.32);
-    transition: transform 0.16s ease, filter 0.16s ease;
+    color: #fff;
+    background: linear-gradient(135deg, #f43f5e, #e11d48, #be123c);
+    box-shadow: 0 14px 30px rgba(225, 29, 72, 0.34);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
   }
 
-  .start-btn:hover {
-    transform: translateY(-2px);
-    filter: brightness(1.05);
+  .romantic-start-btn:hover {
+    transform: translateY(-2px) scale(1.01);
+    box-shadow: 0 18px 34px rgba(225, 29, 72, 0.42);
   }
 
-  /* ---------- MAIN GAME SHELL ---------- */
+  /* ================= GAME SHELL ================= */
   #gameShell {
     display: none;
     position: fixed;
     inset: 0;
     flex-direction: column;
-    background:
-      radial-gradient(circle at 50% 15%, rgba(231, 194, 125, 0.07), transparent 45%),
-      #09070d;
+    background: linear-gradient(180deg, #2b1d2e 0%, #19121e 100%);
   }
 
   #gameShell.active {
@@ -157,101 +205,100 @@
   .top-bar {
     min-height: 58px;
     padding: 6px 14px;
-    background: rgba(17, 12, 23, 0.96);
-    border-bottom: 1px solid rgba(231, 194, 125, 0.22);
+    background: rgba(255, 249, 242, 0.96);
+    border-bottom: 2px solid rgba(184, 122, 75, 0.25);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    z-index: 20;
-    flex-shrink: 0;
+    gap: 8px;
     flex-wrap: wrap;
+    z-index: 20;
   }
 
-  .location-wrap {
+  .loc-group {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
 
-  .location-pill {
-    font-weight: 700;
-    color: var(--gold-bright);
+  .loc-title {
+    font-weight: 800;
+    color: var(--ink);
     font-size: 0.95rem;
-    white-space: nowrap;
   }
 
-  .progress-pill {
-    background: rgba(231, 194, 125, 0.12);
-    border: 1px solid rgba(231, 194, 125, 0.28);
-    color: var(--gold);
-    padding: 3px 9px;
+  .step-badge {
+    background: #ffe4e6;
+    color: var(--rose-deep);
+    padding: 3px 10px;
     border-radius: 999px;
     font-size: 0.78rem;
-    font-weight: 700;
+    font-weight: 800;
   }
 
-  .top-controls {
+  .top-actions {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
-  .timer-box {
-    background: rgba(143, 29, 44, 0.28);
-    border: 1px solid rgba(231, 194, 125, 0.35);
-    color: var(--gold-bright);
+  .timer-pill {
+    background: #1e1518;
+    color: #fde68a;
     padding: 5px 11px;
     border-radius: 10px;
-    font-weight: 700;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
   }
 
-  .timer-box.danger {
-    background: rgba(212, 51, 73, 0.55);
-    border-color: #ff7b8b;
+  .timer-pill.urgent {
+    background: var(--rose);
     color: #fff;
-    animation: pulseDanger 0.9s infinite;
+    animation: pulseUrgent 0.8s infinite;
   }
 
-  @keyframes pulseDanger {
+  @keyframes pulseUrgent {
     0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.04); }
+    50% { transform: scale(1.05); }
   }
 
-  .mini-btn {
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(231, 194, 125, 0.28);
-    color: var(--text);
+  .hud-btn {
+    background: #f5e6d3;
+    color: var(--ink);
     padding: 6px 10px;
     border-radius: 9px;
     font-size: 0.82rem;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    font-weight: 700;
+    transition: background 0.14s ease;
   }
 
-  .mini-btn:hover {
-    background: rgba(231, 194, 125, 0.16);
-    border-color: rgba(231, 194, 125, 0.5);
+  .hud-btn:hover {
+    background: #e9d1b3;
   }
 
-  .status-banner {
-    background: linear-gradient(90deg, rgba(25, 17, 32, 0.96), rgba(36, 22, 42, 0.96), rgba(25, 17, 32, 0.96));
-    border-bottom: 1px solid rgba(231, 194, 125, 0.14);
+  .hud-btn.uv-active {
+    background: #7c3aed;
+    color: #fff;
+  }
+
+  .action-ticker {
+    background: linear-gradient(90deg, #fff1f2, #fffbeb, #fff1f2);
+    border-bottom: 1px solid rgba(225, 29, 72, 0.16);
     padding: 7px 14px;
-    font-size: 0.88rem;
-    color: var(--gold-bright);
+    font-size: 0.89rem;
+    font-weight: 700;
+    color: var(--ink);
     text-align: center;
-    min-height: 35px;
+    min-height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
   }
 
-  /* ---------- ROOM STAGE ---------- */
-  .stage-wrap {
+  /* ================= REALISTIC LIVING ROOM STAGE ================= */
+  .stage-area {
     position: relative;
     flex: 1;
     width: 100%;
@@ -259,280 +306,316 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 10px;
     background:
-      radial-gradient(circle at 50% 45%, rgba(231, 194, 125, 0.11), transparent 56%),
-      radial-gradient(circle at center, #201428 0%, #09070d 84%);
+      radial-gradient(circle at 50% 40%, rgba(255, 200, 150, 0.14), transparent 60%),
+      #1a111d;
   }
 
-  .room-scene {
+  .room-box {
     position: relative;
     width: 100%;
-    max-width: 960px;
+    max-width: 980px;
     height: 100%;
-    max-height: 540px;
-    margin: 0 12px;
-    border-radius: 20px;
-    border: 2px solid rgba(231, 194, 125, 0.34);
+    max-height: 545px;
+    border-radius: 24px;
+    border: 3px solid #d9a773;
     overflow: hidden;
-    box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.82), 0 20px 50px rgba(0, 0, 0, 0.78);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   }
 
-  .wall-layer {
+  .wall-view {
     position: absolute;
     inset: 0;
-    transition: opacity 0.25s ease;
+    transition: opacity 0.24s ease;
   }
 
-  .wall-layer.hidden {
+  .wall-view.hidden {
     opacity: 0;
     pointer-events: none;
   }
 
-  .wall-label {
+  .wall-tag {
     position: absolute;
     top: 12px;
     right: 14px;
     z-index: 6;
-    background: rgba(12, 9, 16, 0.82);
-    border: 1px solid rgba(231, 194, 125, 0.35);
-    color: var(--gold-bright);
+    background: rgba(255, 249, 242, 0.94);
+    color: var(--ink);
     padding: 5px 14px;
     border-radius: 999px;
     font-size: 0.82rem;
+    font-weight: 800;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
     pointer-events: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   }
 
-  /* Realistic Wall Backdrops with Subtle Texture & Warm Wood Floor */
-  .wall-north {
+  /* Realistic Warm Interiors + Parquet Floor */
+  .scene-north {
     background:
-      radial-gradient(circle at 20% 56%, rgba(255, 150, 52, 0.2), transparent 36%),
-      radial-gradient(circle at 44% 48%, rgba(255, 224, 158, 0.13), transparent 34%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0.014) 0 2px, transparent 2px 48px),
-      linear-gradient(to bottom, #241728 0%, #170f1b 67%, #301b15 67%, #1a0f0c 100%);
-  }
-  .wall-east {
-    background:
-      radial-gradient(circle at 26% 34%, rgba(231, 194, 125, 0.12), transparent 42%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0.014) 0 2px, transparent 2px 48px),
-      linear-gradient(to bottom, #1c172b 0%, #120e1d 67%, #2b1914 67%, #170e0c 100%);
-  }
-  .wall-south {
-    background:
-      radial-gradient(circle at 26% 72%, rgba(212, 51, 73, 0.18), transparent 42%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0.014) 0 2px, transparent 2px 48px),
-      linear-gradient(to bottom, #221521 0%, #140d15 67%, #2e1914 67%, #180f0c 100%);
-  }
-  .wall-west {
-    background:
-      radial-gradient(circle at 50% 46%, rgba(231, 194, 125, 0.13), transparent 48%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0.014) 0 2px, transparent 2px 48px),
-      linear-gradient(to bottom, #171b29 0%, #0f121d 67%, #271915 67%, #150e0c 100%);
-  }
-  .wall-archive {
-    background:
-      radial-gradient(circle at 50% 34%, rgba(231, 194, 125, 0.18), transparent 56%),
-      linear-gradient(to bottom, #1c1325 0%, #100b16 71%, #241614 71%, #130d0c 100%);
+      linear-gradient(to bottom, #fff2df 0%, #f5dec2 68%, #9c6239 68%, #6e4122 100%);
   }
 
-  /* Static Room Props */
-  .prop {
+  .scene-east {
+    background:
+      linear-gradient(to bottom, #fcead8 0%, #efd5ba 68%, #9c6239 68%, #6e4122 100%);
+  }
+
+  .scene-south {
+    background:
+      linear-gradient(to bottom, #ffece8 0%, #f5d4cf 68%, #9c6239 68%, #6e4122 100%);
+  }
+
+  .scene-west {
+    background:
+      linear-gradient(to bottom, #f7eadc 0%, #e7d1ba 68%, #9c6239 68%, #6e4122 100%);
+  }
+
+  .scene-archive {
+    background:
+      radial-gradient(circle at 50% 30%, rgba(255, 235, 185, 0.85), transparent 55%),
+      linear-gradient(to bottom, #f3e3ce 0%, #e1c7a8 71%, #8c5632 71%, #62391d 100%);
+  }
+
+  /* Realistic Decorative Elements */
+  .deco {
     position: absolute;
     pointer-events: none;
   }
 
-  .wall-molding {
-    top: 67%;
+  .parquet-lines {
+    top: 68%;
     left: 0;
     right: 0;
-    height: 5px;
-    background: linear-gradient(to right, rgba(231, 194, 125, 0.14), rgba(231, 194, 125, 0.36), rgba(231, 194, 125, 0.14));
-  }
-
-  .fireplace {
-    bottom: 33%;
-    left: 9%;
-    width: 146px;
-    height: 122px;
-    background: linear-gradient(to bottom, #422c26, #261815);
-    border: 3px solid #754e41;
-    border-radius: 12px 12px 0 0;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
-  }
-
-  .fireplace-fire {
-    position: absolute;
     bottom: 0;
-    left: 22px;
-    right: 22px;
-    height: 64px;
-    border-radius: 28px 28px 0 0;
-    background: radial-gradient(circle at 50% 82%, #fff6b3, #ff962e 52%, #d43349 92%);
-    box-shadow: 0 0 36px rgba(255, 145, 38, 0.76);
-    animation: fireFlicker 1.5s ease-in-out infinite alternate;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(45, 22, 8, 0.14) 0px,
+        rgba(45, 22, 8, 0.14) 2px,
+        transparent 2px,
+        transparent 28px
+      ),
+      repeating-linear-gradient(
+        to right,
+        rgba(255, 225, 185, 0.08) 0px,
+        rgba(255, 225, 185, 0.08) 4px,
+        transparent 4px,
+        transparent 95px
+      );
   }
 
-  @keyframes fireFlicker {
-    0% { filter: brightness(0.95); transform: scaleY(0.98); }
-    100% { filter: brightness(1.08); transform: scaleY(1.03); }
+  .skirting {
+    top: 67.2%;
+    left: 0;
+    right: 0;
+    height: 7px;
+    background: linear-gradient(to bottom, #fffaf2, #dec6a8);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
   }
 
-  .desk-prop {
-    bottom: 13%;
-    left: 33%;
-    width: 256px;
-    height: 90px;
-    background: linear-gradient(to bottom, #70422d, #442619);
-    border: 2px solid #945b42;
-    border-radius: 9px;
-    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.72);
+  .sunset-window {
+    top: 12%;
+    left: 9%;
+    width: 158px;
+    height: 162px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #7dd3fc 0%, #fde68a 52%, #fb7185 100%);
+    border: 7px solid var(--wood-mid);
+    box-shadow: 0 12px 32px rgba(251, 113, 133, 0.35), inset 0 0 24px rgba(255, 255, 255, 0.5);
   }
 
-  .lamp-prop {
-    bottom: 31.5%;
-    left: 37.5%;
-    width: 46px;
-    height: 48px;
-  }
-
-  .lamp-shade {
-    width: 46px;
-    height: 23px;
-    background: linear-gradient(to bottom, #329e6b, #185c3d);
-    border-radius: 18px 18px 4px 4px;
-    border: 1px solid #66dea5;
-    box-shadow: 0 8px 22px rgba(102, 222, 165, 0.3);
-  }
-
-  .lamp-stand {
+  .sunset-window::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
     width: 6px;
-    height: 25px;
-    background: linear-gradient(to bottom, var(--gold-bright), #9b7a3e);
-    margin: 0 auto;
+    background: var(--wood-mid);
+    transform: translateX(-50%);
   }
 
-  .corkboard-prop {
+  .sunset-window::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 6px;
+    background: var(--wood-mid);
+    transform: translateY(-50%);
+  }
+
+  .sun-orb {
+    position: absolute;
+    bottom: 16px;
+    right: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #fffbeb;
+    box-shadow: 0 0 24px #fde047;
+  }
+
+  .woven-rug {
+    bottom: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 72%;
+    height: 66px;
+    border-radius: 26px;
+    background:
+      repeating-linear-gradient(90deg, rgba(225, 29, 72, 0.22) 0 14px, rgba(255, 250, 242, 0.45) 14px 28px);
+    border: 3px solid rgba(159, 18, 57, 0.35);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+  }
+
+  .wooden-desk {
+    bottom: 14%;
+    left: 34%;
+    width: 264px;
+    height: 92px;
+    background: linear-gradient(180deg, var(--wood-light), var(--wood-mid));
+    border: 3px solid var(--wood-dark);
+    border-radius: 12px;
+    box-shadow: 0 14px 26px rgba(45, 22, 8, 0.32);
+  }
+
+  .board-frame {
     top: 14%;
     left: 11%;
-    width: 248px;
-    height: 180px;
+    width: 250px;
+    height: 178px;
     background:
-      radial-gradient(circle at 30% 35%, rgba(255, 220, 160, 0.09), transparent 60%),
-      #8e5e3a;
-    border: 6px solid #4e301b;
-    border-radius: 10px;
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.68);
+      radial-gradient(circle at 70% 30%, rgba(255, 240, 200, 0.25), transparent 60%),
+      #c68b59;
+    border: 7px solid var(--wood-dark);
+    border-radius: 14px;
+    box-shadow: 0 12px 24px rgba(45, 22, 8, 0.26);
   }
 
-  .sofa-prop {
+  .red-string {
+    top: 23%;
+    left: 16%;
+    width: 150px;
+    height: 75px;
+    border-top: 2.5px solid #e11d48;
+    border-right: 2.5px solid #e11d48;
+    border-radius: 0 18px 0 0;
+    opacity: 0.7;
+  }
+
+  .plush-sofa {
+    bottom: 16%;
+    left: 12%;
+    width: 242px;
+    height: 96px;
+    background: linear-gradient(180deg, #fb7185, #e11d48);
+    border: 3px solid #9f1239;
+    border-radius: 22px 22px 10px 10px;
+    box-shadow: 0 14px 26px rgba(45, 22, 8, 0.28);
+  }
+
+  .bowling-floor {
     bottom: 15%;
-    left: 13%;
-    width: 236px;
-    height: 96px;
-    background: linear-gradient(to bottom, #ab2437, #66121e);
-    border: 2px solid #d93c52;
-    border-radius: 18px 18px 8px 8px;
-    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.72);
-  }
-
-  .bowling-lane-prop {
-    bottom: 14%;
     right: 11%;
-    width: 236px;
+    width: 242px;
     height: 96px;
-    background: linear-gradient(90deg, #70472a, #a87349 74%, #e3c69b);
-    border: 2px solid #deb07c;
-    border-radius: 9px;
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65);
+    background: linear-gradient(90deg, #9c6239, #cf9868 74%, #fef3c7);
+    border: 3px solid var(--wood-dark);
+    border-radius: 12px;
+    box-shadow: 0 12px 22px rgba(45, 22, 8, 0.25);
   }
 
-  /* Interactive Hotspots */
-  .hotspot {
+  /* Interactive Hotspots — crisp, playful, unmistakable */
+  .spot {
     position: absolute;
     z-index: 8;
-    border-radius: 13px;
+    border-radius: 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
     padding: 6px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #fff;
-    background: linear-gradient(160deg, rgba(32, 22, 40, 0.9), rgba(16, 11, 21, 0.94));
-    border: 1.5px solid rgba(231, 194, 125, 0.52);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.62);
-    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--ink);
+    background: rgba(255, 251, 245, 0.96);
+    border: 2px solid rgba(125, 76, 42, 0.35);
+    box-shadow: 0 8px 20px rgba(45, 22, 8, 0.18);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
   }
 
-  .hotspot:hover {
-    transform: translateY(-2px);
-    border-color: var(--gold-bright);
-    box-shadow: 0 0 22px rgba(231, 194, 125, 0.36);
+  .spot:hover {
+    transform: translateY(-3px) scale(1.02);
+    border-color: var(--rose);
+    box-shadow: 0 12px 24px rgba(225, 29, 72, 0.25);
   }
 
-  .hotspot .hs-icon {
-    font-size: 1.38rem;
+  .spot:active {
+    transform: scale(0.97);
+  }
+
+  .spot .ic {
+    font-size: 1.5rem;
     line-height: 1.1;
     margin-bottom: 3px;
   }
 
-  /* Key hidden beneath the South wall pillow */
   #hiddenKeyUnderPillow {
     position: absolute;
-    bottom: 29%;
+    bottom: 30%;
     left: 24%;
     z-index: 7;
-    padding: 4px 9px;
-    border-radius: 8px;
-    background: rgba(231, 194, 125, 0.25);
-    border: 1px solid var(--gold-bright);
-    color: var(--gold-bright);
-    font-size: 0.78rem;
-    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: #fef08a;
+    border: 2px solid #eab308;
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 800;
     pointer-events: none;
   }
 
-  /* Moving items: Pillow on South wall & Sliding Picture on East wall */
   #pillowItem {
     bottom: 29%;
     left: 23%;
-    width: 76px;
-    height: 48px;
-    background: linear-gradient(135deg, #cf3348, #7d1523);
-    border-color: #ffb0bc;
-    border-radius: 13px;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    width: 80px;
+    height: 50px;
+    background: linear-gradient(135deg, #fda4af, #f43f5e);
+    color: #fff;
+    border-color: #fff;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   #pillowItem.lifted {
-    transform: translate(-38px, -26px) rotate(-18deg);
+    transform: translate(-40px, -26px) rotate(-18deg);
   }
 
   #slidingPicture {
     top: 16%;
     right: 16%;
-    width: 148px;
+    width: 150px;
     height: 134px;
-    background: linear-gradient(145deg, #452c43, #211522);
-    border: 4px solid var(--gold);
-    border-radius: 11px;
-    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    background: linear-gradient(145deg, #fffdf9, #fde8cc);
+    border: 4px solid #d97706;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   #slidingPicture.slid {
-    transform: translateX(-118px);
+    transform: translateX(-122px);
   }
 
-  /* UV Flashlight Overlay */
+  /* UV Flashlight Layer */
   #uvOverlay {
     position: absolute;
     inset: 0;
     z-index: 12;
     pointer-events: none;
     display: none;
-    background: rgba(6, 2, 14, 0.74);
+    background: rgba(25, 10, 52, 0.58);
   }
 
   #uvOverlay.active {
@@ -541,66 +624,63 @@
 
   #uvBeam {
     position: absolute;
-    width: 196px;
-    height: 196px;
+    width: 200px;
+    height: 200px;
     border-radius: 50%;
     transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(176, 102, 255, 0.58) 0%, rgba(124, 48, 255, 0.24) 48%, transparent 72%);
-    box-shadow: 0 0 42px rgba(168, 85, 255, 0.68);
+    background: radial-gradient(circle, rgba(192, 132, 252, 0.65) 0%, rgba(139, 92, 246, 0.25) 52%, transparent 75%);
+    box-shadow: 0 0 38px rgba(168, 85, 247, 0.7);
     pointer-events: none;
   }
 
-  .uv-secret-note {
+  .uv-clue {
     position: absolute;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: rgba(168, 85, 255, 0.18);
-    border: 1px dashed rgba(220, 182, 255, 0.88);
-    color: #efd6ff;
-    font-weight: 700;
-    font-size: 0.82rem;
-    text-shadow: 0 0 10px rgba(185, 120, 255, 0.95);
+    padding: 8px 13px;
+    border-radius: 12px;
+    background: rgba(36, 12, 72, 0.9);
+    border: 2px dashed #e9d5ff;
+    color: #faf5ff;
+    font-weight: 800;
+    font-size: 0.84rem;
     pointer-events: none;
   }
 
-  /* Side Turn Arrows */
-  .turn-btn {
+  .turn-arrow {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
     z-index: 15;
     width: 44px;
     height: 64px;
-    border-radius: 12px;
-    background: rgba(18, 13, 23, 0.88);
-    border: 1px solid rgba(231, 194, 125, 0.48);
-    color: var(--gold-bright);
-    font-size: 1.4rem;
+    border-radius: 14px;
+    background: rgba(255, 250, 242, 0.94);
+    border: 2px solid rgba(125, 76, 42, 0.35);
+    color: var(--ink);
+    font-size: 1.35rem;
+    font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
   }
 
-  .turn-btn:hover {
-    background: rgba(231, 194, 125, 0.22);
+  .turn-arrow:hover {
+    background: #ffe4e6;
+    color: var(--rose-deep);
   }
 
   #turnRightBtn { right: 8px; }
   #turnLeftBtn { left: 8px; }
 
-  /* ---------- BOTTOM INVENTORY & NAV ---------- */
-  .bottom-dock {
-    background: rgba(17, 12, 23, 0.96);
-    border-top: 1px solid rgba(231, 194, 125, 0.25);
+  /* ================= BOTTOM DOCK ================= */
+  .bottom-bar {
+    background: rgba(255, 249, 242, 0.96);
+    border-top: 2px solid rgba(184, 122, 75, 0.25);
     padding: 8px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
     z-index: 20;
-    flex-shrink: 0;
   }
 
-  .dock-row {
+  .dock-flex {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -608,62 +688,62 @@
     flex-wrap: wrap;
   }
 
-  .wall-tabs {
+  .room-pills {
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
   }
 
-  .wall-tab {
-    padding: 5px 11px;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--muted);
-    border: 1px solid transparent;
-  }
-
-  .wall-tab.active {
-    background: rgba(231, 194, 125, 0.2);
-    color: var(--gold-bright);
-    border-color: rgba(231, 194, 125, 0.5);
+  .room-pill {
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 0.82rem;
     font-weight: 700;
+    background: #f3e4d2;
+    color: var(--ink-muted);
   }
 
-  .inventory-strip {
+  .room-pill.active {
+    background: var(--rose);
+    color: #fff;
+  }
+
+  .bag-row {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
-  .inv-slot {
+  .bag-item {
     padding: 5px 10px;
-    border-radius: 9px;
+    border-radius: 10px;
     font-size: 0.8rem;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px dashed rgba(231, 194, 125, 0.25);
-    color: var(--muted);
+    background: #f9f2e8;
+    border: 1px dashed rgba(125, 76, 42, 0.3);
+    color: var(--ink-muted);
+    font-weight: 600;
   }
 
-  .inv-slot.owned {
+  .bag-item.owned {
     border-style: solid;
-    background: rgba(231, 194, 125, 0.15);
-    color: var(--gold-bright);
-    font-weight: 700;
+    background: #fef3c7;
+    border-color: #d97706;
+    color: var(--ink);
+    font-weight: 800;
   }
 
-  .inv-slot.selected {
-    box-shadow: 0 0 0 2px var(--gold-bright);
-    background: rgba(231, 194, 125, 0.3);
+  .bag-item.selected {
+    box-shadow: 0 0 0 2.5px var(--rose);
   }
 
-  /* ---------- MODALS ---------- */
-  .modal-backdrop {
+  /* ================= MODALS ================= */
+  .overlay-modal {
     position: fixed;
     inset: 0;
-    z-index: 80;
-    background: rgba(5, 3, 8, 0.85);
+    z-index: 85;
+    background: rgba(24, 13, 24, 0.72);
+    backdrop-filter: blur(5px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -671,55 +751,54 @@
     overflow-y: auto;
   }
 
-  .modal-backdrop.open {
+  .overlay-modal.open {
     display: flex;
   }
 
-  .modal-box {
+  .dialog-card {
     width: 100%;
     max-width: 520px;
-    background: #191120;
-    border: 1px solid rgba(231, 194, 125, 0.48);
-    border-radius: 20px;
-    padding: 22px 20px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.88);
+    background: #fffcf7;
+    color: var(--ink);
+    border: 2px solid rgba(225, 29, 72, 0.25);
+    border-radius: 24px;
+    padding: 24px 20px;
     text-align: center;
-    position: relative;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
   }
 
-  .modal-box h3 {
+  .dialog-card h3 {
     margin: 0 0 10px;
-    color: var(--gold-bright);
     font-size: 1.35rem;
+    color: var(--ink);
   }
 
-  .modal-box p {
+  .dialog-card p {
     margin: 0 0 14px;
-    color: var(--text);
-    line-height: 1.58;
-    font-size: 0.95rem;
+    color: var(--ink-muted);
+    line-height: 1.6;
+    font-size: 0.96rem;
   }
 
-  .btn-gold {
-    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-    color: #181007;
-    font-weight: 700;
+  .btn-rose {
+    background: linear-gradient(135deg, #f43f5e, #e11d48);
+    color: #fff;
+    font-weight: 800;
     padding: 10px 18px;
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: 0.95rem;
   }
 
-  .btn-dark {
-    background: rgba(255, 255, 255, 0.09);
-    color: var(--text);
-    border: 1px solid rgba(231, 194, 125, 0.3);
-    font-weight: 600;
+  .btn-soft {
+    background: #f3e4d2;
+    color: var(--ink);
+    font-weight: 700;
     padding: 10px 16px;
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: 0.92rem;
   }
 
-  .modal-actions {
+  .dialog-btns {
     display: flex;
     gap: 10px;
     justify-content: center;
@@ -727,392 +806,401 @@
     margin-top: 14px;
   }
 
-  .code-input {
+  .answer-box {
     width: 100%;
     max-width: 260px;
     padding: 11px 14px;
-    border-radius: 10px;
-    border: 1px solid rgba(231, 194, 125, 0.5);
-    background: #0e0913;
-    color: var(--gold-bright);
-    font-size: 1.15rem;
+    border-radius: 12px;
+    border: 2px solid rgba(125, 76, 42, 0.35);
+    background: #fff;
+    color: var(--ink);
+    font-size: 1.1rem;
     text-align: center;
-    font-weight: 700;
-    letter-spacing: 2px;
+    font-weight: 800;
   }
 
-  .feedback-msg {
+  .msg-line {
     min-height: 22px;
     margin-top: 10px;
     font-size: 0.9rem;
-    font-weight: 700;
+    font-weight: 800;
   }
 
-  .feedback-msg.err { color: #ff7688; }
-  .feedback-msg.ok { color: var(--emerald); }
+  .msg-line.bad { color: var(--rose-deep); }
+  .msg-line.good { color: #15803d; }
 
-  /* ---------- ARCADE MAZE (15x15) ---------- */
+  /* Maze */
   #mazeCanvas {
     display: block;
     margin: 0 auto;
-    background: #0c0812;
-    border: 2px solid rgba(231, 194, 125, 0.45);
-    border-radius: 10px;
+    background: #231526;
+    border: 3px solid var(--wood-mid);
+    border-radius: 14px;
     max-width: 100%;
     height: auto;
   }
 
-  .dpad {
+  .pad-grid {
     display: grid;
-    grid-template-columns: repeat(3, 52px);
+    grid-template-columns: repeat(3, 54px);
     grid-template-rows: repeat(2, 46px);
     gap: 6px;
     justify-content: center;
     margin-top: 12px;
   }
 
-  .dpad button {
-    background: rgba(231, 194, 125, 0.16);
-    border: 1px solid rgba(231, 194, 125, 0.45);
-    color: var(--gold-bright);
-    border-radius: 10px;
+  .pad-grid button {
+    background: #ffe4e6;
+    border: 1.5px solid #fda4af;
+    color: var(--rose-deep);
+    border-radius: 12px;
     font-size: 1.15rem;
-    font-weight: 700;
+    font-weight: 800;
   }
 
-  .dpad .empty-slot {
+  .pad-grid .ghost-cell {
     visibility: hidden;
   }
 
-  /* ---------- BOWLING GREEN-ZONE METER ---------- */
-  .bowling-track {
+  /* Bowling */
+  .lane-meter {
     position: relative;
     width: 100%;
-    height: 36px;
+    height: 38px;
     border-radius: 999px;
-    background: #251930;
-    border: 2px solid rgba(231, 194, 125, 0.4);
+    background: #f3e4d2;
+    border: 2px solid var(--wood-mid);
     overflow: hidden;
     margin: 14px 0;
   }
 
-  .bowling-green-zone {
+  .sweet-spot {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 45%;
-    width: 10%;
-    background: rgba(46, 204, 113, 0.85);
-    border-left: 2px solid #b5ffd2;
-    border-right: 2px solid #b5ffd2;
+    left: 44%;
+    width: 12%;
+    background: rgba(34, 197, 94, 0.78);
+    border-left: 2px solid #15803d;
+    border-right: 2px solid #15803d;
   }
 
-  .bowling-cursor {
+  .ball-marker {
     position: absolute;
     top: 2px;
     bottom: 2px;
-    width: 10px;
-    border-radius: 6px;
-    background: var(--gold-bright);
-    box-shadow: 0 0 12px #fff;
+    width: 12px;
+    border-radius: 8px;
+    background: var(--rose);
+    box-shadow: 0 0 10px rgba(225, 29, 72, 0.65);
     left: 0;
   }
 
-  /* ---------- FINALE & SCRATCH CARD ---------- */
-  .scratch-wrap {
+  /* Scratch Card */
+  .scratch-box {
     position: relative;
-    width: 290px;
-    height: 128px;
+    width: 296px;
+    height: 132px;
     margin: 14px auto;
-    border-radius: 14px;
+    border-radius: 18px;
     overflow: hidden;
-    border: 2px solid var(--gold);
+    border: 3px solid #f43f5e;
   }
 
-  .scratch-under {
+  .scratch-prize {
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, #2b1320, #4d172c);
+    background: linear-gradient(135deg, #fff1f2, #ffe4e6);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 10px;
-    color: var(--gold-bright);
-    font-weight: 700;
+    color: var(--rose-deep);
+    font-weight: 800;
   }
 
   #scratchCanvas {
     position: relative;
     z-index: 2;
     display: block;
-    width: 290px;
-    height: 128px;
+    width: 296px;
+    height: 132px;
     touch-action: none;
   }
 </style>
 </head>
 <body>
 
-<!-- ================= HOME SCREEN ================= -->
+<!-- ================= ROMANTIC HOME SCREEN ================= -->
 <section id="homeScreen">
-  <div class="home-card">
-    <div class="badge">11 חודשים ביחד • מהדורת בלשים רומנטית</div>
-    <h1 class="home-title">תיק סודי: 11 חודשים שלנו</h1>
-    <p class="home-sub">
-      חדר בריחה אינטראקטיבי שבניתי במיוחד בשבילך — עם 4 קירות מסתובבים, חדר ארכיון סודי,
-      פנס אולטרה-סגול, מבוך לבבות, באולינג וכספת שמחכה לפיצוח. יש לך <strong>15:00 דקות</strong>.
-    </p>
+  <div class="floating-hearts" id="floatingHearts"></div>
 
-    <div class="features-grid">
-      <div class="feat-box">
-        <strong>הסתובבות בחדר</strong>
-        4 קירות + חדר ארכיון סודי עם חיפוש וגילוי אמיתי.
+  <div class="home-card">
+    <div class="love-pill">💖 11 חודשים שלנו • הפתעה מיוחדת בשבילך</div>
+    <h1 class="home-title">המפתח ל־<span class="accent">11 חודשים</span> של אהבה</h1>
+    <div class="home-letter">
+      "הכנתי לך חדר בריחה קטן, כייפי ורומנטי — עם רמזים שלנו, מבוך לבבות, באולינג וכספת שמחכה לך בסוף. קחי נשימה, תהני מכל רגע, ותראי מה מחכה לך מעבר לדלת."
+    </div>
+
+    <div class="perks-row">
+      <div class="perk">
+        <strong>🏡 בית חם ומלא הפתעות</strong>
+        <span>4 קירות + חדר ארכיון סודי עם חפצים שאפשר להזיז ולגלות.</span>
       </div>
-      <div class="feat-box">
-        <strong>רצף חקירה מחובר</strong>
-        כל ממצא מוביל לשלב הבא עד לכספת.
+      <div class="perk">
+        <strong>🔦 פנס UV קסום</strong>
+        <span>מאיר כיתובים נסתרים שלא רואים באור רגיל.</span>
       </div>
-      <div class="feat-box">
-        <strong>אתגרי ארקייד ובאולינג</strong>
-        מבוך לבבות מאתגר וסטרייק מדויק באזור הירוק.
+      <div class="perk">
+        <strong>🕹️ ארקייד ובאולינג</strong>
+        <span>אספי לבבות במבוך ועצרי סטרייק בול במקום.</span>
       </div>
-      <div class="feat-box">
-        <strong>הפתעה בסוף</strong>
-        ברכה אישית וכרטיס גירוד לדייט הבא שלנו.
+      <div class="perk">
+        <strong>🎟️ כרטיס גירוד בסוף</strong>
+        <span>הפתעה לדייט הבא שלנו מחכה מאחורי הכספת.</span>
       </div>
     </div>
 
-    <button type="button" class="start-btn" id="startGameBtn">היכנסי לחדר הבריחה (15:00)</button>
+    <button type="button" class="romantic-start-btn" id="startGameBtn">
+      ✨ בואי נתחיל (15:00) ✨
+    </button>
   </div>
 </section>
 
 <!-- ================= GAME SHELL ================= -->
 <main id="gameShell">
   <header class="top-bar">
-    <div class="location-wrap">
-      <div class="location-pill" id="locationTitle">החדר הראשי • קיר צפון</div>
-      <span class="progress-pill" id="progressPill">התקדמות: 0/6</span>
+    <div class="loc-group">
+      <div class="loc-title" id="locationTitle">הסלון שלנו • קיר צפון</div>
+      <span class="step-badge" id="progressPill">0/6 הושלמו</span>
     </div>
-    <div class="top-controls">
-      <button type="button" class="mini-btn" id="uvToggleBtn" style="display:none;">🔦 פנס UV: כבוי</button>
-      <div class="timer-box" id="timerDisplay">15:00</div>
-      <button type="button" class="mini-btn" id="soundBtn" title="צלילים">🔊 צליל</button>
-      <button type="button" class="mini-btn" id="hintBtn">רמז</button>
-      <button type="button" class="mini-btn" id="restartBtn">איפוס</button>
+    <div class="top-actions">
+      <button type="button" class="hud-btn" id="uvToggleBtn" style="display:none;">🔦 פנס UV: כבוי</button>
+      <div class="timer-pill" id="timerDisplay">15:00</div>
+      <button type="button" class="hud-btn" id="soundBtn">🔊 צליל</button>
+      <button type="button" class="hud-btn" id="hintBtn">💡 רמז</button>
+      <button type="button" class="hud-btn" id="restartBtn">↺ התחלה</button>
     </div>
   </header>
 
-  <div class="status-banner" id="statusBanner">
-    ברוכה הבאה לחדר. חפשי רמזים על שולחן הבלש או הסתובבי לקירות האחרים.
+  <div class="action-ticker" id="statusBanner">
+    ברוכה הבאה! בדקי את השולחן והדלת בצפון או הסתובבי לקירות האחרים.
   </div>
 
-  <div class="stage-wrap">
-    <div class="room-scene" id="roomScene">
+  <div class="stage-area">
+    <div class="room-box" id="roomScene">
 
       <!-- NORTH WALL -->
-      <div class="wall-layer wall-north" data-wall="north">
-        <div class="wall-label">קיר צפון • שולחן הבלש</div>
-        <div class="prop wall-molding"></div>
-        <div class="prop fireplace"><div class="fireplace-fire"></div></div>
-        <div class="prop desk-prop"></div>
-        <div class="prop lamp-prop">
-          <div class="lamp-shade"></div>
-          <div class="lamp-stand"></div>
-        </div>
+      <div class="wall-view scene-north" data-wall="north">
+        <div class="wall-tag">קיר צפון • פינת העבודה והדלת</div>
+        <div class="deco parquet-lines"></div>
+        <div class="deco skirting"></div>
+        <div class="deco woven-rug"></div>
+        <div class="deco sunset-window"><div class="sun-orb"></div></div>
+        <div class="deco wooden-desk"></div>
 
-        <button type="button" class="hotspot" id="seriesBoxBtn" style="bottom: 31%; left: 46%; width: 96px; height: 54px;">
-          <span class="hs-icon">🎬</span>
+        <button type="button" class="spot" id="seriesBoxBtn" style="bottom: 31%; left: 46%; width: 100px; height: 56px;">
+          <span class="ic">🎬</span>
           <span>תיבת הסדרה</span>
         </button>
 
-        <button type="button" class="hotspot" id="drawerBtn" style="bottom: 16%; left: 49%; width: 92px; height: 44px;">
-          <span class="hs-icon">🗄️</span>
+        <button type="button" class="spot" id="drawerBtn" style="bottom: 16%; left: 49%; width: 96px; height: 46px;">
+          <span class="ic">🗄️</span>
           <span>מגירה נעולה</span>
         </button>
 
-        <button type="button" class="hotspot" id="archiveDoorBtn" style="top: 22%; right: 12%; width: 112px; height: 156px;">
-          <span class="hs-icon">🚪</span>
+        <button type="button" class="spot" id="archiveDoorBtn" style="top: 21%; right: 12%; width: 116px; height: 158px;">
+          <span class="ic">🚪</span>
           <span>דלת הארכיון</span>
         </button>
       </div>
 
       <!-- EAST WALL -->
-      <div class="wall-layer wall-east hidden" data-wall="east">
-        <div class="wall-label">קיר מזרח • לוח הראיות והתמונה</div>
-        <div class="prop wall-molding"></div>
-        <div class="prop corkboard-prop"></div>
+      <div class="wall-view scene-east hidden" data-wall="east">
+        <div class="wall-tag">קיר מזרח • לוח הזיכרונות והתמונה</div>
+        <div class="deco parquet-lines"></div>
+        <div class="deco skirting"></div>
+        <div class="deco woven-rug"></div>
+        <div class="deco board-frame"></div>
+        <div class="deco red-string"></div>
 
-        <button type="button" class="hotspot" id="secretWallSlotBtn" style="top: 19%; right: 18%; width: 116px; height: 104px; background: rgba(18, 12, 22, 0.95);">
-          <span class="hs-icon">🧩</span>
+        <button type="button" class="spot" id="secretWallSlotBtn" style="top: 19%; right: 18%; width: 120px; height: 106px;">
+          <span class="ic">🧩</span>
           <span id="secretSlotLabel">תא נסתר בקיר</span>
         </button>
 
-        <button type="button" class="hotspot" id="slidingPicture">
-          <span class="hs-icon">🖼️</span>
-          <span>תמונה מסתורית</span>
+        <button type="button" class="spot" id="slidingPicture">
+          <span class="ic">🖼️</span>
+          <span>תמונה ממוסגרת</span>
         </button>
 
-        <button type="button" class="hotspot" id="tripsNoteBtn" style="top: 22%; left: 16%; width: 152px; height: 112px;">
-          <span class="hs-icon">✈️</span>
-          <span>פתקי טיסות (אתונה &amp; בוקרשט)</span>
+        <button type="button" class="spot" id="tripsNoteBtn" style="top: 22%; left: 16%; width: 156px; height: 114px;">
+          <span class="ic">✈️</span>
+          <span>טיסות (אתונה &amp; בוקרשט)</span>
         </button>
       </div>
 
       <!-- SOUTH WALL -->
-      <div class="wall-layer wall-south hidden" data-wall="south">
-        <div class="wall-label">קיר דרום • ספה, ארקייד ובאולינג</div>
-        <div class="prop wall-molding"></div>
-        <div class="prop sofa-prop"></div>
-        <div class="prop bowling-lane-prop"></div>
+      <div class="wall-view scene-south hidden" data-wall="south">
+        <div class="wall-tag">קיר דרום • ספה, ארקייד ובאולינג</div>
+        <div class="deco parquet-lines"></div>
+        <div class="deco skirting"></div>
+        <div class="deco woven-rug"></div>
+        <div class="deco plush-sofa"></div>
+        <div class="deco bowling-floor"></div>
 
         <div id="hiddenKeyUnderPillow">🔑 מפתח</div>
 
-        <button type="button" class="hotspot" id="pillowItem">
-          <span class="hs-icon">🛋️</span>
+        <button type="button" class="spot" id="pillowItem">
+          <span class="ic">🛋️</span>
           <span>כרית</span>
         </button>
 
-        <button type="button" class="hotspot" id="arcadeCabinetBtn" style="top: 20%; left: 44%; width: 108px; height: 138px;">
-          <span class="hs-icon">🕹️</span>
+        <button type="button" class="spot" id="arcadeCabinetBtn" style="top: 20%; left: 44%; width: 112px; height: 140px;">
+          <span class="ic">🕹️</span>
           <span>מכונת ארקייד</span>
         </button>
 
-        <button type="button" class="hotspot" id="bowlingBtn" style="bottom: 20%; right: 15%; width: 122px; height: 64px;">
-          <span class="hs-icon">🎳</span>
+        <button type="button" class="spot" id="bowlingBtn" style="bottom: 20%; right: 15%; width: 126px; height: 66px;">
+          <span class="ic">🎳</span>
           <span>מסלול באולינג</span>
         </button>
       </div>
 
       <!-- WEST WALL -->
-      <div class="wall-layer wall-west hidden" data-wall="west">
-        <div class="wall-label">קיר מערב • הכספת הסופית</div>
-        <div class="prop wall-molding"></div>
-        <button type="button" class="hotspot" id="safeBtn" style="top: 22%; left: 39%; width: 175px; height: 185px; background: linear-gradient(145deg, #2c313c, #171a21); border-color: var(--gold);">
-          <span class="hs-icon" style="font-size: 2.2rem;">🔐</span>
-          <span>הכספת הסופית</span>
-          <span id="safeStatusSub" style="font-size: 0.75rem; color: var(--gold); margin-top: 4px;">נעולה</span>
+      <div class="wall-view scene-west hidden" data-wall="west">
+        <div class="wall-tag">קיר מערב • הכספת הסודית</div>
+        <div class="deco parquet-lines"></div>
+        <div class="deco skirting"></div>
+        <div class="deco woven-rug"></div>
+        <button type="button" class="spot" id="safeBtn" style="top: 22%; left: 39%; width: 180px; height: 188px; background: linear-gradient(145deg, #fffdf9, #f5e6d3); border-color: #d97706;">
+          <span class="ic" style="font-size: 2.3rem;">🔐</span>
+          <span>הכספת הסודית</span>
+          <span id="safeStatusSub" style="font-size: 0.78rem; color: var(--rose-deep); margin-top: 4px;">נעולה</span>
         </button>
       </div>
 
       <!-- ARCHIVE ROOM -->
-      <div class="wall-layer wall-archive hidden" data-wall="archive">
-        <div class="wall-label">חדר הארכיון הסודי</div>
-        <button type="button" class="hotspot" id="archiveClueBtn" style="top: 24%; left: 22%; width: 155px; height: 120px;">
-          <span class="hs-icon">📜</span>
-          <span>תיק המספר האהוב</span>
+      <div class="wall-view scene-archive hidden" data-wall="archive">
+        <div class="wall-tag">חדר הארכיון הסודי</div>
+        <div class="deco parquet-lines"></div>
+        <div class="deco skirting"></div>
+        <button type="button" class="spot" id="archiveClueBtn" style="top: 24%; left: 22%; width: 158px; height: 122px;">
+          <span class="ic">📜</span>
+          <span>תיק המספר שלנו</span>
         </button>
-        <button type="button" class="hotspot" id="archivePassBtn" style="top: 24%; right: 22%; width: 155px; height: 120px;">
-          <span class="hs-icon">🎟️</span>
-          <span>כרטיס כניסה לבאולינג</span>
+        <button type="button" class="spot" id="archivePassBtn" style="top: 24%; right: 22%; width: 158px; height: 122px;">
+          <span class="ic">🎟️</span>
+          <span>כרטיס באולינג</span>
         </button>
-        <button type="button" class="hotspot" id="exitArchiveBtn" style="bottom: 14%; left: 50%; transform: translateX(-50%); width: 165px; height: 50px;">
-          <span class="hs-icon">↩️</span>
-          <span>חזרה לחדר הראשי</span>
+        <button type="button" class="spot" id="exitArchiveBtn" style="bottom: 14%; left: 50%; transform: translateX(-50%); width: 170px; height: 52px;">
+          <span class="ic">↩️</span>
+          <span>חזרה לסלון</span>
         </button>
       </div>
 
       <!-- UV Flashlight Layer -->
       <div id="uvOverlay">
         <div id="uvBeam"></div>
-        <div class="uv-secret-note" style="top: 16%; left: 20%;">דיו UV: המספר שלנו + הסדרה הראשונה</div>
-        <div class="uv-secret-note" style="bottom: 24%; right: 18%;">דיו UV: עצרי בדיוק בירוק הקטן בבאולינג לסטרייק!</div>
+        <div class="uv-clue" style="top: 17%; left: 20%;">UV: המספר שלנו + הסדרה הראשונה</div>
+        <div class="uv-clue" style="bottom: 24%; right: 18%;">UV: עצרי בול בירוק בבאולינג לסטרייק!</div>
       </div>
 
-      <button type="button" class="turn-btn" id="turnRightBtn" title="הסתובבי ימינה">❯</button>
-      <button type="button" class="turn-btn" id="turnLeftBtn" title="הסתובבי שמאלה">❮</button>
+      <button type="button" class="turn-arrow" id="turnRightBtn" title="הסתובבי ימינה">❯</button>
+      <button type="button" class="turn-arrow" id="turnLeftBtn" title="הסתובבי שמאלה">❮</button>
     </div>
   </div>
 
-  <footer class="bottom-dock">
-    <div class="dock-row">
-      <div class="wall-tabs" id="wallTabs">
-        <button type="button" class="wall-tab active" data-wall="north">צפון</button>
-        <button type="button" class="wall-tab" data-wall="east">מזרח</button>
-        <button type="button" class="wall-tab" data-wall="south">דרום</button>
-        <button type="button" class="wall-tab" data-wall="west">מערב</button>
+  <footer class="bottom-bar">
+    <div class="dock-flex">
+      <div class="room-pills" id="wallTabs">
+        <button type="button" class="room-pill active" data-wall="north">צפון</button>
+        <button type="button" class="room-pill" data-wall="east">מזרח</button>
+        <button type="button" class="room-pill" data-wall="south">דרום</button>
+        <button type="button" class="room-pill" data-wall="west">מערב</button>
       </div>
-      <div class="inventory-strip" id="inventoryStrip">
-        <span class="inv-slot" id="slot-drawerKey">🔑 מפתח מגירה</span>
-        <span class="inv-slot" id="slot-uvLight">🔦 פנס UV</span>
-        <span class="inv-slot" id="slot-archiveKey">🗝️ מפתח ארכיון</span>
-        <span class="inv-slot" id="slot-bowlingPass">🎟️ כרטיס באולינג</span>
-        <span class="inv-slot" id="slot-strikeToken">🎳 אסימון סטרייק</span>
+      <div class="bag-row" id="inventoryStrip">
+        <span class="bag-item" id="slot-drawerKey">🔑 מפתח מגירה</span>
+        <span class="bag-item" id="slot-uvLight">🔦 פנס UV</span>
+        <span class="bag-item" id="slot-archiveKey">🗝️ מפתח ארכיון</span>
+        <span class="bag-item" id="slot-bowlingPass">🎟️ כרטיס באולינג</span>
+        <span class="bag-item" id="slot-strikeToken">🎳 אסימון סטרייק</span>
       </div>
     </div>
   </footer>
 </main>
 
 <!-- ================= GENERIC MODAL ================= -->
-<div class="modal-backdrop" id="infoModal">
-  <div class="modal-box">
+<div class="overlay-modal" id="infoModal">
+  <div class="dialog-card">
     <h3 id="modalTitle">כותרת</h3>
     <div id="modalBody"></div>
-    <div class="feedback-msg" id="modalFeedback"></div>
-    <div class="modal-actions" id="modalActions"></div>
+    <div class="msg-line" id="modalFeedback"></div>
+    <div class="dialog-btns" id="modalActions"></div>
   </div>
 </div>
 
 <!-- ================= ARCADE MAZE MODAL (15x15) ================= -->
-<div class="modal-backdrop" id="mazeModal">
-  <div class="modal-box" style="max-width: 540px;">
+<div class="overlay-modal" id="mazeModal">
+  <div class="dialog-card" style="max-width: 540px;">
     <h3>🕹️ מבוך הלבבות</h3>
-    <p id="mazeStatusText">אספי את כל 3 הלבבות (❤️) והגיעי לדגל (🚩). נגיעה בקיר מאפסת את המבוך מהתחלה!</p>
-    <div style="margin-bottom: 8px; font-weight: 700; color: var(--gold-bright);">
+    <p id="mazeStatusText">אספי את כל 3 הלבבות (❤️) והגיעי לדגל (🚩)! (אפשר לזוז גם עם החצים במקלדת)</p>
+    <div style="margin-bottom: 8px; font-weight: 800; color: var(--rose-deep);">
       לבבות שנאספו: <span id="mazeHeartsCount">0</span> / 3
     </div>
     <canvas id="mazeCanvas" width="420" height="420"></canvas>
-    <div class="dpad">
-      <span class="empty-slot"></span>
+    <div class="pad-grid">
+      <span class="ghost-cell"></span>
       <button type="button" id="mazeUpBtn">▲</button>
-      <span class="empty-slot"></span>
+      <span class="ghost-cell"></span>
       <button type="button" id="mazeLeftBtn">◀</button>
       <button type="button" id="mazeDownBtn">▼</button>
       <button type="button" id="mazeRightBtn">▶</button>
     </div>
-    <div class="modal-actions">
-      <button type="button" class="btn-dark" id="mazeResetBtn">אפס מבוך</button>
-      <button type="button" class="btn-dark" id="mazeCloseBtn">סגירה</button>
+    <div class="dialog-btns">
+      <button type="button" class="btn-soft" id="mazeResetBtn">התחל מבוך מחדש</button>
+      <button type="button" class="btn-soft" id="mazeCloseBtn">סגירה</button>
     </div>
   </div>
 </div>
 
 <!-- ================= BOWLING MODAL ================= -->
-<div class="modal-backdrop" id="bowlingModal">
-  <div class="modal-box">
-    <h3>🎳 אתגר הבאולינג — סטרייק באזור הירוק</h3>
-    <p>הסמן נע — עצרי אותו בדיוק בתוך <strong>האזור הירוק</strong> לסטרייק בטוח!</p>
-    <div class="bowling-track" id="bowlingTrack">
-      <div class="bowling-green-zone" id="bowlingGreenZone"></div>
-      <div class="bowling-cursor" id="bowlingCursor"></div>
+<div class="overlay-modal" id="bowlingModal">
+  <div class="dialog-card">
+    <h3>🎳 אתגר הבאולינג</h3>
+    <p>לחצי על <strong>זרקי כדור!</strong> כשהסמן בתוך <strong>האזור הירוק</strong> לסטרייק מושלם.</p>
+    <div class="lane-meter" id="bowlingTrack">
+      <div class="sweet-spot" id="bowlingGreenZone"></div>
+      <div class="ball-marker" id="bowlingCursor"></div>
     </div>
-    <div class="feedback-msg" id="bowlingFeedback"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn-gold" id="bowlingThrowBtn">זרקי כדור!</button>
-      <button type="button" class="btn-dark" id="bowlingCloseBtn">סגירה</button>
+    <div class="msg-line" id="bowlingFeedback"></div>
+    <div class="dialog-btns">
+      <button type="button" class="btn-rose" id="bowlingThrowBtn">🎳 זרקי כדור!</button>
+      <button type="button" class="btn-soft" id="bowlingCloseBtn">סגירה</button>
     </div>
   </div>
 </div>
 
 <!-- ================= FINALE MODAL ================= -->
-<div class="modal-backdrop" id="finaleModal">
-  <div class="modal-box" style="max-width: 560px;">
-    <h3>💖 הצלחת! 11 חודשים של אהבה</h3>
+<div class="overlay-modal" id="finaleModal">
+  <div class="dialog-card" style="max-width: 560px;">
+    <h3>💖 הצלחת! 11 חודשים איתך</h3>
     <p style="font-size: 1rem; line-height: 1.7;">
-      לא הצלחנו לקבוע חדר בריחה שנינו, אז הכנתי בשבילך את זה — כי אני אוהב אותך ומגיע לך הכל.
+      לא הצלחנו לקבוע חדר בריחה שנינו, אז הכנתי בשבילך את זה — כי אני אוהב אותך ומגיע לך הכי טוב שיש.
     </p>
-    <p style="font-size: 0.9rem; color: var(--muted);">
+    <p style="font-size: 0.92rem; font-weight: 700;">
       גרדי את הכרטיס שלמטה כדי לגלות את ההפתעה הבאה שלנו:
     </p>
-    <div class="scratch-wrap">
-      <div class="scratch-under">
-        <div style="font-size: 1.05rem;">🎬 סרט: Violent Night 2</div>
-        <div style="font-size: 0.85rem; color: #ffd98e; margin-top: 4px;">+ אוכל טעים, באולינג ומשחקייה עליי!</div>
+    <div class="scratch-box">
+      <div class="scratch-prize">
+        <div style="font-size: 1.08rem;">🎬 סרט: Violent Night 2</div>
+        <div style="font-size: 0.86rem; color: var(--ink); margin-top: 4px;">+ אוכל טעים, באולינג ומשחקייה עליי!</div>
       </div>
-      <canvas id="scratchCanvas" width="290" height="128"></canvas>
+      <canvas id="scratchCanvas" width="296" height="132"></canvas>
     </div>
-    <div class="modal-actions">
-      <button type="button" class="btn-gold" id="finaleRestartBtn">שחקי שוב</button>
+    <div class="dialog-btns">
+      <button type="button" class="btn-rose" id="finaleRestartBtn">שחקי שוב</button>
     </div>
   </div>
 </div>
@@ -1123,13 +1211,12 @@
 
   const CONFIG = {
     totalSeconds: 15 * 60,
-    seriesAnswers: ["המספר", "המספר שלנו"], // אפשר להוסיף תשובות אפשריות
+    seriesAnswers: ["המספר", "המספר שלנו"],
     safeCode: "11"
   };
 
   const WALL_ORDER = ["north", "east", "south", "west"];
 
-  // 15x15 Maze: 1 = wall, 0 = path, 2 = heart, 3 = exit flag
   const BASE_MAZE = [
     [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
     [1,0,0,0,1,0,0,0,0,0,1,2,0,0,1],
@@ -1149,7 +1236,6 @@
   ];
 
   const state = {
-    started: false,
     soundOn: true,
     secondsLeft: CONFIG.totalSeconds,
     timerId: null,
@@ -1160,8 +1246,6 @@
     uvOn: false,
     seriesSolved: false,
     archiveUnlocked: false,
-    favoriteNumberKnown: false,
-    bowlingPassUnlocked: false,
     mazeCompleted: false,
     bowlingCompleted: false,
     items: {
@@ -1180,9 +1264,22 @@
     bowlingDir: 1
   };
 
-  /* ---------- SUBTLE WEB AUDIO SFX ---------- */
+  /* Spawn gentle floating hearts on home screen */
+  const floatingHearts = document.getElementById("floatingHearts");
+  const heartIcons = ["💖", "💕", "✨", "💗", "🌸"];
+  for (let i = 0; i < 14; i++) {
+    const h = document.createElement("div");
+    h.className = "float-heart";
+    h.textContent = heartIcons[i % heartIcons.length];
+    h.style.left = `${(i * 7.3) % 96}%`;
+    h.style.animationDuration = `${8 + (i % 5) * 2.2}s`;
+    h.style.animationDelay = `${(i % 6) * -1.8}s`;
+    floatingHearts.appendChild(h);
+  }
+
+  /* Sound effects */
   let audioCtx = null;
-  function playTone(freq, duration = 0.12, type = "sine") {
+  function playTone(freq, dur = 0.12, type = "sine") {
     if (!state.soundOn) return;
     try {
       if (!audioCtx) {
@@ -1196,22 +1293,22 @@
       osc.type = type;
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
       gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+      osc.stop(audioCtx.currentTime + dur);
     } catch (_) {}
   }
 
-  function sfxClick() { playTone(520, 0.06, "triangle"); }
-  function sfxSuccess() {
-    playTone(587, 0.09, "sine");
-    setTimeout(() => playTone(880, 0.14, "sine"), 80);
+  function sfxTap() { playTone(560, 0.06, "triangle"); }
+  function sfxWin() {
+    playTone(659, 0.09, "sine");
+    setTimeout(() => playTone(987, 0.15, "sine"), 85);
   }
-  function sfxError() { playTone(190, 0.16, "sawtooth"); }
+  function sfxFail() { playTone(200, 0.15, "sawtooth"); }
 
-  /* ---------- DOM REFERENCES ---------- */
+  /* DOM refs */
   const homeScreen = document.getElementById("homeScreen");
   const gameShell = document.getElementById("gameShell");
   const startGameBtn = document.getElementById("startGameBtn");
@@ -1229,8 +1326,8 @@
   const uvBeam = document.getElementById("uvBeam");
   const turnRightBtn = document.getElementById("turnRightBtn");
   const turnLeftBtn = document.getElementById("turnLeftBtn");
-  const wallTabs = document.querySelectorAll(".wall-tab");
-  const wallLayers = document.querySelectorAll(".wall-layer");
+  const wallTabs = document.querySelectorAll(".room-pill");
+  const wallLayers = document.querySelectorAll(".wall-view");
 
   const infoModal = document.getElementById("infoModal");
   const modalTitle = document.getElementById("modalTitle");
@@ -1255,10 +1352,10 @@
   const scratchCtx = scratchCanvas.getContext("2d");
 
   const WALL_NAMES = {
-    north: "החדר הראשי • קיר צפון",
-    east: "החדר הראשי • קיר מזרח",
-    south: "החדר הראשי • קיר דרום",
-    west: "החדר הראשי • קיר מערב",
+    north: "הסלון שלנו • קיר צפון",
+    east: "הסלון שלנו • קיר מזרח",
+    south: "הסלון שלנו • קיר דרום",
+    west: "הסלון שלנו • קיר מערב",
     archive: "חדר הארכיון הסודי"
   };
 
@@ -1266,8 +1363,8 @@
     statusBanner.textContent = msg;
   }
 
-  function updateProgressPill() {
-    const stepsDone = [
+  function updateProgress() {
+    const done = [
       state.items.drawerKey,
       state.items.uvLight,
       state.archiveUnlocked,
@@ -1275,12 +1372,11 @@
       state.mazeCompleted,
       state.bowlingCompleted
     ].filter(Boolean).length;
-    progressPill.textContent = `התקדמות: ${stepsDone}/6`;
+    progressPill.textContent = `${done}/6 הושלמו`;
   }
 
-  /* ---------- WALL NAVIGATION ---------- */
   function showWall(wallName) {
-    sfxClick();
+    sfxTap();
     state.currentWall = wallName;
     locationTitle.textContent = WALL_NAMES[wallName] || "חדר הבריחה";
 
@@ -1292,25 +1388,21 @@
       tab.classList.toggle("active", tab.dataset.wall === wallName);
     });
 
-    const isMainWall = WALL_ORDER.includes(wallName);
-    turnLeftBtn.style.display = isMainWall ? "flex" : "none";
-    turnRightBtn.style.display = isMainWall ? "flex" : "none";
+    const isMain = WALL_ORDER.includes(wallName);
+    turnLeftBtn.style.display = isMain ? "flex" : "none";
+    turnRightBtn.style.display = isMain ? "flex" : "none";
   }
 
   function turnWall(delta) {
-    const baseWall = WALL_ORDER.includes(state.currentWall) ? state.currentWall : "north";
-    const idx = WALL_ORDER.indexOf(baseWall);
-    const nextIdx = (idx + delta + WALL_ORDER.length) % WALL_ORDER.length;
-    showWall(WALL_ORDER[nextIdx]);
+    const base = WALL_ORDER.includes(state.currentWall) ? state.currentWall : "north";
+    const idx = WALL_ORDER.indexOf(base);
+    showWall(WALL_ORDER[(idx + delta + WALL_ORDER.length) % WALL_ORDER.length]);
   }
 
   turnRightBtn.addEventListener("click", () => turnWall(1));
   turnLeftBtn.addEventListener("click", () => turnWall(-1));
-  wallTabs.forEach((tab) => {
-    tab.addEventListener("click", () => showWall(tab.dataset.wall));
-  });
+  wallTabs.forEach((tab) => tab.addEventListener("click", () => showWall(tab.dataset.wall)));
 
-  /* ---------- INVENTORY & UV FLASHLIGHT ---------- */
   function renderInventory() {
     Object.keys(state.items).forEach((key) => {
       const slot = document.getElementById(`slot-${key}`);
@@ -1322,20 +1414,21 @@
 
     if (state.items.uvLight) {
       uvToggleBtn.style.display = "inline-block";
+      uvToggleBtn.classList.toggle("uv-active", state.uvOn);
       uvToggleBtn.textContent = state.uvOn ? "🔦 פנס UV: דולק" : "🔦 פנס UV: כבוי";
     } else {
       uvToggleBtn.style.display = "none";
       state.uvOn = false;
       uvOverlay.classList.remove("active");
     }
-    updateProgressPill();
+    updateProgress();
   }
 
-  function grantItem(itemKey, labelText) {
-    if (!state.items[itemKey]) {
-      state.items[itemKey] = true;
-      sfxSuccess();
-      setStatus(`קיבלת פריט חדש: ${labelText}!`);
+  function grantItem(key, label) {
+    if (!state.items[key]) {
+      state.items[key] = true;
+      sfxWin();
+      setStatus(`קיבלת פריט חדש: ${label}!`);
     }
     renderInventory();
   }
@@ -1345,31 +1438,29 @@
     if (!slot) return;
     slot.addEventListener("click", () => {
       if (!state.items[key]) return;
-      sfxClick();
+      sfxTap();
       state.selectedItem = state.selectedItem === key ? null : key;
       renderInventory();
       if (state.selectedItem) {
-        setStatus("פריט נבחר — לחצי על המקום המתאים בחדר כדי להשתמש בו.");
+        setStatus("פריט נבחר — לחצי על החפץ או המקום המתאים בחדר.");
       }
     });
   });
 
   uvToggleBtn.addEventListener("click", () => {
     if (!state.items.uvLight) return;
-    sfxClick();
+    sfxTap();
     state.uvOn = !state.uvOn;
     uvOverlay.classList.toggle("active", state.uvOn);
     renderInventory();
-    setStatus(state.uvOn ? "פנס ה-UV דולק! הזיזי את העכבר או האצבע לחשיפת רמזים." : "פנס ה-UV כובה.");
+    setStatus(state.uvOn ? "פנס UV דולק! הזיזי את העכבר או האצבע לחשיפת רמזים." : "פנס UV כובה.");
   });
 
   function updateUvBeam(clientX, clientY) {
     if (!state.uvOn) return;
     const rect = roomScene.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    uvBeam.style.left = `${x}px`;
-    uvBeam.style.top = `${y}px`;
+    uvBeam.style.left = `${clientX - rect.left}px`;
+    uvBeam.style.top = `${clientY - rect.top}px`;
   }
 
   roomScene.addEventListener("mousemove", (e) => updateUvBeam(e.clientX, e.clientY));
@@ -1379,18 +1470,17 @@
     }
   }, { passive: true });
 
-  /* ---------- MODAL HELPERS ---------- */
-  function openInfoModal({ title, bodyHtml, actions }) {
+  function openModal({ title, bodyHtml, actions }) {
     modalTitle.textContent = title;
     modalBody.innerHTML = bodyHtml;
     modalFeedback.textContent = "";
-    modalFeedback.className = "feedback-msg";
+    modalFeedback.className = "msg-line";
     modalActions.innerHTML = "";
 
     actions.forEach((act) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = act.primary ? "btn-gold" : "btn-dark";
+      btn.className = act.primary ? "btn-rose" : "btn-soft";
       btn.textContent = act.label;
       btn.addEventListener("click", act.onClick);
       modalActions.appendChild(btn);
@@ -1399,16 +1489,16 @@
     infoModal.classList.add("open");
   }
 
-  function closeInfoModal() {
+  function closeModal() {
     infoModal.classList.remove("open");
   }
 
-  /* ---------- SOUTH WALL: PILLOW & DRAWER KEY ---------- */
+  /* South: Pillow & Hidden Key */
   const pillowItem = document.getElementById("pillowItem");
   const hiddenKeyUnderPillow = document.getElementById("hiddenKeyUnderPillow");
 
   pillowItem.addEventListener("click", () => {
-    sfxClick();
+    sfxTap();
     if (!state.pillowLifted) {
       state.pillowLifted = true;
       pillowItem.classList.add("lifted");
@@ -1416,33 +1506,33 @@
     } else if (!state.items.drawerKey) {
       grantItem("drawerKey", "🔑 מפתח מגירה");
       hiddenKeyUnderPillow.style.display = "none";
-      openInfoModal({
+      openModal({
         title: "🔑 מצאת מפתח!",
-        bodyHtml: "<p>מתחת לכרית הסתתר מפתח קטן למגירה הנעולה שעל שולחן הבלש (בקיר צפון).</p>",
-        actions: [{ label: "מעולה, נמשיך", primary: true, onClick: closeInfoModal }]
+        bodyHtml: "<p>מתחת לכרית הסתתר מפתח קטן למגירה הנעולה שעל השולחן שבקיר צפון.</p>",
+        actions: [{ label: "מעולה", primary: true, onClick: closeModal }]
       });
     } else {
       setStatus("כבר לקחת את המפתח שהיה מתחת לכרית.");
     }
   });
 
-  /* ---------- NORTH WALL: SERIES BOX & LOCKED DRAWER ---------- */
+  /* North: Series Box & Drawer */
   document.getElementById("seriesBoxBtn").addEventListener("click", () => {
-    sfxClick();
+    sfxTap();
     if (state.seriesSolved) {
-      openInfoModal({
+      openModal({
         title: "🎬 תיבת הסדרה (נפתחה)",
         bodyHtml: "<p>כבר פתחת את התיבה והשגת את <strong>פנס ה-UV</strong>.</p>",
-        actions: [{ label: "סגירה", primary: true, onClick: closeInfoModal }]
+        actions: [{ label: "סגירה", primary: true, onClick: closeModal }]
       });
       return;
     }
 
-    openInfoModal({
+    openModal({
       title: "🎬 תיבת הסדרה הראשונה",
       bodyHtml: `
-        <p>על התיבה חרוט: <em>"מה הייתה הסדרה הראשונה שראינו יחד והפכה לשלנו?"</em></p>
-        <input type="text" id="seriesAnswerInput" class="code-input" placeholder="כתבי את שם הסדרה..." autocomplete="off" />
+        <p>כתוב על התיבה: <em>"מה הייתה הסדרה הראשונה שראינו יחד והפכה לשלנו?"</em></p>
+        <input type="text" id="seriesAnswerInput" class="answer-box" placeholder="הקלידי תשובה..." autocomplete="off" />
       `,
       actions: [
         {
@@ -1451,33 +1541,32 @@
           onClick: () => {
             const inp = document.getElementById("seriesAnswerInput");
             const val = (inp ? inp.value : "").trim().toLowerCase();
-            const allowed = CONFIG.seriesAnswers.map((a) => a.toLowerCase());
-            const matched = val.length >= 2 && (allowed.includes(val) || allowed.some((a) => val.includes(a)));
-            if (matched) {
+            const ok = CONFIG.seriesAnswers.some((ans) => val.length >= 2 && (val === ans.toLowerCase() || val.includes(ans.toLowerCase())));
+            if (ok) {
               state.seriesSolved = true;
               modalFeedback.textContent = "בול! התיבה נפתחה וקיבלת פנס UV!";
-              modalFeedback.className = "feedback-msg ok";
+              modalFeedback.className = "msg-line good";
               grantItem("uvLight", "🔦 פנס UV");
-              setTimeout(closeInfoModal, 750);
+              setTimeout(closeModal, 700);
             } else {
-              sfxError();
-              modalFeedback.textContent = "לא בדיוק — נסי שוב (אפשר ללחוץ על 'רמז' למעלה).";
-              modalFeedback.className = "feedback-msg err";
+              sfxFail();
+              modalFeedback.textContent = "עוד ניסיון קטן — אפשר להיעזר בלחצן 'רמז'.";
+              modalFeedback.className = "msg-line bad";
             }
           }
         },
-        { label: "סגירה", primary: false, onClick: closeInfoModal }
+        { label: "סגירה", primary: false, onClick: closeModal }
       ]
     });
   });
 
   document.getElementById("drawerBtn").addEventListener("click", () => {
-    sfxClick();
+    sfxTap();
     if (state.items.archiveKey) {
-      openInfoModal({
+      openModal({
         title: "🗄️ המגירה פתוחה",
-        bodyHtml: "<p>המגירה כבר נפתחה ולקחת ממנה את <strong>מפתח הארכיון</strong>.</p>",
-        actions: [{ label: "סגירה", primary: true, onClick: closeInfoModal }]
+        bodyHtml: "<p>כבר פתחת את המגירה ולקחת ממנה את <strong>מפתח הארכיון</strong>.</p>",
+        actions: [{ label: "סגירה", primary: true, onClick: closeModal }]
       });
       return;
     }
@@ -1486,24 +1575,24 @@
       grantItem("archiveKey", "🗝️ מפתח ארכיון");
       state.selectedItem = null;
       renderInventory();
-      openInfoModal({
+      openModal({
         title: "🗝️ המגירה נפתחה!",
-        bodyHtml: "<p>פתחת את המגירה בעזרת המפתח ומצאת בפנים את <strong>מפתח הארכיון</strong> לדלת שבקיר צפון!</p>",
-        actions: [{ label: "מעולה", primary: true, onClick: closeInfoModal }]
+        bodyHtml: "<p>פתחת את המגירה ומצאת בפנים את <strong>מפתח הארכיון</strong> לדלת שבקיר צפון!</p>",
+        actions: [{ label: "מעולה", primary: true, onClick: closeModal }]
       });
     } else {
-      sfxError();
-      openInfoModal({
+      sfxFail();
+      openModal({
         title: "🗄️ מגירה נעולה",
         bodyHtml: "<p>המגירה נעולה. חפשי מפתח קטן בחדר (אולי מתחת לכרית שבקיר דרום?).</p>",
-        actions: [{ label: "הבנתי", primary: true, onClick: closeInfoModal }]
+        actions: [{ label: "הבנתי", primary: true, onClick: closeModal }]
       });
     }
   });
 
-  /* ---------- ARCHIVE DOOR & ARCHIVE ROOM ---------- */
+  /* Archive Door & Room */
   document.getElementById("archiveDoorBtn").addEventListener("click", () => {
-    sfxClick();
+    sfxTap();
     if (state.archiveUnlocked) {
       showWall("archive");
       setStatus("נכנסת לחדר הארכיון הסודי.");
@@ -1514,81 +1603,66 @@
       state.archiveUnlocked = true;
       state.selectedItem = null;
       renderInventory();
-      sfxSuccess();
+      sfxWin();
       showWall("archive");
       setStatus("פתחת את דלת הארכיון הסודי!");
     } else {
-      sfxError();
-      openInfoModal({
+      sfxFail();
+      openModal({
         title: "🚪 דלת הארכיון נעולה",
-        bodyHtml: "<p>נדרש <strong>מפתח ארכיון</strong> כדי להיכנס. הוא מסתתר במגירה הנעולה שעל השולחן.</p>",
-        actions: [{ label: "סגירה", primary: true, onClick: closeInfoModal }]
+        bodyHtml: "<p>נדרש <strong>מפתח ארכיון</strong> כדי להיכנס. הוא נמצא בתוך המגירה הנעולה.</p>",
+        actions: [{ label: "סגירה", primary: true, onClick: closeModal }]
       });
     }
   });
 
   document.getElementById("exitArchiveBtn").addEventListener("click", () => {
     showWall("north");
-    setStatus("חזרת לחדר הראשי.");
+    setStatus("חזרת לסלון.");
   });
 
   document.getElementById("archiveClueBtn").addEventListener("click", () => {
-    sfxClick();
-    state.favoriteNumberKnown = true;
-    openInfoModal({
-      title: "📜 תיק המספר האהוב",
-      bodyHtml: `
-        <p>בתיק כתוב בכתב יד: <em>"המספר שמלווה אותנו הכי יפה הוא <strong>${CONFIG.safeCode}</strong> — בדיוק מספר החודשים שלנו ביחד."</em></p>
-        <p style="color: var(--gold); font-size: 0.88rem;">שמרי את המספר הזה לכספת שבקיר מערב!</p>
-      `,
-      actions: [{ label: "רשמתי לעצמי", primary: true, onClick: closeInfoModal }]
+    sfxTap();
+    openModal({
+      title: "📜 תיק המספר שלנו",
+      bodyHtml: `<p>כתוב כאן בכתב יד: <em>"המספר שמלווה אותנו הוא <strong>${CONFIG.safeCode}</strong> — מספר החודשים שלנו ביחד."</em></p>`,
+      actions: [{ label: "שמרתי בראש", primary: true, onClick: closeModal }]
     });
   });
 
   document.getElementById("archivePassBtn").addEventListener("click", () => {
-    sfxClick();
-    state.bowlingPassUnlocked = true;
+    sfxTap();
     grantItem("bowlingPass", "🎟️ כרטיס באולינג");
-    openInfoModal({
-      title: "🎟️ כרטיס כניסה לבאולינג",
-      bodyHtml: "<p>מצאת כרטיס כניסה למסלול הבאולינג שבקיר דרום! גשי לשם וזרקי כדור מדויק.</p>",
-      actions: [{ label: "מעולה", primary: true, onClick: closeInfoModal }]
+    openModal({
+      title: "🎟️ כרטיס באולינג",
+      bodyHtml: "<p>מצאת כרטיס כניסה למסלול הבאולינג שבקיר דרום!</p>",
+      actions: [{ label: "מעולה", primary: true, onClick: closeModal }]
     });
   });
 
-  /* ---------- EAST WALL: SLIDING PICTURE, SECRET SLOT & TRIPS NOTE ---------- */
+  /* East: Sliding Picture, Secret Slot & Trips */
   const slidingPicture = document.getElementById("slidingPicture");
   const secretSlotLabel = document.getElementById("secretSlotLabel");
 
   slidingPicture.addEventListener("click", () => {
-    sfxClick();
+    sfxTap();
     state.pictureSlid = !state.pictureSlid;
     slidingPicture.classList.toggle("slid", state.pictureSlid);
     setStatus(state.pictureSlid ? "הזזת את התמונה וחשפת תא נסתר בקיר!" : "החזרת את התמונה למקומה.");
   });
 
   document.getElementById("secretWallSlotBtn").addEventListener("click", () => {
-    sfxClick();
+    sfxTap();
     if (!state.pictureSlid) {
-      openInfoModal({
+      openModal({
         title: "🧩 תא מוסתר",
-        bodyHtml: "<p>נראה שמשהו מסתיר את התא הזה... נסי להזיז את התמונה שלידו.</p>",
-        actions: [{ label: "סגירה", primary: true, onClick: closeInfoModal }]
+        bodyHtml: "<p>נסי להזיז את התמונה הממוסגרת שליד התא.</p>",
+        actions: [{ label: "סגירה", primary: true, onClick: closeModal }]
       });
       return;
     }
 
-    if (state.items.strikeToken) {
-      secretSlotLabel.textContent = "הושלם ✓";
-      openInfoModal({
-        title: "🧩 אסימון הסטרייק במקומו",
-        bodyHtml: "<p>אסימון הסטרייק כבר משובץ בתא הנסתר.</p>",
-        actions: [{ label: "סגירה", primary: true, onClick: closeInfoModal }]
-      });
-      return;
-    }
-
-    if (state.items.strikeToken === false && state.bowlingCompleted) {
+    if (state.bowlingCompleted && !state.items.strikeToken) {
       grantItem("strikeToken", "🎳 אסימון סטרייק");
     }
 
@@ -1596,42 +1670,38 @@
       secretSlotLabel.textContent = "הושלם ✓";
       state.selectedItem = null;
       renderInventory();
-      sfxSuccess();
-      openInfoModal({
-        title: "🧩 התא נפתח!",
-        bodyHtml: "<p>האסימון התאים בול! בפנים מופיעה תזכורת: הכספת בקיר מערב נפתחת עם קוד החודשים שלנו.</p>",
-        actions: [{ label: "מצוין", primary: true, onClick: closeInfoModal }]
+      sfxWin();
+      openModal({
+        title: "🧩 התא הושלם!",
+        bodyHtml: "<p>אסימון הסטרייק במקומו! קוד הכספת בקיר מערב הוא מספר החודשים שלנו ביחד.</p>",
+        actions: [{ label: "מעולה", primary: true, onClick: closeModal }]
       });
     } else {
-      openInfoModal({
+      openModal({
         title: "🧩 תא נסתר בקיר",
-        bodyHtml: "<p>בתא חסר <strong>אסימון סטרייק</strong> — אפשר להשיג אותו במסלול הבאולינג שבקיר דרום (אחרי שלוקחים כרטיס באולינג מהארכיון).</p>",
-        actions: [{ label: "סגירה", primary: true, onClick: closeInfoModal }]
+        bodyHtml: "<p>כאן משבצים <strong>אסימון סטרייק</strong> אחרי שמצליחים במסלול הבאולינג שבקיר דרום.</p>",
+        actions: [{ label: "סגירה", primary: true, onClick: closeModal }]
       });
     }
   });
 
   document.getElementById("tripsNoteBtn").addEventListener("click", () => {
-    sfxClick();
-    openInfoModal({
-      title: "✈️ פתקי טיסות: אתונה & בוקרשט",
-      bodyHtml: `
-        <p>שני כרטיסי עלייה למטוס שמורים כאן למזכרת — <strong>אתונה</strong> ו־<strong>בוקרשט</strong>.</p>
-        <p style="color: var(--gold); font-size: 0.9rem;">כל טיול איתך הוא הרפתקה בפני עצמה.</p>
-      `,
-      actions: [{ label: "סגירה", primary: true, onClick: closeInfoModal }]
+    sfxTap();
+    openModal({
+      title: "✈️ אתונה & בוקרשט",
+      bodyHtml: "<p>זיכרונות מהטיסות שלנו ל<strong>אתונה</strong> ו־<strong>בוקרשט</strong> — וכל הרפתקה שעוד לפנינו.</p>",
+      actions: [{ label: "סגירה", primary: true, onClick: closeModal }]
     });
   });
 
-  /* ---------- ARCADE MAZE (15x15) ---------- */
-  const CELL_SIZE = 28;
-
+  /* Maze */
+  const CELL = 28;
   function resetMaze() {
-    state.mazeGrid = BASE_MAZE.map((row) => row.slice());
+    state.mazeGrid = BASE_MAZE.map((r) => r.slice());
     state.player = { r: 1, c: 1 };
     state.heartsCollected = 0;
     mazeHeartsCount.textContent = "0";
-    mazeStatusText.textContent = "אספי את כל 3 הלבבות (❤️) והגיעי לדגל (🚩). נגיעה בקיר מאפסת את המבוך מהתחלה!";
+    mazeStatusText.textContent = "אספי את כל 3 הלבבות (❤️) והגיעי לדגל (🚩)!";
     drawMaze();
   }
 
@@ -1639,42 +1709,35 @@
     mazeCtx.clearRect(0, 0, mazeCanvas.width, mazeCanvas.height);
     for (let r = 0; r < 15; r++) {
       for (let c = 0; c < 15; c++) {
-        const val = state.mazeGrid[r][c];
-        const x = c * CELL_SIZE;
-        const y = r * CELL_SIZE;
-
-        if (val === 1) {
-          mazeCtx.fillStyle = "#362047";
-          mazeCtx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
-          mazeCtx.strokeStyle = "rgba(231, 194, 125, 0.25)";
-          mazeCtx.strokeRect(x + 0.5, y + 0.5, CELL_SIZE - 1, CELL_SIZE - 1);
+        const v = state.mazeGrid[r][c];
+        const x = c * CELL;
+        const y = r * CELL;
+        if (v === 1) {
+          mazeCtx.fillStyle = "#5b3754";
+          mazeCtx.fillRect(x, y, CELL, CELL);
+          mazeCtx.strokeStyle = "rgba(255, 228, 230, 0.22)";
+          mazeCtx.strokeRect(x + 0.5, y + 0.5, CELL - 1, CELL - 1);
         } else {
-          mazeCtx.fillStyle = "#120c1b";
-          mazeCtx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+          mazeCtx.fillStyle = "#29182c";
+          mazeCtx.fillRect(x, y, CELL, CELL);
         }
 
-        if (val === 2) {
-          mazeCtx.font = "18px serif";
-          mazeCtx.textAlign = "center";
-          mazeCtx.textBaseline = "middle";
-          mazeCtx.fillText("❤️", x + CELL_SIZE / 2, y + CELL_SIZE / 2 + 1);
-        } else if (val === 3) {
-          mazeCtx.font = "18px serif";
-          mazeCtx.textAlign = "center";
-          mazeCtx.textBaseline = "middle";
-          mazeCtx.fillText("🚩", x + CELL_SIZE / 2, y + CELL_SIZE / 2 + 1);
-        }
+        mazeCtx.font = "18px serif";
+        mazeCtx.textAlign = "center";
+        mazeCtx.textBaseline = "middle";
+        if (v === 2) mazeCtx.fillText("❤️", x + CELL / 2, y + CELL / 2 + 1);
+        else if (v === 3) mazeCtx.fillText("🚩", x + CELL / 2, y + CELL / 2 + 1);
       }
     }
 
-    const px = state.player.c * CELL_SIZE + CELL_SIZE / 2;
-    const py = state.player.r * CELL_SIZE + CELL_SIZE / 2;
+    const px = state.player.c * CELL + CELL / 2;
+    const py = state.player.r * CELL + CELL / 2;
     mazeCtx.beginPath();
-    mazeCtx.arc(px, py, CELL_SIZE * 0.34, 0, Math.PI * 2);
-    mazeCtx.fillStyle = "#ffe09e";
+    mazeCtx.arc(px, py, CELL * 0.34, 0, Math.PI * 2);
+    mazeCtx.fillStyle = "#fda4af";
     mazeCtx.fill();
-    mazeCtx.lineWidth = 2;
-    mazeCtx.strokeStyle = "#d43349";
+    mazeCtx.lineWidth = 2.5;
+    mazeCtx.strokeStyle = "#fff";
     mazeCtx.stroke();
   }
 
@@ -1684,37 +1747,35 @@
     const nc = state.player.c + dc;
     if (nr < 0 || nr >= 15 || nc < 0 || nc >= 15) return;
 
-    const targetCell = state.mazeGrid[nr][nc];
-    if (targetCell === 1) {
-      sfxError();
+    const cell = state.mazeGrid[nr][nc];
+    if (cell === 1) {
+      sfxFail();
       resetMaze();
-      mazeStatusText.textContent = "נגעת בקיר! המבוך התאפס — נסי שוב בזהירות.";
+      mazeStatusText.textContent = "נגעת בקיר — התחלנו את המבוך מהתחלה!";
       return;
     }
 
-    sfxClick();
+    sfxTap();
     state.player = { r: nr, c: nc };
 
-    if (targetCell === 2) {
+    if (cell === 2) {
       state.mazeGrid[nr][nc] = 0;
       state.heartsCollected += 1;
       mazeHeartsCount.textContent = String(state.heartsCollected);
-      sfxSuccess();
+      sfxWin();
     }
 
-    if (targetCell === 3) {
+    if (cell === 3) {
       if (state.heartsCollected >= 3) {
         state.mazeCompleted = true;
-        updateProgressPill();
-        sfxSuccess();
-        mazeStatusText.textContent = "כל הכבוד! אספת את כל 3 הלבבות והגעת לדגל!";
-        setStatus("סיימת את מבוך הלבבות בהצלחה!");
-        setTimeout(() => {
-          mazeModal.classList.remove("open");
-        }, 700);
+        updateProgress();
+        sfxWin();
+        mazeStatusText.textContent = "יש! אספת את כל 3 הלבבות והגעת לדגל!";
+        setStatus("סיימת את מבוך הלבבות!");
+        setTimeout(() => mazeModal.classList.remove("open"), 650);
       } else {
-        sfxError();
-        mazeStatusText.textContent = `עדיין חסרים לבבות (${state.heartsCollected}/3) לפני הדגל!`;
+        sfxFail();
+        mazeStatusText.textContent = `חסרים עוד לבבות (${state.heartsCollected}/3) לפני הדגל!`;
       }
     }
 
@@ -1722,7 +1783,7 @@
   }
 
   document.getElementById("arcadeCabinetBtn").addEventListener("click", () => {
-    sfxClick();
+    sfxTap();
     resetMaze();
     mazeModal.classList.add("open");
   });
@@ -1742,35 +1803,27 @@
     else if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); movePlayer(0, 1); }
   });
 
-  /* ---------- BOWLING CHALLENGE ---------- */
-  function startBowlingLoop() {
-    stopBowlingLoop();
+  /* Bowling */
+  function startBowling() {
+    stopBowling();
     state.bowlingLastTs = performance.now();
     bowlingFeedback.textContent = "";
-    bowlingFeedback.className = "feedback-msg";
+    bowlingFeedback.className = "msg-line";
 
-    function step(now) {
+    function tick(now) {
       const dt = Math.min(0.05, (now - state.bowlingLastTs) / 1000);
       state.bowlingLastTs = now;
-      const speedPctPerSec = 52;
-      state.bowlingPosPct += state.bowlingDir * speedPctPerSec * dt;
-
-      if (state.bowlingPosPct >= 96) {
-        state.bowlingPosPct = 96;
-        state.bowlingDir = -1;
-      } else if (state.bowlingPosPct <= 0) {
-        state.bowlingPosPct = 0;
-        state.bowlingDir = 1;
-      }
-
+      state.bowlingPosPct += state.bowlingDir * 56 * dt;
+      if (state.bowlingPosPct >= 95) { state.bowlingPosPct = 95; state.bowlingDir = -1; }
+      else if (state.bowlingPosPct <= 0) { state.bowlingPosPct = 0; state.bowlingDir = 1; }
       bowlingCursor.style.left = `${state.bowlingPosPct}%`;
-      state.bowlingAnimId = requestAnimationFrame(step);
+      state.bowlingAnimId = requestAnimationFrame(tick);
     }
 
-    state.bowlingAnimId = requestAnimationFrame(step);
+    state.bowlingAnimId = requestAnimationFrame(tick);
   }
 
-  function stopBowlingLoop() {
+  function stopBowling() {
     if (state.bowlingAnimId) {
       cancelAnimationFrame(state.bowlingAnimId);
       state.bowlingAnimId = null;
@@ -1778,58 +1831,51 @@
   }
 
   document.getElementById("bowlingBtn").addEventListener("click", () => {
-    sfxClick();
+    sfxTap();
     if (!state.items.bowlingPass && !state.bowlingCompleted) {
-      sfxError();
-      openInfoModal({
-        title: "🎳 נדרש כרטיס באולינג",
-        bodyHtml: "<p>כדי לשחק במסלול הבאולינג צריך קודם למצוא את <strong>כרטיס הכניסה לבאולינג</strong> שבחדר הארכיון הסודי.</p>",
-        actions: [{ label: "הבנתי", primary: true, onClick: closeInfoModal }]
+      sfxFail();
+      openModal({
+        title: "🎳 צריך כרטיס באולינג",
+        bodyHtml: "<p>קודם קחי את <strong>כרטיס הבאולינג</strong> מחדר הארכיון הסודי.</p>",
+        actions: [{ label: "הבנתי", primary: true, onClick: closeModal }]
       });
       return;
     }
-
     bowlingModal.classList.add("open");
-    startBowlingLoop();
+    startBowling();
   });
 
   document.getElementById("bowlingThrowBtn").addEventListener("click", () => {
-    const trackRect = bowlingTrack.getBoundingClientRect();
-    const greenRect = bowlingGreenZone.getBoundingClientRect();
-    const cursorRect = bowlingCursor.getBoundingClientRect();
-
-    const cursorCenter = cursorRect.left + cursorRect.width / 2;
-    const hitGreen = cursorCenter >= greenRect.left - 4 && cursorCenter <= greenRect.right + 4;
-
-    if (hitGreen) {
-      stopBowlingLoop();
+    const green = bowlingGreenZone.getBoundingClientRect();
+    const cur = bowlingCursor.getBoundingClientRect();
+    const center = cur.left + cur.width / 2;
+    if (center >= green.left - 4 && center <= green.right + 4) {
+      stopBowling();
       state.bowlingCompleted = true;
       grantItem("strikeToken", "🎳 אסימון סטרייק");
       bowlingFeedback.textContent = "סטרייק מושלם! קיבלת אסימון סטרייק!";
-      bowlingFeedback.className = "feedback-msg ok";
-      setTimeout(() => {
-        bowlingModal.classList.remove("open");
-      }, 850);
+      bowlingFeedback.className = "msg-line good";
+      setTimeout(() => bowlingModal.classList.remove("open"), 800);
     } else {
-      sfxError();
-      bowlingFeedback.textContent = "כמעט! נסי לעצור ממש בתוך האזור הירוק.";
-      bowlingFeedback.className = "feedback-msg err";
+      sfxFail();
+      bowlingFeedback.textContent = "כמעט! נסי לעצור ממש באזור הירוק.";
+      bowlingFeedback.className = "msg-line bad";
     }
   });
 
   document.getElementById("bowlingCloseBtn").addEventListener("click", () => {
-    stopBowlingLoop();
+    stopBowling();
     bowlingModal.classList.remove("open");
   });
 
-  /* ---------- WEST WALL: FINAL SAFE & FINALE ---------- */
+  /* Safe & Finale */
   document.getElementById("safeBtn").addEventListener("click", () => {
-    sfxClick();
-    openInfoModal({
-      title: "🔐 הכספת הסופית",
+    sfxTap();
+    openModal({
+      title: "🔐 הכספת הסודית",
       bodyHtml: `
-        <p>הכניסי את הקוד הסודי (מספר החודשים שלנו ביחד):</p>
-        <input type="text" id="safeCodeInput" class="code-input" placeholder="קוד הכספת" maxlength="4" autocomplete="off" />
+        <p>הקלידי את הקוד הסודי (מספר החודשים שלנו ביחד):</p>
+        <input type="text" id="safeCodeInput" class="answer-box" placeholder="קוד הכספת" maxlength="4" autocomplete="off" />
       `,
       actions: [
         {
@@ -1837,118 +1883,101 @@
           primary: true,
           onClick: () => {
             const inp = document.getElementById("safeCodeInput");
-            const code = (inp ? inp.value : "").trim();
-            if (code === CONFIG.safeCode) {
-              sfxSuccess();
+            if ((inp ? inp.value : "").trim() === CONFIG.safeCode) {
+              sfxWin();
               document.getElementById("safeStatusSub").textContent = "נפתחה ✓";
-              closeInfoModal();
+              closeModal();
               openFinale();
             } else {
-              sfxError();
-              modalFeedback.textContent = "קוד שגוי — חפשי את המספר בתיק שבחדר הארכיון.";
-              modalFeedback.className = "feedback-msg err";
+              sfxFail();
+              modalFeedback.textContent = "קוד לא נכון — בדקי את התיק שבארון הארכיון.";
+              modalFeedback.className = "msg-line bad";
             }
           }
         },
-        { label: "סגירה", primary: false, onClick: closeInfoModal }
+        { label: "סגירה", primary: false, onClick: closeModal }
       ]
     });
   });
 
-  function initScratchCard() {
+  function initScratch() {
     scratchCtx.globalCompositeOperation = "source-over";
-    const grad = scratchCtx.createLinearGradient(0, 0, scratchCanvas.width, scratchCanvas.height);
-    grad.addColorStop(0, "#d9b26f");
-    grad.addColorStop(0.5, "#f5d796");
-    grad.addColorStop(1, "#b88d46");
-    scratchCtx.fillStyle = grad;
+    const g = scratchCtx.createLinearGradient(0, 0, scratchCanvas.width, scratchCanvas.height);
+    g.addColorStop(0, "#fda4af");
+    g.addColorStop(0.5, "#fde68a");
+    g.addColorStop(1, "#f43f5e");
+    scratchCtx.fillStyle = g;
     scratchCtx.fillRect(0, 0, scratchCanvas.width, scratchCanvas.height);
 
-    scratchCtx.fillStyle = "#241508";
+    scratchCtx.fillStyle = "#1e1518";
     scratchCtx.font = "bold 16px sans-serif";
     scratchCtx.textAlign = "center";
-    scratchCtx.fillText("✨ גרדי כאן לחשיפת ההפתעה ✨", scratchCanvas.width / 2, scratchCanvas.height / 2 + 5);
+    scratchCtx.fillText("✨ גרדי כאן לחשיפת ההפתעה ✨", scratchCanvas.width / 2, scratchCanvas.height / 2 + 6);
 
-    let scratching = false;
-
-    function getPos(e) {
-      const rect = scratchCanvas.getBoundingClientRect();
-      const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+    let down = false;
+    function pt(e) {
+      const r = scratchCanvas.getBoundingClientRect();
+      const cx = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
       return {
-        x: (clientX - rect.left) * (scratchCanvas.width / rect.width),
-        y: (clientY - rect.top) * (scratchCanvas.height / rect.height)
+        x: (cx - r.left) * (scratchCanvas.width / r.width),
+        y: (cy - r.top) * (scratchCanvas.height / r.height)
       };
     }
-
-    function scratchAt(e) {
-      if (!scratching) return;
-      const pos = getPos(e);
+    function rub(e) {
+      if (!down) return;
+      const p = pt(e);
       scratchCtx.globalCompositeOperation = "destination-out";
       scratchCtx.beginPath();
-      scratchCtx.arc(pos.x, pos.y, 18, 0, Math.PI * 2);
+      scratchCtx.arc(p.x, p.y, 19, 0, Math.PI * 2);
       scratchCtx.fill();
     }
-
-    scratchCanvas.onmousedown = (e) => { scratching = true; scratchAt(e); };
-    window.addEventListener("mouseup", () => { scratching = false; });
-    scratchCanvas.onmousemove = scratchAt;
-
-    scratchCanvas.ontouchstart = (e) => { scratching = true; scratchAt(e); };
-    window.addEventListener("touchend", () => { scratching = false; });
-    scratchCanvas.ontouchmove = scratchAt;
+    scratchCanvas.onmousedown = (e) => { down = true; rub(e); };
+    window.addEventListener("mouseup", () => { down = false; });
+    scratchCanvas.onmousemove = rub;
+    scratchCanvas.ontouchstart = (e) => { down = true; rub(e); };
+    window.addEventListener("touchend", () => { down = false; });
+    scratchCanvas.ontouchmove = rub;
   }
 
   function openFinale() {
-    if (state.timerId) {
-      clearInterval(state.timerId);
-      state.timerId = null;
-    }
-    initScratchCard();
+    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+    initScratch();
     finaleModal.classList.add("open");
   }
 
-  /* ---------- HINTS, SOUND, TIMER & RESET ---------- */
+  /* Hints, Sound, Timer & Reset */
   hintBtn.addEventListener("click", () => {
-    sfxClick();
-    let tip = "הסתובבי בין הקירות (צפון, מזרח, דרום, מערב) ובדקי כל חפץ לחיץ.";
-    if (!state.items.drawerKey) {
-      tip = "בקיר דרום יש כרית — נסי ללחוץ עליה כדי להזיז אותה ולמצוא מפתח.";
-    } else if (!state.items.archiveKey) {
-      tip = "יש לך מפתח מגירה! פתחי איתו את המגירה הנעולה שעל שולחן הבלש בקיר צפון.";
-    } else if (!state.archiveUnlocked) {
-      tip = "יש לך מפתח ארכיון — פתחי את דלת הארכיון שבקיר צפון.";
-    } else if (!state.items.bowlingPass) {
-      tip = "בחדר הארכיון יש תיק עם המספר לכספת וכרטיס כניסה לבאולינג.";
-    } else if (!state.bowlingCompleted) {
-      tip = "גשי למסלול הבאולינג שבקיר דרום ועצרי את הסמן בדיוק באזור הירוק.";
-    } else {
-      tip = `קוד הכספת שבקיר מערב הוא ${CONFIG.safeCode} (מספר החודשים שלנו ביחד).`;
-    }
+    sfxTap();
+    let tip = "הסתובבי בין הקירות (צפון, מזרח, דרום, מערב) ובדקי כל חפץ.";
+    if (!state.items.drawerKey) tip = "בקיר דרום יש כרית — לחצי עליה כדי להזיז אותה ולמצוא מפתח.";
+    else if (!state.items.archiveKey) tip = "יש לך מפתח מגירה! פתחי איתו את המגירה הנעולה בקיר צפון.";
+    else if (!state.archiveUnlocked) tip = "יש לך מפתח ארכיון — פתחי את דלת הארכיון שבקיר צפון.";
+    else if (!state.items.bowlingPass) tip = "בארכיון תמצאי את המספר לכספת וכרטיס לבאולינג.";
+    else if (!state.bowlingCompleted) tip = "גשי לבאולינג בקיר דרום ועצרי את הסמן בדיוק בירוק.";
+    else tip = `קוד הכספת בקיר מערב הוא ${CONFIG.safeCode}.`;
 
-    openInfoModal({
-      title: "💡 רמז",
+    openModal({
+      title: "💡 רמז מהיר",
       bodyHtml: `<p>${tip}</p>`,
-      actions: [{ label: "תודה, הבנתי", primary: true, onClick: closeInfoModal }]
+      actions: [{ label: "הבנתי", primary: true, onClick: closeModal }]
     });
   });
 
   soundBtn.addEventListener("click", () => {
     state.soundOn = !state.soundOn;
     soundBtn.textContent = state.soundOn ? "🔊 צליל" : "🔇 מושתק";
-    if (state.soundOn) sfxClick();
+    if (state.soundOn) sfxTap();
   });
 
-  function formatTimer(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  function fmtTime(s) {
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   }
 
   function startTimer() {
     if (state.timerId) clearInterval(state.timerId);
-    timerDisplay.textContent = formatTimer(state.secondsLeft);
-    timerDisplay.classList.remove("danger");
+    timerDisplay.textContent = fmtTime(state.secondsLeft);
+    timerDisplay.classList.remove("urgent");
 
     state.timerId = setInterval(() => {
       state.secondsLeft -= 1;
@@ -1957,23 +1986,21 @@
         clearInterval(state.timerId);
         state.timerId = null;
         timerDisplay.textContent = "00:00";
-        openInfoModal({
-          title: "⏰ הזמן נגמר",
-          bodyHtml: "<p>נגמר הזמן, אבל אפשר לנסות שוב מתי שתרצי!</p>",
-          actions: [{ label: "שחקי שוב", primary: true, onClick: () => { closeInfoModal(); resetGame(); } }]
+        openModal({
+          title: "⏰ נגמר הזמן",
+          bodyHtml: "<p>אפשר לנסות שוב מתי שתרצי!</p>",
+          actions: [{ label: "שחקי שוב", primary: true, onClick: () => { closeModal(); resetGame(); } }]
         });
         return;
       }
-      timerDisplay.textContent = formatTimer(state.secondsLeft);
-      if (state.secondsLeft <= 60) {
-        timerDisplay.classList.add("danger");
-      }
+      timerDisplay.textContent = fmtTime(state.secondsLeft);
+      if (state.secondsLeft <= 60) timerDisplay.classList.add("urgent");
     }, 1000);
   }
 
   function resetGame() {
-    stopBowlingLoop();
-    closeInfoModal();
+    stopBowling();
+    closeModal();
     mazeModal.classList.remove("open");
     bowlingModal.classList.remove("open");
     finaleModal.classList.remove("open");
@@ -1986,17 +2013,9 @@
     state.uvOn = false;
     state.seriesSolved = false;
     state.archiveUnlocked = false;
-    state.favoriteNumberKnown = false;
-    state.bowlingPassUnlocked = false;
     state.mazeCompleted = false;
     state.bowlingCompleted = false;
-    state.items = {
-      drawerKey: false,
-      uvLight: false,
-      archiveKey: false,
-      bowlingPass: false,
-      strikeToken: false
-    };
+    state.items = { drawerKey: false, uvLight: false, archiveKey: false, bowlingPass: false, strikeToken: false };
 
     pillowItem.classList.remove("lifted");
     hiddenKeyUnderPillow.style.display = "block";
@@ -2007,27 +2026,19 @@
 
     renderInventory();
     showWall("north");
-    setStatus("ברוכה הבאה לחדר. חפשי רמזים על שולחן הבלש או הסתובבי לקירות האחרים.");
+    setStatus("ברוכה הבאה! בדקי את השולחן והדלת בצפון או הסתובבי לקירות האחרים.");
     startTimer();
   }
 
   startGameBtn.addEventListener("click", () => {
-    sfxSuccess();
+    sfxWin();
     homeScreen.style.display = "none";
     gameShell.classList.add("active");
-    state.started = true;
     resetGame();
   });
 
-  restartBtn.addEventListener("click", () => {
-    sfxClick();
-    resetGame();
-  });
-
-  document.getElementById("finaleRestartBtn").addEventListener("click", () => {
-    sfxClick();
-    resetGame();
-  });
+  restartBtn.addEventListener("click", () => { sfxTap(); resetGame(); });
+  document.getElementById("finaleRestartBtn").addEventListener("click", () => { sfxTap(); resetGame(); });
 })();
 </script>
 </body>
