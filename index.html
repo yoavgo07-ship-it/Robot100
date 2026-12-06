@@ -597,7 +597,6 @@
     margin-bottom: 3px;
   }
 
-  /* Clickable key button revealed under pillow */
   #hiddenKeyUnderPillow {
     position: absolute;
     bottom: 29%;
@@ -1197,7 +1196,7 @@
       <!-- UV Flashlight Layer -->
       <div id="uvOverlay">
         <div id="uvBeam"></div>
-        <div class="uv-clue" style="top: 17%; left: 20%;">UV: קוד הטלפון 159159 + החודש שהכרנו (6)</div>
+        <div class="uv-clue" style="top: 17%; left: 20%;">UV: קוד הטלפון של יואב + החודש שהכרנו</div>
         <div class="uv-clue" style="bottom: 24%; right: 18%;">UV: עצרי בול בירוק בבאולינג לסטרייק!</div>
       </div>
 
@@ -1768,8 +1767,8 @@
       bodyHtml: `
         <p>בתיק כתוב בכתב יד:</p>
         <p style="color: var(--neon-gold-soft); font-weight: 800;">
-          • 6 הספרות הראשונות הן הקוד של הטלפון שלי: <strong>159159</strong><br/>
-          • הספרה האחרונה היא המספר של החודש שבו הכרנו: <strong>6</strong>
+          • קוד הטלפון של יואב<br/>
+          • ולסיום: המספר של החודש שבו הכרנו
         </p>
       `,
       actions: [{ label: "רשמתי לעצמי", primary: true, onClick: closeModal }]
@@ -1819,7 +1818,7 @@
       sfxWin();
       openModal({
         title: "🧩 התא הושלם!",
-        bodyHtml: "<p>אסימון הסטרייק במקומו! זכרי: הקוד לכספת משלב את קוד הטלפון (159159) ואת החודש שהכרנו (6).</p>",
+        bodyHtml: "<p>אסימון הסטרייק במקומו! זכרי: קוד הטלפון של יואב, והספרה האחרונה היא החודש שבו הכרנו.</p>",
         actions: [{ label: "מעולה", primary: true, onClick: closeModal }]
       });
     } else {
@@ -2020,7 +2019,7 @@
     openModal({
       title: "🔐 הכספת הסודית",
       bodyHtml: `
-        <p>הקלידי את הקוד הסודי (קוד הטלפון שלי + החודש שבו הכרנו):</p>
+        <p>הקלידי את הקוד הסודי (קוד הטלפון של יואב + החודש שבו הכרנו):</p>
         <input type="text" id="safeCodeInput" class="answer-box" placeholder="הקלידי קוד" maxlength="8" autocomplete="off" />
       `,
       actions: [
@@ -2036,7 +2035,7 @@
               openFinale();
             } else {
               sfxFail();
-              modalFeedback.textContent = "קוד לא נכון — רמז: קוד הטלפון (159159) + החודש שהכרנו.";
+              modalFeedback.textContent = "קוד לא נכון — רמז: קוד הטלפון של יואב + החודש שהכרנו.";
               modalFeedback.className = "msg-line bad";
             }
           }
@@ -2101,7 +2100,7 @@
     else if (!state.archiveUnlocked) tip = "יש לך מפתח ארכיון — פתחי את דלת הארכיון שבקיר צפון.";
     else if (!state.items.bowlingPass) tip = "בארכיון תמצאי את הרמז לקוד לכספת וכרטיס לבאולינג.";
     else if (!state.bowlingCompleted) tip = "גשי לבאולינג בקיר דרום ועצרי את הסמן בדיוק בירוק.";
-    else tip = "קוד הכספת הוא קוד הטלפון (159159) + מספר החודש שבו הכרנו (6).";
+    else tip = "קוד הכספת הוא קוד הטלפון של יואב + מספר החודש שבו הכרנו.";
 
     openModal({
       title: "💡 רמז מהיר",
