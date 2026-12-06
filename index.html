@@ -395,7 +395,7 @@
     border-radius: 8px;
   }
 
-  /* Interactive Hotspots — fixed in position (no hover jump/move) */
+  /* Interactive Hotspots — fixed in position */
   .hotspot {
     position: absolute;
     z-index: 8;
@@ -424,6 +424,22 @@
     font-size: 1.35rem;
     line-height: 1.1;
     margin-bottom: 2px;
+  }
+
+  /* Key hidden beneath the South wall pillow */
+  #hiddenKeyUnderPillow {
+    position: absolute;
+    bottom: 29%;
+    left: 24%;
+    z-index: 7;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(231, 194, 125, 0.22);
+    border: 1px solid var(--gold-bright);
+    color: var(--gold-bright);
+    font-size: 0.78rem;
+    font-weight: 700;
+    pointer-events: none;
   }
 
   /* ONLY these two items are allowed to move: Pillow on South wall & Sliding Picture on East wall */
@@ -734,9 +750,9 @@
     bottom: 0;
     left: 46.5%;
     width: 7%;
-    background: rgba(46, 204, 113, 0.82);
-    border-left: 2px solid #a8ffca;
-    border-right: 2px solid #a8ffca;
+    background: rgba(46, 204, 113, 0.85);
+    border-left: 2px solid #b5ffd2;
+    border-right: 2px solid #b5ffd2;
   }
 
   .bowling-cursor {
@@ -892,6 +908,9 @@
         <div class="wall-label">קיר דרום • ספה, ארקייד ובאולינג</div>
         <div class="prop sofa-prop"></div>
         <div class="prop bowling-lane-prop"></div>
+
+        <!-- Key underneath the South wall pillow -->
+        <div id="hiddenKeyUnderPillow">🔑 מפתח</div>
 
         <!-- Moving item #1: Pillow on sofa -->
         <button type="button" class="hotspot" id="pillowItem">
@@ -1288,7 +1307,7 @@
     tab.addEventListener("click", () => setWall(tab.dataset.wall));
   });
 
-  // Moving item #1: South wall pillow -> Drawer Key
+  // Moving item #1: South wall pillow -> Key underneath reveals Drawer Key
   const pillowItem = document.getElementById("pillowItem");
   pillowItem.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -1298,7 +1317,7 @@
       grantItem("drawerKey", "מפתח מגירה");
       openModal(
         "🔑 מצאת מפתח מתחת לכרית!",
-        "<p>הרמת את הכרית על הספה וגילית מפתח קטן. נסי לפתוח איתו את המגירה שבקיר צפון.</p>",
+        "<p>הזזת את הכרית על הספה וגילית מתחתיה מפתח. נסי לפתוח איתו את המגירה שבקיר צפון.</p>",
         '<button type="button" class="btn-gold" id="closeModalBtn">מעולה</button>'
       );
       document.getElementById("closeModalBtn").addEventListener("click", () => closeModal(infoModal));
@@ -1342,7 +1361,7 @@
     } else {
       openModal(
         "🔒 המגירה נעולה",
-        "<p>המגירה נעולה במנעול קטן. חפשי מפתח בחדר (אולי מתחת לכרית על הספה...).</p>",
+        "<p>המגירה נעולה במנעול קטן. חפשי מפתח בחדר (מתחת לכרית על הספה...).</p>",
         '<button type="button" class="btn-gold" id="closeModalBtn">הבנתי</button>'
       );
       document.getElementById("closeModalBtn").addEventListener("click", () => closeModal(infoModal));
@@ -1598,7 +1617,7 @@
     else if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); movePlayer(0, 1); }
   });
 
-  // South wall: Bowling Green-Zone Strike (slow cursor, narrow green zone, exact pixel overlap check)
+  // South wall: Bowling Green-Zone Strike (slow cursor, narrow green zone, guaranteed strike inside green)
   function renderBowlingCursor() {
     const trackW = bowlingTrack.clientWidth || 300;
     const cursorW = bowlingCursor.offsetWidth || 10;
@@ -1608,13 +1627,11 @@
   }
 
   function isCursorInsideGreenZone() {
-    const trackRect = bowlingTrack.getBoundingClientRect();
     const cursorRect = bowlingCursor.getBoundingClientRect();
     const greenRect = bowlingGreenZone.getBoundingClientRect();
-
-    if (!trackRect.width || !cursorRect.width || !greenRect.width) return false;
-    const cursorCenterX = cursorRect.left + cursorRect.width / 2;
-    return cursorCenterX >= greenRect.left && cursorCenterX <= greenRect.right;
+    if (!cursorRect.width || !greenRect.width) return false;
+    // Any overlap between the cursor and the green zone counts as a strike inside green
+    return cursorRect.right >= greenRect.left && cursorRect.left <= greenRect.right;
   }
 
   function startBowlingLoop() {
@@ -1627,8 +1644,8 @@
     bowlingThrowBtn.disabled = false;
     renderBowlingCursor();
 
-    // Slow speed: ~38% of track per second
-    const speedPctPerSec = 38;
+    // Slow speed: ~34% of track per second
+    const speedPctPerSec = 34;
 
     const step = (now) => {
       const dt = Math.min(0.05, Math.max(0, (now - state.bowlingLastTs) / 1000));
@@ -1673,7 +1690,7 @@
     if (isCursorInsideGreenZone()) {
       state.bowlingCompleted = true;
       grantItem("strikeToken", "אסימון סטרייק");
-      bowlingFeedback.textContent = "🎳 STRIKE מושלם! עצרת בדיוק בירוק — קיבלת אסימון סטרייק!";
+      bowlingFeedback.textContent = "🎳 STRIKE בטוח! עצרת בירוק — קיבלת אסימון סטרייק!";
       bowlingFeedback.className = "feedback-msg ok";
       bowlingThrowBtn.disabled = true;
       setTimeout(() => {
@@ -1729,7 +1746,7 @@
 
   // Hint button
   hintBtn.addEventListener("click", () => {
-    let hintText = "התחילי מהכרית על הספה בקיר דרום כדי למצוא את מפתח המגירה.";
+    let hintText = "התחילי מהכרית על הספה בקיר דרום כדי למצוא את המפתח שמתחתיה.";
     if (state.items.drawerKey && !state.items.uvLight) {
       hintText = "יש לך מפתח מגירה — פתחי את המגירה שבקיר צפון כדי לקבל פנס UV.";
     } else if (state.items.uvLight && !state.seriesSolved) {
@@ -1737,7 +1754,7 @@
     } else if (state.seriesSolved && !state.items.bowlingPass) {
       hintText = "השתמשי במפתח הארכיון בדלת שבקיר צפון והזיזי את התמונה בקיר מזרח כדי להשיג כרטיס באולינג.";
     } else if (state.items.bowlingPass && !state.items.strikeToken) {
-      hintText = "לכי לקיר דרום למסלול הבאולינג ועצרי את הסמן האיטי בדיוק באזור הירוק הקטן לסטרייק.";
+      hintText = "לכי לקיר דרום למסלול הבאולינג ועצרי את הסמן האיטי בירוק הקטן לסטרייק.";
     } else if (state.items.strikeToken) {
       hintText = "לכי לקיר מערב לכספת והזיני את סיסמת הטלפון שלי יחד עם המספר האהוב עלינו.";
     }
