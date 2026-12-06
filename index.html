@@ -178,7 +178,7 @@
             </div>
 
             <button onclick="startEscapeRoom()" class="mt-6 w-full bg-gradient-to-l from-amber-800 via-amber-600 to-amber-800 hover:from-amber-700 hover:to-amber-500 text-white font-rubik font-bold text-lg py-4 rounded-2xl shadow-xl shadow-amber-950/40 transition active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
-                <span>כנסי לחדר והתחילי לחקור</span>
+                <span>התחל את המשימה • כניסה לחדר</span>
                 <i class="fa-solid fa-door-open"></i>
             </button>
         </div>
@@ -1097,6 +1097,138 @@
         }
 
         function restartRoom() {
+            audio.click();
+            clearInterval(timerId);
+            cancelAnimationFrame(bowlingAnimId);
+
+            // Reset game state cleanly
+            gameState.pillowLifted = false;
+            gameState.hasBrassKey = false;
+            gameState.drawerUnlocked = false;
+            gameState.hasUVLight = false;
+            gameState.uvOn = false;
+            gameState.lampBright = true;
+            gameState.arcadeWon = false;
+            gameState.hasMagneticCard = false;
+            gameState.bowlingWon = false;
+            gameState.hasSilverKey = false;
+            gameState.silverKeyTurned = false;
+            gameState.cardSwiped = false;
+            gameState.pinSequence = [];
+            gameState.boardSolved = false;
+            gameState.paintingSlid = false;
+            gameState.cryptexSolved = false;
+            gameState.vaultSolved = false;
+            gameState.vaultCode = '';
+            gameState.selectedItemId = null;
+            gameState.inventory = [];
+
+            cryptexIdx = [0, 1, 0, 0, 0];
+            timeLeft = 15 * 60;
+            gameActive = true;
+
+            // Reset visual elements
+            document.body.classList.remove('uv-mode-on');
+            document.getElementById('uv-beam-overlay').classList.add('hidden');
+            document.getElementById('uv-hud-toggle').classList.add('hidden');
+            document.getElementById('uv-hud-label').textContent = 'פנס UV: כבוי';
+            document.getElementById('inventory-bar').innerHTML = '<span class="text-xs text-slate-500 italic">עדיין לא אספת חפצים... לחצי על פריטים בחדר!</span>';
+
+            const rightPillow = document.getElementById('right-velvet-pillow');
+            if (rightPillow) rightPillow.style.transform = '';
+            const sofaKey = document.getElementById('hidden-sofa-key');
+            if (sofaKey) sofaKey.classList.add('hidden');
+
+            const slidingPainting = document.getElementById('sliding-painting');
+            if (slidingPainting) slidingPainting.style.transform = '';
+
+            const drawerLabel = document.getElementById('svg-drawer-label');
+            if (drawerLabel) drawerLabel.textContent = '🔒 מגירה נעולה';
+            const arcadeStatus = document.getElementById('svg-arcade-status');
+            if (arcadeStatus) arcadeStatus.textContent = '👆 לחצי לשחק ולנצח!';
+            const bowlingStatus = document.getElementById('svg-bowling-status');
+            if (bowlingStatus) bowlingStatus.textContent = '👆 עשי סטרייק למפתח!';
+            const silverStatus = document.getElementById('svg-silver-key-status');
+            if (silverStatus) {
+                silverStatus.textContent = '🔑 דרוש מפתח כסוף';
+                silverStatus.setAttribute('fill', '#fde047');
+            }
+            const cardReaderStatus = document.getElementById('svg-card-reader-status');
+            if (cardReaderStatus) cardReaderStatus.textContent = '💳 העבירי כרטיס ארקייד';
+            const cardLed = document.getElementById('svg-card-led');
+            if (cardLed) cardLed.setAttribute('fill', '#ef4444');
+            const paintingHint = document.getElementById('painting-lock-hint');
+            if (paintingHint) paintingHint.textContent = '🔒 פתחי את לוח הראיות כדי להזיז';
+            const boardStatus = document.getElementById('board-puzzle-status');
+            if (boardStatus) {
+                boardStatus.textContent = 'הסדר הנכון יפתח את התא הסודי שמאחורי התמונה מימין!';
+                boardStatus.setAttribute('fill', '#fbbf24');
+            }
+            resetPinBadges();
+            syncVaultDisplays();
+            updateCryptexSVGPreview();
+            renderCryptexModalWheels();
+
+            closeModal('timeout-modal');
+            closeModal('victory-modal');
+            goToWall(0);
+            narrate('🔄 החדר אופס! 15:00 דקות חדשות התחילו — בהצלחה בלשית!');
+            startCountdown();
+        }
+
+        // --- 360° WALL ROTATION & NAVIGATION ---
+        function rotateRoom(step) {
+            if (!gameActive) return;
+            const nextWall = (currentWall + step + WALLS.length) % WALLS.length;
+            goToWall(nextWall, step);
+        }
+
+        function goToWall(targetIndex, step = 1) {
+            if (targetIndex < 0 || targetIndex >= WALLS.length) return;
+            audio.whoosh();
+
+            const stage = document.getElementById('wall-stage');
+            const exitClass = step >= 0 ? 'wall-exit-left' : 'wall-exit-right';
+            stage.classList.add(exitClass);
+
+            setTimeout(() => {
+                currentWall = targetIndex;
+                for (let i = 0; i < WALLS.length; i++) {
+                    const panel = document.getElementById(`wall-${i}`);
+                    const dot = document.getElementById(`dot-${i}`);
+                    if (panel) {
+                        if (i === currentWall) panel.classList.remove('hidden');
+                        else panel.classList.add('hidden');
+                    }
+                    if (dot) {
+                        if (i === currentWall) {
+                            dot.classList.remove('bg-slate-700');
+                            dot.classList.add('bg-amber-400');
+                        } else {
+                            dot.classList.remove('bg-amber-400');
+                            dot.classList.add('bg-slate-700');
+                        }
+                    }
+                }
+
+                const wallMeta = WALLS[currentWall];
+                document.getElementById('wall-direction-badge').textContent = wallMeta.dir;
+                document.getElementById('wall-title').textContent = wallMeta.title;
+                document.getElementById('compass-needle').style.transform = `rotate(${wallMeta.angle}deg)`;
+
+                stage.classList.remove('wall-exit-left', 'wall-exit-right');
+            }, 180);
+        }
+
+        // --- MUTE TOGGLE ---
+        function toggleMute() {
+            audio.muted = !audio.muted;
+            const icon = document.getElementById('mute-icon');
+            if (icon) {
+                icon.className = audio.muted ? 'fa-solid fa-volume-xmark text-red-400' : 'fa-solid fa-volume-high';
+            }
+        }
+
         // Keyboard Arrow Support & Touch/Mouse Swipe-to-Look (Ignore modals & interactive hotspots!)
         document.addEventListener('keydown', (e) => {
             if (!gameActive) return;
@@ -1184,6 +1316,44 @@
         }
 
         // --- DYNAMIC UV FLASHLIGHT BEAM TRACKING ---
+        function toggleUVLight() {
+            if (!gameState.hasUVLight) {
+                audio.error();
+                narrate('🔦 עדיין אין לך את פנס ה-UV! מצאי את מפתח הנחושת ופתחי את המגירה בשולחן הבלש.');
+                return;
+            }
+            audio.click();
+            gameState.uvOn = !gameState.uvOn;
+            const overlay = document.getElementById('uv-beam-overlay');
+            const label = document.getElementById('uv-hud-label');
+
+            if (gameState.uvOn) {
+                document.body.classList.add('uv-mode-on');
+                overlay.classList.remove('hidden');
+                if (label) label.textContent = 'פנס UV: דולק';
+                narrate('🔦 פנס ה-UV דולק! הזיזי את הסמן או האצבע כדי לחשוף כתובות בדיו סתרים.', true);
+            } else {
+                document.body.classList.remove('uv-mode-on');
+                overlay.classList.add('hidden');
+                if (label) label.textContent = 'פנס UV: כבוי';
+                narrate('💡 כיבית את פנס ה-UV.');
+            }
+        }
+
+        function updateUVBeamPosition(clientX, clientY) {
+            if (!gameState.uvOn) return;
+            const overlay = document.getElementById('uv-beam-overlay');
+            overlay.style.setProperty('--uv-x', `${clientX}px`);
+            overlay.style.setProperty('--uv-y', `${clientY}px`);
+        }
+
+        document.addEventListener('mousemove', (e) => updateUVBeamPosition(e.clientX, e.clientY));
+        document.addEventListener('touchmove', (e) => {
+            if (e.touches && e.touches.length > 0) {
+                updateUVBeamPosition(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
         // --- WALL 2 (SOUTH): SOFA PILLOWS, BRASS KEY, ARCADE & BOWLING ---
         function liftLeftPillow(e) {
             if (e) e.stopPropagation();
@@ -1627,6 +1797,86 @@
                 openInspection('cryptex-unlocked-note');
                 return;
             }
+            renderCryptexModalWheels();
+            document.getElementById('cryptex-modal').classList.remove('hidden');
+            document.getElementById('cryptex-modal').classList.add('flex');
+        }
+
+        function renderCryptexModalWheels() {
+            const container = document.getElementById('cryptex-wheels-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            for (let i = 0; i < CRYPTEX_COLS.length; i++) {
+                const colLetters = CRYPTEX_COLS[i];
+                const currentLetter = colLetters[cryptexIdx[i] % colLetters.length];
+
+                const wheel = document.createElement('div');
+                wheel.className = 'flex flex-col items-center bg-slate-950 border border-amber-500/40 rounded-2xl p-1.5 w-14 sm:w-16 shadow-inner';
+
+                const upBtn = document.createElement('button');
+                upBtn.type = 'button';
+                upBtn.className = 'w-full py-1.5 text-amber-300 hover:bg-slate-800 rounded-lg transition cursor-pointer';
+                upBtn.innerHTML = '<i class="fa-solid fa-chevron-up text-xs"></i>';
+                upBtn.onclick = () => stepCryptexWheel(i, 1);
+
+                const display = document.createElement('div');
+                display.className = 'font-noir font-black text-2xl sm:text-3xl text-amber-100 py-2 select-none';
+                display.textContent = currentLetter;
+
+                const downBtn = document.createElement('button');
+                downBtn.type = 'button';
+                downBtn.className = 'w-full py-1.5 text-amber-300 hover:bg-slate-800 rounded-lg transition cursor-pointer';
+                downBtn.innerHTML = '<i class="fa-solid fa-chevron-down text-xs"></i>';
+                downBtn.onclick = () => stepCryptexWheel(i, -1);
+
+                wheel.appendChild(upBtn);
+                wheel.appendChild(display);
+                wheel.appendChild(downBtn);
+                container.appendChild(wheel);
+            }
+        }
+
+        function stepCryptexWheel(colIndex, delta) {
+            audio.keypad();
+            const len = CRYPTEX_COLS[colIndex].length;
+            cryptexIdx[colIndex] = (cryptexIdx[colIndex] + delta + len) % len;
+            renderCryptexModalWheels();
+            updateCryptexSVGPreview();
+        }
+
+        function updateCryptexSVGPreview() {
+            const word = cryptexIdx.map((idx, col) => CRYPTEX_COLS[col][idx % CRYPTEX_COLS[col].length]).join(' ');
+            const previewEl = document.getElementById('svg-cryptex-preview');
+            if (previewEl) previewEl.textContent = word;
+        }
+
+        function verifyCryptex() {
+            const entered = cryptexIdx.map((idx, col) => CRYPTEX_COLS[col][idx % CRYPTEX_COLS[col].length]);
+            const isMatch = entered.every((letter, i) => letter === CRYPTEX_TARGET[i]);
+
+            if (isMatch) {
+                gameState.cryptexSolved = true;
+                audio.unlock();
+                const statusEl = document.getElementById('svg-cryptex-status');
+                if (statusEl) {
+                    statusEl.textContent = '🔓 נפתח: פאודה!';
+                    statusEl.setAttribute('fill', '#34d399');
+                }
+                closeModal('cryptex-modal');
+                narrate('🔓 פיצחת את תיבת הצופן ("פאודה")! בתוכה חיכתה הנוסחה לקוד הכספת!', true);
+                openInspection('cryptex-unlocked-note');
+            } else {
+                audio.error();
+                const modalBox = document.querySelector('#cryptex-modal > div');
+                if (modalBox) {
+                    modalBox.classList.add('animate-shake');
+                    setTimeout(() => modalBox.classList.remove('animate-shake'), 400);
+                }
+                narrate('❌ זו עדיין לא הסדרה הראשונה שראינו ביחד (5 אותיות). נסי שוב!');
+            }
+        }
+
         // --- WALL 3 (WEST): DOUBLE-LOCKED VAULT DOOR & GRAMOPHONE ---
         function playRomanticVinyl() {
             audio.melody();
