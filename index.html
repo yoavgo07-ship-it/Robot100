@@ -1,2344 +1,1331 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>לעדי — אריה שלי | מסימבה</title>
-  <style>
-    :root {
-      --bg-1: #24091e;
-      --bg-2: #4b1438;
-      --gold: #fbbf24;
-      --gold-soft: #fde68a;
-      --rose: #fb7185;
-      --rose-soft: #fda4af;
-      --card: rgba(42, 14, 38, 0.86);
-      --card-border: rgba(253, 224, 71, 0.34);
-      --text: #fff8fa;
-      --muted: #f7dce6;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Heebo", sans-serif;
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.85;
-      overflow-x: hidden;
-      background:
-        radial-gradient(circle at 15% 12%, rgba(251, 113, 133, 0.36) 0%, transparent 45%),
-        radial-gradient(circle at 85% 16%, rgba(251, 191, 36, 0.3) 0%, transparent 46%),
-        radial-gradient(circle at 50% 82%, rgba(236, 72, 153, 0.28) 0%, transparent 55%),
-        linear-gradient(155deg, var(--bg-1) 0%, var(--bg-2) 52%, #140513 100%);
-    }
-
-    .romance-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-
-    .glow-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(70px);
-      opacity: 0.48;
-      animation: pulseOrb 10s infinite ease-in-out;
-    }
-
-    .orb-1 {
-      width: 360px;
-      height: 360px;
-      background: #f43f5e;
-      top: -70px;
-      right: -70px;
-    }
-
-    .orb-2 {
-      width: 400px;
-      height: 400px;
-      background: #f59e0b;
-      bottom: 6%;
-      left: -85px;
-      animation-delay: -4s;
-    }
-
-    .orb-3 {
-      width: 320px;
-      height: 320px;
-      background: #ec4899;
-      top: 40%;
-      left: 42%;
-      opacity: 0.26;
-      animation-delay: -7s;
-    }
-
-    @keyframes pulseOrb {
-      0%, 100% { transform: scale(1); opacity: 0.36; }
-      50% { transform: scale(1.2); opacity: 0.58; }
-    }
-
-    .floating-heart {
-      position: absolute;
-      bottom: -40px;
-      color: rgba(253, 164, 175, 0.52);
-      user-select: none;
-      animation: floatUp linear infinite;
-    }
-
-    @keyframes floatUp {
-      0% { transform: translateY(0) translateX(0) rotate(0deg) scale(0.9); opacity: 0; }
-      15% { opacity: 0.8; }
-      85% { opacity: 0.58; }
-      100% { transform: translateY(-112vh) translateX(26px) rotate(18deg) scale(1.15); opacity: 0; }
-    }
-
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 25;
-      backdrop-filter: blur(18px);
-      background: rgba(24, 8, 24, 0.85);
-      border-bottom: 1px solid rgba(251, 191, 36, 0.24);
-      padding: 11px 16px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    nav a {
-      color: var(--gold-soft);
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.92rem;
-      padding: 6px 13px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      transition: all 0.25s ease;
-    }
-
-    nav a:hover {
-      border-color: rgba(251, 191, 36, 0.5);
-      background: rgba(251, 191, 36, 0.15);
-      color: #ffffff;
-    }
-
-    .music-toggle-btn {
-      background: linear-gradient(135deg, rgba(251, 113, 133, 0.32), rgba(251, 191, 36, 0.32));
-      color: #fffbeb;
-      border: 1px solid rgba(251, 191, 36, 0.56);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.2s ease;
-    }
-
-    .music-toggle-btn:hover {
-      transform: translateY(-1px);
-      background: linear-gradient(135deg, rgba(251, 113, 133, 0.45), rgba(251, 191, 36, 0.42));
-    }
-
-    .container {
-      position: relative;
-      z-index: 1;
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 34px 18px 88px;
-    }
-
-    .hero {
-      text-align: center;
-      padding: 50px 24px;
-      border-radius: 32px;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.2), transparent 60%),
-        linear-gradient(155deg, rgba(105, 31, 74, 0.84), rgba(30, 11, 29, 0.94));
-      border: 1px solid rgba(253, 224, 71, 0.38);
-      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-      margin-bottom: 40px;
-    }
-
-    .badge {
-      display: inline-block;
-      background: rgba(251, 191, 36, 0.18);
-      border: 1px solid rgba(251, 191, 36, 0.5);
-      color: var(--gold-soft);
-      padding: 6px 18px;
-      border-radius: 999px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      margin-bottom: 16px;
-    }
-
-    h1 {
-      font-size: clamp(2.15rem, 5.3vw, 3.35rem);
-      font-weight: 900;
-      color: #ffffff;
-      margin-bottom: 12px;
-      text-shadow: 0 8px 30px rgba(251, 113, 133, 0.42);
-    }
-
-    h1 span { color: var(--gold); }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 1.08rem;
-      max-width: 660px;
-      margin: 0 auto 26px;
-    }
-
-    .cta-row {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .btn-primary, .btn-secondary, .btn-upload, .btn-small {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
-      font-weight: 700;
-      border-radius: 14px;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-      border: none;
-      font-family: inherit;
-    }
-
-    .btn-primary {
-      padding: 12px 24px;
-      font-size: 1rem;
-      background: linear-gradient(135deg, #f59e0b, #fb7185);
-      color: #190913;
-      box-shadow: 0 12px 28px rgba(251, 113, 133, 0.36);
-    }
-
-    .btn-primary:hover { transform: translateY(-2px); }
-
-    .btn-secondary {
-      padding: 12px 22px;
-      font-size: 1rem;
-      background: rgba(255, 255, 255, 0.09);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-    }
-
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.16);
-      transform: translateY(-2px);
-    }
-
-    section { margin-bottom: 42px; }
-
-    .section-header { margin-bottom: 18px; }
-
-    .section-header h2 {
-      font-size: 1.7rem;
-      color: var(--gold-soft);
-      font-weight: 800;
-    }
-
-    .section-header p {
-      color: var(--muted);
-      font-size: 0.98rem;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 28px;
-      padding: 30px 24px;
-      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(12px);
-    }
-
-    .timer-card { text-align: center; }
-
-    .timer-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 12px;
-      margin: 18px 0 14px;
-    }
-
-    .timer-box {
-      background: rgba(18, 7, 20, 0.8);
-      border: 1px solid rgba(251, 191, 36, 0.3);
-      border-radius: 18px;
-      padding: 14px 10px;
-    }
-
-    .timer-num {
-      font-size: 1.75rem;
-      font-weight: 900;
-      color: var(--gold);
-      line-height: 1.2;
-    }
-
-    .timer-label {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .timer-note {
-      font-size: 0.95rem;
-      color: var(--rose-soft);
-      font-weight: 700;
-    }
-
-    .inside-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-    }
-
-    .inside-item {
-      background: rgba(18, 7, 20, 0.78);
-      border: 1px solid rgba(251, 113, 133, 0.34);
-      border-radius: 20px;
-      padding: 20px 18px;
-    }
-
-    .inside-item .inside-emoji {
-      font-size: 1.8rem;
-      display: block;
-      margin-bottom: 8px;
-    }
-
-    .inside-item h3 {
-      color: var(--gold-soft);
-      font-size: 1.1rem;
-      margin-bottom: 6px;
-    }
-
-    .inside-item p {
-      color: var(--text);
-      font-size: 0.98rem;
-    }
-
-    .treat-card {
-      text-align: center;
-      padding: 30px 22px;
-      border-radius: 24px;
-      background: linear-gradient(145deg, rgba(251, 113, 133, 0.16), rgba(251, 191, 36, 0.16));
-      border: 1px dashed rgba(253, 224, 71, 0.5);
-    }
-
-    .treat-title {
-      font-size: 1.4rem;
-      font-weight: 900;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-
-    .treat-sub {
-      color: var(--muted);
-      max-width: 640px;
-      margin: 0 auto 18px;
-      font-size: 0.98rem;
-    }
-
-    .treat-note {
-      display: none;
-      margin-top: 16px;
-      padding: 16px 18px;
-      border-radius: 16px;
-      background: rgba(18, 7, 20, 0.8);
-      border: 1px solid rgba(253, 230, 138, 0.38);
-      color: #fffbeb;
-      font-weight: 600;
-    }
-
-    .treat-note.visible { display: block; }
-
-    .wheel-section-card {
-      text-align: center;
-    }
-
-    .wheel-stage {
-      position: relative;
-      width: 290px;
-      height: 290px;
-      margin: 18px auto 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .wheel-pointer {
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 4;
-      font-size: 1.9rem;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
-    }
-
-    .wheel-disc {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      border: 4px solid rgba(253, 224, 71, 0.72);
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5), 0 0 28px rgba(251, 113, 133, 0.25);
-      position: relative;
-      transition: transform 3.4s cubic-bezier(0.18, 0.88, 0.22, 1);
-      background: conic-gradient(
-        #be123c 0deg 60deg,
-        #b45309 60deg 120deg,
-        #7e22ce 120deg 180deg,
-        #db2777 180deg 240deg,
-        #0f766e 240deg 300deg,
-        #c2410c 300deg 360deg
-      );
-    }
-
-    .wheel-labels {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .wheel-slice-label {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform-origin: 0 0;
-      font-size: 0.86rem;
-      font-weight: 800;
-      color: #fffbeb;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
-      white-space: nowrap;
-    }
-
-    .wheel-center-cap {
-      position: absolute;
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #2b0c26, #150613);
-      border: 3px solid var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      z-index: 3;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
-    }
-
-    .wheel-result-box {
-      display: none;
-      margin-top: 18px;
-      padding: 18px;
-      border-radius: 18px;
-      background: rgba(18, 7, 20, 0.82);
-      border: 1px solid rgba(253, 224, 71, 0.42);
-      color: #fffbeb;
-      font-weight: 700;
-    }
-
-    .wheel-result-box.visible {
-      display: block;
-      animation: fadeUp 0.4s ease;
-    }
-
-    .promise-card {
-      text-align: center;
-      padding: 32px 24px;
-      border-radius: 24px;
-      background: linear-gradient(145deg, rgba(251, 191, 36, 0.16), rgba(251, 113, 133, 0.16));
-      border: 1px solid rgba(251, 191, 36, 0.42);
-    }
-
-    .promise-title {
-      font-size: 1.45rem;
-      font-weight: 900;
-      color: var(--gold);
-      margin-bottom: 12px;
-    }
-
-    .promise-main {
-      font-size: 1.16rem;
-      font-weight: 700;
-      color: #ffffff;
-      max-width: 720px;
-      margin: 0 auto 14px;
-    }
-
-    .promise-sub {
-      color: var(--muted);
-      font-size: 0.98rem;
-      max-width: 680px;
-      margin: 0 auto 18px;
-    }
-
-    .calm-box {
-      display: none;
-      margin-top: 14px;
-      padding: 14px 18px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(253, 230, 138, 0.36);
-      color: var(--gold-soft);
-      font-weight: 600;
-    }
-
-    .calm-box.visible { display: block; }
-
-    .letter-box {
-      border-right: 4px solid var(--gold);
-      padding-right: 22px;
-    }
-
-    .letter-greeting {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: var(--gold);
-      margin-bottom: 14px;
-    }
-
-    .letter-text p {
-      margin-bottom: 16px;
-      font-size: 1.07rem;
-      color: var(--text);
-    }
-
-    .letter-sign {
-      margin-top: 22px;
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--rose-soft);
-    }
-
-    .backup-bar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 20px;
-      padding: 14px 16px;
-      border-radius: 16px;
-      background: rgba(18, 7, 20, 0.74);
-      border: 1px solid rgba(251, 191, 36, 0.22);
-    }
-
-    .backup-status {
-      font-size: 0.9rem;
-      color: var(--gold-soft);
-    }
-
-    .btn-small {
-      padding: 8px 14px;
-      font-size: 0.86rem;
-      background: rgba(255, 255, 255, 0.09);
-      color: var(--text);
-      border: 1px solid rgba(251, 191, 36, 0.32);
-      border-radius: 11px;
-    }
-
-    .btn-small:hover { background: rgba(251, 191, 36, 0.18); }
-
-    .memories-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
-      gap: 20px;
-    }
-
-    .memory-card {
-      background: rgba(22, 8, 22, 0.88);
-      border: 1px solid rgba(253, 224, 71, 0.22);
-      border-radius: 22px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.25s ease, border-color 0.25s ease;
-    }
-
-    .memory-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(251, 191, 36, 0.58);
-    }
-
-    .memory-visual {
-      height: 185px;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      text-align: center;
-      overflow: hidden;
-    }
-
-    .memory-visual img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-    }
-
-    .memory-visual.has-photo img { display: block; }
-    .memory-visual.has-photo .placeholder-art { display: none; }
-
-    .placeholder-art .emoji-big {
-      font-size: 2.75rem;
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .placeholder-art .place-tag {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #fffbeb;
-      background: rgba(15, 7, 15, 0.45);
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .memory-body {
-      padding: 16px 18px 20px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .memory-body h3 {
-      color: #ffffff;
-      font-size: 1.15rem;
-      margin-bottom: 6px;
-    }
-
-    .memory-body p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .card-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .btn-upload {
-      padding: 7px 13px;
-      font-size: 0.85rem;
-      background: rgba(251, 191, 36, 0.16);
-      color: var(--gold-soft);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      border-radius: 10px;
-    }
-
-    .btn-upload:hover {
-      background: rgba(251, 191, 36, 0.28);
-      color: #ffffff;
-    }
-
-    .btn-clear-photo {
-      padding: 7px 11px;
-      font-size: 0.82rem;
-      background: rgba(251, 113, 133, 0.14);
-      color: var(--rose-soft);
-      border: 1px solid rgba(251, 113, 133, 0.3);
-      border-radius: 10px;
-      cursor: pointer;
-      font-family: inherit;
-      font-weight: 700;
-      display: none;
-    }
-
-    .memory-card.has-saved-photo .btn-clear-photo { display: inline-block; }
-    .hidden-file-input { display: none; }
-
-    .golf-table {
-      background:
-        radial-gradient(circle at 50% 25%, rgba(251, 191, 36, 0.16), transparent 58%),
-        radial-gradient(circle at 80% 80%, rgba(251, 113, 133, 0.14), transparent 55%),
-        linear-gradient(155deg, rgba(54, 16, 48, 0.96), rgba(22, 7, 23, 0.98));
-      border: 1px solid rgba(251, 191, 36, 0.42);
-      border-radius: 26px;
-      padding: 24px 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48), inset 0 0 42px rgba(251, 191, 36, 0.06);
-    }
-
-    .golf-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-      padding: 12px 16px;
-      border-radius: 16px;
-      background: rgba(15, 5, 17, 0.82);
-      border: 1px solid rgba(253, 224, 71, 0.25);
-    }
-
-    .golf-rules-strip {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-bottom: 18px;
-    }
-
-    .rule-chip {
-      background: rgba(251, 191, 36, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.38);
-      color: var(--gold-soft);
-      padding: 5px 13px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-
-    .zone-label {
-      text-align: center;
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: var(--rose-soft);
-      margin-bottom: 10px;
-    }
-
-    .cards-grid-6 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(86px, 124px));
-      gap: 12px;
-      justify-content: center;
-      margin-bottom: 18px;
-    }
-
-    .playing-card {
-      height: 116px;
-      border-radius: 16px;
-      border: 2px solid rgba(253, 224, 71, 0.45);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-      position: relative;
-      font-weight: 900;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
-    }
-
-    .playing-card:hover { transform: translateY(-4px); }
-
-    .playing-card.face-down {
-      background:
-        repeating-linear-gradient(
-          45deg,
-          rgba(251, 113, 133, 0.26),
-          rgba(251, 113, 133, 0.26) 8px,
-          rgba(251, 191, 36, 0.18) 8px,
-          rgba(251, 191, 36, 0.18) 16px
-        ),
-        linear-gradient(145deg, #571843, #260a22);
-      color: var(--gold-soft);
-    }
-
-    .playing-card.face-up {
-      background: linear-gradient(165deg, #fffdf9, #ffeef4);
-      color: #1f1221;
-      border-color: #fde68a;
-    }
-
-    .playing-card.red-suit { color: #be123c; }
-
-    .playing-card.selectable-target {
-      outline: 2.5px dashed #fde047;
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
-    }
-
-    .playing-card.selected {
-      outline: 3px solid #fbbf24;
-      transform: translateY(-6px) scale(1.04);
-      box-shadow: 0 14px 28px rgba(251, 191, 36, 0.42);
-    }
-
-    .playing-card.peeking-now {
-      outline: 3px solid #34d399;
-      transform: translateY(-6px) scale(1.04);
-      box-shadow: 0 14px 30px rgba(52, 211, 153, 0.45);
-    }
-
-    .playing-card.canceled-col {
-      opacity: 0.52;
-      border-style: dashed;
-    }
-
-    .card-rank { font-size: 1.55rem; line-height: 1.1; }
-    .card-suit { font-size: 1.25rem; margin-top: 2px; }
-
-    .card-pts {
-      font-size: 0.76rem;
-      margin-top: 4px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: rgba(31, 18, 33, 0.08);
-      color: #4a2545;
-    }
-
-    .center-piles {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 22px;
-      flex-wrap: wrap;
-      margin: 14px 0 20px;
-    }
-
-    .pile-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .pile-caption {
-      font-size: 0.84rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .held-card-banner {
-      text-align: center;
-      background: rgba(251, 191, 36, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      border-radius: 16px;
-      padding: 12px 16px;
-      margin-bottom: 14px;
-      color: var(--gold-soft);
-      font-weight: 700;
-    }
-
-    .golf-actions {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-
-    .golf-status-msg {
-      text-align: center;
-      margin-top: 14px;
-      font-weight: 700;
-      color: #fffbeb;
-      min-height: 28px;
-    }
-
-    .game-wrapper { text-align: center; }
-
-    .game-hud {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-      background: rgba(16, 7, 17, 0.82);
-      padding: 12px 16px;
-      border-radius: 16px;
-      border: 1px solid rgba(253, 224, 71, 0.25);
-    }
-
-    .hud-pill {
-      font-weight: 700;
-      color: var(--gold-soft);
-      font-size: 0.98rem;
-    }
-
-    canvas.game-canvas {
-      width: 100%;
-      max-width: 840px;
-      height: 410px;
-      display: block;
-      margin: 0 auto 14px;
-      border-radius: 22px;
-      border: 2px solid rgba(251, 191, 36, 0.48);
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.54), 0 0 28px rgba(251, 113, 133, 0.22);
-      touch-action: none;
-      cursor: pointer;
-    }
-
-    .game-controls-hint {
-      font-size: 0.93rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .love-reveal {
-      display: none;
-      margin-top: 20px;
-      padding: 22px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, rgba(251, 113, 133, 0.18), rgba(251, 191, 36, 0.18));
-      border: 1px solid rgba(251, 191, 36, 0.48);
-      text-align: center;
-    }
-
-    .love-reveal.visible {
-      display: block;
-      animation: fadeUp 0.5s ease;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .love-reveal h3 {
-      color: var(--gold);
-      font-size: 1.35rem;
-      margin-bottom: 8px;
-    }
-
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.94rem;
-      padding-top: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .card { padding: 20px 14px; }
-      .cards-grid-6 { gap: 8px; grid-template-columns: repeat(3, minmax(76px, 98px)); }
-      .playing-card { height: 98px; }
-      canvas.game-canvas { height: 345px; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>תיק סודי #11 | חדר בריחה רומנטי</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Rubik, Assistant & Frank Ruhl Libre for Noir/Romantic feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome for Detective & Romantic Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Canvas Confetti for Victory Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --amber-glow: rgba(245, 158, 11, 0.25);
+            --crimson: #991b1b;
+            --noir-bg: #0c0a09;
+            --noir-card: #1c1917;
+        }
+
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: var(--noir-bg);
+            color: #f5f5f4;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-serif-noir {
+            font-family: 'Frank Ruhl Libre', serif;
+        }
+
+        .font-rubik {
+            font-family: 'Rubik', sans-serif;
+        }
+
+        /* Ambient Candlelight & Noir Vignette */
+        .noir-vignette {
+            background: radial-gradient(circle at 50% 40%, rgba(217, 119, 6, 0.08) 0%, rgba(12, 10, 9, 0.92) 85%);
+        }
+
+        /* Floating Romantic Dust / Candle Sparks */
+        @keyframes floatParticle {
+            0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+            25% { opacity: 0.7; }
+            75% { opacity: 0.5; }
+            100% { transform: translateY(-120px) translateX(20px) scale(0.4); opacity: 0; }
+        }
+
+        .spark {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #fde68a, #d97706);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatParticle 6s infinite ease-in-out;
+        }
+
+        /* Interactive Hotspot Pulse */
+        @keyframes hotspotPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.6); }
+            50% { transform: scale(1.06); box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
+        }
+
+        .hotspot {
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hotspot:hover {
+            transform: scale(1.04);
+            filter: brightness(1.15);
+        }
+
+        .hotspot-hint {
+            animation: hotspotPulse 2.5s infinite;
+        }
+
+        /* Shake Animation on Wrong Code */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* UV Flashlight Effect */
+        .uv-active-zone {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .uv-secret-text {
+            color: #c084fc;
+            text-shadow: 0 0 8px #a855f7, 0 0 16px #7e22ce;
+            transition: opacity 0.4s ease;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1c1917;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #57534e;
+            border-radius: 999px;
+        }
+
+        /* Paper Texture */
+        .dossier-paper {
+            background-color: #f5efe6;
+            background-image: radial-gradient(#d6cbb8 0.75px, transparent 0.75px);
+            background-size: 16px 16px;
+            color: #292524;
+        }
+
+        /* Metallic Safe Texture */
+        .safe-metal {
+            background: linear-gradient(145deg, #292524, #1c1917);
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.08), 0 15px 35px rgba(0,0,0,0.8);
+        }
+
+        /* Scratch Card Canvas */
+        #scratch-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+    </style>
 </head>
-<body>
-  <div class="romance-bg" id="romanceBg">
-    <div class="glow-orb orb-1"></div>
-    <div class="glow-orb orb-2"></div>
-    <div class="glow-orb orb-3"></div>
-  </div>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-amber-500 selection:text-black">
 
-  <nav>
-    <a href="#timer">הטיימר</a>
-    <a href="#inside">רק שנינו</a>
-    <a href="#treat">שובר פינוק</a>
-    <a href="#treatsWheel">גלגל הפינוקים</a>
-    <a href="#promise">ההבטחה</a>
-    <a href="#letter">המכתב</a>
-    <a href="#memories">הזיכרונות</a>
-    <a href="#golfGame">משחק 1: גולף</a>
-    <a href="#game">משחק 2: סימבה</a>
-    <button type="button" class="music-toggle-btn" id="musicToggleBtn">🌙 נגן מוזיקה רומנטית שקטה</button>
-  </nav>
+    <!-- Ambient Particles Container -->
+    <div id="particles-container" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
 
-  <div class="container">
-    <header class="hero">
-      <div class="badge">מאז 6 בינואר • מסימבה לאריה שלי</div>
-      <h1>עדי שלי, <span>אריה שלי</span> 🦁💛</h1>
-      <p class="subtitle">
-        מקום קטן, חם ורומנטי שנוצר בשבילך — על הזמן שלנו מאז 6 בינואר, על כל הרגעים היפים והמצחיקים שלנו, ועל התנצלות כנה ועמוקה מהלב.
-      </p>
-      <div class="cta-row">
-        <a href="#letter" class="btn-primary">קראי את המכתב שלי</a>
-        <a href="#treatsWheel" class="btn-secondary">גלגל הפינוקים 🎡</a>
-        <a href="#golfGame" class="btn-secondary">שחקי גולף בקלפים 🃏</a>
-      </div>
+    <!-- ========================================== -->
+    <!-- 1. INTRO / BRIEFING MODAL (WELCOME SCREEN) -->
+    <!-- ========================================== -->
+    <div id="intro-screen" class="fixed inset-0 z-50 bg-stone-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="max-w-lg w-full dossier-paper rounded-2xl p-6 sm:p-8 shadow-2xl border-4 border-amber-700/60 relative my-auto">
+            <!-- Top Secret Stamp -->
+            <div class="absolute -top-4 left-6 bg-red-800 text-amber-100 font-rubik font-black text-xs sm:text-sm px-4 py-1.5 rounded border-2 border-red-950 transform -rotate-3 shadow-lg tracking-wider">
+                סודי ביותר • תיק #11
+            </div>
+
+            <div class="text-center mt-2">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-amber-900/15 text-amber-900 mb-3 border border-amber-800/30">
+                    <i class="fa-solid fa-user-secret text-3xl"></i>
+                </div>
+                <h1 class="font-serif-noir text-3xl sm:text-4xl font-black text-stone-900 mb-1">
+                    מבצע: 11 חודשים
+                </h1>
+                <p class="text-amber-900 font-bold text-sm sm:text-base mb-4">
+                    חדר בריחה רומנטי שנבנה במיוחד בשבילך ❤️
+                </p>
+            </div>
+
+            <div class="bg-stone-900/5 rounded-xl p-4 sm:p-5 border border-stone-400/40 text-stone-800 space-y-3 text-sm sm:text-base leading-relaxed">
+                <p>
+                    <strong>שלום בלשית,</strong><br>
+                    בדיוק לפני <strong>11 חודשים</strong> נכנסנו לסיפור הכי טוב בחיים שלי. לכבוד היום שלנו, נעלתי הפתעה מיוחדת בתוך הכספת בחדר הזה.
+                </p>
+                <p>
+                    כדי לפתוח אותה, תצטרכי להסתובב בין חלקי החדר, לחפש חפצים מוסתרים, להשתמש בציוד בילוש ולפצח את הרמזים שקשורים אלינו.
+                </p>
+                <div class="flex items-center gap-3 bg-red-900/10 border border-red-800/30 rounded-lg p-3 text-red-950 font-semibold text-xs sm:text-sm">
+                    <i class="fa-solid fa-stopwatch text-xl text-red-800 shrink-0"></i>
+                    <span>שימי לב: יש לך <strong>15:00 דקות</strong> בדיוק לפצח את התיק לפני שהכספת ננעלת אוטומטית!</span>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="mt-6 w-full bg-gradient-to-l from-amber-700 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-500 text-white font-rubik font-bold text-lg py-4 px-6 rounded-xl shadow-xl shadow-amber-900/30 transform transition active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
+                <span>התחל חקירה</span>
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. TOP HUD (TIMER, PROGRESS & CONTROLS)    -->
+    <!-- ========================================== -->
+    <header class="sticky top-0 z-30 bg-stone-950/90 backdrop-blur-md border-b border-amber-500/20 px-3 sm:px-6 py-2.5 shadow-lg">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+            
+            <!-- Case Title & Progress -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <div>
+                    <div class="text-xs text-stone-400 font-semibold">תיק חקירה #11</div>
+                    <div class="flex items-center gap-1.5 mt-0.5" id="progress-dots">
+                        <span class="w-2.5 h-2.5 rounded-full bg-stone-700 transition-colors" id="prog-1" title="מפתח ופנס"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-stone-700 transition-colors" id="prog-2" title="תיבת הצופן"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-stone-700 transition-colors" id="prog-3" title="לוח הראיות"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-stone-700 transition-colors" id="prog-4" title="הכספת הראשית"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Countdown Chronometer -->
+            <div id="timer-box" class="flex items-center gap-2 bg-stone-900 border border-amber-500/40 px-3.5 py-1.5 rounded-xl shadow-inner">
+                <i class="fa-regular fa-clock text-amber-400 text-sm sm:text-base" id="timer-icon"></i>
+                <span id="timer-display" class="font-rubik font-black text-lg sm:text-2xl tracking-wider text-amber-300" dir="ltr">15:00</span>
+            </div>
+
+            <!-- Action Buttons: Hint & Sound -->
+            <div class="flex items-center gap-2">
+                <button onclick="openHintModal()" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer" title="קו חם לבלשית">
+                    <i class="fa-solid fa-walkie-talkie"></i>
+                    <span class="hidden sm:inline">רמז</span>
+                </button>
+                <button onclick="toggleMute()" id="mute-btn" class="w-9 h-9 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-300 flex items-center justify-center transition active:scale-95 cursor-pointer" title="השתק / הפעל צלילים">
+                    <i class="fa-solid fa-volume-high" id="mute-icon"></i>
+                </button>
+            </div>
+        </div>
     </header>
 
-    <section id="timer">
-      <div class="section-header">
-        <h2>הזמן שלנו מאז 6 בינואר ⏳💛</h2>
-        <p>10 חודשים של זוגיות — ועוד מעט 11</p>
-      </div>
-
-      <div class="card timer-card">
-        <div class="timer-grid">
-          <div class="timer-box">
-            <div class="timer-num" id="tMonths">10</div>
-            <div class="timer-label">חודשים</div>
-          </div>
-          <div class="timer-box">
-            <div class="timer-num" id="tDays">0</div>
-            <div class="timer-label">ימים</div>
-          </div>
-          <div class="timer-box">
-            <div class="timer-num" id="tHours">0</div>
-            <div class="timer-label">שעות</div>
-          </div>
-          <div class="timer-box">
-            <div class="timer-num" id="tMinutes">0</div>
-            <div class="timer-label">דקות</div>
-          </div>
-          <div class="timer-box">
-            <div class="timer-num" id="tSeconds">0</div>
-            <div class="timer-label">שניות</div>
-          </div>
+    <!-- ========================================== -->
+    <!-- 3. ROOM NAVIGATION TABS (MOVE IN ROOM)     -->
+    <!-- ========================================== -->
+    <nav class="z-20 bg-stone-900/80 border-b border-stone-800 px-2 py-2">
+        <div class="max-w-3xl mx-auto grid grid-cols-3 gap-2">
+            <button onclick="switchRoom('desk')" id="tab-desk" class="room-tab active-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer bg-amber-600 text-white shadow-lg shadow-amber-900/40">
+                <i class="fa-solid fa-lamp"></i>
+                <span>שולחן הבלש</span>
+            </button>
+            <button onclick="switchRoom('wall')" id="tab-wall" class="room-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer bg-stone-800/80 text-stone-300 hover:bg-stone-800">
+                <i class="fa-solid fa-map-location-dot"></i>
+                <span>קיר הראיות</span>
+            </button>
+            <button onclick="switchRoom('vault')" id="tab-vault" class="room-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer bg-stone-800/80 text-stone-300 hover:bg-stone-800">
+                <i class="fa-solid fa-vault"></i>
+                <span>הכספת הסודית</span>
+            </button>
         </div>
-        <div class="timer-note" id="tTotalDays">מחשבים את הזמן שלנו יחד מאז 6 בינואר</div>
-      </div>
-    </section>
+    </nav>
 
-    <section id="inside">
-      <div class="section-header">
-        <h2>משהו קטן שרק שנינו יודעים 😉</h2>
-        <p>הבדיחות והרגעים הקטנים שלנו</p>
-      </div>
+    <!-- ========================================== -->
+    <!-- 4. MAIN INTERACTIVE ROOM VIEWPORT          -->
+    <!-- ========================================== -->
+    <main class="flex-1 relative noir-vignette flex items-center justify-center p-3 sm:p-6 z-10 overflow-y-auto">
+        <div class="max-w-4xl w-full">
 
-      <div class="card">
-        <div class="inside-grid">
-          <div class="inside-item">
-            <span class="inside-emoji">🏆😉</span>
-            <h3>תמיד מנצח — אבל טועה</h3>
-            <p>
-              החוק הקבוע שלנו: אני תמיד ״מנצח״ — אבל תכל׳ס טועה, ואת צודקת כרגיל 😉
-            </p>
-          </div>
-          <div class="inside-item">
-            <span class="inside-emoji">🦟🍔</span>
-            <h3>״אני לא רעבה״ ואז זבוב קטן אוכל</h3>
-            <p>
-              תמיד כשאת אומרת שאת לא רעבה ואני מזמין — איכשהו איזה זבוב קטן אוכל ונותן לי ביסים 😄
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="treat">
-      <div class="card treat-card">
-        <div class="treat-title">שובר פינוק בלי תנאים 🎁💛</div>
-        <p class="treat-sub">
-          מתי שיתחשק לך — פינוק מכל הלב, בלי שום תנאי ובלי לצפות למשהו בתמורה.
-        </p>
-        <button type="button" class="btn-primary" id="openTreatBtn">פתחי שובר פינוק</button>
-        <div class="treat-note" id="treatNote">
-          שובר תקף תמיד עבור אריה שלי: ארוחה טעימה בלי לחשוב פעמיים, לגו או בובה חמודה, או ערב רגוע ונעים מתי שנוח לך 🦁🍔🧱🧸
-        </div>
-      </div>
-    </section>
-
-    <section id="treatsWheel">
-      <div class="section-header">
-        <h2>גלגל הפינוקים של עדי 🎡🍽️</h2>
-        <p>סובבי ובחרי מה מתחשק לך: איטלקי, בשרים, אסייתי, קינוחים, ארוחת בוקר טובה או שווארמה</p>
-      </div>
-
-      <div class="card wheel-section-card">
-        <div class="wheel-stage">
-          <div class="wheel-pointer">🔻</div>
-          <div class="wheel-disc" id="wheelDisc">
-            <div class="wheel-labels" id="wheelLabels"></div>
-          </div>
-          <div class="wheel-center-cap">🦁</div>
-        </div>
-
-        <button type="button" class="btn-primary" id="spinWheelBtn">סובבי את גלגל הפינוקים</button>
-
-        <div class="wheel-result-box" id="wheelResultBox"></div>
-      </div>
-    </section>
-
-    <section id="promise">
-      <div class="card promise-card">
-        <div class="promise-title">ההבטחה שלי אלייך, אריה שלי 🦁💛</div>
-        <p class="promise-main">
-          אני מבטיח מכל הלב שאני בחיים לא אפגע בך שוב — לעולם.
-        </p>
-        <p class="promise-sub">
-          זו לא הבטחה באוויר — למדתי, לקחתי אחריות מלאה, ואני במקום טוב ושלם יותר. בלי שום לחץ עלייך.
-        </p>
-        <button type="button" class="btn-secondary" id="calmBtn">קחי את הזמן שלך (בלי לחץ)</button>
-        <div class="calm-box" id="calmBox">
-          אין שום לחץ על תשובה עכשיו, אריה שלי. קחי את כל הזמן שצריך כדי להרגיש בנוח — אני פה בכבוד, בסבלנות ובאהבה.
-        </div>
-      </div>
-    </section>
-
-    <section id="letter">
-      <div class="section-header">
-        <h2>מכתב מהמקום הכי אמיתי שלי</h2>
-        <p>קחי את הזמן שלך לקרוא מילה במילה</p>
-      </div>
-
-      <div class="card">
-        <div class="letter-box">
-          <div class="letter-greeting">עדי שלי, אריה שלי,</div>
-          <div class="letter-text">
-            <p>
-              אני כותב לך מהמקום הכי אמיתי שלי. אני ממש מצטער על מה שעשיתי ב-10 חודשים של הזוגיות שלנו.
-            </p>
-            <p>
-              אני כל כך סבלתי ממקרים אחרים וזה גרם לי לפגוע בדבר שהכי חשוב לי שזה את. אני כל כך מתחרט ומרגיש רע עם עצמי כי אני יודע שזה בחיים לא יקרה שוב. מקווה שיבוא יום ותביני אותי.
-            </p>
-            <p>
-              אני לא מצליח לשכוח אותך — כל פעם שאני עושה משהו את ישר עולה לי לראש. את הדבר הכי טוב שיש לי בחיים, ולא הערכתי את זה מספיק, ואני הבנתי את זה מאוחר מדי.
-            </p>
-            <p>
-              בבקשה תתני לי צ׳אנס. אני לא צריך תשובה עכשיו ולא לוחץ עלייך בכלל — קחי את הזמן, כשתרגישי בנוח תבואי אליי ונדבר. רק תחשבי על זה, וגם אם לא — לפחות ניסית, שזה בכלל לא מובן מאליו.
-            </p>
-            <p>
-              בנוסף, אני מבין שנלחמת בהתחלה הרבה ואני רואה את זה ומעריך, וגם אני מנסה ונלחם עכשיו. אני עדיין רואה שיש בינינו משהו — כפי שאת ראית בשבוע האחרון לא התנתקנו — אבל יכול להיות שמה שאמרת גם נכון, ואני חושב שיש עדיין סיכוי. השתנתי ואני במקום יותר טוב, ואחכה לך, או אם תרצי אפילו — אני פה לעזור לך.
-            </p>
-            <p>
-              אני מצטער ומתחרט שלא סיפרתי לך וזה משהו שילך איתי לכל החיים. טעות אנוש.
-            </p>
-          </div>
-          <div class="letter-sign">אוהב אותך תמיד, סימבה שלך 🦁❤️</div>
-        </div>
-      </div>
-    </section>
-
-    <section id="memories">
-      <div class="section-header">
-        <h2>הזיכרונות והדברים שהכי שלנו</h2>
-        <p>אתונה, בוקרשט, באולינג, מוזיקה, שינה, אוכל, משחק הקלפים ״גולף״, לגו ובובות</p>
-      </div>
-
-      <div class="card">
-        <div class="backup-bar">
-          <span class="backup-status" id="backupStatus">מוכן לשמירה אוטומטית</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-small" id="exportBackupBtn">הורד גיבוי תמונות</button>
-            <button type="button" class="btn-small" id="importBackupBtn">שחזר מגיבוי</button>
-            <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden-file-input" />
-          </div>
-        </div>
-
-        <div class="memories-grid" id="memoriesGrid"></div>
-      </div>
-    </section>
-
-    <section id="golfGame">
-      <div class="section-header">
-        <h2>משחק 1: גולף בקלפים — עדי נגד סימבה 🃏⛳</h2>
-        <p>המטרה: כמה שפחות נקודות! נסיך ומלכה עוברים אוטומטית לקופה הפתוחה ומפעילים כוח מיוחד</p>
-      </div>
-
-      <div class="card">
-        <div class="golf-table">
-          <div class="golf-rules-strip">
-            <span class="rule-chip">👑 מלך (K) = 0 נק׳</span>
-            <span class="rule-chip">👀 נסיך (J) = הצצה לקלף סגור</span>
-            <span class="rule-chip">🔄 מלכה (Q) = החלפת כל קלף עם סימבה</span>
-            <span class="rule-chip">A = 1 • 2-10 = ערכם</span>
-          </div>
-
-          <div class="golf-top-bar">
-            <div class="hud-pill" id="golfPlayerScoreHud">ניקוד עדי: 0</div>
-            <div class="hud-pill" id="golfAiScoreHud">ניקוד סימבה: 0</div>
-            <button type="button" class="btn-primary" id="golfNewGameBtn">משחק חדש</button>
-          </div>
-
-          <div class="zone-label">הקלפים של סימבה (היריב) 🦁</div>
-          <div class="cards-grid-6" id="golfAiGrid"></div>
-
-          <div class="center-piles">
-            <div class="pile-box">
-              <div class="playing-card face-down" id="golfDeckPile" title="קופה סגורה">
-                <div class="card-rank">🃏</div>
-                <div class="card-pts">משיכה</div>
-              </div>
-              <span class="pile-caption">קופה סגורה</span>
+            <!-- Status Banner / Feedback Toast inside room -->
+            <div id="room-feedback" class="mb-4 text-center min-h-[28px] flex items-center justify-center">
+                <span class="inline-block bg-stone-900/90 border border-amber-500/30 text-amber-200/90 text-xs sm:text-sm px-4 py-1.5 rounded-full shadow">
+                    🔍 הסתובבי בחדר ולחצי על חפצים חשודים כדי לחפש רמזים...
+                </span>
             </div>
 
-            <div class="pile-box">
-              <div class="playing-card face-up" id="golfDiscardPile" title="ערימת קלפים פתוחה">
-                <div class="card-rank" id="discardRank">-</div>
-                <div class="card-suit" id="discardSuit"></div>
-                <div class="card-pts" id="discardPts">קופה פתוחה</div>
-              </div>
-              <span class="pile-caption">ערימת קלפים</span>
+            <!-- ===================================== -->
+            <!-- VIEW A: DETECTIVE'S DESK (שולחן הבלש) -->
+            <!-- ===================================== -->
+            <section id="view-desk" class="room-view block">
+                <div class="relative bg-gradient-to-b from-stone-900 via-amber-950/20 to-stone-950 border-2 border-amber-900/40 rounded-3xl p-4 sm:p-8 shadow-2xl overflow-hidden">
+                    
+                    <!-- Ambient Candle Glow -->
+                    <div class="absolute top-4 left-6 flex items-center gap-2 pointer-events-none opacity-80">
+                        <div class="w-3 h-3 rounded-full bg-amber-400 animate-ping"></div>
+                        <span class="text-xs text-amber-300/70 font-serif-noir">אווירה רומנטית • 11 חודשים</span>
+                    </div>
+
+                    <h2 class="font-serif-noir text-xl sm:text-2xl font-bold text-amber-200 mb-6 text-center">
+                        שולחן החקירות של הבלש
+                    </h2>
+
+                    <!-- Desk Interactive Objects Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                        
+                        <!-- Object 1: Velvet Cushion (Hides the Brass Key) -->
+                        <div onclick="interactCushion()" id="obj-cushion" class="hotspot bg-gradient-to-br from-red-950 to-stone-900 border-2 border-red-800/50 rounded-2xl p-5 flex flex-col items-center text-center relative group">
+                            <div class="w-16 h-16 rounded-2xl bg-red-900/40 border border-red-500/30 flex items-center justify-center text-3xl text-red-300 mb-3 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-couch" id="cushion-icon"></i>
+                            </div>
+                            <h3 class="font-bold text-base sm:text-lg text-red-100" id="cushion-title">כרית קטיפה אדומה</h3>
+                            <p class="text-xs sm:text-sm text-red-200/70 mt-1" id="cushion-desc">נראה שמשהו מתכתי בולט מתחת לפינה של הכרית...</p>
+                        </div>
+
+                        <!-- Object 2: Locked Desk Drawer (Needs Brass Key -> Gives UV Flashlight & Note) -->
+                        <div onclick="interactDrawer()" id="obj-drawer" class="hotspot bg-gradient-to-br from-amber-950/60 to-stone-900 border-2 border-amber-700/40 rounded-2xl p-5 flex flex-col items-center text-center relative group">
+                            <div class="absolute top-3 left-3 text-xs px-2.5 py-0.5 rounded-full bg-stone-800 text-amber-400 border border-amber-500/30" id="drawer-badge">
+                                <i class="fa-solid fa-lock"></i> נעול
+                            </div>
+                            <div class="w-16 h-16 rounded-2xl bg-amber-900/30 border border-amber-500/30 flex items-center justify-center text-3xl text-amber-400 mb-3 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-box-archive" id="drawer-icon"></i>
+                            </div>
+                            <h3 class="font-bold text-base sm:text-lg text-amber-100">מגירת השולחן העליונה</h3>
+                            <p class="text-xs sm:text-sm text-amber-200/70 mt-1" id="drawer-desc">מגירת עץ כבדה עם חור מנעול מנחושת.</p>
+                        </div>
+
+                        <!-- Object 3: Cryptex / Series Word Lock Box -->
+                        <div onclick="openCryptexModal()" id="obj-cryptex" class="hotspot bg-gradient-to-br from-stone-800/90 to-stone-950 border-2 border-amber-500/40 rounded-2xl p-5 flex flex-col items-center text-center relative group">
+                            <div class="absolute top-3 left-3 text-xs px-2.5 py-0.5 rounded-full bg-stone-900 text-amber-300 border border-amber-500/40" id="cryptex-badge">
+                                <i class="fa-solid fa-font"></i> מנעול אותיות
+                            </div>
+                            <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-3xl text-amber-300 mb-3 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-box-open" id="cryptex-icon"></i>
+                            </div>
+                            <h3 class="font-bold text-base sm:text-lg text-amber-200">תיבת הצופן הסודית</h3>
+                            <p class="text-xs sm:text-sm text-stone-300 mt-1" id="cryptex-desc">קופסה מעוטרת עם 5 גלגלות של אותיות בעברית.</p>
+                        </div>
+
+                        <!-- Object 4: Love Letter / Desk Note -->
+                        <div onclick="openNoteModal('desk-note')" class="hotspot bg-gradient-to-br from-stone-800/70 to-stone-900 border-2 border-stone-700/70 rounded-2xl p-5 flex flex-col items-center text-center relative group">
+                            <div class="w-16 h-16 rounded-2xl bg-stone-700/40 border border-stone-500/30 flex items-center justify-center text-3xl text-amber-100 mb-3 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-scroll"></i>
+                            </div>
+                            <h3 class="font-bold text-base sm:text-lg text-stone-100">פתק מקופל ליד הנר</h3>
+                            <p class="text-xs sm:text-sm text-stone-400 mt-1">כתב יד מוכר עם חותמת שעווה אדומה.</p>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================== -->
+            <!-- VIEW B: EVIDENCE WALL (קיר הראיות)    -->
+            <!-- ===================================== -->
+            <section id="view-wall" class="room-view hidden">
+                <div class="relative bg-gradient-to-b from-stone-900 via-stone-900 to-stone-950 border-2 border-stone-700/70 rounded-3xl p-4 sm:p-8 shadow-2xl">
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <h2 class="font-serif-noir text-xl sm:text-2xl font-bold text-amber-200">
+                            קיר הראיות והזיכרונות שלנו
+                        </h2>
+                        <!-- UV Flashlight Toggle Indicator -->
+                        <button onclick="toggleUVMode()" id="uv-wall-btn" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition flex items-center gap-2 cursor-pointer bg-stone-800 border-stone-600 text-stone-400">
+                            <i class="fa-solid fa-flashlight"></i>
+                            <span id="uv-btn-text">פנס UV: כבוי (חפשי במגירה)</span>
+                        </button>
+                    </div>
+
+                    <!-- Evidence Board Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        
+                        <!-- Card 1: Athens & Bucharest Boarding Passes -->
+                        <div onclick="openNoteModal('flights')" class="hotspot dossier-paper rounded-xl p-4 shadow-lg border-2 border-stone-400 transform -rotate-1 relative">
+                            <div class="w-3 h-3 rounded-full bg-red-600 mx-auto mb-2 shadow"></div>
+                            <div class="flex items-center justify-between text-xs font-bold text-stone-500 border-b border-stone-300 pb-1 mb-2">
+                                <span>ראיה #01</span>
+                                <i class="fa-solid fa-plane-departure text-amber-800"></i>
+                            </div>
+                            <h3 class="font-rubik font-bold text-base text-stone-900">כרטיסי טיסה ישנים</h3>
+                            <p class="text-xs text-stone-700 mt-1">
+                                חותמות מ<strong>אתונה 🇬🇷</strong> ומ<strong>בוקרשט 🇷🇴</strong>. הטיולים הכי שווים שלנו!
+                            </p>
+                            <!-- Hidden UV Ink -->
+                            <div class="mt-2 pt-2 border-t border-dashed border-stone-400 text-xs font-bold">
+                                <span class="uv-hidden-placeholder text-stone-400 italic">[אזור ריק - אולי פנס מיוחד יחשוף משהו?]</span>
+                                <span class="uv-secret-text hidden">✨ דיו סתרים: המבצע הראשון שראינו ביחד התחיל באות פ'...</span>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Bowling & Arcade Token -->
+                        <div onclick="openNoteModal('bowling')" class="hotspot dossier-paper rounded-xl p-4 shadow-lg border-2 border-stone-400 transform rotate-1 relative">
+                            <div class="w-3 h-3 rounded-full bg-amber-600 mx-auto mb-2 shadow"></div>
+                            <div class="flex items-center justify-between text-xs font-bold text-stone-500 border-b border-stone-300 pb-1 mb-2">
+                                <span>ראיה #02</span>
+                                <i class="fa-solid fa-bowling-ball text-amber-800"></i>
+                            </div>
+                            <h3 class="font-rubik font-bold text-base text-stone-900">אסימון משחקייה ובאולינג</h3>
+                            <p class="text-xs text-stone-700 mt-1">
+                                כרטיס ניקוד מערב של <strong>באולינג ומשחקייה</strong>. מי ניצח באמת? (ברור שאני 😉).
+                            </p>
+                            <!-- Hidden UV Ink -->
+                            <div class="mt-2 pt-2 border-t border-dashed border-stone-400 text-xs font-bold">
+                                <span class="uv-hidden-placeholder text-stone-400 italic">[אזור ריק - אולי פנס מיוחד יחשוף משהו?]</span>
+                                <span class="uv-secret-text hidden">✨ דיו סתרים: המספר שמביא לנו מזל תמיד הוא 6!</span>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Classified TV Operation -->
+                        <div onclick="openNoteModal('series')" class="hotspot dossier-paper rounded-xl p-4 shadow-lg border-2 border-stone-400 transform -rotate-1 relative">
+                            <div class="w-3 h-3 rounded-full bg-red-600 mx-auto mb-2 shadow"></div>
+                            <div class="flex items-center justify-between text-xs font-bold text-stone-500 border-b border-stone-300 pb-1 mb-2">
+                                <span>ראיה #03</span>
+                                <i class="fa-solid fa-tv text-amber-800"></i>
+                            </div>
+                            <h3 class="font-rubik font-bold text-base text-stone-900">תיק צפייה #1</h3>
+                            <p class="text-xs text-stone-700 mt-1">
+                                תיעוד של הסדרה הראשונה שראינו ביחד מהפרק הראשון ועד הסוף.
+                            </p>
+                            <!-- Hidden UV Ink -->
+                            <div class="mt-2 pt-2 border-t border-dashed border-stone-400 text-xs font-bold">
+                                <span class="uv-hidden-placeholder text-stone-400 italic">[אזור ריק - אולי פנס מיוחד יחשוף משהו?]</span>
+                                <span class="uv-secret-text hidden">✨ דיו סתרים: דורון קביליו והצוות... 5 אותיות!</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Interactive Evidence Sequence Puzzle -->
+                    <div class="bg-stone-950/90 border border-amber-500/30 rounded-2xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-amber-300 text-sm sm:text-base flex items-center gap-2">
+                                <i class="fa-solid fa-diagram-project"></i>
+                                <span>לוח הצלבת הראיות (סדרי את הזיכרונות לפי החידה)</span>
+                            </h3>
+                            <span id="sequence-status" class="text-xs px-2.5 py-1 rounded-full bg-stone-800 text-stone-400">לא הושלם</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-stone-300 mb-4 leading-relaxed">
+                            "כדי לחשוף את הרמז לקוד הכספת, סדרי את 3 התחנות שלנו בסדר הבא: 
+                            <span class="text-amber-300 font-semibold">קודם היעד בבלקן, אחר כך הבירה היוונית, ובסוף ערב של סטרייקים ומשחקים.</span>"
+                        </p>
+
+                        <!-- 3 Drop/Click Slots -->
+                        <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-4">
+                            <button onclick="clearSlot(0)" id="slot-0" class="h-16 sm:h-20 rounded-xl border-2 border-dashed border-amber-500/40 bg-stone-900/80 flex flex-col items-center justify-center text-xs sm:text-sm text-stone-400 hover:border-amber-400 transition cursor-pointer">
+                                <span>1. ריק</span>
+                            </button>
+                            <button onclick="clearSlot(1)" id="slot-1" class="h-16 sm:h-20 rounded-xl border-2 border-dashed border-amber-500/40 bg-stone-900/80 flex flex-col items-center justify-center text-xs sm:text-sm text-stone-400 hover:border-amber-400 transition cursor-pointer">
+                                <span>2. ריק</span>
+                            </button>
+                            <button onclick="clearSlot(2)" id="slot-2" class="h-16 sm:h-20 rounded-xl border-2 border-dashed border-amber-500/40 bg-stone-900/80 flex flex-col items-center justify-center text-xs sm:text-sm text-stone-400 hover:border-amber-400 transition cursor-pointer">
+                                <span>3. ריק</span>
+                            </button>
+                        </div>
+
+                        <!-- Selectable Memory Chips -->
+                        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3" id="memory-chips">
+                            <button onclick="selectMemoryChip('athens', '🇬🇷 אתונה')" class="px-3.5 py-2 rounded-xl bg-amber-900/40 hover:bg-amber-800/60 border border-amber-500/40 text-amber-100 text-xs sm:text-sm font-bold transition active:scale-95 cursor-pointer">
+                                🇬🇷 אתונה
+                            </button>
+                            <button onclick="selectMemoryChip('bowling', '🎳 באולינג ומשחקייה')" class="px-3.5 py-2 rounded-xl bg-amber-900/40 hover:bg-amber-800/60 border border-amber-500/40 text-amber-100 text-xs sm:text-sm font-bold transition active:scale-95 cursor-pointer">
+                                🎳 באולינג ומשחקייה
+                            </button>
+                            <button onclick="selectMemoryChip('bucharest', '🇷🇴 בוקרשט')" class="px-3.5 py-2 rounded-xl bg-amber-900/40 hover:bg-amber-800/60 border border-amber-500/40 text-amber-100 text-xs sm:text-sm font-bold transition active:scale-95 cursor-pointer">
+                                🇷🇴 בוקרשט
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================== -->
+            <!-- VIEW C: THE SECRET VAULT (הכספת)      -->
+            <!-- ===================================== -->
+            <section id="view-vault" class="room-view hidden">
+                <div class="relative safe-metal border-4 border-stone-700 rounded-3xl p-5 sm:p-8 shadow-2xl max-w-xl mx-auto text-center">
+                    
+                    <!-- Safe Bolts Decoration -->
+                    <div class="hidden sm:flex flex-col justify-between absolute top-8 bottom-8 right-3 pointer-events-none">
+                        <div class="w-3 h-6 bg-stone-600 rounded-full"></div>
+                        <div class="w-3 h-6 bg-stone-600 rounded-full"></div>
+                        <div class="w-3 h-6 bg-stone-600 rounded-full"></div>
+                    </div>
+
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-amber-500/10 border border-amber-500/40 text-amber-400 mb-3">
+                        <i class="fa-solid fa-shield-heart text-2xl"></i>
+                    </div>
+
+                    <h2 class="font-serif-noir text-2xl sm:text-3xl font-black text-amber-200 mb-1">
+                        הכספת הראשית
+                    </h2>
+                    <p class="text-xs sm:text-sm text-stone-400 mb-5">
+                        הזיני את הקוד הסודי בן 7 הספרות כדי לפתוח את הדלת להפתעה
+                    </p>
+
+                    <!-- Digital Keypad Screen -->
+                    <div id="vault-screen-box" class="bg-stone-950 border-2 border-stone-700 rounded-2xl p-4 mb-5 shadow-inner">
+                        <div class="text-xs text-amber-500/70 mb-1 font-mono tracking-widest">ENTER 7-DIGIT PASSCODE</div>
+                        <div id="vault-display" class="font-rubik font-black text-2xl sm:text-4xl tracking-[0.25em] text-amber-400 h-10 flex items-center justify-center" dir="ltr">
+                            _ _ _ _ _ _ _
+                        </div>
+                        <div id="vault-hint-msg" class="text-xs text-amber-300/90 mt-2 min-h-[18px]"></div>
+                    </div>
+
+                    <!-- Tactile Numeric Keypad -->
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-xs mx-auto mb-5" dir="ltr">
+                        <button onclick="pressVaultKey('1')" class="vault-key bg-stone-800 hover:bg-stone-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3.5 rounded-xl border border-stone-600 shadow transition cursor-pointer">1</button>
+                        <button onclick="pressVaultKey('2')" class="vault-key bg-stone-800 hover:bg-stone-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3.5 rounded-xl border border-stone-600 shadow transition cursor-pointer">2</button>
+                        <button onclick="pressVaultKey('3')" class="vault-key bg-stone-800 hover:bg-stone-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3.5 rounded-xl border border-stone-600 shadow transition cursor-pointer">3</button>
+                        <button onclick="pressVaultKey('4')" class="vault-key bg-stone-800 hover:bg-stone-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3.5 rounded-xl border border-stone-600 shadow transition cursor-pointer">4</button>
+                        <button onclick="pressVaultKey('5')" class="vault-key bg-stone-800 hover:bg-stone-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3.5 rounded-xl border border-stone-600 shadow transition cursor-pointer">5</button>
+                        <button onclick="pressVaultKey('6')" class="vault-key bg-stone-800 hover:bg-stone-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3.5 rounded-xl border border-stone-600 shadow transition cursor-pointer">6</button>
+                        <button onclick="pressVaultKey('7')" class="vault-key bg-stone-800 hover:bg-stone-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3.5 rounded-xl border border-stone-600 shadow transition cursor-pointer">7</button>
+                        <button onclick="pressVaultKey('8')" class="vault-key bg-stone-800 hover:bg-stone-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3.5 rounded-xl border border-stone-600 shadow transition cursor-pointer">8</button>
+                        <button onclick="pressVaultKey('9')" class="vault-key bg-stone-800 hover:bg-stone-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3.5 rounded-xl border border-stone-600 shadow transition cursor-pointer">9</button>
+                        <button onclick="clearVaultKey()" class="bg-red-950/80 hover:bg-red-900 text-red-200 font-bold text-sm py-3.5 rounded-xl border border-red-800/60 shadow transition cursor-pointer">נקה</button>
+                        <button onclick="pressVaultKey('0')" class="vault-key bg-stone-800 hover:bg-stone-700 active:bg-amber-600 text-white font-rubik font-bold text-xl py-3.5 rounded-xl border border-stone-600 shadow transition cursor-pointer">0</button>
+                        <button onclick="submitVaultCode()" class="bg-gradient-to-t from-amber-700 to-amber-500 hover:from-amber-600 hover:to-amber-400 text-stone-950 font-black text-sm py-3.5 rounded-xl shadow-lg transition cursor-pointer">פתח</button>
+                    </div>
+
+                    <div class="text-xs text-stone-400 bg-stone-900/70 rounded-xl p-3 border border-stone-800">
+                        <i class="fa-solid fa-circle-info text-amber-400 ml-1"></i>
+                        רמז: פתחי קודם את <strong>תיבת הצופן</strong> שעל השולחן ואת <strong>לוח הראיות</strong> כדי להבין מאיפה מגיעות הספרות.
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 5. DETECTIVE INVENTORY BAR (BOTTOM)        -->
+    <!-- ========================================== -->
+    <footer class="sticky bottom-0 z-30 bg-stone-950/95 backdrop-blur-md border-t border-amber-500/25 px-3 py-2.5">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+            <div class="text-xs font-bold text-amber-400/90 shrink-0 flex items-center gap-1.5">
+                <i class="fa-solid fa-briefcase"></i>
+                <span>תיק ציוד:</span>
             </div>
-          </div>
-
-          <div class="held-card-banner" id="golfHeldBanner" style="display:none;"></div>
-
-          <div class="zone-label">הקלפים של עדי (אריה שלי) 👑💛</div>
-          <div class="cards-grid-6" id="golfPlayerGrid"></div>
-
-          <div class="golf-actions">
-            <button type="button" class="btn-secondary" id="golfDiscardHeldBtn" style="display:none;">זרוק קלף לקופה</button>
-            <button type="button" class="btn-secondary" id="golfCallFinishBtn">סיום סיבוב וחישוב ניקוד</button>
-          </div>
-
-          <div class="golf-status-msg" id="golfStatusMsg"></div>
-
-          <div class="love-reveal" id="golfResultBox">
-            <h3 id="golfResultTitle">תוצאות הסיבוב בגולף ⛳</h3>
-            <p id="golfResultText"></p>
-          </div>
+            
+            <div id="inventory-slots" class="flex-1 flex items-center gap-2 overflow-x-auto py-0.5">
+                <div class="text-xs text-stone-500 italic" id="empty-inv-msg">התיק ריק כרגע... חפשי חפצים בחדר!</div>
+            </div>
         </div>
-      </div>
-    </section>
-
-    <section id="game">
-      <div class="section-header">
-        <h2>משחק 2: סימבה אוסף את הרגעים שלנו 🦁💛</h2>
-        <p>אספי 15 נקודות אהבה מרגעים שלנו — לבבות זהב שווים +2 נקודות!</p>
-      </div>
-
-      <div class="card game-wrapper">
-        <div class="game-hud">
-          <div class="hud-pill" id="scoreHud">נקודות אהבה: 0 / 15</div>
-          <div class="hud-pill" id="statusHud">מצב: מוכן למשחק</div>
-          <button class="btn-primary" id="startGameBtn" type="button">התחל משחק 2</button>
-        </div>
-
-        <canvas id="loveGameCanvas" class="game-canvas" width="840" height="410"></canvas>
-
-        <div class="game-controls-hint">
-          הזיזי את סימבה עם <strong>העכבר / מגע</strong> או עם <strong>חיצים / A-D</strong> • היזהרי מעננים אפורים ☁️
-        </div>
-
-        <div class="love-reveal" id="loveRevealBox">
-          <h3>אספת את כל 15 נקודות האהבה שלנו, אריה שלי 🦁💛</h3>
-          <p>
-            כל רגע איתך מאז 6 בינואר יקר לי מכל. אני מתחרט מעומק הלב שפגעתי בך, מבטיח שזה לא יקרה שוב לעולם, ומחכה לך בסבלנות ובאהבה.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      נבנה באהבה ובחרטה כנה לעדי • סימבה שלך 🦁❤️
     </footer>
-  </div>
 
-  <script>
-    // מוזיקה רומנטית שקטה ואיטית — אקורדים רכים ופעימת פסנתר עדינה
-    (function setupQuietRomanticMusic() {
-      const btn = document.getElementById("musicToggleBtn");
-      if (!btn) return;
-      let ctx = null;
-      let timer = null;
-      let playing = false;
-      let barIndex = 0;
+    <!-- ========================================== -->
+    <!-- 6. MODALS (CRYPTEX, NOTES, HINTS, VICTORY) -->
+    <!-- ========================================== -->
 
-      // מהלך אקורדים רומנטי רגוע: Fmaj7 -> Em7 -> Dm7 -> Cmaj7
-      const chords = [
-        { pad: [174.61, 220.00, 261.63, 329.63], arp: [261.63, 329.63, 440.00, 329.63] },
-        { pad: [164.81, 196.00, 246.94, 392.00], arp: [246.94, 329.63, 392.00, 329.63] },
-        { pad: [146.83, 220.00, 261.63, 349.23], arp: [220.00, 261.63, 349.23, 261.63] },
-        { pad: [130.81, 196.00, 246.94, 329.63], arp: [196.00, 246.94, 329.63, 246.94] }
-      ];
+    <!-- A. Cryptex Hebrew Word Lock Modal ("פאודה") -->
+    <div id="cryptex-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-stone-900 border-2 border-amber-500/50 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl relative">
+            <button onclick="closeModal('cryptex-modal')" class="absolute top-4 left-4 text-stone-400 hover:text-white text-xl cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
 
-      function playSoftPad(freqs, durationSec) {
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        freqs.forEach((f) => {
-          const osc = ctx.createOscillator();
-          const filter = ctx.createBiquadFilter();
-          const gain = ctx.createGain();
+            <div class="w-12 h-12 rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="font-serif-noir text-2xl font-bold text-amber-200 mb-2">תיבת הצופן הסודית</h3>
+            <p class="text-xs sm:text-sm text-stone-300 mb-5 leading-relaxed">
+                "המבצע הראשון שלנו על המסך... הסדרה הראשונה שראינו ביחד שהתחילה את הכל."
+            </p>
 
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(f, now);
+            <!-- 5 Hebrew Letter Wheels (RTL order: Right to Left) -->
+            <div id="cryptex-wheels" class="flex items-center justify-center gap-2 mb-6" dir="rtl">
+                <!-- Generated by JS -->
+            </div>
 
-          filter.type = "lowpass";
-          filter.frequency.setValueAtTime(750, now);
+            <button onclick="checkCryptex()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-xl shadow-lg transition active:scale-95 cursor-pointer">
+                בדוק צופן
+            </button>
+        </div>
+    </div>
 
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.011, now + 1.1);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+    <!-- B. Inspection / Clue Note Modal -->
+    <div id="note-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="dossier-paper border-4 border-amber-800/50 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="closeModal('note-modal')" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-stone-900/10 hover:bg-stone-900/20 text-stone-800 flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="note-modal-content" class="space-y-3 text-stone-900">
+                <!-- Populated dynamically -->
+            </div>
+            <button onclick="closeModal('note-modal')" class="mt-5 w-full bg-stone-900 hover:bg-stone-800 text-amber-100 font-bold py-2.5 rounded-xl transition cursor-pointer">
+                סגור מסמך
+            </button>
+        </div>
+    </div>
 
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(ctx.destination);
+    <!-- C. Walkie-Talkie Hint Modal -->
+    <div id="hint-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-stone-900 border-2 border-amber-500/50 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="closeModal('hint-modal')" class="absolute top-4 left-4 text-stone-400 hover:text-white text-xl cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-amber-200">קו חם לבלשית ❤️</h3>
+                    <p class="text-xs text-stone-400">רמז מותאם לשלב שבו את נמצאת</p>
+                </div>
+            </div>
+            <div id="hint-text" class="bg-stone-950 border border-stone-800 rounded-2xl p-4 text-sm text-stone-200 leading-relaxed mb-5">
+                <!-- Dynamic Hint -->
+            </div>
+            <button onclick="closeModal('hint-modal')" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-xl cursor-pointer">
+                הבנתי, חוזרת לחקירה!
+            </button>
+        </div>
+    </div>
 
-          osc.start(now);
-          osc.stop(now + durationSec + 0.05);
-        });
-      }
+    <!-- D. GAME OVER MODAL (TIMER EXPIRED) -->
+    <div id="gameover-modal" class="fixed inset-0 z-50 bg-red-950/95 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-stone-950 border-2 border-red-600 rounded-3xl max-w-md w-full p-7 text-center shadow-2xl">
+            <div class="w-16 h-16 rounded-full bg-red-600/20 text-red-500 flex items-center justify-center mx-auto mb-4 text-3xl animate-pulse">
+                <i class="fa-solid fa-hourglass-end"></i>
+            </div>
+            <h2 class="font-serif-noir text-3xl font-black text-red-400 mb-2">הזמן נגמר!</h2>
+            <p class="text-stone-300 text-sm sm:text-base mb-6 leading-relaxed">
+                15 הדקות חלפו ומערכת האבטחה של הכספת נעלה את החדר... אבל אל דאגה, בשבילך תמיד יש הזדמנות נוספת ❤️
+            </p>
+            <button onclick="resetGame()" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3.5 rounded-xl shadow-lg transition active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-rotate-right ml-2"></i> נסי שוב (אפס טיימר)
+            </button>
+        </div>
+    </div>
 
-      function playSoftNote(freq, delaySec = 0) {
-        if (!ctx) return;
-        const t = ctx.currentTime + delaySec;
-        const osc = ctx.createOscillator();
-        const filter = ctx.createBiquadFilter();
-        const gain = ctx.createGain();
+    <!-- E. VICTORY & ROMANTIC SCRATCH-OFF FINALE MODAL -->
+    <div id="victory-modal" class="fixed inset-0 z-50 bg-stone-950/95 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="max-w-lg w-full dossier-paper border-4 border-amber-500 rounded-3xl p-5 sm:p-7 shadow-2xl text-center relative my-auto">
+            
+            <div class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-600/40 text-amber-900 font-bold text-xs px-3.5 py-1 rounded-full mb-3">
+                <i class="fa-solid fa-unlock-keyhole"></i>
+                <span>התיק פוצח בהצלחה! זמן שנותר: <span id="final-time-left" dir="ltr"></span></span>
+            </div>
 
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, t);
+            <h2 class="font-serif-noir text-3xl sm:text-4xl font-black text-stone-900 mb-2">
+                11 חודשים שמח אהובה שלי! ❤️
+            </h2>
+            
+            <p class="text-stone-800 text-sm sm:text-base leading-relaxed mb-4">
+                מאתונה ועד בוקרשט, מבינג' של פאודה ועד ערבים של באולינג ומשחקייה — כל רגע איתך ב-11 החודשים האחרונים הוא ההרפתקה הכי טובה שלי.
+            </p>
 
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(920, t);
+            <!-- Interactive Scratch-Off Ticket for Next Date -->
+            <div class="bg-stone-900 rounded-2xl p-4 text-amber-100 shadow-xl border-2 border-amber-500/60 mb-4">
+                <div class="text-xs text-amber-400 font-bold uppercase tracking-wider mb-1">
+                    🎟️ גרדי את הכרטיס כדי לחשוף את הדייט הבא שלנו
+                </div>
+                
+                <div class="relative w-full h-36 sm:h-40 rounded-xl overflow-hidden bg-gradient-to-r from-amber-900 via-red-950 to-amber-900 flex flex-col items-center justify-center p-3 border border-amber-400/40">
+                    <!-- Underlying Secret Reward -->
+                    <div class="text-center z-0">
+                        <div class="text-xs text-amber-300 font-bold">המשימה הבאה שלנו:</div>
+                        <div class="font-rubik font-black text-xl sm:text-2xl text-white mt-0.5">
+                            🎬 Violent Night 2
+                        </div>
+                        <div class="text-xs sm:text-sm text-amber-200 mt-1">
+                            + ארוחה טובה כמו שאנחנו הכי אוהבים 🍔🍝
+                        </div>
+                    </div>
 
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.linearRampToValueAtTime(0.016, t + 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.65);
+                    <!-- Scratch-off Cover Canvas -->
+                    <canvas id="scratch-canvas" class="absolute inset-0 w-full h-full z-10"></canvas>
+                </div>
+                <p id="scratch-hint" class="text-[11px] text-stone-400 mt-1.5">העבירי את האצבע או העכבר על הריבוע הזהוב למעלה ✨</p>
+            </div>
 
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
+            <div class="text-xs sm:text-sm text-stone-700 font-semibold italic">
+                "אוהב אותך הכי בעולם, ומחכה לעוד המון חודשים ושנים ביחד."
+            </div>
+        </div>
+    </div>
 
-        osc.start(t);
-        osc.stop(t + 1.7);
-      }
+    <!-- ========================================== -->
+    <!-- 7. JAVASCRIPT GAME ENGINE & WEB AUDIO      -->
+    <!-- ========================================== -->
+    <script>
+        // --- WEB AUDIO API SYNTHESIZER (No external files needed) ---
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
 
-      function triggerBar() {
-        if (!playing) return;
-        const chord = chords[barIndex % chords.length];
-        playSoftPad(chord.pad, 3.8);
-        chord.arp.forEach((noteFreq, idx) => {
-          playSoftNote(noteFreq, idx * 0.9);
-        });
-        barIndex += 1;
-      }
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
 
-      function startMusic() {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!ctx) ctx = new AudioCtx();
-        if (ctx.state === "suspended") ctx.resume();
-        playing = true;
-        btn.textContent = "⏸️ כבה מוזיקה שקטה";
-        triggerBar();
-        timer = setInterval(triggerBar, 3600);
-      }
+            playTone(freq, type = 'sine', duration = 0.15, vol = 0.15, delay = 0) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                    
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
 
-      function stopMusic() {
-        playing = false;
-        btn.textContent = "🌙 נגן מוזיקה רומנטית שקטה";
-        if (timer) {
-          clearInterval(timer);
-          timer = null;
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(this.ctx.currentTime + delay);
+                    osc.stop(this.ctx.currentTime + delay + duration);
+                } catch (e) { /* Ignore audio errors before user interaction */ }
+            }
+
+            click() { this.playTone(620, 'triangle', 0.08, 0.12); }
+            keypad() { this.playTone(880, 'sine', 0.07, 0.1); }
+            pickup() {
+                this.playTone(523.25, 'sine', 0.15, 0.15, 0);
+                this.playTone(659.25, 'sine', 0.2, 0.15, 0.08);
+            }
+            error() {
+                this.playTone(180, 'sawtooth', 0.25, 0.15, 0);
+                this.playTone(140, 'sawtooth', 0.3, 0.15, 0.12);
+            }
+            unlock() {
+                this.playTone(440, 'triangle', 0.15, 0.18, 0);
+                this.playTone(554.37, 'triangle', 0.15, 0.18, 0.1);
+                this.playTone(659.25, 'triangle', 0.3, 0.2, 0.2);
+            }
+            victory() {
+                const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+                notes.forEach((n, i) => this.playTone(n, 'sine', 0.45, 0.2, i * 0.12));
+            }
+            tick() { this.playTone(1000, 'sine', 0.03, 0.05); }
         }
-      }
 
-      btn.addEventListener("click", () => {
-        if (!playing) startMusic();
-        else stopMusic();
-      });
-    })();
+        const sfx = new SoundFX();
 
-    (function setupTreatButton() {
-      const btn = document.getElementById("openTreatBtn");
-      const note = document.getElementById("treatNote");
-      if (!btn || !note) return;
-      btn.addEventListener("click", () => {
-        note.classList.toggle("visible");
-      });
-    })();
+        // --- GAME STATE ---
+        const GAME_DURATION = 15 * 60; // 15 minutes in seconds
+        let timeLeft = GAME_DURATION;
+        let timerInterval = null;
+        let isGameRunning = false;
 
-    (function setupTreatsWheel() {
-      const options = [
-        { label: "🍝 איטלקי", note: "פסטה מפנקת, פיצה טובה וערב רגוע בלי לחשוב פעמיים — עליי מכל הלב 💛" },
-        { label: "🥩 בשרים", note: "ארוחת בשרים שווה ומפנקת בדיוק כמו שאנחנו אוהבים להגזים באוכל 🥩🔥" },
-        { label: "🍣 אסייתי", note: "סושי, נודלס וכל מה שטעים באסייתי — בלי שום תנאים ולחץ 🍣✨" },
-        { label: "🍰 קינוחים", note: "שחיתות מתוקה של קינוחים כי לאריה שלי מגיע הכי מתוק שיש 🍰💛" },
-        { label: "🥞 ארוחת בוקר", note: "ארוחת בוקר טובה ורגועה מתי שמתחשק לך לפתוח את היום בנחת ☕🥞" },
-        { label: "🌯 שווארמה", note: "שווארמה מפנקת, חמה וטעימה — מתי שנוח ובלי לחץ 🌯😄" }
-      ];
-
-      const discEl = document.getElementById("wheelDisc");
-      const labelsEl = document.getElementById("wheelLabels");
-      const spinBtn = document.getElementById("spinWheelBtn");
-      const resultBox = document.getElementById("wheelResultBox");
-
-      if (!discEl || !labelsEl || !spinBtn || !resultBox) return;
-
-      const sliceAngle = 360 / options.length;
-      options.forEach((opt, i) => {
-        const midAngle = i * sliceAngle + sliceAngle / 2 - 90;
-        const lbl = document.createElement("div");
-        lbl.className = "wheel-slice-label";
-        lbl.style.transform = `rotate(${midAngle}deg) translate(68px, -50%)`;
-        lbl.textContent = opt.label;
-        labelsEl.appendChild(lbl);
-      });
-
-      let currentDeg = 0;
-      let spinning = false;
-
-      spinBtn.addEventListener("click", () => {
-        if (spinning) return;
-        spinning = true;
-        resultBox.classList.remove("visible");
-
-        const chosenIndex = Math.floor(Math.random() * options.length);
-        const chosenSliceCenter = chosenIndex * sliceAngle + sliceAngle / 2;
-        const targetMod = (360 - chosenSliceCenter) % 360;
-        const currentMod = ((currentDeg % 360) + 360) % 360;
-        let delta = targetMod - currentMod;
-        if (delta < 0) delta += 360;
-
-        currentDeg += 360 * 5 + delta;
-        discEl.style.transform = `rotate(${currentDeg}deg)`;
-
-        setTimeout(() => {
-          const picked = options[chosenIndex];
-          resultBox.innerHTML = `<div style="font-size:1.25rem; color:#fde68a; margin-bottom:6px;">יצא: ${picked.label}</div><div>${picked.note}</div>`;
-          resultBox.classList.add("visible");
-          spinning = false;
-        }, 3450);
-      });
-    })();
-
-    (function setupCalmButton() {
-      const btn = document.getElementById("calmBtn");
-      const box = document.getElementById("calmBox");
-      if (!btn || !box) return;
-      btn.addEventListener("click", () => {
-        box.classList.toggle("visible");
-      });
-    })();
-
-    function updateRelationshipTimer() {
-      const now = new Date();
-      let startYear = now.getFullYear();
-      let candidateStart = new Date(startYear, 0, 6, 0, 0, 0);
-      if (candidateStart > now) {
-        startYear -= 1;
-        candidateStart = new Date(startYear, 0, 6, 0, 0, 0);
-      }
-
-      let months = (now.getFullYear() - candidateStart.getFullYear()) * 12 + (now.getMonth() - candidateStart.getMonth());
-      let anchor = new Date(candidateStart.getFullYear(), candidateStart.getMonth() + months, candidateStart.getDate(), 0, 0, 0);
-      if (anchor > now) {
-        months -= 1;
-        anchor = new Date(candidateStart.getFullYear(), candidateStart.getMonth() + months, candidateStart.getDate(), 0, 0, 0);
-      }
-
-      const diffMs = Math.max(0, now - anchor);
-      const totalSeconds = Math.floor(diffMs / 1000);
-      const days = Math.floor(totalSeconds / 86400);
-      const hours = Math.floor((totalSeconds % 86400) / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
-      const totalDaysAll = Math.floor((now - candidateStart) / 86400000);
-
-      document.getElementById("tMonths").textContent = String(months);
-      document.getElementById("tDays").textContent = String(days);
-      document.getElementById("tHours").textContent = String(hours).padStart(2, "0");
-      document.getElementById("tMinutes").textContent = String(minutes).padStart(2, "0");
-      document.getElementById("tSeconds").textContent = String(seconds).padStart(2, "0");
-      document.getElementById("tTotalDays").textContent = `סה״כ ${totalDaysAll} ימים של זוגיות מאז 6 בינואר • בדרך ל-11 חודשים 💛`;
-    }
-
-    updateRelationshipTimer();
-    setInterval(updateRelationshipTimer, 1000);
-
-    (function initRomanticBackground() {
-      const bg = document.getElementById("romanceBg");
-      if (!bg) return;
-      const symbols = ["♥", "♡", "✦", "💛"];
-      for (let i = 0; i < 24; i++) {
-        const el = document.createElement("div");
-        el.className = "floating-heart";
-        el.textContent = symbols[i % symbols.length];
-        el.style.left = (Math.random() * 96) + "%";
-        el.style.fontSize = (13 + Math.random() * 14) + "px";
-        el.style.animationDuration = (11 + Math.random() * 10) + "s";
-        el.style.animationDelay = (-Math.random() * 14) + "s";
-        bg.appendChild(el);
-      }
-    })();
-
-    const memoriesData = [
-      { id: "athens", title: "הטיול שלנו באתונה", desc: "השמש, ההליכות, האווירה והרגעים שבהם הרגשתי כמה כיף לטייל איתך.", emoji: "🏛️☀️", tag: "אתונה שלנו", defaultFile: "athens.jpg", gradient: "linear-gradient(135deg, #1d4ed8, #0ea5e9)" },
-      { id: "bucharest", title: "הטיול שלנו בבוקרשט", desc: "החוויות האחרונות שלנו ביחד, הערב, האורות והזמן שהיינו רק שנינו.", emoji: "✨🏙️", tag: "לא מזמן בבוקרשט", defaultFile: "bucharest.jpg", gradient: "linear-gradient(135deg, #7e22ce, #db2777)" },
-      { id: "bowling", title: "משחקים באולינג ביחד", desc: "התחרות הכיפית, הצחוקים והסטרייקים שלנו — תמיד כיף איתך.", emoji: "🎳🏆", tag: "באולינג ביחד", defaultFile: "bowling.jpg", gradient: "linear-gradient(135deg, #0f766e, #10b981)" },
-      { id: "music", title: "הטעם החמוד שלך במוזיקה", desc: "להקשיב לשירים שאת אוהבת ולחייך לעצמי עם גיחוך קטן על הטעם החמוד שלך 😉🎶", emoji: "🎶😉", tag: "הפלייליסט שלך", defaultFile: "music.jpg", gradient: "linear-gradient(135deg, #9d174d, #f43f5e)" },
-      { id: "sleep", title: "אוהבים לישון", desc: "הרגעים השקטים, הפוך והמנוחה הכי טובה כשאנחנו עייפים ביחד.", emoji: "😴💤", tag: "לישון ביחד", defaultFile: "sleep.jpg", gradient: "linear-gradient(135deg, #312e81, #6366f1)" },
-      { id: "food_excess", title: "להגזים באוכל", desc: "להזמין יותר מדי, לטעום הכל ולהגזים באוכל בלי שום רגשות אשמה — הכי כיף איתך.", emoji: "🍔🍕🍰", tag: "מגזימים באוכל", defaultFile: "food.jpg", gradient: "linear-gradient(135deg, #b45309, #ef4444)" },
-      { id: "golf_cards", title: "משחק הקלפים ״גולף״ שיצרנו", desc: "המשחק שלנו שיצרנו ביחד — צחוקים, אסטרטגיה ורגעים שאין לאף אחד אחר.", emoji: "🃏⛳", tag: "גולף — המשחק שלנו", defaultFile: "golf.jpg", gradient: "linear-gradient(135deg, #15803d, #ca8a04)" },
-      { id: "lego_dolls", title: "לגו, בובות והלב המתוק שלך", desc: "הלגו, הבובות והקסם שלך שעושים לי טוב על הלב בכל פעם מחדש.", emoji: "🧱🧸💛", tag: "לגו ובובות", defaultFile: "lego_dolls.jpg", gradient: "linear-gradient(135deg, #be123c, #f59e0b)" }
-    ];
-
-    const PHOTO_STORAGE_PREFIX = "adi_simba_photo_v3_";
-    const backupStatusEl = document.getElementById("backupStatus");
-
-    function getSavedPhoto(id) {
-      try {
-        return window.localStorage.getItem(PHOTO_STORAGE_PREFIX + id);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function setSavedPhoto(id, dataUrl) {
-      try {
-        window.localStorage.setItem(PHOTO_STORAGE_PREFIX + id, dataUrl);
-        backupStatusEl.textContent = "התמונה נשמרה בהצלחה בדפדפן";
-        return true;
-      } catch (e) {
-        backupStatusEl.textContent = "הדפדפן הגיע למגבלת נפח — מומלץ להוריד גיבוי";
-        return false;
-      }
-    }
-
-    function removeSavedPhoto(id) {
-      try {
-        window.localStorage.removeItem(PHOTO_STORAGE_PREFIX + id);
-        backupStatusEl.textContent = "התמונה הוסרה";
-      } catch (e) {}
-    }
-
-    function compressImageFile(file, maxWidth = 900, quality = 0.76) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          const img = new Image();
-          img.onload = function () {
-            const ratio = img.width > maxWidth ? maxWidth / img.width : 1;
-            const canvasTmp = document.createElement("canvas");
-            canvasTmp.width = Math.max(1, Math.round(img.width * ratio));
-            canvasTmp.height = Math.max(1, Math.round(img.height * ratio));
-            const ctxTmp = canvasTmp.getContext("2d");
-            ctxTmp.drawImage(img, 0, 0, canvasTmp.width, canvasTmp.height);
-            resolve(canvasTmp.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
+        const state = {
+            hasKey: false,
+            drawerUnlocked: false,
+            hasUVLight: false,
+            uvActive: false,
+            cryptexSolved: false,
+            sequenceSolved: false,
+            vaultSolved: false,
+            inventory: [],
+            sequenceSlots: [null, null, null],
+            vaultInput: ''
         };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
 
-    function renderMemoriesGrid() {
-      const grid = document.getElementById("memoriesGrid");
-      if (!grid) return;
-      grid.innerHTML = "";
-      let savedCount = 0;
+        // Hebrew Cryptex Setup: Target word "פאודה" (5 letters)
+        const TARGET_WORD = ['פ', 'א', 'ו', 'ד', 'ה'];
+        const WHEEL_LETTERS = [
+            ['א', 'ב', 'ג', 'מ', 'פ', 'ש'], // Index 4 is פ
+            ['א', 'ה', 'ו', 'י', 'ע', 'ר'], // Index 0 is א
+            ['ב', 'ד', 'ו', 'כ', 'ל', 'נ'], // Index 2 is ו
+            ['ג', 'ד', 'ז', 'ט', 'ס', 'צ'], // Index 1 is ד
+            ['א', 'ה', 'ו', 'ח', 'ם', 'ת']  // Index 1 is ה
+        ];
+        let wheelIndices = [0, 1, 0, 0, 0];
 
-      memoriesData.forEach((item) => {
-        const savedDataUrl = getSavedPhoto(item.id);
-        if (savedDataUrl) savedCount += 1;
-
-        const card = document.createElement("div");
-        card.className = "memory-card" + (savedDataUrl ? " has-saved-photo" : "");
-
-        const visual = document.createElement("div");
-        visual.className = "memory-visual";
-        visual.style.background = item.gradient;
-
-        const img = document.createElement("img");
-        img.alt = item.title;
-        img.onload = function () { visual.classList.add("has-photo"); };
-        img.onerror = function () { if (!savedDataUrl) visual.classList.remove("has-photo"); };
-        img.src = savedDataUrl || item.defaultFile;
-
-        const placeholder = document.createElement("div");
-        placeholder.className = "placeholder-art";
-        placeholder.innerHTML = `<span class="emoji-big">${item.emoji}</span><span class="place-tag">${item.tag}</span>`;
-
-        visual.appendChild(img);
-        visual.appendChild(placeholder);
-
-        const body = document.createElement("div");
-        body.className = "memory-body";
-
-        const textWrap = document.createElement("div");
-        textWrap.innerHTML = `<h3>${item.title}</h3><p>${item.desc}</p>`;
-
-        const actions = document.createElement("div");
-        actions.className = "card-actions";
-
-        const fileInput = document.createElement("input");
-        fileInput.type = "file";
-        fileInput.accept = "image/*";
-        fileInput.className = "hidden-file-input";
-
-        const uploadBtn = document.createElement("button");
-        uploadBtn.type = "button";
-        uploadBtn.className = "btn-upload";
-        uploadBtn.textContent = savedDataUrl ? "החלף תמונה" : "הוסף תמונה";
-        uploadBtn.addEventListener("click", () => fileInput.click());
-
-        const clearBtn = document.createElement("button");
-        clearBtn.type = "button";
-        clearBtn.className = "btn-clear-photo";
-        clearBtn.textContent = "הסר";
-        clearBtn.addEventListener("click", () => {
-          removeSavedPhoto(item.id);
-          renderMemoriesGrid();
-        });
-
-        fileInput.addEventListener("change", async (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          try {
-            const compressed = await compressImageFile(file);
-            setSavedPhoto(item.id, compressed);
-            renderMemoriesGrid();
-          } catch (err) {}
-        });
-
-        actions.appendChild(uploadBtn);
-        actions.appendChild(clearBtn);
-        actions.appendChild(fileInput);
-
-        body.appendChild(textWrap);
-        body.appendChild(actions);
-
-        card.appendChild(visual);
-        card.appendChild(body);
-        grid.appendChild(card);
-      });
-
-      backupStatusEl.textContent = `תמונות שמורות בדפדפן: ${savedCount} מתוך ${memoriesData.length}`;
-    }
-
-    document.getElementById("exportBackupBtn").addEventListener("click", () => {
-      const bundle = {};
-      memoriesData.forEach((m) => {
-        const val = getSavedPhoto(m.id);
-        if (val) bundle[m.id] = val;
-      });
-      const blob = new Blob([JSON.stringify(bundle)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "adi-simba-memories-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      backupStatusEl.textContent = "קובץ הגיבוי הורד בהצלחה";
-    });
-
-    const importBackupInput = document.getElementById("importBackupInput");
-    document.getElementById("importBackupBtn").addEventListener("click", () => importBackupInput.click());
-    importBackupInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (parsed && typeof parsed === "object") {
-            Object.keys(parsed).forEach((key) => {
-              if (typeof parsed[key] === "string" && parsed[key].startsWith("data:image/")) {
-                setSavedPhoto(key, parsed[key]);
-              }
-            });
-            renderMemoriesGrid();
-            backupStatusEl.textContent = "התמונות שוחזרו מהגיבוי";
-          }
-        } catch (err) {}
-      };
-      reader.readAsText(file);
-    });
-
-    renderMemoriesGrid();
-
-    (function setupGolfCardGame() {
-      const suits = [
-        { sym: "♥", red: true },
-        { sym: "♦", red: true },
-        { sym: "♠", red: false },
-        { sym: "♣", red: false }
-      ];
-      const ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-
-      function cardPointValue(rank) {
-        if (rank === "K") return 0;
-        if (rank === "A") return 1;
-        if (rank === "J" || rank === "Q") return 10;
-        return Number(rank);
-      }
-
-      function createDeck() {
-        const deck = [];
-        for (const s of suits) {
-          for (const r of ranks) {
-            deck.push({
-              rank: r,
-              suit: s.sym,
-              red: s.red,
-              pts: cardPointValue(r)
-            });
-          }
-        }
-        deck.push({ rank: "J", suit: "♥", red: true, pts: 10 });
-        deck.push({ rank: "Q", suit: "♦", red: true, pts: 10 });
-        deck.push({ rank: "K", suit: "♥", red: true, pts: 0 });
-        for (let i = deck.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [deck[i], deck[j]] = [deck[j], deck[i]];
-        }
-        return deck;
-      }
-
-      let peekTimer = null;
-
-      let state = {
-        deck: [],
-        discard: [],
-        playerCards: [],
-        playerRevealed: [],
-        tempPeekPlayer: null,
-        tempPeekAi: null,
-        aiCards: [],
-        aiRevealed: [],
-        heldCard: null,
-        mode: "draw",
-        queenMyIndex: null,
-        message: ""
-      };
-
-      const playerGridEl = document.getElementById("golfPlayerGrid");
-      const aiGridEl = document.getElementById("golfAiGrid");
-      const deckPileEl = document.getElementById("golfDeckPile");
-      const discardRankEl = document.getElementById("discardRank");
-      const discardSuitEl = document.getElementById("discardSuit");
-      const discardPtsEl = document.getElementById("discardPts");
-      const heldBannerEl = document.getElementById("golfHeldBanner");
-      const discardHeldBtn = document.getElementById("golfDiscardHeldBtn");
-      const callFinishBtn = document.getElementById("golfCallFinishBtn");
-      const newGameBtn = document.getElementById("golfNewGameBtn");
-      const statusMsgEl = document.getElementById("golfStatusMsg");
-      const playerScoreHud = document.getElementById("golfPlayerScoreHud");
-      const aiScoreHud = document.getElementById("golfAiScoreHud");
-      const resultBoxEl = document.getElementById("golfResultBox");
-      const resultTitleEl = document.getElementById("golfResultTitle");
-      const resultTextEl = document.getElementById("golfResultText");
-
-      function computeGridScore(cards, revealedArr) {
-        let total = 0;
-        for (let col = 0; col < 3; col++) {
-          const topIdx = col;
-          const botIdx = col + 3;
-          const cTop = cards[topIdx];
-          const cBot = cards[botIdx];
-          if (!cTop || !cBot) continue;
-          const sameRank = cTop.rank === cBot.rank;
-          if (sameRank && ((revealedArr[topIdx] && revealedArr[botIdx]) || state.mode === "ended")) {
-            continue;
-          }
-          total += (revealedArr[topIdx] || state.mode === "ended") ? cTop.pts : 5;
-          total += (revealedArr[botIdx] || state.mode === "ended") ? cBot.pts : 5;
-        }
-        return total;
-      }
-
-      function getCanceledIndices(cards, revealedArr) {
-        const set = new Set();
-        for (let col = 0; col < 3; col++) {
-          const topIdx = col;
-          const botIdx = col + 3;
-          if (cards[topIdx] && cards[botIdx] && cards[topIdx].rank === cards[botIdx].rank) {
-            if ((revealedArr[topIdx] && revealedArr[botIdx]) || state.mode === "ended") {
-              set.add(topIdx);
-              set.add(botIdx);
+        // --- AMBIENT PARTICLES ---
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            container.innerHTML = '';
+            for (let i = 0; i < 22; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'spark';
+                spark.style.left = Math.random() * 100 + 'vw';
+                spark.style.top = (40 + Math.random() * 60) + 'vh';
+                spark.style.animationDelay = (Math.random() * 6) + 's';
+                spark.style.animationDuration = (4 + Math.random() * 5) + 's';
+                container.appendChild(spark);
             }
-          }
-        }
-        return set;
-      }
-
-      function initGolfGame() {
-        if (peekTimer) {
-          clearTimeout(peekTimer);
-          peekTimer = null;
-        }
-        const deck = createDeck();
-        state.playerCards = deck.splice(0, 6);
-        state.aiCards = deck.splice(0, 6);
-        state.playerRevealed = [true, true, false, false, false, false];
-        state.aiRevealed = [true, false, false, false, false, false];
-        state.tempPeekPlayer = null;
-        state.tempPeekAi = null;
-        state.discard = [deck.pop()];
-        state.deck = deck;
-        state.heldCard = null;
-        state.mode = "draw";
-        state.queenMyIndex = null;
-        state.message = "תורך עדי! לחצי על הקופה הסגורה למשיכת קלף או על הערימה הפתוחה.";
-        resultBoxEl.classList.remove("visible");
-        renderGolf();
-      }
-
-      function drawFromDeck() {
-        if (state.mode !== "draw") return;
-        if (state.deck.length === 0) state.deck = createDeck();
-        const drawn = state.deck.pop();
-
-        if (drawn.rank === "J") {
-          state.discard.push(drawn);
-          state.heldCard = null;
-          state.mode = "jackPeek";
-          state.message = "יצא נסיך (J)! עבר אוטומטית לערימה — לחצי על קלף סגור כדי להציץ בו לשנייה!";
-          renderGolf();
-          return;
         }
 
-        if (drawn.rank === "Q") {
-          state.discard.push(drawn);
-          state.heldCard = null;
-          state.mode = "queenMyPick";
-          state.queenMyIndex = null;
-          state.message = "יצאה מלכה (Q)! עברה אוטומטית לערימה — לחצי על כל קלף שלך שבא לך להחליף!";
-          renderGolf();
-          return;
+        // --- START & TIMER LOGIC ---
+        function startGame() {
+            sfx.init();
+            sfx.unlock();
+            document.getElementById('intro-screen').classList.add('hidden');
+            isGameRunning = true;
+            renderCryptexWheels();
+            startTimer();
         }
 
-        state.heldCard = drawn;
-        state.mode = "replace";
-        if (drawn.rank === "K") {
-          state.message = "יצא מלך (K = 0 נק׳)! לחצי על אחד הקלפים שלך להחלפה, או זרקי אותו לערימה.";
-        } else {
-          state.message = `משכת ${drawn.rank}${drawn.suit}. לחצי על קלף שלך להחלפה או זרקי אותו לערימה.`;
-        }
-        renderGolf();
-      }
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                if (!isGameRunning) return;
+                timeLeft--;
+                updateTimerUI();
 
-      function drawFromDiscard() {
-        if (state.mode !== "draw" || state.discard.length === 0) return;
-        state.heldCard = state.discard.pop();
-        state.mode = "replace";
-        state.message = `לקחת מהערימה ${state.heldCard.rank}${state.heldCard.suit}. בחרי קלף שלך להחלפה.`;
-        renderGolf();
-      }
+                if (timeLeft <= 120 && timeLeft > 0) {
+                    sfx.tick();
+                }
 
-      function discardHeldCard() {
-        if (state.mode !== "replace" || !state.heldCard) return;
-        state.discard.push(state.heldCard);
-        state.heldCard = null;
-        state.mode = "draw";
-        state.message = "הקלף נזרק לערימה. תור סימבה עכשיו...";
-        renderGolf();
-        setTimeout(aiTurn, 700);
-      }
-
-      function triggerMomentaryPeek(side, idx) {
-        if (peekTimer) clearTimeout(peekTimer);
-        state.tempPeekPlayer = side === "player" ? idx : null;
-        state.tempPeekAi = side === "ai" ? idx : null;
-        state.mode = "draw";
-        const cardObj = side === "player" ? state.playerCards[idx] : state.aiCards[idx];
-        state.message = `הצצה לשנייה: ${cardObj.rank}${cardObj.suit}! תור סימבה עכשיו...`;
-        renderGolf();
-
-        peekTimer = setTimeout(() => {
-          state.tempPeekPlayer = null;
-          state.tempPeekAi = null;
-          renderGolf();
-          setTimeout(aiTurn, 450);
-        }, 1200);
-      }
-
-      function handlePlayerCardClick(idx) {
-        if (state.mode === "jackPeek") {
-          triggerMomentaryPeek("player", idx);
-          return;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    isGameRunning = false;
+                    sfx.error();
+                    document.getElementById('gameover-modal').classList.remove('hidden');
+                    document.getElementById('gameover-modal').classList.add('flex');
+                }
+            }, 1000);
         }
 
-        if (state.mode === "queenMyPick") {
-          state.queenMyIndex = idx;
-          state.mode = "queenAiPick";
-          state.message = "מעולה! עכשיו לחצי על כל קלף של סימבה (גלוי או סגור) כדי להחליף ביניהם.";
-          renderGolf();
-          return;
-        }
+        function updateTimerUI() {
+            const mins = Math.floor(Math.max(0, timeLeft) / 60);
+            const secs = Math.max(0, timeLeft) % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const display = document.getElementById('timer-display');
+            const box = document.getElementById('timer-box');
+            display.textContent = formatted;
 
-        if (state.mode === "replace" && state.heldCard) {
-          const oldCard = state.playerCards[idx];
-          state.playerCards[idx] = state.heldCard;
-          state.playerRevealed[idx] = true;
-          state.discard.push(oldCard);
-          state.heldCard = null;
-          state.mode = "draw";
-          state.message = "החלפת קלף! תור סימבה עכשיו...";
-          renderGolf();
-          setTimeout(aiTurn, 700);
-        }
-      }
-
-      function handleAiCardClick(aiIdx) {
-        if (state.mode === "jackPeek") {
-          triggerMomentaryPeek("ai", aiIdx);
-          return;
-        }
-
-        if (state.mode === "queenAiPick" && state.queenMyIndex !== null) {
-          const myIdx = state.queenMyIndex;
-          const tmp = state.playerCards[myIdx];
-          state.playerCards[myIdx] = state.aiCards[aiIdx];
-          state.aiCards[aiIdx] = tmp;
-
-          const tmpRev = state.playerRevealed[myIdx];
-          state.playerRevealed[myIdx] = state.aiRevealed[aiIdx];
-          state.aiRevealed[aiIdx] = tmpRev;
-
-          state.queenMyIndex = null;
-          state.mode = "draw";
-          state.message = "החלפת קלפים עם סימבה! תור סימבה עכשיו...";
-          renderGolf();
-          setTimeout(aiTurn, 750);
-        }
-      }
-
-      function aiTurn() {
-        if (state.mode === "ended") return;
-        if (state.deck.length === 0) state.deck = createDeck();
-        const drawn = state.deck.pop();
-
-        if (drawn.rank === "J" || drawn.rank === "Q") {
-          state.discard.push(drawn);
-          let targetIdx = state.aiCards.findIndex((c, i) => !state.aiRevealed[i]);
-          if (targetIdx === -1) targetIdx = 0;
-          state.aiRevealed[targetIdx] = true;
-          state.message = `סימבה משך ${drawn.rank}${drawn.suit} (עבר לערימה) וחשף קלף. תורך עדי!`;
-          renderGolf();
-          return;
-        }
-
-        let targetIdx = state.aiCards.findIndex((c, i) => !state.aiRevealed[i] || c.pts > 5);
-        if (targetIdx === -1) targetIdx = 0;
-
-        if (drawn.pts <= 4 || drawn.rank === "K") {
-          const replaced = state.aiCards[targetIdx];
-          state.aiCards[targetIdx] = drawn;
-          state.aiRevealed[targetIdx] = true;
-          state.discard.push(replaced);
-          state.message = "סימבה משך קלף והחליף אחד מהקלפים שלו. תורך עדי!";
-        } else {
-          state.discard.push(drawn);
-          state.message = `סימבה זרק ${drawn.rank}${drawn.suit} לערימה. תורך עדי!`;
-        }
-        renderGolf();
-      }
-
-      function finishRound() {
-        if (peekTimer) {
-          clearTimeout(peekTimer);
-          peekTimer = null;
-        }
-        state.mode = "ended";
-        state.heldCard = null;
-        state.queenMyIndex = null;
-        state.tempPeekPlayer = null;
-        state.tempPeekAi = null;
-
-        let pSum = 0;
-        let aSum = 0;
-        for (let col = 0; col < 3; col++) {
-          const pTop = state.playerCards[col];
-          const pBot = state.playerCards[col + 3];
-          if (pTop.rank !== pBot.rank) {
-            pSum += pTop.pts + pBot.pts;
-          }
-
-          const aTop = state.aiCards[col];
-          const aBot = state.aiCards[col + 3];
-          if (aTop.rank !== aBot.rank) {
-            aSum += aTop.pts + aBot.pts;
-          }
-        }
-
-        renderGolf();
-        resultBoxEl.classList.add("visible");
-        if (pSum < aSum) {
-          resultTitleEl.textContent = `ניצחון לעדי (אריה שלי)! ${pSum} נק׳ מול ${aSum} נק׳ 👑💛`;
-          resultTextEl.textContent = "ניצחת בגולף כמו מלכה! אני אוהב אותך ומתחרט מכל הלב שפגעתי בך.";
-        } else if (aSum < pSum) {
-          resultTitleEl.textContent = `סימבה סיים עם ${aSum} נק׳ מול ${pSum} נק׳ של עדי 🦁`;
-          resultTextEl.textContent = "סיבוב צמוד וכיפי — לחצי על ״משחק חדש״ לעוד סיבוב!";
-        } else {
-          resultTitleEl.textContent = `תיקו מושלם! ${pSum} נק׳ לכל אחד 💛`;
-          resultTextEl.textContent = "שיוויון מדויק — סיבוב נוסף יכריע!";
-        }
-      }
-
-      function renderGolf() {
-        const pScore = computeGridScore(state.playerCards, state.playerRevealed);
-        const aScore = computeGridScore(state.aiCards, state.aiRevealed);
-        playerScoreHud.textContent = `ניקוד עדי: ${pScore}`;
-        aiScoreHud.textContent = `ניקוד סימבה: ${aScore}`;
-
-        const topDiscard = state.discard[state.discard.length - 1];
-        if (topDiscard) {
-          discardRankEl.textContent = topDiscard.rank;
-          discardSuitEl.textContent = topDiscard.suit;
-          discardPtsEl.textContent = `${topDiscard.pts} נק׳`;
-          document.getElementById("golfDiscardPile").className = "playing-card face-up" + (topDiscard.red ? " red-suit" : "");
-        }
-
-        if (state.heldCard) {
-          heldBannerEl.style.display = "block";
-          heldBannerEl.textContent = `קלף ביד שלך: ${state.heldCard.rank}${state.heldCard.suit} (${state.heldCard.pts} נק׳)`;
-          discardHeldBtn.style.display = "inline-flex";
-        } else {
-          heldBannerEl.style.display = "none";
-          discardHeldBtn.style.display = "none";
-        }
-
-        const pCanceled = getCanceledIndices(state.playerCards, state.playerRevealed);
-        playerGridEl.innerHTML = "";
-        state.playerCards.forEach((c, i) => {
-          const isPeeking = state.tempPeekPlayer === i;
-          const visible = state.playerRevealed[i] || isPeeking || state.mode === "ended";
-          const el = document.createElement("div");
-          let cls = "playing-card " + (visible ? "face-up" : "face-down");
-          if (visible && c.red) cls += " red-suit";
-          if (state.queenMyIndex === i) cls += " selected";
-          else if (state.mode === "queenMyPick" || (state.mode === "jackPeek" && !state.playerRevealed[i])) cls += " selectable-target";
-          if (isPeeking) cls += " peeking-now";
-          if (pCanceled.has(i)) cls += " canceled-col";
-          el.className = cls;
-
-          if (visible) {
-            el.innerHTML = `<div class="card-rank">${c.rank}</div><div class="card-suit">${c.suit}</div><div class="card-pts">${pCanceled.has(i) ? "0 (זוג)" : c.pts + " נק׳"}</div>`;
-          } else {
-            el.innerHTML = `<div class="card-rank">🦁</div><div class="card-pts">הפוך</div>`;
-          }
-          el.addEventListener("click", () => handlePlayerCardClick(i));
-          playerGridEl.appendChild(el);
-        });
-
-        const aCanceled = getCanceledIndices(state.aiCards, state.aiRevealed);
-        aiGridEl.innerHTML = "";
-        state.aiCards.forEach((c, i) => {
-          const isPeeking = state.tempPeekAi === i;
-          const visible = state.aiRevealed[i] || isPeeking || state.mode === "ended";
-          const el = document.createElement("div");
-          let cls = "playing-card " + (visible ? "face-up" : "face-down");
-          if (visible && c.red) cls += " red-suit";
-          if (state.mode === "queenAiPick" || (state.mode === "jackPeek" && !state.aiRevealed[i])) cls += " selectable-target";
-          if (isPeeking) cls += " peeking-now";
-          if (aCanceled.has(i)) cls += " canceled-col";
-          el.className = cls;
-
-          if (visible) {
-            el.innerHTML = `<div class="card-rank">${c.rank}</div><div class="card-suit">${c.suit}</div><div class="card-pts">${aCanceled.has(i) ? "0 (זוג)" : c.pts + " נק׳"}</div>`;
-          } else {
-            el.innerHTML = `<div class="card-rank">🃏</div><div class="card-pts">של סימבה</div>`;
-          }
-          el.addEventListener("click", () => handleAiCardClick(i));
-          aiGridEl.appendChild(el);
-        });
-
-        statusMsgEl.textContent = state.message;
-      }
-
-      deckPileEl.addEventListener("click", drawFromDeck);
-      document.getElementById("golfDiscardPile").addEventListener("click", drawFromDiscard);
-      discardHeldBtn.addEventListener("click", discardHeldCard);
-      callFinishBtn.addEventListener("click", finishRound);
-      newGameBtn.addEventListener("click", initGolfGame);
-
-      initGolfGame();
-    })();
-
-    function drawRomanticArenaBackground(ctx, w, h, tick, accentColor = "rgba(251, 113, 133, 0.25)") {
-      const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, "#290b2a");
-      sky.addColorStop(0.55, "#52163f");
-      sky.addColorStop(1, "#1c081e");
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, w, h);
-
-      const sunGlow = ctx.createRadialGradient(w * 0.5, h * 0.28, 14, w * 0.5, h * 0.28, Math.max(w, h) * 0.48);
-      sunGlow.addColorStop(0, "rgba(251, 191, 36, 0.26)");
-      sunGlow.addColorStop(0.5, accentColor);
-      sunGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = sunGlow;
-      ctx.fillRect(0, 0, w, h);
-
-      for (let i = 0; i < 22; i++) {
-        const sx = ((i * 113 + tick * 0.22) % (w - 24)) + 12;
-        const sy = ((i * 47) % (h * 0.65)) + 14;
-        const alpha = 0.28 + 0.36 * Math.sin(tick * 0.05 + i);
-        ctx.fillStyle = `rgba(254, 243, 199, ${alpha.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, (i % 2) + 1.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.fillStyle = "rgba(104, 29, 71, 0.38)";
-      ctx.beginPath();
-      ctx.moveTo(0, h - 34);
-      ctx.quadraticCurveTo(w * 0.25, h - 88, w * 0.5, h - 42);
-      ctx.quadraticCurveTo(w * 0.76, h - 8, w, h - 54);
-      ctx.lineTo(w, h);
-      ctx.lineTo(0, h);
-      ctx.closePath();
-      ctx.fill();
-
-      const ground = ctx.createLinearGradient(0, h - 32, 0, h);
-      ground.addColorStop(0, "rgba(251, 191, 36, 0.24)");
-      ground.addColorStop(1, "rgba(24, 9, 25, 0.94)");
-      ctx.fillStyle = ground;
-      ctx.fillRect(0, h - 30, w, 30);
-
-      ctx.strokeStyle = "rgba(253, 230, 138, 0.48)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, h - 30);
-      ctx.lineTo(w, h - 30);
-      ctx.stroke();
-    }
-
-    function drawSimbaCharacter(ctx, x, y, tick) {
-      const maneRadius = 30 + Math.sin(tick * 0.14) * 1.8;
-      ctx.save();
-      ctx.translate(x, y);
-
-      const halo = ctx.createRadialGradient(0, 0, 10, 0, 0, maneRadius + 14);
-      halo.addColorStop(0, "rgba(251, 191, 36, 0.32)");
-      halo.addColorStop(1, "rgba(251, 191, 36, 0)");
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(0, 0, maneRadius + 14, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#d97706";
-      ctx.beginPath();
-      ctx.arc(-16, -16, 7.5, 0, Math.PI * 2);
-      ctx.arc(16, -16, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#f59e0b";
-      ctx.beginPath();
-      ctx.arc(0, 0, maneRadius, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#fef3c7";
-      ctx.beginPath();
-      ctx.arc(0, 1.5, 21, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#1f1524";
-      ctx.beginPath();
-      ctx.arc(-7, -2.5, 3, 0, Math.PI * 2);
-      ctx.arc(7, -2.5, 3, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "rgba(251, 113, 133, 0.48)";
-      ctx.beginPath();
-      ctx.arc(-12, 3, 4.2, 0, Math.PI * 2);
-      ctx.arc(12, 3, 4.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#e11d48";
-      ctx.beginPath();
-      ctx.arc(0, 3, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = "#1f1524";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(-3.5, 7.5, 3.5, 0.1 * Math.PI, 0.9 * Math.PI);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(3.5, 7.5, 3.5, 0.1 * Math.PI, 0.9 * Math.PI);
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    const canvas1 = document.getElementById("loveGameCanvas");
-    const ctx1 = canvas1.getContext("2d");
-    const scoreHud = document.getElementById("scoreHud");
-    const statusHud = document.getElementById("statusHud");
-    const startGameBtn = document.getElementById("startGameBtn");
-    const loveRevealBox = document.getElementById("loveRevealBox");
-
-    const TARGET_POINTS = 15;
-    const goodDrops = [
-      { icon: "💛", points: 2 },
-      { icon: "🧱", points: 1 },
-      { icon: "🧸", points: 1 },
-      { icon: "🍔", points: 1 },
-      { icon: "🎳", points: 1 },
-      { icon: "🃏", points: 1 },
-      { icon: "🎶", points: 1 },
-      { icon: "😴", points: 1 }
-    ];
-
-    const game1 = {
-      running: false,
-      points: 0,
-      simbaX: canvas1.width * 0.5,
-      simbaY: canvas1.height - 62,
-      targetX: canvas1.width * 0.5,
-      drops: [],
-      particles: [],
-      spawnTimer: 0,
-      tick: 0,
-      keys: {}
-    };
-
-    function resizeGame1() {
-      const rect = canvas1.getBoundingClientRect();
-      const w = Math.max(300, Math.floor(rect.width || 840));
-      const h = Math.max(290, Math.floor(rect.height || 410));
-      if (canvas1.width !== w || canvas1.height !== h) {
-        canvas1.width = w;
-        canvas1.height = h;
-        game1.simbaY = h - 60;
-        game1.simbaX = Math.min(w - 40, Math.max(40, game1.simbaX));
-        game1.targetX = Math.min(w - 40, Math.max(40, game1.targetX));
-      }
-    }
-
-    function updateHud1() {
-      scoreHud.textContent = `נקודות אהבה: ${game1.points} / ${TARGET_POINTS}`;
-      if (game1.points >= TARGET_POINTS) statusHud.textContent = "מצב: הושלם! 🦁💛";
-      else if (game1.running) statusHud.textContent = "מצב: אוספים רגעים...";
-      else statusHud.textContent = "מצב: מוכן למשחק";
-    }
-
-    function startGame1() {
-      resizeGame1();
-      game1.running = true;
-      game1.points = 0;
-      game1.simbaX = canvas1.width * 0.5;
-      game1.simbaY = canvas1.height - 60;
-      game1.targetX = game1.simbaX;
-      game1.drops = [];
-      game1.particles = [];
-      game1.spawnTimer = 6;
-      loveRevealBox.classList.remove("visible");
-      updateHud1();
-    }
-
-    function spawnDrop1() {
-      const margin = 44;
-      const isHazard = Math.random() < 0.17;
-      if (isHazard) {
-        game1.drops.push({ x: margin + Math.random() * Math.max(40, canvas1.width - margin * 2), y: -26, vy: 2.15 + Math.random() * 1.1, radius: 19, icon: "☁️", points: -1, hazard: true, wobble: Math.random() * Math.PI * 2 });
-        return;
-      }
-      const spec = goodDrops[Math.floor(Math.random() * goodDrops.length)];
-      game1.drops.push({ x: margin + Math.random() * Math.max(40, canvas1.width - margin * 2), y: -26, vy: 1.9 + Math.random() * 1.35, radius: 21, icon: spec.icon, points: spec.points, hazard: false, wobble: Math.random() * Math.PI * 2 });
-    }
-
-    function addParticles1(x, y, color, count = 14) {
-      for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
-        const spd = 1.6 + Math.random() * 3.4;
-        game1.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.6, life: 30, maxLife: 30, color });
-      }
-    }
-
-    function updateLoop1() {
-      resizeGame1();
-      game1.tick += 1;
-
-      if (game1.running) {
-        if (game1.keys["ArrowLeft"] || game1.keys["KeyA"]) game1.targetX -= 7.2;
-        if (game1.keys["ArrowRight"] || game1.keys["KeyD"]) game1.targetX += 7.2;
-        game1.targetX = Math.min(canvas1.width - 40, Math.max(40, game1.targetX));
-        game1.simbaX += (game1.targetX - game1.simbaX) * 0.22;
-
-        game1.spawnTimer -= 1;
-        if (game1.spawnTimer <= 0) { spawnDrop1(); game1.spawnTimer = 27; }
-
-        for (let i = game1.drops.length - 1; i >= 0; i--) {
-          const d = game1.drops[i];
-          d.y += d.vy;
-          d.wobble += 0.065;
-          const drawX = d.x + Math.sin(d.wobble) * 9;
-
-          if (Math.hypot(drawX - game1.simbaX, d.y - game1.simbaY) < d.radius + 30) {
-            if (d.hazard) { game1.points = Math.max(0, game1.points - 1); addParticles1(drawX, d.y, "#cbd5e1", 10); }
-            else { game1.points = Math.min(TARGET_POINTS, game1.points + d.points); addParticles1(drawX, d.y, d.points > 1 ? "#fde047" : "#fb7185", d.points > 1 ? 20 : 12); }
-            game1.drops.splice(i, 1);
-            updateHud1();
-
-            if (game1.points >= TARGET_POINTS) {
-              game1.running = false;
-              addParticles1(game1.simbaX, game1.simbaY - 14, "#fbbf24", 36);
-              loveRevealBox.classList.add("visible");
-              loveRevealBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            if (timeLeft <= 120) {
+                display.classList.remove('text-amber-300');
+                display.classList.add('text-red-500', 'animate-pulse');
+                box.classList.add('border-red-500');
+            } else {
+                display.classList.add('text-amber-300');
+                display.classList.remove('text-red-500', 'animate-pulse');
+                box.classList.remove('border-red-500');
             }
-            continue;
-          }
-          if (d.y > canvas1.height + 32) game1.drops.splice(i, 1);
         }
-      }
 
-      for (let i = game1.particles.length - 1; i >= 0; i--) {
-        const p = game1.particles[i];
-        p.x += p.vx; p.y += p.vy; p.life -= 1;
-        if (p.life <= 0) game1.particles.splice(i, 1);
-      }
-    }
+        function resetGame() {
+            sfx.click();
+            timeLeft = GAME_DURATION;
+            state.hasKey = false;
+            state.drawerUnlocked = false;
+            state.hasUVLight = false;
+            state.uvActive = false;
+            state.cryptexSolved = false;
+            state.sequenceSolved = false;
+            state.vaultSolved = false;
+            state.inventory = [];
+            state.sequenceSlots = [null, null, null];
+            state.vaultInput = '';
+            wheelIndices = [0, 1, 0, 0, 0];
 
-    function drawLoop1() {
-      drawRomanticArenaBackground(ctx1, canvas1.width, canvas1.height, game1.tick, "rgba(251, 113, 133, 0.25)");
+            // Reset UI elements
+            document.getElementById('gameover-modal').classList.add('hidden');
+            document.getElementById('gameover-modal').classList.remove('flex');
+            document.getElementById('cushion-title').textContent = 'כרית קטיפה אדומה';
+            document.getElementById('cushion-desc').textContent = 'נראה שמשהו מתכתי בולט מתחת לפינה של הכרית...';
+            document.getElementById('drawer-badge').innerHTML = '<i class="fa-solid fa-lock"></i> נעול';
+            document.getElementById('drawer-desc').textContent = 'מגירת עץ כבדה עם חור מנעול מנחושת.';
+            document.getElementById('cryptex-badge').innerHTML = '<i class="fa-solid fa-font"></i> מנעול אותיות';
+            document.getElementById('uv-btn-text').textContent = 'פנס UV: כבוי (חפשי במגירה)';
+            document.querySelectorAll('.uv-secret-text').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.uv-hidden-placeholder').forEach(el => el.classList.remove('hidden'));
+            ['prog-1', 'prog-2', 'prog-3', 'prog-4'].forEach(id => {
+                document.getElementById(id).className = 'w-2.5 h-2.5 rounded-full bg-stone-700 transition-colors';
+            });
+            updateInventoryUI();
+            renderSequenceSlots();
+            updateVaultDisplay();
+            switchRoom('desk');
+            isGameRunning = true;
+            startTimer();
+        }
 
-      ctx1.font = "30px sans-serif";
-      ctx1.textAlign = "center";
-      ctx1.textBaseline = "middle";
-      for (const d of game1.drops) {
-        const drawX = d.x + Math.sin(d.wobble) * 9;
-        ctx1.fillText(d.icon, drawX, d.y);
-      }
+        function toggleMute() {
+            sfx.muted = !sfx.muted;
+            const icon = document.getElementById('mute-icon');
+            icon.className = sfx.muted ? 'fa-solid fa-volume-xmark text-red-400' : 'fa-solid fa-volume-high';
+        }
 
-      drawSimbaCharacter(ctx1, game1.simbaX, game1.simbaY, game1.tick);
+        // --- ROOM NAVIGATION ---
+        function switchRoom(roomName) {
+            sfx.click();
+            document.querySelectorAll('.room-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${roomName}`).classList.remove('hidden');
 
-      for (const p of game1.particles) {
-        ctx1.save();
-        ctx1.globalAlpha = Math.max(0, p.life / p.maxLife);
-        ctx1.fillStyle = p.color;
-        ctx1.beginPath(); ctx1.arc(p.x, p.y, 4.4, 0, Math.PI * 2); ctx1.fill();
-        ctx1.restore();
-      }
+            document.querySelectorAll('.room-tab').forEach(btn => {
+                btn.classList.remove('bg-amber-600', 'text-white', 'shadow-lg', 'shadow-amber-900/40');
+                btn.classList.add('bg-stone-800/80', 'text-stone-300');
+            });
 
-      if (!game1.running && game1.points < TARGET_POINTS) {
-        ctx1.fillStyle = "rgba(18, 7, 22, 0.64)";
-        ctx1.fillRect(0, 0, canvas1.width, canvas1.height);
-        ctx1.fillStyle = "#fffbeb";
-        ctx1.font = "bold 20px sans-serif";
-        ctx1.textAlign = "center";
-        ctx1.fillText("לחצי על ״התחל משחק 2״ והובילי את סימבה אל 15 נקודות אהבה 🦁", canvas1.width * 0.5, canvas1.height * 0.5);
-      }
-    }
+            const activeBtn = document.getElementById(`tab-${roomName}`);
+            activeBtn.classList.remove('bg-stone-800/80', 'text-stone-300');
+            activeBtn.classList.add('bg-amber-600', 'text-white', 'shadow-lg', 'shadow-amber-900/40');
+        }
 
-    function setTarget1(clientX) {
-      const rect = canvas1.getBoundingClientRect();
-      const scaleX = canvas1.width / Math.max(1, rect.width);
-      game1.targetX = (clientX - rect.left) * scaleX;
-    }
+        function setFeedback(msg, isSuccess = false) {
+            const el = document.getElementById('room-feedback');
+            const colorClass = isSuccess ? 'border-emerald-500/50 text-emerald-300 bg-emerald-950/80' : 'border-amber-500/30 text-amber-200 bg-stone-900/90';
+            el.innerHTML = `<span class="inline-block border ${colorClass} text-xs sm:text-sm px-4 py-1.5 rounded-full shadow transition-all">${msg}</span>`;
+        }
 
-    canvas1.addEventListener("mousemove", (e) => setTarget1(e.clientX));
-    canvas1.addEventListener("touchmove", (e) => {
-      if (e.touches.length > 0) { e.preventDefault(); setTarget1(e.touches[0].clientX); }
-    }, { passive: false });
-    canvas1.addEventListener("touchstart", (e) => {
-      if (e.touches.length > 0) { e.preventDefault(); setTarget1(e.touches[0].clientX); }
-    }, { passive: false });
+        // --- INVENTORY SYSTEM ---
+        function addToInventory(id, name, iconClass, actionFn) {
+            if (state.inventory.some(item => item.id === id)) return;
+            state.inventory.push({ id, name, iconClass, actionFn });
+            updateInventoryUI();
+        }
 
-    window.addEventListener("keydown", (e) => {
-      if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(e.code)) game1.keys[e.code] = true;
-    });
-    window.addEventListener("keyup", (e) => { game1.keys[e.code] = false; });
-    startGameBtn.addEventListener("click", startGame1);
-    updateHud1();
+        function updateInventoryUI() {
+            const container = document.getElementById('inventory-slots');
+            if (state.inventory.length === 0) {
+                container.innerHTML = `<div class="text-xs text-stone-500 italic">התיק ריק כרגע... חפשי חפצים בחדר!</div>`;
+                return;
+            }
+            container.innerHTML = '';
+            state.inventory.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'flex items-center gap-2 bg-stone-900 hover:bg-stone-800 border border-amber-500/40 text-amber-200 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition active:scale-95 cursor-pointer';
+                btn.innerHTML = `<i class="${item.iconClass} text-amber-400"></i><span>${item.name}</span>`;
+                btn.onclick = item.actionFn;
+                container.appendChild(btn);
+            });
+        }
 
-    function masterFrame() {
-      updateLoop1();
-      drawLoop1();
-      requestAnimationFrame(masterFrame);
-    }
+        // --- INTERACTIVE OBJECTS: DESK ---
+        function interactCushion() {
+            if (!state.hasKey) {
+                state.hasKey = true;
+                sfx.pickup();
+                document.getElementById('cushion-title').textContent = 'כרית קטיפה (נבדקה)';
+                document.getElementById('cushion-desc').textContent = 'הרמת את הכרית ומצאת מתחתיה מפתח נחושת!';
+                addToInventory('brass-key', 'מפתח נחושת', 'fa-solid fa-key', () => {
+                    setFeedback('🗝️ מפתח נחושת קטן. מתאים למגירת השולחן העליונה!');
+                });
+                setFeedback('✨ מצאת מפתח נחושת מתחת לכרית! הוא נוסף לתיק הציוד שלך.', true);
+            } else {
+                sfx.click();
+                setFeedback('כבר לקחת את מפתח הנחושת שהתחבא מתחת לכרית.');
+            }
+        }
 
-    masterFrame();
-  </script>
+        function interactDrawer() {
+            if (state.drawerUnlocked) {
+                sfx.click();
+                openNoteModal('drawer-note');
+                return;
+            }
+
+            if (!state.hasKey) {
+                sfx.error();
+                const el = document.getElementById('obj-drawer');
+                el.classList.add('animate-shake');
+                setTimeout(() => el.classList.remove('animate-shake'), 400);
+                setFeedback('🔒 המגירה נעולה! צריך למצוא מפתח מתאים בחדר.');
+                return;
+            }
+
+            // Unlock drawer
+            state.drawerUnlocked = true;
+            state.hasUVLight = true;
+            sfx.unlock();
+            document.getElementById('prog-1').classList.replace('bg-stone-700', 'bg-emerald-400');
+            document.getElementById('drawer-badge').innerHTML = '<i class="fa-solid fa-lock-open text-emerald-400"></i> פתוח';
+            document.getElementById('drawer-desc').textContent = 'בתוך המגירה מצאת פנס אולטרה-סגול (UV) ופתק מסווג!';
+            
+            // Enable UV button on wall
+            const uvBtn = document.getElementById('uv-wall-btn');
+            uvBtn.classList.remove('bg-stone-800', 'border-stone-600', 'text-stone-400');
+            uvBtn.classList.add('bg-purple-950', 'border-purple-500', 'text-purple-200', 'hotspot-hint');
+            document.getElementById('uv-btn-text').textContent = 'הדלק פנס UV על הראיות';
+
+            addToInventory('uv-light', 'פנס UV סגול', 'fa-solid fa-flashlight', () => {
+                switchRoom('wall');
+                if (!state.uvActive) toggleUVMode();
+            });
+
+            setFeedback('🔓 פתחת את המגירה! מצאת פנס UV מיוחד לחשיפת דיו סתרים בקיר הראיות.', true);
+            openNoteModal('drawer-note');
+        }
+
+        // --- UV FLASHLIGHT ON EVIDENCE WALL ---
+        function toggleUVMode() {
+            if (!state.hasUVLight) {
+                sfx.error();
+                setFeedback('🔦 אין לך עדיין פנס UV! חפשי במגירה הנעולה שעל שולחן הבלש.');
+                return;
+            }
+            sfx.click();
+            state.uvActive = !state.uvActive;
+            const btn = document.getElementById('uv-wall-btn');
+            const btnText = document.getElementById('uv-btn-text');
+
+            if (state.uvActive) {
+                btn.classList.remove('hotspot-hint');
+                btn.classList.add('bg-purple-600', 'text-white', 'shadow-lg', 'shadow-purple-500/40');
+                btnText.textContent = 'פנס UV: דולק ✨';
+                document.querySelectorAll('.uv-hidden-placeholder').forEach(el => el.classList.add('hidden'));
+                document.querySelectorAll('.uv-secret-text').forEach(el => el.classList.remove('hidden'));
+                setFeedback('🟣 פנס ה-UV חשף כתובות סודיות בדיו סתרים על הראיות!', true);
+            } else {
+                btn.classList.remove('bg-purple-600', 'text-white', 'shadow-lg', 'shadow-purple-500/40');
+                btnText.textContent = 'פנס UV: כבוי';
+                document.querySelectorAll('.uv-hidden-placeholder').forEach(el => el.classList.remove('hidden'));
+                document.querySelectorAll('.uv-secret-text').forEach(el => el.classList.add('hidden'));
+            }
+        }
+
+        // --- EVIDENCE SEQUENCE PUZZLE ---
+        function selectMemoryChip(id, label) {
+            if (state.sequenceSolved) return;
+            sfx.click();
+
+            // Prevent duplicate selection
+            if (state.sequenceSlots.some(s => s && s.id === id)) {
+                setFeedback('כבר שיבצת את הזיכרון הזה. לחצי על משבצת כדי לנקות אותה.');
+                return;
+            }
+
+            const emptyIdx = state.sequenceSlots.findIndex(s => s === null);
+            if (emptyIdx !== -1) {
+                state.sequenceSlots[emptyIdx] = { id, label };
+                renderSequenceSlots();
+                checkSequenceSolution();
+            }
+        }
+
+        function clearSlot(idx) {
+            if (state.sequenceSolved) return;
+            sfx.click();
+            state.sequenceSlots[idx] = null;
+            renderSequenceSlots();
+        }
+
+        function renderSequenceSlots() {
+            state.sequenceSlots.forEach((slot, i) => {
+                const el = document.getElementById(`slot-${i}`);
+                if (slot) {
+                    el.innerHTML = `<span class="font-bold text-amber-200">${slot.label}</span><span class="text-[10px] text-stone-400 mt-0.5">לחצי להסרה</span>`;
+                    el.classList.remove('border-dashed', 'border-amber-500/40');
+                    el.classList.add('border-solid', 'border-amber-400', 'bg-amber-950/40');
+                } else {
+                    el.innerHTML = `<span>${i + 1}. ריק</span>`;
+                    el.classList.add('border-dashed', 'border-amber-500/40');
+                    el.classList.remove('border-solid', 'border-amber-400', 'bg-amber-950/40');
+                }
+            });
+        }
+
+        function checkSequenceSolution() {
+            if (state.sequenceSlots.some(s => s === null)) return;
+
+            // Correct order: Bucharest (Balkans) -> Athens (Greece) -> Bowling
+            const order = state.sequenceSlots.map(s => s.id);
+            if (order[0] === 'bucharest' && order[1] === 'athens' && order[2] === 'bowling') {
+                state.sequenceSolved = true;
+                sfx.unlock();
+                document.getElementById('prog-3').classList.replace('bg-stone-700', 'bg-emerald-400');
+                const status = document.getElementById('sequence-status');
+                status.textContent = 'פוצח! ✓';
+                status.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-900/80 text-emerald-300 border border-emerald-500/40';
+                
+                addToInventory('vault-clue-2', 'פתק: המספר האהוב', 'fa-solid fa-star', () => openNoteModal('sequence-reward'));
+                setFeedback('🎉 בינגו! הצלבת את הזיכרונות נכון וקיבלת רמז קריטי לכספת.', true);
+                openNoteModal('sequence-reward');
+            } else {
+                sfx.error();
+                setFeedback('❌ הסדר לא מדויק... קראי שוב: קודם היעד בבלקן, אחר כך הבירה היוונית, ובסוף באולינג.');
+                setTimeout(() => {
+                    state.sequenceSlots = [null, null, null];
+                    renderSequenceSlots();
+                }, 1100);
+            }
+        }
+
+        // --- CRYPTEX HEBREW WORD LOCK ("פאודה") ---
+        function openCryptexModal() {
+            sfx.click();
+            if (state.cryptexSolved) {
+                openNoteModal('cryptex-reward');
+                return;
+            }
+            document.getElementById('cryptex-modal').classList.remove('hidden');
+            document.getElementById('cryptex-modal').classList.add('flex');
+        }
+
+        function renderCryptexWheels() {
+            const container = document.getElementById('cryptex-wheels');
+            container.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const currentLetter = WHEEL_LETTERS[i][wheelIndices[i]];
+                const col = document.createElement('div');
+                col.className = 'flex flex-col items-center bg-stone-950 border border-amber-500/40 rounded-xl p-1.5 w-12 sm:w-14 shadow-inner';
+                col.innerHTML = `
+                    <button onclick="rotateWheel(${i}, 1)" class="text-amber-400 hover:text-amber-200 p-1 cursor-pointer"><i class="fa-solid fa-chevron-up"></i></button>
+                    <div class="font-serif-noir font-black text-2xl sm:text-3xl text-amber-100 py-1">${currentLetter}</div>
+                    <button onclick="rotateWheel(${i}, -1)" class="text-amber-400 hover:text-amber-200 p-1 cursor-pointer"><i class="fa-solid fa-chevron-down"></i></button>
+                `;
+                container.appendChild(col);
+            }
+        }
+
+        function rotateWheel(wheelIdx, dir) {
+            sfx.keypad();
+            const len = WHEEL_LETTERS[wheelIdx].length;
+            wheelIndices[wheelIdx] = (wheelIndices[wheelIdx] + dir + len) % len;
+            renderCryptexWheels();
+        }
+
+        function checkCryptex() {
+            const currentWord = wheelIndices.map((letterIdx, i) => WHEEL_LETTERS[i][letterIdx]);
+            const isMatch = currentWord.every((char, i) => char === TARGET_WORD[i]);
+
+            if (isMatch) {
+                state.cryptexSolved = true;
+                sfx.unlock();
+                document.getElementById('prog-2').classList.replace('bg-stone-700', 'bg-emerald-400');
+                document.getElementById('cryptex-badge').innerHTML = '<i class="fa-solid fa-lock-open text-emerald-400"></i> נפתח';
+                closeModal('cryptex-modal');
+                addToInventory('vault-clue-1', 'נוסחת הכספת', 'fa-solid fa-file-signature', () => openNoteModal('cryptex-reward'));
+                setFeedback('🔓 תיבת הצופן נפתחה! "פאודה" היא אכן הסדרה שהתחילה הכל.', true);
+                openNoteModal('cryptex-reward');
+            } else {
+                sfx.error();
+                const wheels = document.getElementById('cryptex-wheels');
+                wheels.classList.add('animate-shake');
+                setTimeout(() => wheels.classList.remove('animate-shake'), 400);
+            }
+        }
+
+        // --- VAULT KEYPAD LOGIC (159159 + 6 = 1591596) ---
+        function pressVaultKey(digit) {
+            if (state.vaultSolved) return;
+            if (state.vaultInput.length >= 7) return;
+            sfx.keypad();
+            state.vaultInput += digit;
+            updateVaultDisplay();
+        }
+
+        function clearVaultKey() {
+            if (state.vaultSolved) return;
+            sfx.click();
+            state.vaultInput = '';
+            document.getElementById('vault-hint-msg').textContent = '';
+            updateVaultDisplay();
+        }
+
+        function updateVaultDisplay() {
+            const display = document.getElementById('vault-display');
+            const padded = state.vaultInput.padEnd(7, '_').split('').join(' ');
+            display.textContent = padded;
+        }
+
+        function submitVaultCode() {
+            if (state.vaultSolved) return;
+            const hintMsg = document.getElementById('vault-hint-msg');
+            const screenBox = document.getElementById('vault-screen-box');
+
+            if (state.vaultInput === '1591596') {
+                // VICTORY!
+                state.vaultSolved = true;
+                isGameRunning = false;
+                clearInterval(timerInterval);
+                sfx.victory();
+                document.getElementById('prog-4').classList.replace('bg-stone-700', 'bg-emerald-400');
+                
+                // Format remaining time
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                document.getElementById('final-time-left').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+                triggerVictoryCelebration();
+            } else if (state.vaultInput === '159159') {
+                sfx.error();
+                hintMsg.textContent = 'כמעט! זו הסיסמה לטלפון שלי, שכחת להוסיף בסוף את המספר האהוב על שנינו (ספרה אחת)...';
+                screenBox.classList.add('animate-shake');
+                setTimeout(() => screenBox.classList.remove('animate-shake'), 400);
+            } else {
+                sfx.error();
+                hintMsg.textContent = 'קוד שגוי! חברי את סיסמת הטלפון שלי (6 ספרות) + המספר האהוב עלינו.';
+                screenBox.classList.add('animate-shake');
+                setTimeout(() => screenBox.classList.remove('animate-shake'), 400);
+            }
+        }
+
+        // --- NOTES & HINTS MODALS ---
+        const NOTES_DATA = {
+            'desk-note': {
+                title: 'פתק אישי לבלשית שלי 💌',
+                body: `<p>אהובה שלי,</p>
+                       <p>11 חודשים עברו מאז שנכנסנו לזוגיות הזו, וכל יום איתך מרגיש כמו הרפתקה חדשה.</p>
+                       <p>השארתי לך בחדר הזה כמה רמזים מהחוויות שלנו — מהטיולים לחו"ל ועד הערבים שלנו מול הטלוויזיה ובמשחקייה. חפשי טוב מתחת לדברים ובמגירות!</p>`
+            },
+            'drawer-note': {
+                title: 'תכולת המגירה הסודית 🔦',
+                body: `<p>כל הכבוד שמצאת את המפתח!</p>
+                       <p>בתוך המגירה חיכה לך <strong>פנס אולטרה-סגול (UV)</strong>.</p>
+                       <p>עברי עכשיו ל<strong>קיר הראיות</strong> והדליקי את הפנס — יש שם הודעות שכתבתי בדיו סתרים שאפשר לראות רק באור סגול!</p>`
+            },
+            'flights': {
+                title: 'ראיה #01: בוקרשט ואתונה ✈️',
+                body: `<p>זוכרת את הטיולים שלנו ל<strong>בוקרשט</strong> ול<strong>אתונה</strong>?</p>
+                       <p>האוכל הטוב, השווקים, הצחוקים והרגעים הקטנים שרק שנינו מבינים. זה היה אחד השיאים של ה-11 חודשים האלה.</p>`
+            },
+            'bowling': {
+                title: 'ראיה #02: באולינג ומשחקייה 🎳',
+                body: `<p>אין על הדייטים שלנו ב<strong>באולינג ובמשחקייה</strong>!</p>
+                       <p>התחרותיות, המכונות של האסימונים, והכיף הפשוט של להיות ביחד.</p>`
+            },
+            'series': {
+                title: 'ראיה #03: הסדרה הראשונה שלנו 📺',
+                body: `<p>הסדרה הראשונה שראינו ביחד מהתחלה ועד הסוף.</p>
+                       <p>שם של 5 אותיות בעברית — תצטרכי אותו כדי לפתוח את <strong>תיבת הצופן</strong> שעל שולחן הבלש.</p>`
+            },
+            'cryptex-reward': {
+                title: 'הפתק מתוך תיבת הצופן 🔐',
+                body: `<p class="font-bold text-amber-900">פיצחת את הצופן הראשון ("פאודה")!</p>
+                       <p>הנה החלק הראשון של נוסחת הכספת:</p>
+                       <div class="bg-stone-900/10 p-3 rounded-xl border border-stone-400 font-bold text-center">
+                           "הסיסמה שפותחת את הטלפון שלי (6 ספרות) + המספר האהוב על שנינו בסוף."
+                       </div>
+                       <p class="text-xs text-stone-600">רמז: את אמורה לדעת מה הסיסמה לטלפון שלי 😉</p>`
+            },
+            'sequence-reward': {
+                title: 'אישור הצלבת ראיות ✅',
+                body: `<p class="font-bold text-emerald-900">הצלבת הזיכרונות הושלמה בהצלחה!</p>
+                       <p>למקרה שפספסת בדיו הסתרים: <strong>המספר האהוב על שנינו הוא 6</strong>.</p>
+                       <p>הצמידי את הספרה <strong>6</strong> מיד אחרי 6 הספרות של סיסמת הטלפון שלי, והזיני את הקוד המלא (7 ספרות) בכספת!</p>`
+            }
+        };
+
+        function openNoteModal(key) {
+            sfx.click();
+            const data = NOTES_DATA[key];
+            if (!data) return;
+            document.getElementById('note-modal-content').innerHTML = `
+                <h3 class="font-serif-noir text-2xl font-black text-stone-900 border-b border-stone-400 pb-2">${data.title}</h3>
+                <div class="text-sm sm:text-base leading-relaxed space-y-2 pt-1">${data.body}</div>
+            `;
+            document.getElementById('note-modal').classList.remove('hidden');
+            document.getElementById('note-modal').classList.add('flex');
+        }
+
+        function openHintModal() {
+            sfx.click();
+            let hint = '';
+            if (!state.hasKey) {
+                hint = '🔍 <strong>שלב 1:</strong> בשולחן הבלש יש <strong>כרית קטיפה אדומה</strong>. לחצי עליה כדי להרים אותה ולמצוא את המפתח שמתחתיה!';
+            } else if (!state.drawerUnlocked) {
+                hint = '🗝️ <strong>שלב 2:</strong> מצאת את מפתח הנחושת! עכשיו לחצי על <strong>מגירת השולחן העליונה</strong> כדי לפתוח אותה ולקחת את פנס ה-UV.';
+            } else if (!state.cryptexSolved) {
+                hint = '📺 <strong>שלב 3:</strong> על שולחן הבלש נמצאת <strong>תיבת הצופן</strong>. סובבי את האותיות למילה <strong>פ-א-ו-ד-ה</strong> (הסדרה הראשונה שראינו ביחד).';
+            } else if (!state.sequenceSolved) {
+                hint = '🗺️ <strong>שלב 4:</strong> עברי ל<strong>קיר הראיות</strong>, הדליקי את פנס ה-UV, וסדרי למטה את הזיכרונות בסדר: <strong>1. בוקרשט, 2. אתונה, 3. באולינג ומשחקייה</strong>.';
+            } else {
+                hint = '🔐 <strong>השלב האחרון (הכספת):</strong> הסיסמה לטלפון שלי היא <strong>159159</strong>, והמספר האהוב על שנינו הוא <strong>6</strong>. יחד הקוד לכספת הוא: <strong>1591596</strong>!';
+            }
+
+            document.getElementById('hint-text').innerHTML = hint;
+            document.getElementById('hint-modal').classList.remove('hidden');
+            document.getElementById('hint-modal').classList.add('flex');
+        }
+
+        function closeModal(id) {
+            sfx.click();
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        }
+
+        // --- VICTORY & INTERACTIVE SCRATCH CARD ---
+        function triggerVictoryCelebration() {
+            const modal = document.getElementById('victory-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // Launch Confetti
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 }, colors: ['#d4af37', '#ef4444', '#fde68a'] });
+                setTimeout(() => {
+                    confetti({ particleCount: 60, angle: 60, spread: 55, origin: { x: 0 } });
+                    confetti({ particleCount: 60, angle: 120, spread: 55, origin: { x: 1 } });
+                }, 400);
+            }
+
+            initScratchCard();
+        }
+
+        function initScratchCard() {
+            const canvas = document.getElementById('scratch-canvas');
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            // Draw Gold Metallic Scratch Foil
+            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            grad.addColorStop(0, '#b45309');
+            grad.addColorStop(0.5, '#f59e0b');
+            grad.addColorStop(1, '#92400e');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Foil Text
+            ctx.fillStyle = '#451a03';
+            ctx.font = 'bold 18px Rubik, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('✨ גרדי כאן לחשיפת ההפתעה ✨', canvas.width / 2, canvas.height / 2);
+
+            let isDrawing = false;
+            let scratchedPixels = 0;
+
+            function scratch(x, y) {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 22, 0, Math.PI * 2);
+                ctx.fill();
+                scratchedPixels++;
+                if (scratchedPixels > 35) {
+                    document.getElementById('scratch-hint').textContent = '🎉 איזה כיף! מחכה כבר לדייט שלנו ❤️';
+                }
+            }
+
+            function getCoords(e) {
+                const r = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - r.left, y: clientY - r.top };
+            }
+
+            canvas.addEventListener('mousedown', (e) => { isDrawing = true; const p = getCoords(e); scratch(p.x, p.y); });
+            canvas.addEventListener('mousemove', (e) => { if (!isDrawing) return; const p = getCoords(e); scratch(p.x, p.y); });
+            window.addEventListener('mouseup', () => { isDrawing = false; });
+
+            canvas.addEventListener('touchstart', (e) => { e.preventDefault(); isDrawing = true; const p = getCoords(e); scratch(p.x, p.y); }, { passive: false });
+            canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (!isDrawing) return; const p = getCoords(e); scratch(p.x, p.y); }, { passive: false });
+            canvas.addEventListener('touchend', () => { isDrawing = false; });
+        }
+
+        // Initialize ambient particles on load
+        window.onload = function() {
+            createParticles();
+        };
+    </script>
 </body>
 </html>
