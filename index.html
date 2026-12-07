@@ -3,16 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>הארקייד הרומנטי של סימבה ואריה 🦁❤️👑</title>
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <title>11 חודשים ויום של אהבה • סימבה & אריה 🦁❤️👑</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --rose: #ff3b7f;
-            --rose-light: #ff85b3;
+            --rose: #ff3377;
+            --rose-soft: #ff85b3;
             --gold: #ffd166;
-            --purple-dark: #160d24;
-            --purple-mid: #281542;
-            --glass: rgba(255, 255, 255, 0.08);
+            --purple-deep: #12091f;
+            --purple-card: rgba(34, 17, 58, 0.72);
             --border: rgba(255, 255, 255, 0.18);
             --success: #2ec4b6;
             --danger: #ff4d6d;
@@ -28,15 +27,15 @@
         }
 
         body {
-            background: radial-gradient(circle at 20% 10%, #461c5c, var(--purple-dark) 55%, #0b0614);
+            background: radial-gradient(circle at 15% 10%, #4b185e, var(--purple-deep) 55%, #090410);
             color: #fff;
             min-height: 100vh;
             overflow-x: hidden;
             position: relative;
         }
 
-        /* Romantic Floating Decor */
-        .bg-decor {
+        /* Floating Hearts Background */
+        .bg-hearts {
             position: fixed;
             inset: 0;
             pointer-events: none;
@@ -44,81 +43,190 @@
             overflow: hidden;
         }
 
-        .floating-item {
+        .heart-float {
             position: absolute;
-            bottom: -40px;
-            opacity: 0.35;
-            animation: riseUp linear infinite;
+            bottom: -50px;
+            opacity: 0.4;
+            animation: floatUp linear infinite;
         }
 
-        @keyframes riseUp {
-            0% { transform: translateY(0) rotate(0deg) scale(0.9); opacity: 0; }
-            15% { opacity: 0.4; }
-            85% { opacity: 0.35; }
-            100% { transform: translateY(-115vh) rotate(360deg) scale(1.15); opacity: 0; }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg) scale(0.85); opacity: 0; }
+            15% { opacity: 0.48; }
+            85% { opacity: 0.4; }
+            100% { transform: translateY(-115vh) rotate(360deg) scale(1.2); opacity: 0; }
         }
 
-        .app-wrapper {
+        .wrapper {
             position: relative;
             z-index: 1;
-            max-width: 960px;
+            max-width: 920px;
             margin: 0 auto;
-            padding: 20px 16px 60px;
+            padding: 20px 16px 65px;
         }
 
-        /* Top Romantic Header */
-        .hero {
+        /* ================= WELCOME HOME SCREEN ================= */
+        .home-screen {
+            background: linear-gradient(145deg, rgba(255, 51, 119, 0.22), rgba(40, 16, 68, 0.85));
+            backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(255, 209, 102, 0.4);
+            border-radius: 32px;
+            padding: 36px 24px;
             text-align: center;
-            background: linear-gradient(135deg, rgba(255, 59, 127, 0.2), rgba(255, 209, 102, 0.12));
-            backdrop-filter: blur(14px);
-            border: 1px solid var(--border);
-            border-radius: 28px;
-            padding: 26px 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 0 35px rgba(255, 51, 119, 0.15);
+            animation: fadeIn 0.6s ease;
         }
 
-        .hero-tag {
-            display: inline-block;
+        .milestone-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             background: linear-gradient(45deg, var(--rose), var(--gold));
-            color: #160d24;
-            font-weight: 800;
-            font-size: 0.85rem;
-            padding: 5px 16px;
+            color: #160926;
+            font-weight: 900;
+            font-size: 0.95rem;
+            padding: 8px 22px;
             border-radius: 999px;
-            margin-bottom: 10px;
+            margin-bottom: 18px;
+            box-shadow: 0 6px 20px rgba(255, 51, 119, 0.45);
         }
 
-        .hero h1 {
-            font-size: clamp(1.7rem, 4vw, 2.7rem);
+        .home-title {
+            font-size: clamp(2rem, 5vw, 3.1rem);
             font-weight: 900;
+            line-height: 1.2;
             background: linear-gradient(90deg, #fff, #ffc2d1, var(--gold));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 6px;
+            margin-bottom: 14px;
         }
 
-        .hero p {
-            color: #ebd8f7;
-            font-size: 1rem;
+        .home-subtitle {
+            font-size: 1.12rem;
+            color: #f6e4ff;
+            margin-bottom: 24px;
+            font-weight: 600;
         }
 
-        /* Navigation Tabs */
+        .love-card-box {
+            max-width: 680px;
+            margin: 0 auto 28px;
+            background: rgba(14, 7, 26, 0.55);
+            border: 1px solid rgba(255, 133, 179, 0.35);
+            border-radius: 24px;
+            padding: 26px 22px;
+            line-height: 1.85;
+            font-size: 1.08rem;
+            color: #fff3f8;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .love-card-box p {
+            margin-bottom: 14px;
+        }
+
+        .love-card-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        .love-highlights {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 680px;
+            margin: 0 auto 30px;
+        }
+
+        .highlight-item {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 209, 102, 0.3);
+            border-radius: 18px;
+            padding: 14px 10px;
+        }
+
+        .highlight-num {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--gold);
+            display: block;
+        }
+
+        .highlight-lbl {
+            font-size: 0.85rem;
+            color: #e8d5f5;
+        }
+
+        .btn-enter-arcade {
+            background: linear-gradient(45deg, var(--rose), #ff758f, var(--gold));
+            background-size: 200% auto;
+            color: #160824;
+            border: none;
+            border-radius: 999px;
+            padding: 16px 38px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 51, 119, 0.55);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-enter-arcade:hover {
+            transform: scale(1.05);
+            box-shadow: 0 14px 36px rgba(255, 209, 102, 0.55);
+        }
+
+        /* ================= ARCADE CONTAINER ================= */
+        .arcade-area {
+            display: none;
+            animation: fadeIn 0.45s ease;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: var(--purple-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 14px 20px;
+            margin-bottom: 18px;
+        }
+
+        .top-bar-title {
+            font-weight: 900;
+            font-size: 1.15rem;
+            color: var(--gold);
+        }
+
+        .btn-back-home {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            border-radius: 999px;
+            padding: 8px 18px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
         .tabs {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 12px;
-            margin-bottom: 22px;
+            margin-bottom: 20px;
         }
 
         .tab-btn {
-            background: var(--glass);
+            background: var(--purple-card);
             backdrop-filter: blur(10px);
             border: 1px solid var(--border);
             border-radius: 20px;
             padding: 14px 10px;
             color: #fff;
-            font-weight: 700;
+            font-weight: 800;
             font-size: 0.98rem;
             cursor: pointer;
             transition: all 0.25s ease;
@@ -126,25 +234,23 @@
             flex-direction: column;
             align-items: center;
             gap: 4px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
         }
 
-        .tab-btn span.tab-num {
+        .tab-btn small {
             font-size: 0.78rem;
             color: var(--gold);
-            letter-spacing: 0.5px;
         }
 
         .tab-btn.active {
-            background: linear-gradient(135deg, var(--rose), #b5179e);
+            background: linear-gradient(135deg, var(--rose), #9d174d);
             border-color: var(--gold);
             transform: translateY(-3px);
-            box-shadow: 0 12px 28px rgba(255, 59, 127, 0.45);
+            box-shadow: 0 12px 26px rgba(255, 51, 119, 0.45);
         }
 
         .game-panel {
             display: none;
-            background: var(--glass);
+            background: var(--purple-card);
             backdrop-filter: blur(14px);
             border: 1px solid var(--border);
             border-radius: 28px;
@@ -158,7 +264,7 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(12px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
@@ -169,50 +275,27 @@
 
         .panel-header h2 {
             font-size: 1.65rem;
-            font-weight: 800;
+            font-weight: 900;
             color: var(--gold);
             margin-bottom: 6px;
         }
 
         .panel-header p {
-            color: #e6d5f2;
+            color: #ebd8f7;
             font-size: 0.96rem;
-            line-height: 1.5;
-        }
-
-        .btn-primary {
-            background: linear-gradient(45deg, var(--rose), #ff758f);
-            color: #fff;
-            border: none;
-            border-radius: 999px;
-            padding: 13px 28px;
-            font-size: 1.05rem;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 8px 24px rgba(255, 59, 127, 0.45);
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
-        }
-
-        .btn-primary:hover:not(:disabled) {
-            transform: scale(1.04);
-            box-shadow: 0 12px 30px rgba(255, 59, 127, 0.65);
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+            line-height: 1.55;
         }
 
         .btn-gold {
             background: linear-gradient(45deg, #ffb703, var(--gold));
-            color: #1a1029;
+            color: #180a29;
             border: none;
             border-radius: 999px;
             padding: 14px 32px;
             font-size: 1.1rem;
             font-weight: 900;
             cursor: pointer;
-            box-shadow: 0 8px 25px rgba(255, 209, 102, 0.4);
+            box-shadow: 0 8px 24px rgba(255, 209, 102, 0.4);
             transition: transform 0.18s ease;
         }
 
@@ -225,14 +308,26 @@
             cursor: not-allowed;
         }
 
-        /* ================= GAME 1: SUBWAY DUEL ================= */
+        .btn-rose {
+            background: linear-gradient(45deg, var(--rose), #ff758f);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 13px 28px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(255, 51, 119, 0.45);
+        }
+
+        /* ================= GAME 1: SUBWAY DUEL (FIXED & BALANCED) ================= */
         .duel-scoreboard {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             gap: 12px;
             align-items: center;
             background: rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 20px;
             padding: 14px;
             margin-bottom: 16px;
@@ -240,7 +335,7 @@
         }
 
         .player-score-card {
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.06);
             border-radius: 14px;
             padding: 10px;
         }
@@ -264,8 +359,8 @@
         }
 
         .live-clock-box {
-            background: rgba(255, 59, 127, 0.2);
-            border: 1px solid var(--rose-light);
+            background: rgba(255, 51, 119, 0.22);
+            border: 1px solid var(--rose-soft);
             border-radius: 16px;
             padding: 10px 18px;
         }
@@ -285,12 +380,12 @@
             position: relative;
             width: 100%;
             max-width: 440px;
-            height: 430px;
+            height: 440px;
             margin: 0 auto 14px;
             border-radius: 24px;
             overflow: hidden;
             border: 3px solid rgba(255, 209, 102, 0.45);
-            background: linear-gradient(180deg, #1d1033 0%, #2c174a 60%, #3b1e5e 100%);
+            background: linear-gradient(180deg, #1b0e30 0%, #2c154a 60%, #3d1c63 100%);
             box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
             touch-action: none;
         }
@@ -321,32 +416,31 @@
 
         .runner-avatar {
             position: absolute;
-            bottom: 24px;
+            bottom: 22px;
             width: 33.333%;
-            height: 68px;
+            height: 64px;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            transition: left 0.11s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+            transition: left 0.1s ease-out;
             z-index: 5;
         }
 
         .runner-emoji {
-            font-size: 2.7rem;
+            font-size: 2.6rem;
             filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
             animation: bounceRun 0.35s infinite alternate;
         }
 
         @keyframes bounceRun {
-            from { transform: translateY(0px) scale(1); }
-            to { transform: translateY(-5px) scale(1.05); }
+            from { transform: translateY(0px); }
+            to { transform: translateY(-5px); }
         }
 
         .obstacle-item {
             position: absolute;
             width: 33.333%;
-            height: 62px;
+            height: 58px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -358,19 +452,15 @@
             background: linear-gradient(180deg, #ff4d6d, #9e0028);
             border: 2px solid #ffd166;
             border-radius: 14px;
-            padding: 6px 10px;
-            font-size: 1.55rem;
-            font-weight: 900;
+            padding: 5px 12px;
+            font-size: 1.5rem;
             box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
-            display: flex;
-            align-items: center;
-            gap: 3px;
         }
 
         .stage-overlay {
             position: absolute;
             inset: 0;
-            background: rgba(14, 7, 26, 0.84);
+            background: rgba(14, 7, 26, 0.86);
             backdrop-filter: blur(6px);
             display: flex;
             flex-direction: column;
@@ -394,7 +484,7 @@
         .stage-overlay p {
             color: #f3e8ff;
             margin-bottom: 18px;
-            line-height: 1.5;
+            line-height: 1.55;
             font-size: 0.98rem;
         }
 
@@ -408,30 +498,29 @@
 
         .touch-move-btn {
             background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 209, 102, 0.4);
+            border: 1px solid rgba(255, 209, 102, 0.45);
             color: #fff;
             border-radius: 16px;
             padding: 14px;
             font-size: 1.15rem;
             font-weight: 800;
             cursor: pointer;
-            active-transform: scale(0.97);
         }
 
         .touch-move-btn:active {
-            background: rgba(255, 59, 127, 0.35);
+            background: rgba(255, 51, 119, 0.35);
             transform: scale(0.97);
         }
 
-        /* ================= GAME 2: ROMANTIC SLOT MACHINE ================= */
+        /* ================= GAME 2: ROMANTIC SLOT MACHINE (3-OF-A-KIND ONLY) ================= */
         .slot-cabinet {
-            max-width: 560px;
+            max-width: 600px;
             margin: 0 auto;
-            background: linear-gradient(160deg, #3b1348, #1d0c2b);
+            background: linear-gradient(160deg, #3d124b, #1c0b2b);
             border: 3px solid var(--gold);
             border-radius: 28px;
             padding: 24px 18px;
-            box-shadow: 0 0 35px rgba(255, 59, 127, 0.3), inset 0 0 25px rgba(255, 209, 102, 0.12);
+            box-shadow: 0 0 35px rgba(255, 51, 119, 0.3), inset 0 0 25px rgba(255, 209, 102, 0.12);
             text-align: center;
         }
 
@@ -454,7 +543,17 @@
             justify-content: center;
             padding: 8px;
             box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.18);
-            overflow: hidden;
+        }
+
+        .reel-window.jackpot-hit {
+            border-color: #2ec4b6;
+            box-shadow: 0 0 25px rgba(46, 196, 182, 0.85);
+            animation: pulseHit 0.5s infinite alternate;
+        }
+
+        @keyframes pulseHit {
+            from { transform: scale(1); }
+            to { transform: scale(1.04); }
         }
 
         .reel-emoji {
@@ -464,19 +563,19 @@
         }
 
         .reel-label {
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             font-weight: 800;
             line-height: 1.25;
             color: #3a124a;
         }
 
         .slot-result-box {
-            background: rgba(0, 0, 0, 0.38);
+            background: rgba(0, 0, 0, 0.42);
             border: 1.5px solid rgba(255, 209, 102, 0.45);
             border-radius: 20px;
-            padding: 16px;
+            padding: 18px;
             margin-top: 20px;
-            min-height: 92px;
+            min-height: 98px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -484,161 +583,151 @@
         }
 
         .slot-dare-title {
-            font-size: 0.85rem;
-            color: var(--rose-light);
-            font-weight: 700;
-            margin-bottom: 4px;
+            font-size: 0.9rem;
+            color: var(--rose-soft);
+            font-weight: 800;
+            margin-bottom: 6px;
         }
 
         .slot-dare-text {
-            font-size: 1.2rem;
+            font-size: 1.18rem;
             font-weight: 800;
             color: var(--gold);
-            line-height: 1.45;
+            line-height: 1.5;
         }
 
         .legend-chips {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 8px;
-            margin-top: 16px;
+            gap: 7px;
+            margin-top: 18px;
         }
 
         .chip {
             background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             border-radius: 999px;
-            padding: 5px 12px;
-            font-size: 0.8rem;
+            padding: 5px 11px;
+            font-size: 0.78rem;
             color: #f3e5f5;
         }
 
-        /* ================= GAME 3: SPLIT-SCREEN TOUCH TRIVIA ================= */
-        .trivia-hud {
+        /* ================= GAME 3: ADI SOLO TRIVIA WITH DARES ================= */
+        .adi-quiz-box {
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .quiz-progress-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(0, 0, 0, 0.35);
-            border-radius: 18px;
+            background: rgba(0, 0, 0, 0.38);
+            border-radius: 16px;
             padding: 12px 18px;
-            margin-bottom: 14px;
+            margin-bottom: 18px;
             font-weight: 800;
+            color: var(--gold);
         }
 
-        .split-arena {
-            display: grid;
-            grid-template-rows: 1fr auto 1fr;
-            gap: 12px;
-            background: rgba(11, 6, 20, 0.65);
-            border: 2px solid rgba(255, 209, 102, 0.35);
+        .question-card {
+            background: linear-gradient(145deg, rgba(255, 51, 119, 0.16), rgba(255, 209, 102, 0.08));
+            border: 2px solid rgba(255, 209, 102, 0.45);
             border-radius: 24px;
-            padding: 14px;
-        }
-
-        .player-zone {
-            border-radius: 18px;
-            padding: 14px;
-            border: 2px solid transparent;
-            transition: all 0.2s ease;
-        }
-
-        .zone-adi {
-            background: linear-gradient(135deg, rgba(255, 59, 127, 0.18), rgba(255, 133, 179, 0.08));
-            border-color: rgba(255, 133, 179, 0.35);
-            transform: rotate(180deg); /* הפוך לעדי שיושבת ממול / בצד ההפוך */
-        }
-
-        .zone-yoav {
-            background: linear-gradient(135deg, rgba(255, 209, 102, 0.16), rgba(114, 9, 183, 0.14));
-            border-color: rgba(255, 209, 102, 0.35);
-        }
-
-        .zone-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            font-weight: 800;
-        }
-
-        .zone-score {
-            background: rgba(0, 0, 0, 0.4);
-            color: var(--gold);
-            padding: 4px 12px;
-            border-radius: 999px;
-            font-size: 0.9rem;
-        }
-
-        .center-question-bar {
-            background: linear-gradient(90deg, #3a1257, #59164e, #3a1257);
-            border: 2px solid var(--gold);
-            border-radius: 18px;
-            padding: 14px 16px;
+            padding: 24px 20px;
             text-align: center;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            margin-bottom: 18px;
         }
 
-        .q-badge {
-            font-size: 0.8rem;
+        .q-tag {
+            display: inline-block;
+            background: rgba(255, 209, 102, 0.2);
             color: var(--gold);
+            font-size: 0.85rem;
             font-weight: 800;
-            margin-bottom: 4px;
+            padding: 4px 14px;
+            border-radius: 999px;
+            margin-bottom: 10px;
         }
 
-        .q-main-text {
-            font-size: 1.22rem;
+        .q-title {
+            font-size: 1.4rem;
             font-weight: 900;
             color: #fff;
+            line-height: 1.4;
         }
 
-        .q-round-status {
-            margin-top: 6px;
-            font-size: 0.92rem;
-            font-weight: 700;
-            color: #ffc2d1;
-            min-height: 22px;
-        }
-
-        .touch-answers-grid {
+        .adi-options-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            gap: 12px;
         }
 
-        .touch-ans-btn {
-            background: rgba(255, 255, 255, 0.12);
+        .adi-ans-btn {
+            background: rgba(255, 255, 255, 0.1);
             border: 2px solid rgba(255, 255, 255, 0.22);
-            border-radius: 16px;
-            padding: 14px 10px;
+            border-radius: 18px;
+            padding: 18px 14px;
             color: #fff;
-            font-size: 0.98rem;
+            font-size: 1.05rem;
             font-weight: 800;
             cursor: pointer;
-            min-height: 58px;
+            transition: all 0.18s ease;
+            min-height: 68px;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
-            transition: transform 0.12s ease, background 0.15s ease;
         }
 
-        .touch-ans-btn:active {
-            transform: scale(0.96);
+        .adi-ans-btn:hover:not(:disabled) {
+            background: rgba(255, 51, 119, 0.28);
+            border-color: var(--rose-soft);
+            transform: translateY(-2px);
         }
 
-        .touch-ans-btn.win-flash {
+        .adi-ans-btn.correct-ans {
             background: var(--success) !important;
             border-color: #fff !important;
             color: #0b1817 !important;
         }
 
-        .touch-ans-btn.wrong-flash {
+        .adi-ans-btn.wrong-ans {
             background: var(--danger) !important;
             border-color: #fff !important;
         }
 
+        .dare-modal-box {
+            display: none;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #42113a, #240b36);
+            border: 2.5px solid var(--rose);
+            border-radius: 22px;
+            padding: 22px;
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(255, 51, 119, 0.4);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .dare-modal-box h4 {
+            color: var(--rose-soft);
+            font-size: 1.15rem;
+            margin-bottom: 8px;
+        }
+
+        .dare-modal-box p {
+            color: var(--gold);
+            font-size: 1.18rem;
+            font-weight: 800;
+            line-height: 1.55;
+            margin-bottom: 16px;
+        }
+
         @media (max-width: 640px) {
+            .love-highlights {
+                grid-template-columns: 1fr;
+            }
             .tabs {
                 gap: 8px;
             }
@@ -646,204 +735,243 @@
                 font-size: 0.85rem;
                 padding: 12px 6px;
             }
+            .adi-options-grid {
+                grid-template-columns: 1fr;
+            }
             .reel-window {
-                height: 122px;
-            }
-            .reel-emoji {
-                font-size: 2rem;
-            }
-            .reel-label {
-                font-size: 0.78rem;
-            }
-            .touch-ans-btn {
-                font-size: 0.9rem;
-                padding: 12px 8px;
-                min-height: 52px;
+                height: 120px;
             }
         }
     </style>
 </head>
 <body>
 
-    <div class="bg-decor" id="bgDecor"></div>
+    <div class="bg-hearts" id="bgHearts"></div>
 
-    <div class="app-wrapper">
-        <header class="hero">
-            <div class="hero-tag">❤️ סימבה & אריה • מהדורת טאצ' VIP ❤️</div>
-            <h1>3 משחקים זוגיים מטורפים</h1>
-            <p>מרוץ רכבות תור-אחרי-תור • מכונת מזל רומנטית עם חובות • דו-קרב טריוויה מהיר</p>
-        </header>
+    <div class="wrapper">
+        <!-- ==================== HOME SCREEN (11 MONTHS & 1 DAY) ==================== -->
+        <section class="home-screen" id="homeScreen">
+            <div class="milestone-pill">❤️ 11 חודשים ויום ביחד • מאז ה-6 בינואר 2026 ❤️</div>
+            <h1 class="home-title">לאריה שלי, האהבה הכי גדולה שלי 🦁👑</h1>
+            <p class="home-subtitle">היום אנחנו חוגגים 11 חודשים ויום של אושר, צחוקים וזיכרונות שלא נגמרים</p>
 
-        <nav class="tabs">
-            <button class="tab-btn active" onclick="switchGame('duel', this)">
-                <span class="tab-num">משחק 1</span>
-                <span>🚂 מרוץ רכבות</span>
-            </button>
-            <button class="tab-btn" onclick="switchGame('slot', this)">
-                <span class="tab-num">משחק 2</span>
-                <span>🎰 קזינו חובות</span>
-            </button>
-            <button class="tab-btn" onclick="switchGame('trivia', this)">
-                <span class="tab-num">משחק 3</span>
-                <span>⚡ דו-קרב טריוויה</span>
-            </button>
-        </nav>
+            <div class="love-highlights">
+                <div class="highlight-item">
+                    <span class="highlight-num">11 חודשים + יום</span>
+                    <span class="highlight-lbl">מאז שהכל התחיל ❤️</span>
+                </div>
+                <div class="highlight-item">
+                    <span class="highlight-num">335 ימים</span>
+                    <span class="highlight-lbl">של אהבה מטורפת ✨</span>
+                </div>
+                <div class="highlight-item">
+                    <span class="highlight-num">סימבה & אריה</span>
+                    <span class="highlight-lbl">הצמד הכי חזק שיש 🦁</span>
+                </div>
+            </div>
 
-        <!-- ==================== GAME 1: SUBWAY DUEL ==================== -->
-        <section id="panel-duel" class="game-panel active">
-            <div class="panel-header">
-                <h2>🚂 מרוץ רכבות: סימבה vs אריה</h2>
+            <div class="love-card-box">
+                <p><strong>אריה יפה שלי,</strong></p>
                 <p>
-                    בלי אונליין — תור אחרי תור! קודם <strong>סימבה (יואב)</strong> רץ ומתחמק מרכבות, ואז <strong>אריה (עדי)</strong>.<br>
-                    סימבה שורד יותר זמן = <strong>עדי חייבת ליואב 15 דק' מסאז'</strong> 💆‍♂️ |
-                    אריה שורדת יותר זמן = <strong>יואב חייב לעדי מה שהיא רוצה</strong> 👑
+                    11 חודשים ויום עברו מאז ה-6 בינואר 2026 — מאותו חוט שחור שהתחיל את הסיפור הכי טוב בחיים שלי.
+                    מי היה מאמין שמכל רגע קטן איתך ייווצרו כל כך הרבה חוויות: הטיסות שלנו, הצחוקים בלי הפסקה, משחקי הגולף שלנו, האוכל הטוב, השינה ביחד וכל שנייה שבה את פשוט את.
                 </p>
-            </div>
-
-            <div class="duel-scoreboard">
-                <div class="player-score-card active-turn" id="card-simba">
-                    <div class="player-name">🦁 סימבה (יואב)</div>
-                    <div class="player-time" id="score-simba">טרם שיחק</div>
-                </div>
-                <div class="live-clock-box">
-                    <div class="live-clock-label">זמן ריצה נוכחי</div>
-                    <div class="live-clock-val" id="live-timer">0.00s</div>
-                </div>
-                <div class="player-score-card" id="card-arie">
-                    <div class="player-name">👑 אריה (עדי)</div>
-                    <div class="player-time" id="score-arie">טרם שיחק</div>
-                </div>
-            </div>
-
-            <div class="track-stage" id="trackStage">
-                <div class="lanes-grid">
-                    <div class="lane"><div class="rail-line rail-left"></div><div class="rail-line rail-right"></div></div>
-                    <div class="lane"><div class="rail-line rail-left"></div><div class="rail-line rail-right"></div></div>
-                    <div class="lane"><div class="rail-line rail-left"></div><div class="rail-line rail-right"></div></div>
-                </div>
-
-                <div id="obstaclesLayer"></div>
-
-                <div class="runner-avatar" id="runnerAvatar" style="left: 33.333%;">
-                    <div class="runner-emoji" id="runnerEmoji">🦁</div>
-                </div>
-
-                <div class="stage-overlay" id="duelOverlay">
-                    <h3 id="overlayTitle">תור סימבה (יואב) מתחיל!</h3>
-                    <p id="overlayDesc">החלק ימינה/שמאלה במסך המגע, השתמש בחיצים במקלדת או בכפתורים למטה. ככל שתשרוד יותר זמן — המהירות עולה!</p>
-                    <button class="btn-gold" id="overlayBtn" onclick="startDuelTurn()">התחל ריצה 🚀</button>
-                </div>
-            </div>
-
-            <div class="touch-lane-controls">
-                <button class="touch-move-btn" onclick="moveLane(-1)">⬅️ שמאלה</button>
-                <button class="touch-move-btn" onclick="moveLane(1)">ימינה ➡️</button>
-            </div>
-        </section>
-
-        <!-- ==================== GAME 2: ROMANTIC SLOT MACHINE ==================== -->
-        <section id="panel-slot" class="game-panel">
-            <div class="panel-header">
-                <h2>🎰 מכונת המזל הרומנטית של סימבה ואריה</h2>
-                <p>גלגלו את הגלגלים — כל צירוף פותח אתגר או חובה זוגית שטוטית, מתוקה ומקושטת!</p>
-            </div>
-
-            <div class="slot-cabinet">
-                <div style="font-weight: 800; color: var(--gold); font-size: 1.05rem;">
-                    ✨ ❤️ 👑 ROMANTIC JACKPOT 👑 ❤️ ✨
-                </div>
-
-                <div class="reels-row">
-                    <div class="reel-window" id="reel-0">
-                        <div class="reel-emoji">💋</div>
-                        <div class="reel-label">נשיקה</div>
-                    </div>
-                    <div class="reel-window" id="reel-1">
-                        <div class="reel-emoji">💋</div>
-                        <div class="reel-label">נשיקה</div>
-                    </div>
-                    <div class="reel-window" id="reel-2">
-                        <div class="reel-emoji">💋</div>
-                        <div class="reel-label">נשיקה</div>
-                    </div>
-                </div>
-
-                <button class="btn-gold" id="spinBtn" onclick="spinRomanticSlot()">🎲 סובב את מכונת המזל</button>
-
-                <div class="slot-result-box">
-                    <div class="slot-dare-title" id="dareTitle">החובה / האתגר שייצא יופיע כאן:</div>
-                    <div class="slot-dare-text" id="dareText">לחצו על הכפתור ותנו לגורל לקבוע! 💖</div>
-                </div>
-
-                <div class="legend-chips">
-                    <span class="chip">💋×3 = נשיקה למשך דקה שלמה!</span>
-                    <span class="chip">💆‍♀️ נעים בגב</span>
-                    <span class="chip">🌶️ כף רוטב חריף</span>
-                    <span class="chip">🍨 הזמנת גלידה</span>
-                    <span class="chip">🦁👑 אתגרים זוגיים</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== GAME 3: SPLIT-SCREEN TOUCH TRIVIA ==================== -->
-        <section id="panel-trivia" class="game-panel">
-            <div class="panel-header">
-                <h2>⚡ דו-קרב טריוויה מהיר (מסך מגע מפוצל)</h2>
                 <p>
-                    החצי העליון הפוך לעדי, החצי התחתון ליואב! מי שלוחץ <strong>ראשון</strong> על התשובה הנכונה — גונב את הנקודה!
+                    את החברה הכי טובה שלי, השותפה שלי לכל שטות, והבן אדם שהכי כיף לי איתו בעולם.
+                    הכנתי לך במיוחד ליום שלנו את <strong>הארקייד הזוגי של סימבה ואריה</strong> — עם 3 משחקים מטורפים בשביל שנינו.
                 </p>
+                <p><strong>אוהב אותך הכי בעולם, סימבה שלך ❤️🦁</strong></p>
             </div>
 
-            <div class="trivia-hud">
-                <span id="qCounterText">שאלה 1 מתוך 6</span>
-                <button class="btn-primary" style="padding: 8px 18px; font-size: 0.9rem;" onclick="resetTrivia()">משחק חדש 🔄</button>
-            </div>
-
-            <div class="split-arena">
-                <!-- Adi Half (Flipped for face-to-face touch) -->
-                <div class="player-zone zone-adi" id="zoneAdi">
-                    <div class="zone-header">
-                        <span>👑 אריה (עדי)</span>
-                        <span class="zone-score" id="scoreAdi">0 נק'</span>
-                    </div>
-                    <div class="touch-answers-grid" id="gridAdi"></div>
-                </div>
-
-                <!-- Center Question -->
-                <div class="center-question-bar">
-                    <div class="q-badge" id="qCategoryBadge">שאלה מספר 1</div>
-                    <div class="q-main-text" id="qQuestionText">טוען שאלה...</div>
-                    <div class="q-round-status" id="qRoundStatus">לחצו מהר על התשובה הנכונה!</div>
-                </div>
-
-                <!-- Yoav Half -->
-                <div class="player-zone zone-yoav" id="zoneYoav">
-                    <div class="zone-header">
-                        <span>🦁 סימבה (יואב)</span>
-                        <span class="zone-score" id="scoreYoav">0 נק'</span>
-                    </div>
-                    <div class="touch-answers-grid" id="gridYoav"></div>
-                </div>
-            </div>
+            <button class="btn-enter-arcade" onclick="enterArcade()">
+                🎮 כנסי למשחקים שלנו, אריה שלי! ❤️
+            </button>
         </section>
+
+        <!-- ==================== ARCADE SECTION ==================== -->
+        <div class="arcade-area" id="arcadeArea">
+            <div class="top-bar">
+                <div class="top-bar-title">❤️ 11 חודשים ויום • הארקייד של סימבה ואריה</div>
+                <button class="btn-back-home" onclick="backToHome()">💌 חזרה למכתב הבית</button>
+            </div>
+
+            <nav class="tabs">
+                <button class="tab-btn active" onclick="switchGame('duel', this)">
+                    <small>משחק 1</small>
+                    <span>🚂 מרוץ רכבות</span>
+                </button>
+                <button class="tab-btn" onclick="switchGame('slot', this)">
+                    <small>משחק 2</small>
+                    <span>🎰 קזינו חובות</span>
+                </button>
+                <button class="tab-btn" onclick="switchGame('trivia', this)">
+                    <small>משחק 3</small>
+                    <span>👑 המבחן של עדי</span>
+                </button>
+            </nav>
+
+            <!-- ==================== GAME 1: SUBWAY DUEL ==================== -->
+            <section id="panel-duel" class="game-panel active">
+                <div class="panel-header">
+                    <h2>🚂 מרוץ רכבות: סימבה vs אריה</h2>
+                    <p>
+                        תור אחרי תור! קודם <strong>סימבה (יואב)</strong> רץ, ואז <strong>אריה (עדי)</strong>.<br>
+                        סימבה שורד יותר זמן = <strong>עדי חייבת ליואב 15 דק' מסאז'</strong> 💆‍♂️ |
+                        אריה שורדת יותר זמן = <strong>יואב חייב לעדי מה שהיא רוצה</strong> 👑
+                    </p>
+                </div>
+
+                <div class="duel-scoreboard">
+                    <div class="player-score-card active-turn" id="card-simba">
+                        <div class="player-name">🦁 סימבה (יואב)</div>
+                        <div class="player-time" id="score-simba">טרם שיחק</div>
+                    </div>
+                    <div class="live-clock-box">
+                        <div class="live-clock-label">זמן ריצה נוכחי</div>
+                        <div class="live-clock-val" id="live-timer">0.00s</div>
+                    </div>
+                    <div class="player-score-card" id="card-arie">
+                        <div class="player-name">👑 אריה (עדי)</div>
+                        <div class="player-time" id="score-arie">טרם שיחק</div>
+                    </div>
+                </div>
+
+                <div class="track-stage" id="trackStage">
+                    <div class="lanes-grid">
+                        <div class="lane"><div class="rail-line rail-left"></div><div class="rail-line rail-right"></div></div>
+                        <div class="lane"><div class="rail-line rail-left"></div><div class="rail-line rail-right"></div></div>
+                        <div class="lane"><div class="rail-line rail-left"></div><div class="rail-line rail-right"></div></div>
+                    </div>
+
+                    <div id="obstaclesLayer"></div>
+
+                    <div class="runner-avatar" id="runnerAvatar" style="left: 33.333%;">
+                        <div class="runner-emoji" id="runnerEmoji">🦁</div>
+                    </div>
+
+                    <div class="stage-overlay" id="duelOverlay">
+                        <h3 id="overlayTitle">תור סימבה (יואב) מתחיל!</h3>
+                        <p id="overlayDesc">החלק ימינה/שמאלה במסך המגע, השתמש בחיצים במקלדת או בכפתורים למטה. תמיד יש נתיב פתוח — נראה כמה זמן תחזיק מעמד!</p>
+                        <button class="btn-gold" id="overlayBtn" onclick="startDuelTurn()">התחל ריצה 🚀</button>
+                    </div>
+                </div>
+
+                <div class="touch-lane-controls">
+                    <button class="touch-move-btn" onclick="moveLane(-1)">⬅️ שמאלה</button>
+                    <button class="touch-move-btn" onclick="moveLane(1)">ימינה ➡️</button>
+                </div>
+            </section>
+
+            <!-- ==================== GAME 2: ROMANTIC SLOT MACHINE ==================== -->
+            <section id="panel-slot" class="game-panel">
+                <div class="panel-header">
+                    <h2>🎰 מכונת המזל הרומנטית של סימבה ואריה</h2>
+                    <p>רק כשיוצאים <strong>3 סמלים זהים</strong> בשורה — מבצעים את החובה או האתגר שיצאו!</p>
+                </div>
+
+                <div class="slot-cabinet">
+                    <div style="font-weight: 900; color: var(--gold); font-size: 1.05rem;">
+                        ✨ ❤️ 👑 3 זהים = חובה / אתגר זוגי 👑 ❤️ ✨
+                    </div>
+
+                    <div class="reels-row">
+                        <div class="reel-window" id="reel-0">
+                            <div class="reel-emoji">💋</div>
+                            <div class="reel-label">נשיקה</div>
+                        </div>
+                        <div class="reel-window" id="reel-1">
+                            <div class="reel-emoji">💋</div>
+                            <div class="reel-label">נשיקה</div>
+                        </div>
+                        <div class="reel-window" id="reel-2">
+                            <div class="reel-emoji">💋</div>
+                            <div class="reel-label">נשיקה</div>
+                        </div>
+                    </div>
+
+                    <button class="btn-gold" id="spinBtn" onclick="spinRomanticSlot()">🎲 סובבו את מכונת המזל</button>
+
+                    <div class="slot-result-box">
+                        <div class="slot-dare-title" id="dareTitle">תוצאת הסיבוב:</div>
+                        <div class="slot-dare-text" id="dareText">סובבו! רק שלישייה זהה מפעילה משימה 💖</div>
+                    </div>
+
+                    <div class="legend-chips">
+                        <span class="chip">💋 נשיקה (דקה!)</span>
+                        <span class="chip">💆‍♀️ מסאז' / נעים בגב</span>
+                        <span class="chip">😴 לישון ביחד</span>
+                        <span class="chip">🍔 המבורגר (מזמין!)</span>
+                        <span class="chip">🎳 באולינג (מזמין!)</span>
+                        <span class="chip">⛸️ החלקה על הקרח (מזמין!)</span>
+                        <span class="chip">🕹️ ארקייד (מזמין!)</span>
+                        <span class="chip">🏓 פינג-פונג (מפסיד חייב!)</span>
+                        <span class="chip">🃏 קלפים גולף (מפסיד חייב!)</span>
+                        <span class="chip">🌶️ כף רוטב חריף</span>
+                        <span class="chip">🍨 גלידה (מזמין!)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== GAME 3: ADI SOLO TRIVIA ==================== -->
+            <section id="panel-trivia" class="game-panel">
+                <div class="panel-header">
+                    <h2>👑 המבחן של אריה (עדי)</h2>
+                    <p>
+                        6 שאלות על שניכם — צדקת? ממשיכים ישר לשאלה הבאה! טעית? מקבלים חובה זוגית מגניבה לפני שממשיכים!
+                    </p>
+                </div>
+
+                <div class="adi-quiz-box">
+                    <div class="quiz-progress-bar">
+                        <span id="adiProgressText">שאלה 1 מתוך 6</span>
+                        <span id="adiScoreText">הצלחות: 0 / 6</span>
+                    </div>
+
+                    <div class="question-card" id="adiQuestionCard">
+                        <div class="q-tag" id="adiQTag">שאלה 1</div>
+                        <div class="q-title" id="adiQTitle">טוען שאלה...</div>
+                    </div>
+
+                    <div class="adi-options-grid" id="adiOptionsGrid"></div>
+
+                    <div class="dare-modal-box" id="adiDareBox">
+                        <h4 id="dareModalHeader">❌ אופס אריה! טעית — הנה החובה הזוגית שלך:</h4>
+                        <p id="dareModalText"></p>
+                        <button class="btn-rose" onclick="continueAfterDare()">ביצענו! לשאלה הבאה ➡️</button>
+                    </div>
+                </div>
+            </section>
+        </div>
     </div>
 
     <script>
-        /* ================= DECORATIVE ROMANTIC BACKGROUND ================= */
-        const bgDecor = document.getElementById('bgDecor');
-        const decorSymbols = ['❤️', '💖', '✨', '🌹', '👑', '🦁', '💕'];
-        for (let i = 0; i < 24; i++) {
+        /* ================= FLOATING HEARTS ================= */
+        const bgHearts = document.getElementById('bgHearts');
+        const heartIcons = ['❤️', '💖', '💕', '✨', '🌹', '🦁', '👑'];
+        for (let i = 0; i < 28; i++) {
             const el = document.createElement('div');
-            el.className = 'floating-item';
-            el.innerText = decorSymbols[i % decorSymbols.length];
+            el.className = 'heart-float';
+            el.innerText = heartIcons[i % heartIcons.length];
             el.style.left = (Math.random() * 96) + 'vw';
-            el.style.fontSize = (16 + Math.random() * 18) + 'px';
-            el.style.animationDuration = (9 + Math.random() * 10) + 's';
-            el.style.animationDelay = (-Math.random() * 12) + 's';
-            bgDecor.appendChild(el);
+            el.style.fontSize = (16 + Math.random() * 20) + 'px';
+            el.style.animationDuration = (9 + Math.random() * 11) + 's';
+            el.style.animationDelay = (-Math.random() * 14) + 's';
+            bgHearts.appendChild(el);
         }
 
-        /* ================= TAB SWITCHING ================= */
+        /* ================= NAVIGATION ================= */
+        function enterArcade() {
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('arcadeArea').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToHome() {
+            document.getElementById('arcadeArea').style.display = 'none';
+            document.getElementById('homeScreen').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function switchGame(gameId, btnEl) {
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
@@ -851,18 +979,19 @@
             document.getElementById('panel-' + gameId).classList.add('active');
         }
 
-        /* ================= GAME 1: SUBWAY DUEL ================= */
-        let duelTurn = 'simba'; // 'simba' -> 'arie' -> 'done'
+        /* ================= GAME 1: SUBWAY DUEL (FIXED!) ================= */
+        let duelTurn = 'simba';
         let simbaTime = null;
         let arieTime = null;
-        let currentLane = 1; // 0, 1, 2
+        let currentLane = 1;
         let duelRunning = false;
         let duelStartTs = 0;
         let lastFrameTs = 0;
-        let spawnAccumulator = 0;
+        let spawnTimer = 0;
         let obstacles = [];
         let animFrameId = null;
         let touchStartX = null;
+        let lastSafeLane = 1;
 
         const trackStage = document.getElementById('trackStage');
         const obstaclesLayer = document.getElementById('obstaclesLayer');
@@ -921,43 +1050,42 @@
 
             clearObstacles();
             currentLane = 1;
+            lastSafeLane = 1;
             updateRunnerVisual();
             runnerEmoji.innerText = duelTurn === 'simba' ? '🦁' : '👑';
             duelOverlay.classList.add('hidden');
             duelRunning = true;
             duelStartTs = performance.now();
             lastFrameTs = duelStartTs;
-            spawnAccumulator = 0.45;
+            spawnTimer = 0.6;
             animFrameId = requestAnimationFrame(duelLoop);
         }
 
-        function spawnObstacleWave() {
-            // Leave at least one safe lane, sometimes block 2 lanes as time progresses
-            const elapsedSec = (performance.now() - duelStartTs) / 1000;
-            const safeLane = Math.floor(Math.random() * 3);
-            const lanesToSpawn = [safeLane];
+        function spawnObstacleWave(elapsedSec) {
+            // Always guarantee at least 1 or 2 completely open lanes (NEVER block all 3!)
+            // Also keep the safe lane reachable (at most 1 lane away from previous safe lane)
+            const reachableSafeLanes = [0, 1, 2].filter(l => Math.abs(l - lastSafeLane) <= 1);
+            const chosenSafeLane = reachableSafeLanes[Math.floor(Math.random() * reachableSafeLanes.length)];
+            lastSafeLane = chosenSafeLane;
 
-            const allLanes = [0, 1, 2].filter(l => l !== safeLane);
-            if (elapsedSec > 3.5 && Math.random() < 0.65) {
-                lanesToSpawn.push(allLanes[Math.floor(Math.random() * allLanes.length)]);
-            }
-            if (elapsedSec > 9 && Math.random() < 0.4) {
-                const third = allLanes.find(l => !lanesToSpawn.includes(l));
-                if (third !== undefined) lanesToSpawn.push(third);
-            }
+            const candidateBlockedLanes = [0, 1, 2].filter(l => l !== chosenSafeLane);
+            // At start block 1 lane; after 6 seconds sometimes block 2 lanes (leaving chosenSafeLane open)
+            const blockTwo = elapsedSec > 6 && Math.random() < 0.55;
+            const blockedLanes = blockTwo
+                ? candidateBlockedLanes
+                : [candidateBlockedLanes[Math.floor(Math.random() * candidateBlockedLanes.length)]];
 
-            lanesToSpawn.forEach(lane => {
+            blockedLanes.forEach(lane => {
                 const el = document.createElement('div');
                 el.className = 'obstacle-item';
                 el.style.left = (lane * 33.333) + '%';
-                el.style.top = '-70px';
+                el.style.top = '-65px';
                 el.innerHTML = `<div class="train-box">🚆</div>`;
                 obstaclesLayer.appendChild(el);
                 obstacles.push({
                     lane,
-                    y: -70,
-                    el,
-                    hitChecked: false
+                    y: -65,
+                    el
                 });
             });
         }
@@ -970,36 +1098,36 @@
             const elapsedSec = (now - duelStartTs) / 1000;
             liveTimerEl.innerText = elapsedSec.toFixed(2) + 's';
 
-            // Progressive speed & spawn rate (challenging!)
-            const speed = 250 + elapsedSec * 24;
-            const spawnInterval = Math.max(0.42, 0.96 - elapsedSec * 0.032);
+            // Smooth, fair speed curve so you can survive 20s, 30s, 45s+ with good reflexes
+            const speed = Math.min(520, 210 + elapsedSec * 9.5);
+            // Generous vertical gap between waves so trains never overlap into an impossible wall
+            const spawnInterval = Math.max(0.62, 1.18 - elapsedSec * 0.016);
 
-            spawnAccumulator += dt;
-            if (spawnAccumulator >= spawnInterval) {
-                spawnAccumulator = 0;
-                spawnObstacleWave();
+            spawnTimer += dt;
+            if (spawnTimer >= spawnInterval) {
+                spawnTimer = 0;
+                spawnObstacleWave(elapsedSec);
             }
 
             const stageHeight = trackStage.clientHeight;
-            const runnerTop = stageHeight - 24 - 68;
-            const runnerBottom = stageHeight - 24;
+            const runnerTop = stageHeight - 22 - 58;
+            const runnerBottom = stageHeight - 22 - 6;
 
             for (let i = obstacles.length - 1; i >= 0; i--) {
                 const obs = obstacles[i];
                 obs.y += speed * dt;
                 obs.el.style.top = obs.y + 'px';
 
-                const obsTop = obs.y + 6;
-                const obsBottom = obs.y + 56;
+                const obsTop = obs.y + 8;
+                const obsBottom = obs.y + 50;
 
-                // Collision check
-                const verticalOverlap = obsBottom >= runnerTop + 10 && obsTop <= runnerBottom - 10;
-                if (verticalOverlap && obs.lane === currentLane) {
+                const verticalHit = obsBottom >= runnerTop && obsTop <= runnerBottom;
+                if (verticalHit && obs.lane === currentLane) {
                     finishDuelTurn(elapsedSec);
                     return;
                 }
 
-                if (obs.y > stageHeight + 80) {
+                if (obs.y > stageHeight + 70) {
                     obs.el.remove();
                     obstacles.splice(i, 1);
                 }
@@ -1038,27 +1166,87 @@
                     overlayTitle.innerText = '👑 אריה ניצחה במירוץ!';
                     prizeBanner = '🎁 החובה הרשמית: יואב חייב לעדי מה שהיא רוצה!';
                 } else {
-                    overlayTitle.innerText = '🤝 תיקו מושלם!';
+                    overlayTitle.innerText = '🤝 תיקו מטורף!';
                     prizeBanner = '❤️ שניכם אלופים — סיבוב חוזר או חיבוק ענק של דקה!';
                 }
 
                 overlayDesc.innerHTML = `
                     סימבה: <strong>${simbaTime.toFixed(2)}s</strong> | אריה: <strong>${arieTime.toFixed(2)}s</strong><br><br>
-                    <span style="color: #ffd166; font-weight: 800; font-size: 1.08rem;">${prizeBanner}</span>
+                    <span style="color: #ffd166; font-weight: 900; font-size: 1.08rem;">${prizeBanner}</span>
                 `;
                 overlayBtn.innerText = 'שחק שוב מהתחלה 🔄';
                 duelOverlay.classList.remove('hidden');
             }
         }
 
-        /* ================= GAME 2: ROMANTIC SLOT MACHINE ================= */
-        const slotSymbols = [
-            { id: 'kiss', emoji: '💋', label: 'נשיקה', dare: 'נשיקה חמה ומתוקה אחד לשנייה עכשיו!' },
-            { id: 'backrub', emoji: '💆‍♀️', label: 'נעים בגב', dare: 'נעים בגב למשך 2 דקות מלאות בלי להתלונן!' },
-            { id: 'spicy', emoji: '🌶️', label: 'רוטב חריף', dare: 'לאכול כף של רוטב חריף (או ביס חריף במיוחד)!' },
-            { id: 'icecream', emoji: '🍨', label: 'גלידה', dare: 'הזמנת גלידה מפנקת — מי שסיבב מפרגן!' },
-            { id: 'lion', emoji: '🦁', label: 'סימבה', dare: 'סימבה נותן לאריה חיבוק דוב של 20 שניות ומחמאה!' },
-            { id: 'queen', emoji: '👑', label: 'אריה', dare: 'אריה בוחרת שיר או סרט והשני זורם באהבה!' }
+        /* ================= GAME 2: ROMANTIC SLOT MACHINE (3-OF-A-KIND ONLY) ================= */
+        const slotItems = [
+            {
+                id: 'kiss',
+                emoji: '💋',
+                label: 'נשיקה',
+                dare: '💋⏱️ 3 נשיקות! חובה להתנשק במשך דקה שלמה (60 שניות)!'
+            },
+            {
+                id: 'massage',
+                emoji: '💆‍♀️',
+                label: 'מסאז׳ / נעים בגב',
+                dare: '💆‍♀️ 3 מסאז׳! מי שסובב עושה לשני נעים בגב / מסאז׳ מפנק!'
+            },
+            {
+                id: 'sleep',
+                emoji: '😴',
+                label: 'לישון ביחד',
+                dare: '😴❤️ 3 לישון ביחד! חובה להתכרבל וללכת לישון ביחד בכיף!'
+            },
+            {
+                id: 'burger',
+                emoji: '🍔',
+                label: 'המבורגר',
+                dare: '🍔 3 המבורגרים! מי שסובב מזמין את השני להמבורגר!'
+            },
+            {
+                id: 'bowling',
+                emoji: '🎳',
+                label: 'באולינג',
+                dare: '🎳 3 באולינג! מי שסובב מזמין את השני למשחק באולינג!'
+            },
+            {
+                id: 'iceskate',
+                emoji: '⛸️',
+                label: 'החלקה על הקרח',
+                dare: '⛸️ 3 החלקה על הקרח! מי שסובב מזמין את השני להחלקה על הקרח!'
+            },
+            {
+                id: 'arcade',
+                emoji: '🕹️',
+                label: 'ארקייד',
+                dare: '🕹️ 3 ארקייד! מי שסובב מזמין את השני לסיבוב מטורף בארקייד!'
+            },
+            {
+                id: 'pingpong',
+                emoji: '🏓',
+                label: 'פינג-פונג',
+                dare: '🏓 3 פינג-פונג! חייבים לשחק משחק פינג-פונג — המפסיד חייב משהו לשני!'
+            },
+            {
+                id: 'golfcards',
+                emoji: '🃏',
+                label: 'קלפים (גולף)',
+                dare: '🃏 3 קלפים! חייבים לשחק משחק גולף עם קלפים — המפסיד חייב לשני משהו!'
+            },
+            {
+                id: 'spicy',
+                emoji: '🌶️',
+                label: 'רוטב חריף',
+                dare: '🌶️ 3 חריף! מי שסובב חייב לאכול כף של רוטב חריף!'
+            },
+            {
+                id: 'icecream',
+                emoji: '🍨',
+                label: 'גלידה',
+                dare: '🍨 3 גלידה! מי שסובב מזמין את השני לגלידה מפנקת!'
+            }
         ];
 
         let isSpinning = false;
@@ -1069,37 +1257,37 @@
             const spinBtn = document.getElementById('spinBtn');
             spinBtn.disabled = true;
 
-            document.getElementById('dareTitle').innerText = 'גלגלי האהבה מסתובבים...';
+            [0, 1, 2].forEach(i => document.getElementById('reel-' + i).classList.remove('jackpot-hit'));
+            document.getElementById('dareTitle').innerText = 'הגלגלים מסתובבים...';
             document.getElementById('dareText').innerText = '✨ 🎰 ✨';
 
-            const finalIndices = [
-                Math.floor(Math.random() * slotSymbols.length),
-                Math.floor(Math.random() * slotSymbols.length),
-                Math.floor(Math.random() * slotSymbols.length)
+            let finalIndices = [
+                Math.floor(Math.random() * slotItems.length),
+                Math.floor(Math.random() * slotItems.length),
+                Math.floor(Math.random() * slotItems.length)
             ];
 
-            // 25% chance to force triple kiss combo for extra fun
-            if (Math.random() < 0.25) {
-                finalIndices[0] = 0;
-                finalIndices[1] = 0;
-                finalIndices[2] = 0;
+            // Boost 3-of-a-kind odds to ~42% so you actually hit fun dares regularly without waiting forever!
+            if (Math.random() < 0.42) {
+                const chosen = Math.floor(Math.random() * slotItems.length);
+                finalIndices = [chosen, chosen, chosen];
             }
 
-            const stopTimes = [750, 1250, 1750];
+            const stopTimes = [700, 1150, 1600];
             const intervals = [0, 1, 2].map((reelIdx) => {
                 return setInterval(() => {
-                    const randSym = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
+                    const randSym = slotItems[Math.floor(Math.random() * slotItems.length)];
                     renderReel(reelIdx, randSym);
-                }, 75);
+                }, 70);
             });
 
             [0, 1, 2].forEach((reelIdx) => {
                 setTimeout(() => {
                     clearInterval(intervals[reelIdx]);
-                    renderReel(reelIdx, slotSymbols[finalIndices[reelIdx]]);
+                    renderReel(reelIdx, slotItems[finalIndices[reelIdx]]);
 
                     if (reelIdx === 2) {
-                        evaluateSlotResult(finalIndices.map(i => slotSymbols[i]));
+                        evaluateThreeOfAKind(finalIndices.map(i => slotItems[i]));
                         isSpinning = false;
                         spinBtn.disabled = false;
                     }
@@ -1107,195 +1295,168 @@
             });
         }
 
-        function renderReel(idx, sym) {
+        function renderReel(idx, item) {
             const win = document.getElementById('reel-' + idx);
-            win.innerHTML = `<div class="reel-emoji">${sym.emoji}</div><div class="reel-label">${sym.label}</div>`;
+            win.innerHTML = `<div class="reel-emoji">${item.emoji}</div><div class="reel-label">${item.label}</div>`;
         }
 
-        function evaluateSlotResult(picked) {
+        function evaluateThreeOfAKind(picked) {
             const [s0, s1, s2] = picked;
-            const dareTitleEl = document.getElementById('dareTitle');
-            const dareTextEl = document.getElementById('dareText');
+            const titleEl = document.getElementById('dareTitle');
+            const textEl = document.getElementById('dareText');
 
-            // Special rule: 3 kisses = 1 minute kiss
-            if (s0.id === 'kiss' && s1.id === 'kiss' && s2.id === 'kiss') {
-                dareTitleEl.innerText = '🔥 קומבו קיצוני: 3 נשיקות! 🔥';
-                dareTextEl.innerText = '💋⏱️ חובה: להתנשק במשך דקה שלמה (60 שניות)!';
-                return;
-            }
-
-            // Any 3 matching symbols
             if (s0.id === s1.id && s1.id === s2.id) {
-                dareTitleEl.innerText = `🎉 ג׳קפוט זוגי (${s0.label} × 3)!`;
-                dareTextEl.innerText = s0.dare;
-                return;
+                [0, 1, 2].forEach(i => document.getElementById('reel-' + i).classList.add('jackpot-hit'));
+                titleEl.innerText = `🎉 בינגו! יצאו 3 זהים (${s0.label})! 🎉`;
+                textEl.innerText = s0.dare;
+            } else {
+                titleEl.innerText = '😅 לא יצאו 3 זהים הפעם...';
+                textEl.innerText = 'אין חובה בסיבוב הזה — סובבו שוב כדי לתפוס שלישייה! 🎲';
             }
-
-            // Pair matching -> use the matched symbol's dare
-            if (s0.id === s1.id || s0.id === s2.id) {
-                dareTitleEl.innerText = `💖 זוג תואם (${s0.label})!`;
-                dareTextEl.innerText = s0.dare;
-                return;
-            }
-            if (s1.id === s2.id) {
-                dareTitleEl.innerText = `💖 זוג תואם (${s1.label})!`;
-                dareTextEl.innerText = s1.dare;
-                return;
-            }
-
-            // Mixed roll -> combine two fun elements
-            dareTitleEl.innerText = '🎲 קומבינציה שטוטית מיוחדת!';
-            dareTextEl.innerText = `${s0.emoji} ${s0.label} + ${s2.emoji} ${s2.label}: ${s1.dare}`;
         }
 
-        /* ================= GAME 3: SPLIT-SCREEN TOUCH TRIVIA ================= */
-        const triviaQuestions = [
+        /* ================= GAME 3: ADI SOLO TRIVIA WITH DARES ================= */
+        const adiQuestions = [
             {
                 num: 1,
                 q: "מתי נכנסו לזוגיות?",
                 correct: "6 בינואר 2026",
-                wrong: ["6 בינואר 2025", "16 בינואר 2026", "5 בינואר 2026"]
+                wrong: ["6 בינואר 2025", "16 בינואר 2026", "5 בינואר 2026"],
+                dare: "🎲 חובה תחרותית: תחרות מבטים של 30 שניות בלי למצמץ — מי שממצמצת ראשונה נותנת 5 נשיקות!"
             },
             {
                 num: 2,
                 q: "איך הכל התחיל בכלל?",
                 correct: "בגלל חוט שחור",
-                wrong: ["יואב השולט אז בגללו", "עדי אובססבית ליואב לא יכלה דקה אחת בלעדייו", "עדי כוסית על"]
+                wrong: ["יואב השולט אז בגללו", "עדי אובססבית ליואב לא יכלה דקה אחת בלעדייו", "עדי כוסית על"],
+                dare: "🦁 חובה חברותית: תני לסימבה חיבוק דוב ענק של 20 שניות ותגידי 3 דברים שאת הכי אוהבת בו!"
             },
             {
                 num: 3,
                 q: "מה יואב אוהב הכי הרבה בעדי?",
                 correct: "את המיטה",
-                wrong: ["את הציצי שלה", "את האופי שלה", "את אחים שלה"]
+                wrong: ["את הציצי שלה", "את האופי שלה", "את אחים שלה"],
+                dare: "💆‍♂️ חובה מפנקת: 2 דקות של נעים בגב או מסאז׳ בכתפיים ליואב עכשיו!"
             },
             {
                 num: 4,
                 q: "מה החלק בגוף שיואב אוהב הכי בעדי?",
                 correct: "את האוזניים שלה",
-                wrong: ["את השפתיים", "את הבטן", "את תחת"]
+                wrong: ["את השפתיים", "את הבטן", "את תחת"],
+                dare: "✊✋✌️ חובה תחרותית: אבן-נייר-ומספריים הטוב מ-3! אם עדי מפסידה — נשיקה של 15 שניות!"
             },
             {
                 num: 5,
                 q: "כמה פעמים רצינו להיפרד וחזרנו?",
                 correct: "לא ניתן לדעת",
-                wrong: ["8", "6", "4"]
+                wrong: ["8", "6", "4"],
+                dare: "🤪 חובה שטוטית: לעשות חיקוי של סימבה או לצלם סלפי זוגי הכי מצחיק שיש עכשיו!"
             },
             {
                 num: 6,
                 q: "האם יואב הוא השולט בזוגיות?",
                 correct: "ברור שיואב השולט 🦁",
-                wrong: ["אין מצב, אריה שולטת 👑", "שוויון מוחלט ❤️", "תלוי מי רעב"]
+                wrong: ["אין מצב, אריה שולטת 👑", "שוויון מוחלט ❤️", "תלוי מי רעב"],
+                dare: "👑 חובת הבוס: יואב בוחר מה רואים/אוכלים/עושים היום בלי תלונות + נשיקה!"
             }
         ];
 
-        let qIndex = 0;
-        let scoreAdi = 0;
-        let scoreYoav = 0;
-        let roundLocked = false;
-        let currentChoices = [];
+        let adiIdx = 0;
+        let adiCorrectCount = 0;
+        let adiLocked = false;
 
-        function shuffleArray(arr) {
-            const copy = [...arr];
-            for (let i = copy.length - 1; i > 0; i--) {
+        function shuffle(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
+                [c[i], c[j]] = [c[j], c[i]];
             }
-            return copy;
+            return c;
         }
 
-        function loadTriviaQuestion() {
-            roundLocked = false;
-            const item = triviaQuestions[qIndex];
-            document.getElementById('qCounterText').innerText = `שאלה ${qIndex + 1} מתוך ${triviaQuestions.length}`;
-            document.getElementById('qCategoryBadge').innerText = `שאלה מספר ${item.num}`;
-            document.getElementById('qQuestionText').innerText = item.q;
-            document.getElementById('qRoundStatus').innerText = 'מי לוחץ ראשון על התשובה הנכונה? ⚡';
+        function loadAdiQuestion() {
+            adiLocked = false;
+            document.getElementById('adiDareBox').style.display = 'none';
+            const item = adiQuestions[adiIdx];
 
-            currentChoices = shuffleArray([item.correct, ...item.wrong]);
-            renderPlayerButtons('gridAdi', 'adi');
-            renderPlayerButtons('gridYoav', 'yoav');
-        }
+            document.getElementById('adiProgressText').innerText = `שאלה ${adiIdx + 1} מתוך ${adiQuestions.length}`;
+            document.getElementById('adiScoreText').innerText = `הצלחות: ${adiCorrectCount} / ${adiQuestions.length}`;
+            document.getElementById('adiQTag').innerText = `שאלה מספר ${item.num}`;
+            document.getElementById('adiQTitle').innerText = item.q;
 
-        function renderPlayerButtons(containerId, player) {
-            const container = document.getElementById(containerId);
-            container.innerHTML = '';
-            currentChoices.forEach((choiceText, idx) => {
+            const grid = document.getElementById('adiOptionsGrid');
+            grid.innerHTML = '';
+            const choices = shuffle([item.correct, ...item.wrong]);
+
+            choices.forEach(text => {
                 const btn = document.createElement('button');
-                btn.className = 'touch-ans-btn';
-                btn.id = `btn-${player}-${idx}`;
-                btn.innerText = choiceText;
-                btn.onclick = () => handleTouchAnswer(player, choiceText, idx);
-                container.appendChild(btn);
+                btn.className = 'adi-ans-btn';
+                btn.innerText = text;
+                btn.onclick = () => checkAdiAnswer(btn, text, item);
+                grid.appendChild(btn);
             });
         }
 
-        function handleTouchAnswer(player, choiceText, idx) {
-            if (roundLocked) return;
-            const item = triviaQuestions[qIndex];
-            const isCorrect = choiceText === item.correct;
-            const clickedBtn = document.getElementById(`btn-${player}-${idx}`);
+        function checkAdiAnswer(btn, selectedText, item) {
+            if (adiLocked) return;
+            adiLocked = true;
+            const allBtns = document.querySelectorAll('.adi-ans-btn');
+            allBtns.forEach(b => b.disabled = true);
 
-            if (isCorrect) {
-                roundLocked = true;
-                if (player === 'adi') {
-                    scoreAdi++;
-                    document.getElementById('scoreAdi').innerText = scoreAdi + " נק'";
-                    document.getElementById('qRoundStatus').innerText = `👑 אריה (עדי) לחצה ראשונה ולקחה את הנקודה!`;
-                } else {
-                    scoreYoav++;
-                    document.getElementById('scoreYoav').innerText = scoreYoav + " נק'";
-                    document.getElementById('qRoundStatus').innerText = `🦁 סימבה (יואב) לחץ ראשון ולקח את הנקודה!`;
-                }
-
-                clickedBtn.classList.add('win-flash');
+            if (selectedText === item.correct) {
+                btn.classList.add('correct-ans');
+                adiCorrectCount++;
+                document.getElementById('adiScoreText').innerText = `הצלחות: ${adiCorrectCount} / ${adiQuestions.length}`;
+                document.getElementById('adiQTag').innerText = '✅ בול פגיעה אריה! ממשיכים...';
 
                 setTimeout(() => {
-                    qIndex++;
-                    if (qIndex < triviaQuestions.length) {
-                        loadTriviaQuestion();
-                    } else {
-                        showTriviaFinal();
-                    }
-                }, 1350);
+                    advanceAdiQuestion();
+                }, 1100);
             } else {
-                // Wrong tap flashes red briefly so the other player can still steal the point!
-                clickedBtn.classList.add('wrong-flash');
-                clickedBtn.disabled = true;
-                const who = player === 'adi' ? 'אריה' : 'סימבה';
-                document.getElementById('qRoundStatus').innerText = `❌ ${who} טעה/תה! השני יכול לגנוב את הנקודה עכשיו!`;
-                setTimeout(() => {
-                    clickedBtn.classList.remove('wrong-flash');
-                }, 450);
+                btn.classList.add('wrong-ans');
+                allBtns.forEach(b => {
+                    if (b.innerText === item.correct) b.classList.add('correct-ans');
+                });
+                document.getElementById('dareModalText').innerText = item.dare;
+                document.getElementById('adiDareBox').style.display = 'block';
             }
         }
 
-        function showTriviaFinal() {
-            let winnerMsg = '';
-            if (scoreYoav > scoreAdi) {
-                winnerMsg = `🏆 ניצחון לסימבה (יואב) ${scoreYoav}–${scoreAdi}!`;
-            } else if (scoreAdi > scoreYoav) {
-                winnerMsg = `👑 ניצחון לאריה (עדי) ${scoreAdi}–${scoreYoav}!`;
+        function continueAfterDare() {
+            advanceAdiQuestion();
+        }
+
+        function advanceAdiQuestion() {
+            adiIdx++;
+            if (adiIdx < adiQuestions.length) {
+                loadAdiQuestion();
             } else {
-                winnerMsg = `🤝 תיקו ${scoreAdi}–${scoreYoav}! שניכם מכירים אחד את השני בול!`;
+                showAdiSummary();
             }
-
-            document.getElementById('qCategoryBadge').innerText = 'סיום הדו-קרב!';
-            document.getElementById('qQuestionText').innerText = winnerMsg;
-            document.getElementById('qRoundStatus').innerText = 'לחצו על "משחק חדש" כדי לשחק שוב!';
-            document.getElementById('gridAdi').innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:12px;font-weight:800;">ציון אריה: ${scoreAdi} נקודות</div>`;
-            document.getElementById('gridYoav').innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:12px;font-weight:800;">ציון סימבה: ${scoreYoav} נקודות</div>`;
         }
 
-        function resetTrivia() {
-            qIndex = 0;
-            scoreAdi = 0;
-            scoreYoav = 0;
-            document.getElementById('scoreAdi').innerText = "0 נק'";
-            document.getElementById('scoreYoav').innerText = "0 נק'";
-            loadTriviaQuestion();
+        function showAdiSummary() {
+            document.getElementById('adiDareBox').style.display = 'none';
+            document.getElementById('adiProgressText').innerText = 'סיום המבחן! 🎉';
+            document.getElementById('adiQTag').innerText = '👑 אריה סיימה את המבחן 👑';
+            document.getElementById('adiQTitle').innerText = `ענית נכון על ${adiCorrectCount} מתוך ${adiQuestions.length} שאלות!`;
+            document.getElementById('adiOptionsGrid').innerHTML = `
+                <div style="grid-column: 1 / -1; text-align: center; padding: 16px;">
+                    <p style="font-size: 1.1rem; color: #ffc2d1; margin-bottom: 18px; line-height: 1.6;">
+                        אין עלייך בעולם אריה שלי! חוגגים 11 חודשים ויום עם חיבוק ונשיקה מסימבה ❤️🦁
+                    </p>
+                    <button class="btn-gold" onclick="restartAdiQuiz()">שחקי שוב מהתחלה 🔄</button>
+                </div>
+            `;
         }
 
-        loadTriviaQuestion();
+        function restartAdiQuiz() {
+            adiIdx = 0;
+            adiCorrectCount = 0;
+            loadAdiQuestion();
+        }
+
+        loadAdiQuestion();
     </script>
 </body>
 </html>
