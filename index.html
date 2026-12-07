@@ -320,7 +320,7 @@
             box-shadow: 0 8px 22px rgba(255, 51, 119, 0.45);
         }
 
-        /* ================= GAME 1: SUBWAY DUEL (FIXED & BALANCED) ================= */
+        /* ================= GAME 1: SUBWAY DUEL ================= */
         .duel-scoreboard {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
@@ -512,7 +512,7 @@
             transform: scale(0.97);
         }
 
-        /* ================= GAME 2: ROMANTIC SLOT MACHINE (3-OF-A-KIND ONLY) ================= */
+        /* ================= GAME 2: ROMANTIC SLOT MACHINE ================= */
         .slot-cabinet {
             max-width: 600px;
             margin: 0 auto;
@@ -613,9 +613,9 @@
             color: #f3e5f5;
         }
 
-        /* ================= GAME 3: ADI SOLO TRIVIA WITH DARES ================= */
+        /* ================= GAME 3: ADI SOLO TRIVIA (20 QUESTIONS) ================= */
         .adi-quiz-box {
-            max-width: 640px;
+            max-width: 660px;
             margin: 0 auto;
         }
 
@@ -652,7 +652,7 @@
         }
 
         .q-title {
-            font-size: 1.4rem;
+            font-size: 1.38rem;
             font-weight: 900;
             color: #fff;
             line-height: 1.4;
@@ -670,7 +670,7 @@
             border-radius: 18px;
             padding: 18px 14px;
             color: #fff;
-            font-size: 1.05rem;
+            font-size: 1.03rem;
             font-weight: 800;
             cursor: pointer;
             transition: all 0.18s ease;
@@ -679,6 +679,7 @@
             align-items: center;
             justify-content: center;
             text-align: center;
+            line-height: 1.35;
         }
 
         .adi-ans-btn:hover:not(:disabled) {
@@ -701,12 +702,12 @@
         .dare-modal-box {
             display: none;
             margin-top: 20px;
-            background: linear-gradient(135deg, #42113a, #240b36);
+            background: linear-gradient(135deg, #4a0e37, #220836);
             border: 2.5px solid var(--rose);
             border-radius: 22px;
             padding: 22px;
             text-align: center;
-            box-shadow: 0 12px 35px rgba(255, 51, 119, 0.4);
+            box-shadow: 0 12px 35px rgba(255, 51, 119, 0.45);
             animation: fadeIn 0.3s ease;
         }
 
@@ -718,7 +719,7 @@
 
         .dare-modal-box p {
             color: var(--gold);
-            font-size: 1.18rem;
+            font-size: 1.16rem;
             font-weight: 800;
             line-height: 1.55;
             margin-bottom: 16px;
@@ -805,7 +806,7 @@
                     <span>🎰 קזינו חובות</span>
                 </button>
                 <button class="tab-btn" onclick="switchGame('trivia', this)">
-                    <small>משחק 3</small>
+                    <small>משחק 3 • 20 שאלות</small>
                     <span>👑 המבחן של עדי</span>
                 </button>
             </nav>
@@ -912,19 +913,19 @@
                 </div>
             </section>
 
-            <!-- ==================== GAME 3: ADI SOLO TRIVIA ==================== -->
+            <!-- ==================== GAME 3: ADI SOLO TRIVIA (20 QUESTIONS) ==================== -->
             <section id="panel-trivia" class="game-panel">
                 <div class="panel-header">
-                    <h2>👑 המבחן של אריה (עדי)</h2>
+                    <h2>👑 המבחן של אריה (עדי) — 20 שאלות</h2>
                     <p>
-                        6 שאלות על שניכם — צדקת? ממשיכים ישר לשאלה הבאה! טעית? מקבלים חובה זוגית מגניבה לפני שממשיכים!
+                        ענית נכון? ממשיכים ישר לשאלה הבאה! טעית? מקבלים חובה זוגית — חברותית, תחרותית או ספייסי 🔥
                     </p>
                 </div>
 
                 <div class="adi-quiz-box">
                     <div class="quiz-progress-bar">
-                        <span id="adiProgressText">שאלה 1 מתוך 6</span>
-                        <span id="adiScoreText">הצלחות: 0 / 6</span>
+                        <span id="adiProgressText">שאלה 1 מתוך 20</span>
+                        <span id="adiScoreText">הצלחות: 0 / 20</span>
                     </div>
 
                     <div class="question-card" id="adiQuestionCard">
@@ -935,9 +936,9 @@
                     <div class="adi-options-grid" id="adiOptionsGrid"></div>
 
                     <div class="dare-modal-box" id="adiDareBox">
-                        <h4 id="dareModalHeader">❌ אופס אריה! טעית — הנה החובה הזוגית שלך:</h4>
+                        <h4 id="dareModalHeader">❌ אופס אריה! טעית — הנה החובה שלך:</h4>
                         <p id="dareModalText"></p>
-                        <button class="btn-rose" onclick="continueAfterDare()">ביצענו! לשאלה הבאה ➡️</button>
+                        <button class="btn-rose" onclick="continueAfterDare()">בוצע! לשאלה הבאה ➡️</button>
                     </div>
                 </div>
             </section>
@@ -979,7 +980,7 @@
             document.getElementById('panel-' + gameId).classList.add('active');
         }
 
-        /* ================= GAME 1: SUBWAY DUEL (FIXED!) ================= */
+        /* ================= GAME 1: SUBWAY DUEL ================= */
         let duelTurn = 'simba';
         let simbaTime = null;
         let arieTime = null;
@@ -1062,14 +1063,11 @@
         }
 
         function spawnObstacleWave(elapsedSec) {
-            // Always guarantee at least 1 or 2 completely open lanes (NEVER block all 3!)
-            // Also keep the safe lane reachable (at most 1 lane away from previous safe lane)
             const reachableSafeLanes = [0, 1, 2].filter(l => Math.abs(l - lastSafeLane) <= 1);
             const chosenSafeLane = reachableSafeLanes[Math.floor(Math.random() * reachableSafeLanes.length)];
             lastSafeLane = chosenSafeLane;
 
             const candidateBlockedLanes = [0, 1, 2].filter(l => l !== chosenSafeLane);
-            // At start block 1 lane; after 6 seconds sometimes block 2 lanes (leaving chosenSafeLane open)
             const blockTwo = elapsedSec > 6 && Math.random() < 0.55;
             const blockedLanes = blockTwo
                 ? candidateBlockedLanes
@@ -1082,11 +1080,7 @@
                 el.style.top = '-65px';
                 el.innerHTML = `<div class="train-box">🚆</div>`;
                 obstaclesLayer.appendChild(el);
-                obstacles.push({
-                    lane,
-                    y: -65,
-                    el
-                });
+                obstacles.push({ lane, y: -65, el });
             });
         }
 
@@ -1098,9 +1092,7 @@
             const elapsedSec = (now - duelStartTs) / 1000;
             liveTimerEl.innerText = elapsedSec.toFixed(2) + 's';
 
-            // Smooth, fair speed curve so you can survive 20s, 30s, 45s+ with good reflexes
             const speed = Math.min(520, 210 + elapsedSec * 9.5);
-            // Generous vertical gap between waves so trains never overlap into an impossible wall
             const spawnInterval = Math.max(0.62, 1.18 - elapsedSec * 0.016);
 
             spawnTimer += dt;
@@ -1121,8 +1113,7 @@
                 const obsTop = obs.y + 8;
                 const obsBottom = obs.y + 50;
 
-                const verticalHit = obsBottom >= runnerTop && obsTop <= runnerBottom;
-                if (verticalHit && obs.lane === currentLane) {
+                if (obsBottom >= runnerTop && obsTop <= runnerBottom && obs.lane === currentLane) {
                     finishDuelTurn(elapsedSec);
                     return;
                 }
@@ -1179,74 +1170,19 @@
             }
         }
 
-        /* ================= GAME 2: ROMANTIC SLOT MACHINE (3-OF-A-KIND ONLY) ================= */
+        /* ================= GAME 2: ROMANTIC SLOT MACHINE ================= */
         const slotItems = [
-            {
-                id: 'kiss',
-                emoji: '💋',
-                label: 'נשיקה',
-                dare: '💋⏱️ 3 נשיקות! חובה להתנשק במשך דקה שלמה (60 שניות)!'
-            },
-            {
-                id: 'massage',
-                emoji: '💆‍♀️',
-                label: 'מסאז׳ / נעים בגב',
-                dare: '💆‍♀️ 3 מסאז׳! מי שסובב עושה לשני נעים בגב / מסאז׳ מפנק!'
-            },
-            {
-                id: 'sleep',
-                emoji: '😴',
-                label: 'לישון ביחד',
-                dare: '😴❤️ 3 לישון ביחד! חובה להתכרבל וללכת לישון ביחד בכיף!'
-            },
-            {
-                id: 'burger',
-                emoji: '🍔',
-                label: 'המבורגר',
-                dare: '🍔 3 המבורגרים! מי שסובב מזמין את השני להמבורגר!'
-            },
-            {
-                id: 'bowling',
-                emoji: '🎳',
-                label: 'באולינג',
-                dare: '🎳 3 באולינג! מי שסובב מזמין את השני למשחק באולינג!'
-            },
-            {
-                id: 'iceskate',
-                emoji: '⛸️',
-                label: 'החלקה על הקרח',
-                dare: '⛸️ 3 החלקה על הקרח! מי שסובב מזמין את השני להחלקה על הקרח!'
-            },
-            {
-                id: 'arcade',
-                emoji: '🕹️',
-                label: 'ארקייד',
-                dare: '🕹️ 3 ארקייד! מי שסובב מזמין את השני לסיבוב מטורף בארקייד!'
-            },
-            {
-                id: 'pingpong',
-                emoji: '🏓',
-                label: 'פינג-פונג',
-                dare: '🏓 3 פינג-פונג! חייבים לשחק משחק פינג-פונג — המפסיד חייב משהו לשני!'
-            },
-            {
-                id: 'golfcards',
-                emoji: '🃏',
-                label: 'קלפים (גולף)',
-                dare: '🃏 3 קלפים! חייבים לשחק משחק גולף עם קלפים — המפסיד חייב לשני משהו!'
-            },
-            {
-                id: 'spicy',
-                emoji: '🌶️',
-                label: 'רוטב חריף',
-                dare: '🌶️ 3 חריף! מי שסובב חייב לאכול כף של רוטב חריף!'
-            },
-            {
-                id: 'icecream',
-                emoji: '🍨',
-                label: 'גלידה',
-                dare: '🍨 3 גלידה! מי שסובב מזמין את השני לגלידה מפנקת!'
-            }
+            { id: 'kiss', emoji: '💋', label: 'נשיקה', dare: '💋⏱️ 3 נשיקות! חובה להתנשק במשך דקה שלמה (60 שניות)!' },
+            { id: 'massage', emoji: '💆‍♀️', label: 'מסאז׳ / נעים בגב', dare: '💆‍♀️ 3 מסאז׳! מי שסובב עושה לשני נעים בגב / מסאז׳ מפנק!' },
+            { id: 'sleep', emoji: '😴', label: 'לישון ביחד', dare: '😴❤️ 3 לישון ביחד! חובה להתכרבל וללכת לישון ביחד בכיף!' },
+            { id: 'burger', emoji: '🍔', label: 'המבורגר', dare: '🍔 3 המבורגרים! מי שסובב מזמין את השני להמבורגר!' },
+            { id: 'bowling', emoji: '🎳', label: 'באולינג', dare: '🎳 3 באולינג! מי שסובב מזמין את השני למשחק באולינג!' },
+            { id: 'iceskate', emoji: '⛸️', label: 'החלקה על הקרח', dare: '⛸️ 3 החלקה על הקרח! מי שסובב מזמין את השני להחלקה על הקרח!' },
+            { id: 'arcade', emoji: '🕹️', label: 'ארקייד', dare: '🕹️ 3 ארקייד! מי שסובב מזמין את השני לסיבוב מטורף בארקייד!' },
+            { id: 'pingpong', emoji: '🏓', label: 'פינג-פונג', dare: '🏓 3 פינג-פונג! חייבים לשחק משחק פינג-פונג — המפסיד חייב משהו לשני!' },
+            { id: 'golfcards', emoji: '🃏', label: 'קלפים (גולף)', dare: '🃏 3 קלפים! חייבים לשחק משחק גולף עם קלפים — המפסיד חייב לשני משהו!' },
+            { id: 'spicy', emoji: '🌶️', label: 'רוטב חריף', dare: '🌶️ 3 חריף! מי שסובב חייב לאכול כף של רוטב חריף!' },
+            { id: 'icecream', emoji: '🍨', label: 'גלידה', dare: '🍨 3 גלידה! מי שסובב מזמין את השני לגלידה מפנקת!' }
         ];
 
         let isSpinning = false;
@@ -1267,7 +1203,6 @@
                 Math.floor(Math.random() * slotItems.length)
             ];
 
-            // Boost 3-of-a-kind odds to ~42% so you actually hit fun dares regularly without waiting forever!
             if (Math.random() < 0.42) {
                 const chosen = Math.floor(Math.random() * slotItems.length);
                 finalIndices = [chosen, chosen, chosen];
@@ -1315,49 +1250,147 @@
             }
         }
 
-        /* ================= GAME 3: ADI SOLO TRIVIA WITH DARES ================= */
+        /* ================= GAME 3: ADI SOLO TRIVIA (20 QUESTIONS) ================= */
         const adiQuestions = [
             {
                 num: 1,
                 q: "מתי נכנסו לזוגיות?",
                 correct: "6 בינואר 2026",
                 wrong: ["6 בינואר 2025", "16 בינואר 2026", "5 בינואר 2026"],
-                dare: "🎲 חובה תחרותית: תחרות מבטים של 30 שניות בלי למצמץ — מי שממצמצת ראשונה נותנת 5 נשיקות!"
+                dare: "🎲 חובה תחרותית: תחרות מבטים צמודה של 30 שניות בלי למצמץ — מי שממצמצת ראשונה נותנת 5 נשיקות!"
             },
             {
                 num: 2,
                 q: "איך הכל התחיל בכלל?",
                 correct: "בגלל חוט שחור",
                 wrong: ["יואב השולט אז בגללו", "עדי אובססבית ליואב לא יכלה דקה אחת בלעדייו", "עדי כוסית על"],
-                dare: "🦁 חובה חברותית: תני לסימבה חיבוק דוב ענק של 20 שניות ותגידי 3 דברים שאת הכי אוהבת בו!"
+                dare: "🔥 חובה ספייסי: עדי צריכה להוריד פריט לבוש אחד (גרב / סווטשירט / תכשיט) ולתת ליואב נשיקה בצוואר!"
             },
             {
                 num: 3,
                 q: "מה יואב אוהב הכי הרבה בעדי?",
                 correct: "את המיטה",
                 wrong: ["את הציצי שלה", "את האופי שלה", "את אחים שלה"],
-                dare: "💆‍♂️ חובה מפנקת: 2 דקות של נעים בגב או מסאז׳ בכתפיים ליואב עכשיו!"
+                dare: "😏 חובה ספייסי: שכיבה צמודה למיטה/ספה ל-45 שניות של כרבול חם + לחישה סודית באוזן של יואב!"
             },
             {
                 num: 4,
                 q: "מה החלק בגוף שיואב אוהב הכי בעדי?",
                 correct: "את האוזניים שלה",
                 wrong: ["את השפתיים", "את הבטן", "את תחת"],
-                dare: "✊✋✌️ חובה תחרותית: אבן-נייר-ומספריים הטוב מ-3! אם עדי מפסידה — נשיקה של 15 שניות!"
+                dare: "👂🔥 חובה ספייסי: יואב לוחש או נושק בעדינות ליד האוזן של עדי — ועדי חייבת להוריד פריט לבוש אחד!"
             },
             {
                 num: 5,
                 q: "כמה פעמים רצינו להיפרד וחזרנו?",
                 correct: "לא ניתן לדעת",
                 wrong: ["8", "6", "4"],
-                dare: "🤪 חובה שטוטית: לעשות חיקוי של סימבה או לצלם סלפי זוגי הכי מצחיק שיש עכשיו!"
+                dare: "🤪 חובה שטוטית ותחרותית: אבן-נייר-ומספריים הטוב מ-3 — המפסידה מקבלת נשיקה של 20 שניות!"
             },
             {
                 num: 6,
                 q: "האם יואב הוא השולט בזוגיות?",
                 correct: "ברור שיואב השולט 🦁",
                 wrong: ["אין מצב, אריה שולטת 👑", "שוויון מוחלט ❤️", "תלוי מי רעב"],
-                dare: "👑 חובת הבוס: יואב בוחר מה רואים/אוכלים/עושים היום בלי תלונות + נשיקה!"
+                dare: "👑🔥 חובת הבוס (ספייסי): יואב נותן פקודה אחת שטוטית או ספייסי — ועדי מבצעת בלי להתווכח!"
+            },
+            {
+                num: 7,
+                q: "מה קרה ב-7 באפריל?",
+                correct: "טסנו לאתונה",
+                wrong: ["יואב היה בארץ", "ישנו בבית של עדי", "יצאנו כל החברים והיינו אצל יונתן"],
+                dare: "✈️ חובה חברותית: לשחזר פוזה זוגית מהטיסה לאתונה ולהחזיק 15 שניות בלי לצחוק!"
+            },
+            {
+                num: 8,
+                q: "איפה היה המקום הראשון שנפגשנו מאז ה-6 בינואר 2026?",
+                correct: "אצל תמר בעליית גג",
+                wrong: ["בבית של עדי", "לא נפגשנו", "בבית של יואב"],
+                dare: "🔥 חובה ספייסי: נשיקה עמוקה ומתוקה של 25 שניות + עדי מורידה עוד פריט לבוש אחד!"
+            },
+            {
+                num: 9,
+                q: "מה עדי הכי אוהבת ביואב?",
+                correct: "עדי אוהבת הכל ביואב כל כך שאין לו דברים גרועים והוא גבר שולט מלך ואלפא",
+                wrong: ["את השיער שלו", "שהוא דומה לגורג הסקרן", "את הזין שלו"],
+                dare: "🦁👑 חובה מפנקת: עדי עולה על יואב / מתיישבת קרוב אליו ומעניקה לו מסאז׳ בכתפיים ובעורף של דקה!"
+            },
+            {
+                num: 10,
+                q: "מה הייתה ההודעה הראשונה שלנו בווצאפ ומי שלח למי?",
+                correct: "עדי זה יואב את יכולה לשלוח לי בבקשה את העמוד באקאוטינג",
+                wrong: ["היי עדי זה יואב", "עדי זה יואב תשלחי לי בבקשה את התשובות באקאוטינג", "היי"],
+                dare: "📱 חובה מצחיקה: לשלוח עכשיו הודעת ווצאפ קצרה וספייסי ליואב על מה שבא לך לעשות איתו הערב!"
+            },
+            {
+                num: 11,
+                q: "מתי שכבנו פעם ראשונה?",
+                correct: "8 באפריל",
+                wrong: ["בחיים לא שכבנו", "עדי לסבית", "12 באפריל"],
+                dare: "🔥 חובה ספייסי כפולה: להוריד 2 פריטי לבוש + נשיקה לוהטת של חצי דקה מלאה!"
+            },
+            {
+                num: 12,
+                q: "מה הפחד הכי גדול שלי?",
+                correct: "לאבד אותך",
+                wrong: ["שביתר ירושליים תירד ליגה", "שהאוטו שלי יהרס ויתפוצץ", "שיהרס לי הסוני"],
+                dare: "❤️ חובה חברותית ומרגשת: חיבוק חזק של 30 שניות בלי לדבר — רק להרגיש אחד את השני!"
+            },
+            {
+                num: 13,
+                q: "אם הייתי זוכה בלוטו מה הייתי עושה איתך (הדבר הראשון)?",
+                correct: "לוקח אותך לטיול איתי מסביב לעולם",
+                wrong: ["מתחלק איתך חצי חצי", "בורח ממך", "קונה שטח לנו ומלא חיות וגרים שם"],
+                dare: "🌍🔥 חובה ספייסי: יואב בוחר יעד דמיוני לחופשה ספייסי — ועדי נותנת לו 3 נשיקות בצוואר ובכתף!"
+            },
+            {
+                num: 14,
+                q: "מתי הבנתי שאני אוהב אותך?",
+                correct: "כשקלטתי שגם ברגעים הכי פשוטים אני רוצה רק אותך לצידי",
+                wrong: ["אחרי שבועיים של התלבטות", "רק בטיסה האחרונה לחו״ל", "כשנפסקו משחקי הגולף"],
+                dare: "💖 חובה רומנטית וספייסי: להסתכל ליואב עמוק בעיניים 20 שניות ולתת נשיקה איטית ומגרה!"
+            },
+            {
+                num: 15,
+                q: "מה הקלף הכי שווה במשחק הגולף שלנו?",
+                correct: "המלך ששווה 0 נקודות",
+                wrong: ["האס ששווה מינוס 10", "השבע ששווה 0 נקודות", "הג׳וקר שמבטל תור"],
+                dare: "🃏 חובה תחרותית: קרב אצבעות / מכות קלות בכף היד — המפסידה עושה ליואב נעים בגב של דקה!"
+            },
+            {
+                num: 16,
+                q: "מה שילוב הכינויים הכי מנצח שלנו?",
+                correct: "סימבה ואריה",
+                wrong: ["טום וג׳רי", "רומיאו ויוליה רק בלי הדרמה", "שמשון ודלילה"],
+                dare: "🦁🔥 חובה ספייסי: לשחק 'אריה וסימבה' — עדי צריכה להוריד בגד אחד ולהתכרבל ליואב ברגליים/ידיים!"
+            },
+            {
+                num: 17,
+                q: "איך עדי מדורגת בעיני יואב?",
+                correct: "10 מתוך 10 תמיד, בלי תחרות",
+                wrong: ["7.5 בימים גשומים", "8.5 אחרי הפסד בגולף", "9 מתוך 10 כשהיא רעבה"],
+                dare: "💯🔥 חובה ספייסי: דירוג 10/10 מחייב — נשיקה במקום ספייסי לבחירת יואב + הורדת בגד אחד!"
+            },
+            {
+                num: 18,
+                q: "מה הכי כיף לעשות ביחד כשאין כוח לצאת מהבית?",
+                correct: "להתכרבל, לישון ביחד ולאכול טוב",
+                wrong: ["לסדר ארונות לפי צבעים", "לשבת בשקט בלי לדבר כל היום", "לעשות מבחן במתמטיקה"],
+                dare: "😴🔥 חובה ספייסי: לעבור למצב כרבול צמוד — עדי שוכבת קרוב ליואב ונותנת לו נשיקה ארוכה!"
+            },
+            {
+                num: 19,
+                q: "מה קורה כשסימבה ואריה נכנסים לארקייד או לבאולינג?",
+                correct: "תחרות עד הסוף וצחוקים בלי הפסקה",
+                wrong: ["נרדמים על המכונות", "בורחים אחרי דקה", "מתווכחים מי קנה פופקורן"],
+                dare: "🎳 חובה תחרותית: תחרות 'מי מחזיק פלאנק / סקוואט / אחיזת ידיים הכי חזק' — המפסידה חייבת נשיקה!"
+            },
+            {
+                num: 20,
+                q: "מה החגיגה שלנו היום?",
+                correct: "11 חודשים ויום של אהבה מטורפת",
+                wrong: ["חודש וחצי", "שנתיים וחצי", "שבוע היכרות"],
+                dare: "🎉🔥 חובת סיום ספייסי: להוריד פריט לבוש אחד, לתת ליואב נשיקה של 60 שניות ולחגוג 11 חודשים ויום!"
             }
         ];
 
@@ -1411,7 +1444,7 @@
 
                 setTimeout(() => {
                     advanceAdiQuestion();
-                }, 1100);
+                }, 1050);
             } else {
                 btn.classList.add('wrong-ans');
                 allBtns.forEach(b => {
@@ -1437,7 +1470,7 @@
 
         function showAdiSummary() {
             document.getElementById('adiDareBox').style.display = 'none';
-            document.getElementById('adiProgressText').innerText = 'סיום המבחן! 🎉';
+            document.getElementById('adiProgressText').innerText = 'סיום 20 השאלות! 🎉';
             document.getElementById('adiQTag').innerText = '👑 אריה סיימה את המבחן 👑';
             document.getElementById('adiQTitle').innerText = `ענית נכון על ${adiCorrectCount} מתוך ${adiQuestions.length} שאלות!`;
             document.getElementById('adiOptionsGrid').innerHTML = `
