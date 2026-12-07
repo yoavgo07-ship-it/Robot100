@@ -1,2190 +1,1301 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>11 חודשים איתך — חדר בריחה בלשי</title>
-<style>
-  :root {
-    --noir-bg: #08070d;
-    --noir-panel: #120f1c;
-    --neon-gold: #f5b942;
-    --neon-gold-soft: #fde68a;
-    --neon-crimson: #e11d48;
-    --neon-cyan: #22d3ee;
-    --neon-violet: #a855f7;
-    --wood-dark: #2a1810;
-    --wood-mid: #4a2b1d;
-    --ink: #1e1518;
-    --ink-muted: #5c4950;
-    --text-light: #f9f4ef;
-  }
-
-  * {
-    box-sizing: border-box;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    background: var(--noir-bg);
-    color: var(--text-light);
-    font-family: "Segoe UI", "Heebo", Tahoma, Arial, sans-serif;
-    overflow: hidden;
-  }
-
-  button {
-    font-family: inherit;
-    cursor: pointer;
-    border: none;
-    outline: none;
-  }
-
-  /* ================= ROMANTIC HOME SCREEN ================= */
-  #homeScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    background:
-      radial-gradient(circle at 20% 20%, rgba(255, 224, 150, 0.45), transparent 42%),
-      radial-gradient(circle at 82% 24%, rgba(255, 130, 165, 0.35), transparent 46%),
-      linear-gradient(140deg, #ffecd2 0%, #fcb69f 38%, #ee9ca7 72%, #ffdde1 100%);
-    overflow-y: auto;
-    color: var(--ink);
-  }
-
-  .floating-hearts {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-    z-index: 0;
-  }
-
-  .float-heart {
-    position: absolute;
-    bottom: -40px;
-    font-size: 1.4rem;
-    opacity: 0.45;
-    animation: riseHeart linear infinite;
-  }
-
-  @keyframes riseHeart {
-    0% {
-      transform: translateY(0) translateX(0) scale(0.85) rotate(-8deg);
-      opacity: 0;
-    }
-    15% { opacity: 0.55; }
-    85% { opacity: 0.45; }
-    100% {
-      transform: translateY(-108vh) translateX(24px) scale(1.15) rotate(12deg);
-      opacity: 0;
-    }
-  }
-
-  .home-card {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 560px;
-    background: rgba(255, 250, 245, 0.92);
-    backdrop-filter: blur(14px);
-    border: 2px solid rgba(255, 255, 255, 0.9);
-    border-radius: 30px;
-    padding: 32px 24px;
-    text-align: center;
-    box-shadow: 0 28px 70px rgba(136, 38, 66, 0.24);
-  }
-
-  .love-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 16px;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #ffe4e6, #fecdd3);
-    color: #9f1239;
-    font-weight: 800;
-    font-size: 0.88rem;
-    margin-bottom: 14px;
-    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.14);
-  }
-
-  .home-title {
-    margin: 0 0 10px;
-    font-size: clamp(1.95rem, 5.2vw, 2.7rem);
-    line-height: 1.15;
-    color: var(--ink);
-  }
-
-  .home-title .accent {
-    background: linear-gradient(135deg, #e11d48, #f97316);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .home-letter {
-    margin: 0 auto 22px;
-    max-width: 460px;
-    padding: 14px 16px;
-    border-radius: 18px;
-    background: #fff9f2;
-    border: 1px dashed rgba(225, 29, 72, 0.35);
-    color: var(--ink-muted);
-    line-height: 1.68;
-    font-size: 0.98rem;
-  }
-
-  .perks-row {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 24px;
-    text-align: right;
-  }
-
-  .perk {
-    background: #ffffff;
-    border: 1px solid rgba(225, 29, 72, 0.14);
-    border-radius: 16px;
-    padding: 11px 13px;
-    box-shadow: 0 6px 16px rgba(136, 38, 66, 0.06);
-  }
-
-  .perk strong {
-    display: block;
-    color: var(--ink);
-    font-size: 0.92rem;
-    margin-bottom: 2px;
-  }
-
-  .perk span {
-    font-size: 0.82rem;
-    color: var(--ink-muted);
-  }
-
-  .romantic-start-btn {
-    width: 100%;
-    padding: 16px 24px;
-    border-radius: 18px;
-    font-size: 1.18rem;
-    font-weight: 800;
-    color: #fff;
-    background: linear-gradient(135deg, #f43f5e, #e11d48, #be123c);
-    box-shadow: 0 14px 30px rgba(225, 29, 72, 0.34);
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
-  }
-
-  .romantic-start-btn:hover {
-    transform: translateY(-2px) scale(1.01);
-    box-shadow: 0 18px 34px rgba(225, 29, 72, 0.42);
-  }
-
-  /* ================= DETECTIVE NOIR GAME SHELL ================= */
-  #gameShell {
-    display: none;
-    position: fixed;
-    inset: 0;
-    flex-direction: column;
-    background:
-      radial-gradient(circle at 50% 10%, rgba(245, 185, 66, 0.09), transparent 45%),
-      #07060b;
-  }
-
-  #gameShell.active {
-    display: flex;
-  }
-
-  .top-bar {
-    min-height: 58px;
-    padding: 6px 14px;
-    background: rgba(15, 12, 24, 0.96);
-    border-bottom: 1px solid rgba(245, 185, 66, 0.25);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    z-index: 20;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
-  }
-
-  .loc-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .loc-title {
-    font-weight: 800;
-    color: var(--neon-gold-soft);
-    font-size: 0.95rem;
-  }
-
-  .step-badge {
-    background: rgba(225, 29, 72, 0.22);
-    border: 1px solid rgba(244, 63, 94, 0.45);
-    color: #fda4af;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 800;
-  }
-
-  .top-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .timer-pill {
-    background: rgba(245, 185, 66, 0.12);
-    border: 1px solid rgba(245, 185, 66, 0.4);
-    color: var(--neon-gold-soft);
-    padding: 5px 11px;
-    border-radius: 10px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    font-size: 0.92rem;
-  }
-
-  .timer-pill.urgent {
-    background: var(--neon-crimson);
-    color: #fff;
-    animation: pulseUrgent 0.8s infinite;
-  }
-
-  @keyframes pulseUrgent {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-  }
-
-  .hud-btn {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(245, 185, 66, 0.25);
-    color: var(--text-light);
-    padding: 6px 10px;
-    border-radius: 9px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    transition: background 0.14s ease, border-color 0.14s ease;
-  }
-
-  .hud-btn:hover {
-    background: rgba(245, 185, 66, 0.16);
-    border-color: var(--neon-gold);
-  }
-
-  .hud-btn.uv-active {
-    background: #7c3aed;
-    border-color: #c4b5fd;
-    color: #fff;
-    box-shadow: 0 0 16px rgba(139, 92, 246, 0.75);
-  }
-
-  .action-ticker {
-    background: linear-gradient(90deg, rgba(22, 16, 34, 0.95), rgba(38, 18, 36, 0.95), rgba(22, 16, 34, 0.95));
-    border-bottom: 1px solid rgba(245, 185, 66, 0.18);
-    padding: 7px 14px;
-    font-size: 0.89rem;
-    font-weight: 700;
-    color: var(--neon-gold-soft);
-    text-align: center;
-    min-height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* ================= DETECTIVE ROOM WITH LIGHTS & SHADOWS ================= */
-  .stage-area {
-    position: relative;
-    flex: 1;
-    width: 100%;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 10px;
-    background:
-      radial-gradient(circle at 50% 42%, rgba(245, 185, 66, 0.08), transparent 62%),
-      #060509;
-  }
-
-  .room-box {
-    position: relative;
-    width: 100%;
-    max-width: 980px;
-    height: 100%;
-    max-height: 545px;
-    border-radius: 22px;
-    border: 2px solid rgba(245, 185, 66, 0.35);
-    overflow: hidden;
-    box-shadow:
-      inset 0 0 95px rgba(0, 0, 0, 0.85),
-      0 24px 65px rgba(0, 0, 0, 0.75),
-      0 0 36px rgba(245, 185, 66, 0.1);
-  }
-
-  .neon-strip-top {
-    position: absolute;
-    top: 0;
-    left: 12%;
-    right: 12%;
-    height: 3px;
-    z-index: 9;
-    pointer-events: none;
-    background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-gold), var(--neon-crimson), transparent);
-    box-shadow: 0 0 18px rgba(245, 185, 66, 0.65);
-    animation: neonPulse 3.2s ease-in-out infinite alternate;
-  }
-
-  @keyframes neonPulse {
-    0% { opacity: 0.65; }
-    100% { opacity: 1; }
-  }
-
-  .wall-view {
-    position: absolute;
-    inset: 0;
-    transition: opacity 0.24s ease;
-  }
-
-  .wall-view.hidden {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .wall-tag {
-    position: absolute;
-    top: 12px;
-    right: 14px;
-    z-index: 6;
-    background: rgba(14, 11, 22, 0.88);
-    border: 1px solid rgba(245, 185, 66, 0.4);
-    color: var(--neon-gold-soft);
-    padding: 5px 14px;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-weight: 800;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
-    pointer-events: none;
-  }
-
-  .scene-north {
-    background:
-      radial-gradient(circle at 18% 28%, rgba(225, 29, 72, 0.22), transparent 36%),
-      radial-gradient(circle at 52% 45%, rgba(245, 185, 66, 0.16), transparent 42%),
-      linear-gradient(to bottom, #161124 0%, #0d0a16 68%, #261510 68%, #140b08 100%);
-  }
-
-  .scene-east {
-    background:
-      radial-gradient(circle at 26% 30%, rgba(245, 185, 66, 0.16), transparent 40%),
-      radial-gradient(circle at 75% 28%, rgba(34, 211, 238, 0.12), transparent 38%),
-      linear-gradient(to bottom, #131426 0%, #0b0c18 68%, #241410 68%, #120a08 100%);
-  }
-
-  .scene-south {
-    background:
-      radial-gradient(circle at 24% 62%, rgba(225, 29, 72, 0.24), transparent 38%),
-      radial-gradient(circle at 78% 60%, rgba(34, 211, 238, 0.14), transparent 40%),
-      linear-gradient(to bottom, #1b1021 0%, #100914 68%, #261510 68%, #140b08 100%);
-  }
-
-  .scene-west {
-    background:
-      radial-gradient(circle at 50% 42%, rgba(245, 185, 66, 0.2), transparent 46%),
-      linear-gradient(to bottom, #121526 0%, #090b16 68%, #241410 68%, #120a08 100%);
-  }
-
-  .scene-archive {
-    background:
-      radial-gradient(circle at 50% 25%, rgba(168, 85, 247, 0.22), transparent 48%),
-      radial-gradient(circle at 50% 45%, rgba(245, 185, 66, 0.14), transparent 55%),
-      linear-gradient(to bottom, #150f24 0%, #0b0814 71%, #20120f 71%, #110908 100%);
-  }
-
-  .deco {
-    position: absolute;
-    pointer-events: none;
-  }
-
-  .floor-grid {
-    top: 68%;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background:
-      repeating-linear-gradient(
-        to bottom,
-        rgba(245, 185, 66, 0.08) 0px,
-        rgba(245, 185, 66, 0.08) 1px,
-        transparent 1px,
-        transparent 28px
-      ),
-      repeating-linear-gradient(
-        to right,
-        rgba(0, 0, 0, 0.35) 0px,
-        rgba(0, 0, 0, 0.35) 3px,
-        transparent 3px,
-        transparent 90px
-      );
-  }
-
-  .skirting {
-    top: 67.3%;
-    left: 0;
-    right: 0;
-    height: 6px;
-    background: linear-gradient(90deg, rgba(245, 185, 66, 0.15), rgba(245, 185, 66, 0.55), rgba(245, 185, 66, 0.15));
-  }
-
-  .noir-window {
-    top: 12%;
-    left: 9%;
-    width: 156px;
-    height: 158px;
-    border-radius: 16px;
-    background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 55%, #881337 100%);
-    border: 4px solid #334155;
-    box-shadow: 0 0 28px rgba(225, 29, 72, 0.32), inset 0 0 22px rgba(34, 211, 238, 0.25);
-  }
-
-  .noir-window::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 4px;
-    background: #334155;
-    transform: translateX(-50%);
-  }
-
-  .noir-window::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 4px;
-    background: #334155;
-    transform: translateY(-50%);
-  }
-
-  .moon-glow {
-    position: absolute;
-    top: 16px;
-    right: 18px;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #fef08a;
-    box-shadow: 0 0 20px rgba(254, 240, 138, 0.85);
-  }
-
-  .woven-rug {
-    bottom: 5%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 72%;
-    height: 64px;
-    border-radius: 24px;
-    background: radial-gradient(circle, rgba(225, 29, 72, 0.28), rgba(18, 12, 28, 0.75));
-    border: 1.5px solid rgba(245, 185, 66, 0.32);
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
-  }
-
-  .wooden-desk {
-    bottom: 14%;
-    left: 34%;
-    width: 264px;
-    height: 92px;
-    background: linear-gradient(180deg, var(--wood-mid), var(--wood-dark));
-    border: 2px solid rgba(245, 185, 66, 0.35);
-    border-radius: 12px;
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.75);
-  }
-
-  .board-frame {
-    top: 14%;
-    left: 11%;
-    width: 250px;
-    height: 178px;
-    background:
-      radial-gradient(circle at 50% 45%, rgba(245, 185, 66, 0.14), transparent 65%),
-      #4a2c18;
-    border: 5px solid #24140b;
-    border-radius: 14px;
-    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.7);
-  }
-
-  .red-string {
-    top: 23%;
-    left: 16%;
-    width: 150px;
-    height: 75px;
-    border-top: 2.5px solid #ff2a55;
-    border-right: 2.5px solid #ff2a55;
-    border-radius: 0 18px 0 0;
-    filter: drop-shadow(0 0 6px rgba(255, 42, 85, 0.75));
-  }
-
-  .plush-sofa {
-    bottom: 16%;
-    left: 12%;
-    width: 242px;
-    height: 96px;
-    background: linear-gradient(180deg, #9f1239, #4c0519);
-    border: 2px solid rgba(251, 113, 133, 0.45);
-    border-radius: 22px 22px 10px 10px;
-    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.72);
-  }
-
-  .bowling-floor {
-    bottom: 15%;
-    right: 11%;
-    width: 242px;
-    height: 96px;
-    background: linear-gradient(90deg, #3b2113, #7c4a2b 76%, #fde68a);
-    border: 2px solid rgba(245, 185, 66, 0.35);
-    border-radius: 12px;
-    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.68);
-  }
-
-  .spot {
-    position: absolute;
-    z-index: 8;
-    border-radius: 15px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 6px;
-    font-size: 0.82rem;
-    font-weight: 800;
-    color: var(--text-light);
-    background: linear-gradient(160deg, rgba(24, 18, 38, 0.92), rgba(12, 9, 20, 0.96));
-    border: 1.5px solid rgba(245, 185, 66, 0.45);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.68), 0 0 12px rgba(245, 185, 66, 0.12);
-    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
-  }
-
-  .spot:hover {
-    transform: translateY(-3px) scale(1.02);
-    border-color: var(--neon-gold-soft);
-    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.78), 0 0 20px rgba(245, 185, 66, 0.35);
-  }
-
-  .spot:active {
-    transform: scale(0.97);
-  }
-
-  .spot .ic {
-    font-size: 1.5rem;
-    line-height: 1.1;
-    margin-bottom: 3px;
-  }
-
-  #hiddenKeyUnderPillow {
-    position: absolute;
-    bottom: 29%;
-    left: 24%;
-    z-index: 9;
-    padding: 7px 12px;
-    border-radius: 11px;
-    background: linear-gradient(135deg, #fde047, #eab308);
-    border: 2px solid #fffbeb;
-    color: #1e1518;
-    font-size: 0.84rem;
-    font-weight: 900;
-    box-shadow: 0 0 18px rgba(250, 204, 21, 0.75);
-    transition: transform 0.14s ease;
-  }
-
-  #hiddenKeyUnderPillow:hover {
-    transform: scale(1.06);
-  }
-
-  #pillowItem {
-    bottom: 29%;
-    left: 23%;
-    z-index: 10;
-    width: 80px;
-    height: 50px;
-    background: linear-gradient(135deg, #e11d48, #881337);
-    color: #fff;
-    border-color: #fda4af;
-    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  #pillowItem.lifted {
-    transform: translate(-54px, -28px) rotate(-20deg);
-  }
-
-  #slidingPicture {
-    top: 16%;
-    right: 16%;
-    width: 150px;
-    height: 134px;
-    background: linear-gradient(145deg, #2b1d38, #140d1c);
-    border: 3.5px solid var(--neon-gold);
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.75), 0 0 16px rgba(245, 185, 66, 0.2);
-    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  #slidingPicture.slid {
-    transform: translateX(-122px);
-  }
-
-  /* UV Flashlight Layer */
-  #uvOverlay {
-    position: absolute;
-    inset: 0;
-    z-index: 12;
-    pointer-events: none;
-    display: none;
-    background: rgba(8, 3, 20, 0.72);
-  }
-
-  #uvOverlay.active {
-    display: block;
-  }
-
-  #uvBeam {
-    position: absolute;
-    width: 205px;
-    height: 205px;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(192, 132, 252, 0.68) 0%, rgba(139, 92, 246, 0.26) 52%, transparent 75%);
-    box-shadow: 0 0 44px rgba(168, 85, 247, 0.78);
-    pointer-events: none;
-  }
-
-  .uv-clue {
-    position: absolute;
-    padding: 8px 13px;
-    border-radius: 12px;
-    background: rgba(32, 10, 68, 0.92);
-    border: 2px dashed #e9d5ff;
-    color: #faf5ff;
-    font-weight: 800;
-    font-size: 0.84rem;
-    box-shadow: 0 0 18px rgba(168, 85, 247, 0.55);
-    pointer-events: none;
-  }
-
-  .turn-arrow {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 15;
-    width: 44px;
-    height: 64px;
-    border-radius: 14px;
-    background: rgba(18, 14, 28, 0.92);
-    border: 1.5px solid rgba(245, 185, 66, 0.45);
-    color: var(--neon-gold-soft);
-    font-size: 1.35rem;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
-  }
-
-  .turn-arrow:hover {
-    background: rgba(245, 185, 66, 0.2);
-    border-color: var(--neon-gold-soft);
-  }
-
-  #turnRightBtn { right: 8px; }
-  #turnLeftBtn { left: 8px; }
-
-  /* ================= BOTTOM DOCK ================= */
-  .bottom-bar {
-    background: rgba(15, 12, 24, 0.96);
-    border-top: 1px solid rgba(245, 185, 66, 0.25);
-    padding: 8px 12px;
-    z-index: 20;
-  }
-
-  .dock-flex {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .room-pills {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .room-pill {
-    padding: 6px 12px;
-    border-radius: 10px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    background: rgba(255, 255, 255, 0.06);
-    color: #c4b5fd;
-    border: 1px solid transparent;
-  }
-
-  .room-pill.active {
-    background: var(--neon-crimson);
-    color: #fff;
-    box-shadow: 0 0 14px rgba(225, 29, 72, 0.45);
-  }
-
-  .bag-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .bag-item {
-    padding: 5px 10px;
-    border-radius: 10px;
-    font-size: 0.8rem;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px dashed rgba(245, 185, 66, 0.25);
-    color: #9ca3af;
-    font-weight: 600;
-  }
-
-  .bag-item.owned {
-    border-style: solid;
-    background: rgba(245, 185, 66, 0.16);
-    border-color: var(--neon-gold);
-    color: var(--neon-gold-soft);
-    font-weight: 800;
-  }
-
-  .bag-item.selected {
-    box-shadow: 0 0 0 2.5px var(--neon-cyan);
-  }
-
-  /* ================= MODALS ================= */
-  .overlay-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 85;
-    background: rgba(5, 3, 12, 0.82);
-    backdrop-filter: blur(6px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    overflow-y: auto;
-  }
-
-  .overlay-modal.open {
-    display: flex;
-  }
-
-  .dialog-card {
-    width: 100%;
-    max-width: 530px;
-    background: linear-gradient(180deg, #181226, #100c1a);
-    color: var(--text-light);
-    border: 1.5px solid rgba(245, 185, 66, 0.45);
-    border-radius: 24px;
-    padding: 24px 20px;
-    text-align: center;
-    box-shadow: 0 24px 65px rgba(0, 0, 0, 0.85), 0 0 30px rgba(245, 185, 66, 0.12);
-  }
-
-  .dialog-card h3 {
-    margin: 0 0 10px;
-    font-size: 1.35rem;
-    color: var(--neon-gold-soft);
-  }
-
-  .dialog-card p {
-    margin: 0 0 14px;
-    color: #e5def5;
-    line-height: 1.6;
-    font-size: 0.96rem;
-  }
-
-  .btn-rose {
-    background: linear-gradient(135deg, #f43f5e, #e11d48);
-    color: #fff;
-    font-weight: 800;
-    padding: 10px 18px;
-    border-radius: 12px;
-    font-size: 0.95rem;
-    box-shadow: 0 6px 18px rgba(225, 29, 72, 0.35);
-  }
-
-  .btn-soft {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(245, 185, 66, 0.25);
-    color: var(--text-light);
-    font-weight: 700;
-    padding: 10px 16px;
-    border-radius: 12px;
-    font-size: 0.92rem;
-  }
-
-  .dialog-btns {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-top: 14px;
-  }
-
-  .assembled-word-box {
-    min-height: 48px;
-    margin: 10px auto 12px;
-    padding: 8px 16px;
-    max-width: 300px;
-    border-radius: 14px;
-    background: #0b0814;
-    border: 2px solid var(--neon-gold);
-    color: var(--neon-gold-soft);
-    font-size: 1.35rem;
-    font-weight: 900;
-    letter-spacing: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: inset 0 0 16px rgba(245, 185, 66, 0.15);
-  }
-
-  .letters-pool {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 7px;
-    max-width: 390px;
-    margin: 0 auto 10px;
-    direction: rtl;
-  }
-
-  .letter-tile {
-    height: 42px;
-    border-radius: 10px;
-    background: rgba(245, 185, 66, 0.14);
-    border: 1.5px solid rgba(245, 185, 66, 0.45);
-    color: #fff;
-    font-size: 1.08rem;
-    font-weight: 800;
-    transition: transform 0.12s ease, background 0.12s ease;
-  }
-
-  .letter-tile:hover:not(:disabled) {
-    transform: translateY(-2px);
-    background: rgba(245, 185, 66, 0.28);
-    border-color: var(--neon-gold-soft);
-  }
-
-  .letter-tile:disabled {
-    opacity: 0.28;
-    cursor: default;
-  }
-
-  .answer-box {
-    width: 100%;
-    max-width: 260px;
-    padding: 11px 14px;
-    border-radius: 12px;
-    border: 2px solid rgba(245, 185, 66, 0.45);
-    background: #0b0814;
-    color: var(--neon-gold-soft);
-    font-size: 1.15rem;
-    text-align: center;
-    font-weight: 800;
-    letter-spacing: 2px;
-  }
-
-  .msg-line {
-    min-height: 22px;
-    margin-top: 10px;
-    font-size: 0.9rem;
-    font-weight: 800;
-  }
-
-  .msg-line.bad { color: #fb7185; }
-  .msg-line.good { color: #4ade80; }
-
-  #mazeCanvas {
-    display: block;
-    margin: 0 auto;
-    background: #0b0814;
-    border: 2px solid rgba(245, 185, 66, 0.45);
-    border-radius: 14px;
-    max-width: 100%;
-    height: auto;
-  }
-
-  .pad-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 54px);
-    grid-template-rows: repeat(2, 46px);
-    gap: 6px;
-    justify-content: center;
-    margin-top: 12px;
-  }
-
-  .pad-grid button {
-    background: rgba(225, 29, 72, 0.24);
-    border: 1.5px solid rgba(251, 113, 133, 0.55);
-    color: #ffe4e6;
-    border-radius: 12px;
-    font-size: 1.15rem;
-    font-weight: 800;
-  }
-
-  .pad-grid .ghost-cell {
-    visibility: hidden;
-  }
-
-  .lane-meter {
-    position: relative;
-    width: 100%;
-    height: 38px;
-    border-radius: 999px;
-    background: #0b0814;
-    border: 2px solid rgba(245, 185, 66, 0.45);
-    overflow: hidden;
-    margin: 14px 0;
-  }
-
-  .sweet-spot {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 44%;
-    width: 12%;
-    background: rgba(34, 197, 94, 0.82);
-    border-left: 2px solid #bbf7d0;
-    border-right: 2px solid #bbf7d0;
-  }
-
-  .ball-marker {
-    position: absolute;
-    top: 2px;
-    bottom: 2px;
-    width: 12px;
-    border-radius: 8px;
-    background: var(--neon-gold-soft);
-    box-shadow: 0 0 14px #fde047;
-    left: 0;
-  }
-
-  .scratch-box {
-    position: relative;
-    width: 296px;
-    height: 132px;
-    margin: 14px auto;
-    border-radius: 18px;
-    overflow: hidden;
-    border: 3px solid var(--neon-gold);
-  }
-
-  .scratch-prize {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, #2b1224, #4c142c);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 10px;
-    color: var(--neon-gold-soft);
-    font-weight: 800;
-  }
-
-  #scratchCanvas {
-    position: relative;
-    z-index: 2;
-    display: block;
-    width: 296px;
-    height: 132px;
-    touch-action: none;
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>הארקייד הרומנטי של סימבה ואריה 🦁❤️👑</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rose: #ff3b7f;
+            --rose-light: #ff85b3;
+            --gold: #ffd166;
+            --purple-dark: #160d24;
+            --purple-mid: #281542;
+            --glass: rgba(255, 255, 255, 0.08);
+            --border: rgba(255, 255, 255, 0.18);
+            --success: #2ec4b6;
+            --danger: #ff4d6d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Rubik', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 10%, #461c5c, var(--purple-dark) 55%, #0b0614);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Romantic Floating Decor */
+        .bg-decor {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-item {
+            position: absolute;
+            bottom: -40px;
+            opacity: 0.35;
+            animation: riseUp linear infinite;
+        }
+
+        @keyframes riseUp {
+            0% { transform: translateY(0) rotate(0deg) scale(0.9); opacity: 0; }
+            15% { opacity: 0.4; }
+            85% { opacity: 0.35; }
+            100% { transform: translateY(-115vh) rotate(360deg) scale(1.15); opacity: 0; }
+        }
+
+        .app-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px 16px 60px;
+        }
+
+        /* Top Romantic Header */
+        .hero {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(255, 59, 127, 0.2), rgba(255, 209, 102, 0.12));
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 26px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background: linear-gradient(45deg, var(--rose), var(--gold));
+            color: #160d24;
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 5px 16px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.7rem, 4vw, 2.7rem);
+            font-weight: 900;
+            background: linear-gradient(90deg, #fff, #ffc2d1, var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .hero p {
+            color: #ebd8f7;
+            font-size: 1rem;
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .tab-btn {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 14px 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.98rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .tab-btn span.tab-num {
+            font-size: 0.78rem;
+            color: var(--gold);
+            letter-spacing: 0.5px;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--rose), #b5179e);
+            border-color: var(--gold);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(255, 59, 127, 0.45);
+        }
+
+        .game-panel {
+            display: none;
+            background: var(--glass);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            animation: fadeIn 0.35s ease;
+        }
+
+        .game-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--gold);
+            margin-bottom: 6px;
+        }
+
+        .panel-header p {
+            color: #e6d5f2;
+            font-size: 0.96rem;
+            line-height: 1.5;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--rose), #ff758f);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 13px 28px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(255, 59, 127, 0.45);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: scale(1.04);
+            box-shadow: 0 12px 30px rgba(255, 59, 127, 0.65);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-gold {
+            background: linear-gradient(45deg, #ffb703, var(--gold));
+            color: #1a1029;
+            border: none;
+            border-radius: 999px;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 209, 102, 0.4);
+            transition: transform 0.18s ease;
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            transform: scale(1.04);
+        }
+
+        .btn-gold:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ================= GAME 1: SUBWAY DUEL ================= */
+        .duel-scoreboard {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 12px;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 14px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .player-score-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 10px;
+        }
+
+        .player-score-card.active-turn {
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 18px rgba(255, 209, 102, 0.3);
+        }
+
+        .player-name {
+            font-weight: 800;
+            font-size: 1rem;
+            color: #ffc2d1;
+        }
+
+        .player-time {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--gold);
+            margin-top: 2px;
+        }
+
+        .live-clock-box {
+            background: rgba(255, 59, 127, 0.2);
+            border: 1px solid var(--rose-light);
+            border-radius: 16px;
+            padding: 10px 18px;
+        }
+
+        .live-clock-label {
+            font-size: 0.78rem;
+            color: #ffd6e5;
+        }
+
+        .live-clock-val {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .track-stage {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            height: 430px;
+            margin: 0 auto 14px;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 3px solid rgba(255, 209, 102, 0.45);
+            background: linear-gradient(180deg, #1d1033 0%, #2c174a 60%, #3b1e5e 100%);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+            touch-action: none;
+        }
+
+        .lanes-grid {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .lane {
+            border-left: 1px dashed rgba(255, 255, 255, 0.16);
+            border-right: 1px dashed rgba(255, 255, 255, 0.16);
+            position: relative;
+        }
+
+        .rail-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: rgba(255, 209, 102, 0.22);
+        }
+
+        .rail-left { left: 26%; }
+        .rail-right { right: 26%; }
+
+        .runner-avatar {
+            position: absolute;
+            bottom: 24px;
+            width: 33.333%;
+            height: 68px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: left 0.11s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+            z-index: 5;
+        }
+
+        .runner-emoji {
+            font-size: 2.7rem;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+            animation: bounceRun 0.35s infinite alternate;
+        }
+
+        @keyframes bounceRun {
+            from { transform: translateY(0px) scale(1); }
+            to { transform: translateY(-5px) scale(1.05); }
+        }
+
+        .obstacle-item {
+            position: absolute;
+            width: 33.333%;
+            height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .train-box {
+            background: linear-gradient(180deg, #ff4d6d, #9e0028);
+            border: 2px solid #ffd166;
+            border-radius: 14px;
+            padding: 6px 10px;
+            font-size: 1.55rem;
+            font-weight: 900;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .stage-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(14, 7, 26, 0.84);
+            backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .stage-overlay.hidden {
+            display: none;
+        }
+
+        .stage-overlay h3 {
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+
+        .stage-overlay p {
+            color: #f3e8ff;
+            margin-bottom: 18px;
+            line-height: 1.5;
+            font-size: 0.98rem;
+        }
+
+        .touch-lane-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            max-width: 440px;
+            margin: 0 auto;
+        }
+
+        .touch-move-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 209, 102, 0.4);
+            color: #fff;
+            border-radius: 16px;
+            padding: 14px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            cursor: pointer;
+            active-transform: scale(0.97);
+        }
+
+        .touch-move-btn:active {
+            background: rgba(255, 59, 127, 0.35);
+            transform: scale(0.97);
+        }
+
+        /* ================= GAME 2: ROMANTIC SLOT MACHINE ================= */
+        .slot-cabinet {
+            max-width: 560px;
+            margin: 0 auto;
+            background: linear-gradient(160deg, #3b1348, #1d0c2b);
+            border: 3px solid var(--gold);
+            border-radius: 28px;
+            padding: 24px 18px;
+            box-shadow: 0 0 35px rgba(255, 59, 127, 0.3), inset 0 0 25px rgba(255, 209, 102, 0.12);
+            text-align: center;
+        }
+
+        .reels-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 18px 0 22px;
+        }
+
+        .reel-window {
+            background: linear-gradient(180deg, #fff8fb, #ffe5ef);
+            color: #230f33;
+            border: 3px solid var(--gold);
+            border-radius: 20px;
+            height: 138px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .reel-emoji {
+            font-size: 2.5rem;
+            line-height: 1.1;
+            margin-bottom: 4px;
+        }
+
+        .reel-label {
+            font-size: 0.88rem;
+            font-weight: 800;
+            line-height: 1.25;
+            color: #3a124a;
+        }
+
+        .slot-result-box {
+            background: rgba(0, 0, 0, 0.38);
+            border: 1.5px solid rgba(255, 209, 102, 0.45);
+            border-radius: 20px;
+            padding: 16px;
+            margin-top: 20px;
+            min-height: 92px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slot-dare-title {
+            font-size: 0.85rem;
+            color: var(--rose-light);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .slot-dare-text {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--gold);
+            line-height: 1.45;
+        }
+
+        .legend-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .chip {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            color: #f3e5f5;
+        }
+
+        /* ================= GAME 3: SPLIT-SCREEN TOUCH TRIVIA ================= */
+        .trivia-hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 18px;
+            padding: 12px 18px;
+            margin-bottom: 14px;
+            font-weight: 800;
+        }
+
+        .split-arena {
+            display: grid;
+            grid-template-rows: 1fr auto 1fr;
+            gap: 12px;
+            background: rgba(11, 6, 20, 0.65);
+            border: 2px solid rgba(255, 209, 102, 0.35);
+            border-radius: 24px;
+            padding: 14px;
+        }
+
+        .player-zone {
+            border-radius: 18px;
+            padding: 14px;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .zone-adi {
+            background: linear-gradient(135deg, rgba(255, 59, 127, 0.18), rgba(255, 133, 179, 0.08));
+            border-color: rgba(255, 133, 179, 0.35);
+            transform: rotate(180deg); /* הפוך לעדי שיושבת ממול / בצד ההפוך */
+        }
+
+        .zone-yoav {
+            background: linear-gradient(135deg, rgba(255, 209, 102, 0.16), rgba(114, 9, 183, 0.14));
+            border-color: rgba(255, 209, 102, 0.35);
+        }
+
+        .zone-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .zone-score {
+            background: rgba(0, 0, 0, 0.4);
+            color: var(--gold);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+        }
+
+        .center-question-bar {
+            background: linear-gradient(90deg, #3a1257, #59164e, #3a1257);
+            border: 2px solid var(--gold);
+            border-radius: 18px;
+            padding: 14px 16px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .q-badge {
+            font-size: 0.8rem;
+            color: var(--gold);
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .q-main-text {
+            font-size: 1.22rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .q-round-status {
+            margin-top: 6px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #ffc2d1;
+            min-height: 22px;
+        }
+
+        .touch-answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .touch-ans-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            border-radius: 16px;
+            padding: 14px 10px;
+            color: #fff;
+            font-size: 0.98rem;
+            font-weight: 800;
+            cursor: pointer;
+            min-height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+
+        .touch-ans-btn:active {
+            transform: scale(0.96);
+        }
+
+        .touch-ans-btn.win-flash {
+            background: var(--success) !important;
+            border-color: #fff !important;
+            color: #0b1817 !important;
+        }
+
+        .touch-ans-btn.wrong-flash {
+            background: var(--danger) !important;
+            border-color: #fff !important;
+        }
+
+        @media (max-width: 640px) {
+            .tabs {
+                gap: 8px;
+            }
+            .tab-btn {
+                font-size: 0.85rem;
+                padding: 12px 6px;
+            }
+            .reel-window {
+                height: 122px;
+            }
+            .reel-emoji {
+                font-size: 2rem;
+            }
+            .reel-label {
+                font-size: 0.78rem;
+            }
+            .touch-ans-btn {
+                font-size: 0.9rem;
+                padding: 12px 8px;
+                min-height: 52px;
+            }
+        }
+    </style>
 </head>
 <body>
 
-<!-- ================= ROMANTIC HOME SCREEN ================= -->
-<section id="homeScreen">
-  <div class="floating-hearts" id="floatingHearts"></div>
+    <div class="bg-decor" id="bgDecor"></div>
 
-  <div class="home-card">
-    <div class="love-pill">💖 11 חודשים שלנו • הפתעה מיוחדת בשבילך</div>
-    <h1 class="home-title">המפתח ל־<span class="accent">11 חודשים</span> של אהבה</h1>
-    <div class="home-letter">
-      "הכנתי לך חדר בריחה קטן, כייפי ורומנטי — עם רמזים שלנו, מבוך לבבות, באולינג וכספת שמחכה לך בסוף. קחי נשימה, תהני מכל רגע, ותראי מה מחכה לך מעבר לדלת."
+    <div class="app-wrapper">
+        <header class="hero">
+            <div class="hero-tag">❤️ סימבה & אריה • מהדורת טאצ' VIP ❤️</div>
+            <h1>3 משחקים זוגיים מטורפים</h1>
+            <p>מרוץ רכבות תור-אחרי-תור • מכונת מזל רומנטית עם חובות • דו-קרב טריוויה מהיר</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="switchGame('duel', this)">
+                <span class="tab-num">משחק 1</span>
+                <span>🚂 מרוץ רכבות</span>
+            </button>
+            <button class="tab-btn" onclick="switchGame('slot', this)">
+                <span class="tab-num">משחק 2</span>
+                <span>🎰 קזינו חובות</span>
+            </button>
+            <button class="tab-btn" onclick="switchGame('trivia', this)">
+                <span class="tab-num">משחק 3</span>
+                <span>⚡ דו-קרב טריוויה</span>
+            </button>
+        </nav>
+
+        <!-- ==================== GAME 1: SUBWAY DUEL ==================== -->
+        <section id="panel-duel" class="game-panel active">
+            <div class="panel-header">
+                <h2>🚂 מרוץ רכבות: סימבה vs אריה</h2>
+                <p>
+                    בלי אונליין — תור אחרי תור! קודם <strong>סימבה (יואב)</strong> רץ ומתחמק מרכבות, ואז <strong>אריה (עדי)</strong>.<br>
+                    סימבה שורד יותר זמן = <strong>עדי חייבת ליואב 15 דק' מסאז'</strong> 💆‍♂️ |
+                    אריה שורדת יותר זמן = <strong>יואב חייב לעדי מה שהיא רוצה</strong> 👑
+                </p>
+            </div>
+
+            <div class="duel-scoreboard">
+                <div class="player-score-card active-turn" id="card-simba">
+                    <div class="player-name">🦁 סימבה (יואב)</div>
+                    <div class="player-time" id="score-simba">טרם שיחק</div>
+                </div>
+                <div class="live-clock-box">
+                    <div class="live-clock-label">זמן ריצה נוכחי</div>
+                    <div class="live-clock-val" id="live-timer">0.00s</div>
+                </div>
+                <div class="player-score-card" id="card-arie">
+                    <div class="player-name">👑 אריה (עדי)</div>
+                    <div class="player-time" id="score-arie">טרם שיחק</div>
+                </div>
+            </div>
+
+            <div class="track-stage" id="trackStage">
+                <div class="lanes-grid">
+                    <div class="lane"><div class="rail-line rail-left"></div><div class="rail-line rail-right"></div></div>
+                    <div class="lane"><div class="rail-line rail-left"></div><div class="rail-line rail-right"></div></div>
+                    <div class="lane"><div class="rail-line rail-left"></div><div class="rail-line rail-right"></div></div>
+                </div>
+
+                <div id="obstaclesLayer"></div>
+
+                <div class="runner-avatar" id="runnerAvatar" style="left: 33.333%;">
+                    <div class="runner-emoji" id="runnerEmoji">🦁</div>
+                </div>
+
+                <div class="stage-overlay" id="duelOverlay">
+                    <h3 id="overlayTitle">תור סימבה (יואב) מתחיל!</h3>
+                    <p id="overlayDesc">החלק ימינה/שמאלה במסך המגע, השתמש בחיצים במקלדת או בכפתורים למטה. ככל שתשרוד יותר זמן — המהירות עולה!</p>
+                    <button class="btn-gold" id="overlayBtn" onclick="startDuelTurn()">התחל ריצה 🚀</button>
+                </div>
+            </div>
+
+            <div class="touch-lane-controls">
+                <button class="touch-move-btn" onclick="moveLane(-1)">⬅️ שמאלה</button>
+                <button class="touch-move-btn" onclick="moveLane(1)">ימינה ➡️</button>
+            </div>
+        </section>
+
+        <!-- ==================== GAME 2: ROMANTIC SLOT MACHINE ==================== -->
+        <section id="panel-slot" class="game-panel">
+            <div class="panel-header">
+                <h2>🎰 מכונת המזל הרומנטית של סימבה ואריה</h2>
+                <p>גלגלו את הגלגלים — כל צירוף פותח אתגר או חובה זוגית שטוטית, מתוקה ומקושטת!</p>
+            </div>
+
+            <div class="slot-cabinet">
+                <div style="font-weight: 800; color: var(--gold); font-size: 1.05rem;">
+                    ✨ ❤️ 👑 ROMANTIC JACKPOT 👑 ❤️ ✨
+                </div>
+
+                <div class="reels-row">
+                    <div class="reel-window" id="reel-0">
+                        <div class="reel-emoji">💋</div>
+                        <div class="reel-label">נשיקה</div>
+                    </div>
+                    <div class="reel-window" id="reel-1">
+                        <div class="reel-emoji">💋</div>
+                        <div class="reel-label">נשיקה</div>
+                    </div>
+                    <div class="reel-window" id="reel-2">
+                        <div class="reel-emoji">💋</div>
+                        <div class="reel-label">נשיקה</div>
+                    </div>
+                </div>
+
+                <button class="btn-gold" id="spinBtn" onclick="spinRomanticSlot()">🎲 סובב את מכונת המזל</button>
+
+                <div class="slot-result-box">
+                    <div class="slot-dare-title" id="dareTitle">החובה / האתגר שייצא יופיע כאן:</div>
+                    <div class="slot-dare-text" id="dareText">לחצו על הכפתור ותנו לגורל לקבוע! 💖</div>
+                </div>
+
+                <div class="legend-chips">
+                    <span class="chip">💋×3 = נשיקה למשך דקה שלמה!</span>
+                    <span class="chip">💆‍♀️ נעים בגב</span>
+                    <span class="chip">🌶️ כף רוטב חריף</span>
+                    <span class="chip">🍨 הזמנת גלידה</span>
+                    <span class="chip">🦁👑 אתגרים זוגיים</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== GAME 3: SPLIT-SCREEN TOUCH TRIVIA ==================== -->
+        <section id="panel-trivia" class="game-panel">
+            <div class="panel-header">
+                <h2>⚡ דו-קרב טריוויה מהיר (מסך מגע מפוצל)</h2>
+                <p>
+                    החצי העליון הפוך לעדי, החצי התחתון ליואב! מי שלוחץ <strong>ראשון</strong> על התשובה הנכונה — גונב את הנקודה!
+                </p>
+            </div>
+
+            <div class="trivia-hud">
+                <span id="qCounterText">שאלה 1 מתוך 6</span>
+                <button class="btn-primary" style="padding: 8px 18px; font-size: 0.9rem;" onclick="resetTrivia()">משחק חדש 🔄</button>
+            </div>
+
+            <div class="split-arena">
+                <!-- Adi Half (Flipped for face-to-face touch) -->
+                <div class="player-zone zone-adi" id="zoneAdi">
+                    <div class="zone-header">
+                        <span>👑 אריה (עדי)</span>
+                        <span class="zone-score" id="scoreAdi">0 נק'</span>
+                    </div>
+                    <div class="touch-answers-grid" id="gridAdi"></div>
+                </div>
+
+                <!-- Center Question -->
+                <div class="center-question-bar">
+                    <div class="q-badge" id="qCategoryBadge">שאלה מספר 1</div>
+                    <div class="q-main-text" id="qQuestionText">טוען שאלה...</div>
+                    <div class="q-round-status" id="qRoundStatus">לחצו מהר על התשובה הנכונה!</div>
+                </div>
+
+                <!-- Yoav Half -->
+                <div class="player-zone zone-yoav" id="zoneYoav">
+                    <div class="zone-header">
+                        <span>🦁 סימבה (יואב)</span>
+                        <span class="zone-score" id="scoreYoav">0 נק'</span>
+                    </div>
+                    <div class="touch-answers-grid" id="gridYoav"></div>
+                </div>
+            </div>
+        </section>
     </div>
 
-    <div class="perks-row">
-      <div class="perk">
-        <strong>🕵️ חדר חקירות ואורות</strong>
-        <span>4 קירות ליליים עם תאורת ניאון, צללים וחדר ארכיון סודי.</span>
-      </div>
-      <div class="perk">
-        <strong>🔦 פנס UV בלשי</strong>
-        <span>מאיר כיתובים נסתרים שלא רואים בתאורה רגילה.</span>
-      </div>
-      <div class="perk">
-        <strong>🕹️ ארקייד ובאולינג</strong>
-        <span>אספי לבבות במבוך ועצרי סטרייק בול במקום.</span>
-      </div>
-      <div class="perk">
-        <strong>🎟️ כרטיס גירוד בסוף</strong>
-        <span>הפתעה לדייט הבא שלנו מחכה מאחורי הכספת.</span>
-      </div>
-    </div>
-
-    <button type="button" class="romantic-start-btn" id="startGameBtn">
-      ✨ בואי נתחיל (15:00) ✨
-    </button>
-  </div>
-</section>
-
-<!-- ================= DETECTIVE GAME SHELL ================= -->
-<main id="gameShell">
-  <header class="top-bar">
-    <div class="loc-group">
-      <div class="loc-title" id="locationTitle">חדר החקירות • קיר צפון</div>
-      <span class="step-badge" id="progressPill">0/6 הושלמו</span>
-    </div>
-    <div class="top-actions">
-      <button type="button" class="hud-btn" id="uvToggleBtn" style="display:none;">🔦 פנס UV: כבוי</button>
-      <div class="timer-pill" id="timerDisplay">15:00</div>
-      <button type="button" class="hud-btn" id="soundBtn">🔊 צליל</button>
-      <button type="button" class="hud-btn" id="hintBtn">💡 רמז</button>
-      <button type="button" class="hud-btn" id="restartBtn">↺ התחלה</button>
-    </div>
-  </header>
-
-  <div class="action-ticker" id="statusBanner">
-    ברוכה הבאה לחדר החקירות. בדקי את התיבה והמגירה בצפון או הסתובבי לקירות האחרים.
-  </div>
-
-  <div class="stage-area">
-    <div class="room-box" id="roomScene">
-      <div class="neon-strip-top"></div>
-
-      <!-- NORTH WALL -->
-      <div class="wall-view scene-north" data-wall="north">
-        <div class="wall-tag">קיר צפון • שולחן החוקר והדלת</div>
-        <div class="deco floor-grid"></div>
-        <div class="deco skirting"></div>
-        <div class="deco woven-rug"></div>
-        <div class="deco noir-window"><div class="moon-glow"></div></div>
-        <div class="deco wooden-desk"></div>
-
-        <button type="button" class="spot" id="seriesBoxBtn" style="bottom: 31%; left: 46%; width: 100px; height: 56px;">
-          <span class="ic">🎬</span>
-          <span>תיבת הסדרה</span>
-        </button>
-
-        <button type="button" class="spot" id="drawerBtn" style="bottom: 16%; left: 49%; width: 96px; height: 46px;">
-          <span class="ic">🗄️</span>
-          <span>מגירה נעולה</span>
-        </button>
-
-        <button type="button" class="spot" id="archiveDoorBtn" style="top: 21%; right: 12%; width: 116px; height: 158px;">
-          <span class="ic">🚪</span>
-          <span>דלת הארכיון</span>
-        </button>
-      </div>
-
-      <!-- EAST WALL -->
-      <div class="wall-view scene-east hidden" data-wall="east">
-        <div class="wall-tag">קיר מזרח • לוח הראיות והתמונה</div>
-        <div class="deco floor-grid"></div>
-        <div class="deco skirting"></div>
-        <div class="deco woven-rug"></div>
-        <div class="deco board-frame"></div>
-        <div class="deco red-string"></div>
-
-        <button type="button" class="spot" id="secretWallSlotBtn" style="top: 19%; right: 18%; width: 120px; height: 106px;">
-          <span class="ic">🧩</span>
-          <span id="secretSlotLabel">תא נסתר בקיר</span>
-        </button>
-
-        <button type="button" class="spot" id="slidingPicture">
-          <span class="ic">🖼️</span>
-          <span>תמונה ממוסגרת</span>
-        </button>
-
-        <button type="button" class="spot" id="tripsNoteBtn" style="top: 22%; left: 16%; width: 156px; height: 114px;">
-          <span class="ic">✈️</span>
-          <span>טיסות (אתונה &amp; בוקרשט)</span>
-        </button>
-      </div>
-
-      <!-- SOUTH WALL -->
-      <div class="wall-view scene-south hidden" data-wall="south">
-        <div class="wall-tag">קיר דרום • ספה, ארקייד ובאולינג</div>
-        <div class="deco floor-grid"></div>
-        <div class="deco skirting"></div>
-        <div class="deco woven-rug"></div>
-        <div class="deco plush-sofa"></div>
-        <div class="deco bowling-floor"></div>
-
-        <button type="button" id="hiddenKeyUnderPillow">🔑 קחי מפתח</button>
-
-        <button type="button" class="spot" id="pillowItem">
-          <span class="ic">🛋️</span>
-          <span>כרית</span>
-        </button>
-
-        <button type="button" class="spot" id="arcadeCabinetBtn" style="top: 20%; left: 44%; width: 112px; height: 140px;">
-          <span class="ic">🕹️</span>
-          <span>מכונת ארקייד</span>
-        </button>
-
-        <button type="button" class="spot" id="bowlingBtn" style="bottom: 20%; right: 15%; width: 126px; height: 66px;">
-          <span class="ic">🎳</span>
-          <span>מסלול באולינג</span>
-        </button>
-      </div>
-
-      <!-- WEST WALL -->
-      <div class="wall-view scene-west hidden" data-wall="west">
-        <div class="wall-tag">קיר מערב • הכספת הסודית</div>
-        <div class="deco floor-grid"></div>
-        <div class="deco skirting"></div>
-        <div class="deco woven-rug"></div>
-        <button type="button" class="spot" id="safeBtn" style="top: 22%; left: 39%; width: 180px; height: 188px; background: linear-gradient(145deg, #27203a, #130f1e); border-color: var(--neon-gold);">
-          <span class="ic" style="font-size: 2.3rem;">🔐</span>
-          <span>הכספת הסודית</span>
-          <span id="safeStatusSub" style="font-size: 0.78rem; color: #fda4af; margin-top: 4px;">נעולה</span>
-        </button>
-      </div>
-
-      <!-- ARCHIVE ROOM -->
-      <div class="wall-view scene-archive hidden" data-wall="archive">
-        <div class="wall-tag">חדר הארכיון הסודי</div>
-        <div class="deco floor-grid"></div>
-        <div class="deco skirting"></div>
-        <button type="button" class="spot" id="archiveClueBtn" style="top: 24%; left: 22%; width: 158px; height: 122px;">
-          <span class="ic">📜</span>
-          <span>תיק המספרים הסודי</span>
-        </button>
-        <button type="button" class="spot" id="archivePassBtn" style="top: 24%; right: 22%; width: 158px; height: 122px;">
-          <span class="ic">🎟️</span>
-          <span>כרטיס באולינג</span>
-        </button>
-        <button type="button" class="spot" id="exitArchiveBtn" style="bottom: 14%; left: 50%; transform: translateX(-50%); width: 170px; height: 52px;">
-          <span class="ic">↩️</span>
-          <span>חזרה לחדר החקירות</span>
-        </button>
-      </div>
-
-      <!-- UV Flashlight Layer -->
-      <div id="uvOverlay">
-        <div id="uvBeam"></div>
-        <div class="uv-clue" style="top: 17%; left: 20%;">UV: קוד הטלפון של יואב + החודש שהכרנו</div>
-        <div class="uv-clue" style="bottom: 24%; right: 18%;">UV: עצרי בול בירוק בבאולינג לסטרייק!</div>
-      </div>
-
-      <button type="button" class="turn-arrow" id="turnRightBtn" title="הסתובבי ימינה">❯</button>
-      <button type="button" class="turn-arrow" id="turnLeftBtn" title="הסתובבי שמאלה">❮</button>
-    </div>
-  </div>
-
-  <footer class="bottom-bar">
-    <div class="dock-flex">
-      <div class="room-pills" id="wallTabs">
-        <button type="button" class="room-pill active" data-wall="north">צפון</button>
-        <button type="button" class="room-pill" data-wall="east">מזרח</button>
-        <button type="button" class="room-pill" data-wall="south">דרום</button>
-        <button type="button" class="room-pill" data-wall="west">מערב</button>
-      </div>
-      <div class="bag-row" id="inventoryStrip">
-        <span class="bag-item" id="slot-drawerKey">🔑 מפתח מגירה</span>
-        <span class="bag-item" id="slot-uvLight">🔦 פנס UV</span>
-        <span class="bag-item" id="slot-archiveKey">🗝️ מפתח ארכיון</span>
-        <span class="bag-item" id="slot-bowlingPass">🎟️ כרטיס באולינג</span>
-        <span class="bag-item" id="slot-strikeToken">🎳 אסימון סטרייק</span>
-      </div>
-    </div>
-  </footer>
-</main>
-
-<!-- ================= GENERIC MODAL ================= -->
-<div class="overlay-modal" id="infoModal">
-  <div class="dialog-card">
-    <h3 id="modalTitle">כותרת</h3>
-    <div id="modalBody"></div>
-    <div class="msg-line" id="modalFeedback"></div>
-    <div class="dialog-btns" id="modalActions"></div>
-  </div>
-</div>
-
-<!-- ================= ARCADE MAZE MODAL (15x15) ================= -->
-<div class="overlay-modal" id="mazeModal">
-  <div class="dialog-card" style="max-width: 540px;">
-    <h3>🕹️ מבוך הלבבות</h3>
-    <p id="mazeStatusText">אספי את כל 3 הלבבות (❤️) והגיעי לדגל (🚩)! (אפשר לזוז גם עם החצים במקלדת)</p>
-    <div style="margin-bottom: 8px; font-weight: 800; color: #fda4af;">
-      לבבות שנאספו: <span id="mazeHeartsCount">0</span> / 3
-    </div>
-    <canvas id="mazeCanvas" width="420" height="420"></canvas>
-    <div class="pad-grid">
-      <span class="ghost-cell"></span>
-      <button type="button" id="mazeUpBtn">▲</button>
-      <span class="ghost-cell"></span>
-      <button type="button" id="mazeLeftBtn">◀</button>
-      <button type="button" id="mazeDownBtn">▼</button>
-      <button type="button" id="mazeRightBtn">▶</button>
-    </div>
-    <div class="dialog-btns">
-      <button type="button" class="btn-soft" id="mazeResetBtn">התחל מבוך מחדש</button>
-      <button type="button" class="btn-soft" id="mazeCloseBtn">סגירה</button>
-    </div>
-  </div>
-</div>
-
-<!-- ================= BOWLING MODAL ================= -->
-<div class="overlay-modal" id="bowlingModal">
-  <div class="dialog-card">
-    <h3>🎳 אתגר הבאולינג</h3>
-    <p>לחצי על <strong>זרקי כדור!</strong> כשהסמן בתוך <strong>האזור הירוק</strong> לסטרייק מושלם.</p>
-    <div class="lane-meter" id="bowlingTrack">
-      <div class="sweet-spot" id="bowlingGreenZone"></div>
-      <div class="ball-marker" id="bowlingCursor"></div>
-    </div>
-    <div class="msg-line" id="bowlingFeedback"></div>
-    <div class="dialog-btns">
-      <button type="button" class="btn-rose" id="bowlingThrowBtn">🎳 זרקי כדור!</button>
-      <button type="button" class="btn-soft" id="bowlingCloseBtn">סגירה</button>
-    </div>
-  </div>
-</div>
-
-<!-- ================= FINALE MODAL ================= -->
-<div class="overlay-modal" id="finaleModal">
-  <div class="dialog-card" style="max-width: 560px;">
-    <h3>💖 הצלחת! 11 חודשים איתך</h3>
-    <p style="font-size: 1rem; line-height: 1.7;">
-      לא הצלחנו לקבוע חדר בריחה שנינו, אז הכנתי בשבילך את זה — כי אני אוהב אותך ומגיע לך הכי טוב שיש.
-    </p>
-    <p style="font-size: 0.92rem; font-weight: 700; color: var(--neon-gold-soft);">
-      גרדי את הכרטיס שלמטה כדי לגלות את ההפתעה הבאה שלנו:
-    </p>
-    <div class="scratch-box">
-      <div class="scratch-prize">
-        <div style="font-size: 1.08rem;">🎬 סרט: Violent Night 2</div>
-        <div style="font-size: 0.86rem; color: #fff; margin-top: 4px;">+ אוכל טעים, באולינג ומשחקייה עליי!</div>
-      </div>
-      <canvas id="scratchCanvas" width="296" height="132"></canvas>
-    </div>
-    <div class="dialog-btns">
-      <button type="button" class="btn-rose" id="finaleRestartBtn">שחקי שוב</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  "use strict";
-
-  const CONFIG = {
-    totalSeconds: 15 * 60,
-    seriesTargetWord: "פאודה",
-    seriesPoolLetters: ["פ", "א", "ו", "ד", "ה", "ר", "מ", "ל", "ת", "ס", "נ", "י", "כ", "ב"],
-    safeCode: "1591596"
-  };
-
-  const WALL_ORDER = ["north", "east", "south", "west"];
-
-  const BASE_MAZE = [
-    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-    [1,0,0,0,1,0,0,0,0,0,1,2,0,0,1],
-    [1,0,1,0,1,0,1,1,1,0,1,1,1,0,1],
-    [1,0,1,0,0,0,1,0,0,0,0,0,1,0,1],
-    [1,0,1,1,1,0,1,0,1,1,1,0,1,0,1],
-    [1,0,0,0,1,0,0,0,1,2,0,0,0,0,1],
-    [1,1,1,0,1,1,1,0,1,1,1,1,1,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,1,0,1],
-    [1,0,1,1,1,1,1,0,1,1,1,0,1,0,1],
-    [1,0,1,2,0,0,1,0,1,0,0,0,0,0,1],
-    [1,0,1,1,1,0,1,0,1,0,1,1,1,0,1],
-    [1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
-    [1,1,1,0,1,1,1,1,1,0,1,0,1,1,1],
-    [1,0,0,0,0,0,0,0,1,0,0,0,0,3,1],
-    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-  ];
-
-  const state = {
-    soundOn: true,
-    secondsLeft: CONFIG.totalSeconds,
-    timerId: null,
-    currentWall: "north",
-    selectedItem: null,
-    pillowLifted: false,
-    pictureSlid: false,
-    uvOn: false,
-    seriesSolved: false,
-    archiveUnlocked: false,
-    mazeCompleted: false,
-    bowlingCompleted: false,
-    items: {
-      drawerKey: false,
-      uvLight: false,
-      archiveKey: false,
-      bowlingPass: false,
-      strikeToken: false
-    },
-    mazeGrid: [],
-    player: { r: 1, c: 1 },
-    heartsCollected: 0,
-    bowlingAnimId: null,
-    bowlingLastTs: 0,
-    bowlingPosPct: 0,
-    bowlingDir: 1
-  };
-
-  /* Spawn gentle floating hearts on home screen */
-  const floatingHearts = document.getElementById("floatingHearts");
-  const heartIcons = ["💖", "💕", "✨", "💗", "🌸"];
-  for (let i = 0; i < 14; i++) {
-    const h = document.createElement("div");
-    h.className = "float-heart";
-    h.textContent = heartIcons[i % heartIcons.length];
-    h.style.left = `${(i * 7.3) % 96}%`;
-    h.style.animationDuration = `${8 + (i % 5) * 2.2}s`;
-    h.style.animationDelay = `${(i % 6) * -1.8}s`;
-    floatingHearts.appendChild(h);
-  }
-
-  /* Sound effects */
-  let audioCtx = null;
-  function playTone(freq, dur = 0.12, type = "sine") {
-    if (!state.soundOn) return;
-    try {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        audioCtx = new Ctx();
-      }
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
-    } catch (_) {}
-  }
-
-  function sfxTap() { playTone(560, 0.06, "triangle"); }
-  function sfxWin() {
-    playTone(659, 0.09, "sine");
-    setTimeout(() => playTone(987, 0.15, "sine"), 85);
-  }
-  function sfxFail() { playTone(200, 0.15, "sawtooth"); }
-
-  /* DOM refs */
-  const homeScreen = document.getElementById("homeScreen");
-  const gameShell = document.getElementById("gameShell");
-  const startGameBtn = document.getElementById("startGameBtn");
-  const locationTitle = document.getElementById("locationTitle");
-  const progressPill = document.getElementById("progressPill");
-  const statusBanner = document.getElementById("statusBanner");
-  const timerDisplay = document.getElementById("timerDisplay");
-  const soundBtn = document.getElementById("soundBtn");
-  const hintBtn = document.getElementById("hintBtn");
-  const restartBtn = document.getElementById("restartBtn");
-  const uvToggleBtn = document.getElementById("uvToggleBtn");
-
-  const roomScene = document.getElementById("roomScene");
-  const uvOverlay = document.getElementById("uvOverlay");
-  const uvBeam = document.getElementById("uvBeam");
-  const turnRightBtn = document.getElementById("turnRightBtn");
-  const turnLeftBtn = document.getElementById("turnLeftBtn");
-  const wallTabs = document.querySelectorAll(".room-pill");
-  const wallLayers = document.querySelectorAll(".wall-view");
-
-  const infoModal = document.getElementById("infoModal");
-  const modalTitle = document.getElementById("modalTitle");
-  const modalBody = document.getElementById("modalBody");
-  const modalFeedback = document.getElementById("modalFeedback");
-  const modalActions = document.getElementById("modalActions");
-
-  const mazeModal = document.getElementById("mazeModal");
-  const mazeCanvas = document.getElementById("mazeCanvas");
-  const mazeCtx = mazeCanvas.getContext("2d");
-  const mazeStatusText = document.getElementById("mazeStatusText");
-  const mazeHeartsCount = document.getElementById("mazeHeartsCount");
-
-  const bowlingModal = document.getElementById("bowlingModal");
-  const bowlingTrack = document.getElementById("bowlingTrack");
-  const bowlingGreenZone = document.getElementById("bowlingGreenZone");
-  const bowlingCursor = document.getElementById("bowlingCursor");
-  const bowlingFeedback = document.getElementById("bowlingFeedback");
-
-  const finaleModal = document.getElementById("finaleModal");
-  const scratchCanvas = document.getElementById("scratchCanvas");
-  const scratchCtx = scratchCanvas.getContext("2d");
-
-  const WALL_NAMES = {
-    north: "חדר החקירות • קיר צפון",
-    east: "חדר החקירות • קיר מזרח",
-    south: "חדר החקירות • קיר דרום",
-    west: "חדר החקירות • קיר מערב",
-    archive: "חדר הארכיון הסודי"
-  };
-
-  function setStatus(msg) {
-    statusBanner.textContent = msg;
-  }
-
-  function updateProgress() {
-    const done = [
-      state.items.drawerKey,
-      state.items.uvLight,
-      state.archiveUnlocked,
-      state.items.bowlingPass,
-      state.mazeCompleted,
-      state.bowlingCompleted
-    ].filter(Boolean).length;
-    progressPill.textContent = `${done}/6 הושלמו`;
-  }
-
-  function showWall(wallName) {
-    sfxTap();
-    state.currentWall = wallName;
-    locationTitle.textContent = WALL_NAMES[wallName] || "חדר בריחה בלשי";
-
-    wallLayers.forEach((layer) => {
-      layer.classList.toggle("hidden", layer.dataset.wall !== wallName);
-    });
-
-    wallTabs.forEach((tab) => {
-      tab.classList.toggle("active", tab.dataset.wall === wallName);
-    });
-
-    const isMain = WALL_ORDER.includes(wallName);
-    turnLeftBtn.style.display = isMain ? "flex" : "none";
-    turnRightBtn.style.display = isMain ? "flex" : "none";
-  }
-
-  function turnWall(delta) {
-    const base = WALL_ORDER.includes(state.currentWall) ? state.currentWall : "north";
-    const idx = WALL_ORDER.indexOf(base);
-    showWall(WALL_ORDER[(idx + delta + WALL_ORDER.length) % WALL_ORDER.length]);
-  }
-
-  turnRightBtn.addEventListener("click", () => turnWall(1));
-  turnLeftBtn.addEventListener("click", () => turnWall(-1));
-  wallTabs.forEach((tab) => tab.addEventListener("click", () => showWall(tab.dataset.wall)));
-
-  function renderInventory() {
-    Object.keys(state.items).forEach((key) => {
-      const slot = document.getElementById(`slot-${key}`);
-      if (!slot) return;
-      const owned = state.items[key];
-      slot.classList.toggle("owned", owned);
-      slot.classList.toggle("selected", state.selectedItem === key);
-    });
-
-    if (state.items.uvLight) {
-      uvToggleBtn.style.display = "inline-block";
-      uvToggleBtn.classList.toggle("uv-active", state.uvOn);
-      uvToggleBtn.textContent = state.uvOn ? "🔦 פנס UV: דולק" : "🔦 פנס UV: כבוי";
-    } else {
-      uvToggleBtn.style.display = "none";
-      state.uvOn = false;
-      uvOverlay.classList.remove("active");
-    }
-    updateProgress();
-  }
-
-  function grantItem(key, label) {
-    if (!state.items[key]) {
-      state.items[key] = true;
-      sfxWin();
-      setStatus(`קיבלת פריט חדש: ${label}!`);
-    }
-    renderInventory();
-  }
-
-  Object.keys(state.items).forEach((key) => {
-    const slot = document.getElementById(`slot-${key}`);
-    if (!slot) return;
-    slot.addEventListener("click", () => {
-      if (!state.items[key]) return;
-      sfxTap();
-      state.selectedItem = state.selectedItem === key ? null : key;
-      renderInventory();
-      if (state.selectedItem) {
-        setStatus("פריט נבחר — לחצי על החפץ או המקום המתאים בחדר.");
-      }
-    });
-  });
-
-  uvToggleBtn.addEventListener("click", () => {
-    if (!state.items.uvLight) return;
-    sfxTap();
-    state.uvOn = !state.uvOn;
-    uvOverlay.classList.toggle("active", state.uvOn);
-    renderInventory();
-    setStatus(state.uvOn ? "פנס UV דולק! הזיזי את העכבר או האצבע לחשיפת רמזים." : "פנס UV כובה.");
-  });
-
-  function updateUvBeam(clientX, clientY) {
-    if (!state.uvOn) return;
-    const rect = roomScene.getBoundingClientRect();
-    uvBeam.style.left = `${clientX - rect.left}px`;
-    uvBeam.style.top = `${clientY - rect.top}px`;
-  }
-
-  roomScene.addEventListener("mousemove", (e) => updateUvBeam(e.clientX, e.clientY));
-  roomScene.addEventListener("touchmove", (e) => {
-    if (e.touches && e.touches[0]) {
-      updateUvBeam(e.touches[0].clientX, e.touches[0].clientY);
-    }
-  }, { passive: true });
-
-  function openModal({ title, bodyHtml, actions }) {
-    modalTitle.textContent = title;
-    modalBody.innerHTML = bodyHtml;
-    modalFeedback.textContent = "";
-    modalFeedback.className = "msg-line";
-    modalActions.innerHTML = "";
-
-    actions.forEach((act) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = act.primary ? "btn-rose" : "btn-soft";
-      btn.textContent = act.label;
-      btn.addEventListener("click", act.onClick);
-      modalActions.appendChild(btn);
-    });
-
-    infoModal.classList.add("open");
-  }
-
-  function closeModal() {
-    infoModal.classList.remove("open");
-  }
-
-  /* South: Pillow & Clickable Hidden Key */
-  const pillowItem = document.getElementById("pillowItem");
-  const hiddenKeyUnderPillow = document.getElementById("hiddenKeyUnderPillow");
-
-  function collectHiddenKey() {
-    if (state.items.drawerKey) return;
-    grantItem("drawerKey", "🔑 מפתח מגירה");
-    hiddenKeyUnderPillow.style.display = "none";
-    openModal({
-      title: "🔑 מצאת מפתח!",
-      bodyHtml: "<p>לקחת את המפתח שהיה מתחת לכרית! הוא פותח את המגירה הנעולה שעל השולחן שבקיר צפון.</p>",
-      actions: [{ label: "מעולה", primary: true, onClick: closeModal }]
-    });
-  }
-
-  hiddenKeyUnderPillow.addEventListener("click", (e) => {
-    e.stopPropagation();
-    collectHiddenKey();
-  });
-
-  pillowItem.addEventListener("click", () => {
-    sfxTap();
-    if (!state.pillowLifted) {
-      state.pillowLifted = true;
-      pillowItem.classList.add("lifted");
-      setStatus("הזזת את הכרית! לחצי על '🔑 קחי מפתח' שנחשף מתחתיה.");
-    } else if (!state.items.drawerKey) {
-      collectHiddenKey();
-    } else {
-      setStatus("כבר לקחת את המפתח שהיה מתחת לכרית.");
-    }
-  });
-
-  /* North: Series Box with 14 Letters -> פאודה */
-  document.getElementById("seriesBoxBtn").addEventListener("click", () => {
-    sfxTap();
-    if (state.seriesSolved) {
-      openModal({
-        title: "🎬 תיבת הסדרה (נפתחה)",
-        bodyHtml: `<p>כבר הרכבת את המילה <strong>${CONFIG.seriesTargetWord}</strong> והשגת את <strong>פנס ה-UV</strong>.</p>`,
-        actions: [{ label: "סגירה", primary: true, onClick: closeModal }]
-      });
-      return;
-    }
-
-    const pickedHistory = [];
-
-    const tilesHtml = CONFIG.seriesPoolLetters
-      .map((ch, idx) => `<button type="button" class="letter-tile" data-idx="${idx}" data-ch="${ch}">${ch}</button>`)
-      .join("");
-
-    openModal({
-      title: "🎬 תיבת הסדרה האהובה",
-      bodyHtml: `
-        <p>הרכיבי מתוך 14 האותיות את שם הסדרה שלנו:</p>
-        <div class="assembled-word-box" id="assembledWordBox">_</div>
-        <div class="letters-pool" id="lettersPool">${tilesHtml}</div>
-      `,
-      actions: [
-        {
-          label: "נקה אותיות",
-          primary: false,
-          onClick: () => {
-            sfxTap();
-            while (pickedHistory.length) {
-              const item = pickedHistory.pop();
-              item.btnEl.disabled = false;
-            }
-            const box = document.getElementById("assembledWordBox");
-            if (box) box.textContent = "_";
-            modalFeedback.textContent = "";
-            modalFeedback.className = "msg-line";
-          }
-        },
-        {
-          label: "בדיקה",
-          primary: true,
-          onClick: () => {
-            const word = pickedHistory.map((x) => x.letter).join("");
-            if (word === CONFIG.seriesTargetWord) {
-              state.seriesSolved = true;
-              modalFeedback.textContent = "בול! פאודה — התיבה נפתחה וקיבלת פנס UV!";
-              modalFeedback.className = "msg-line good";
-              grantItem("uvLight", "🔦 פנס UV");
-              setTimeout(closeModal, 750);
-            } else {
-              sfxFail();
-              modalFeedback.textContent = word.length ? `הרכבת "${word}" — נסי שוב.` : "בחרי אותיות קודם.";
-              modalFeedback.className = "msg-line bad";
-            }
-          }
-        },
-        { label: "סגירה", primary: false, onClick: closeModal }
-      ]
-    });
-
-    const poolEl = document.getElementById("lettersPool");
-    const wordBoxEl = document.getElementById("assembledWordBox");
-    if (poolEl && wordBoxEl) {
-      poolEl.querySelectorAll(".letter-tile").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (btn.disabled) return;
-          sfxTap();
-          btn.disabled = true;
-          pickedHistory.push({ letter: btn.dataset.ch, btnEl: btn });
-          wordBoxEl.textContent = pickedHistory.map((x) => x.letter).join("") || "_";
-          modalFeedback.textContent = "";
-        });
-      });
-    }
-  });
-
-  document.getElementById("drawerBtn").addEventListener("click", () => {
-    sfxTap();
-    if (state.items.archiveKey) {
-      openModal({
-        title: "🗄️ המגירה פתוחה",
-        bodyHtml: "<p>כבר פתחת את המגירה ולקחת ממנה את <strong>מפתח הארכיון</strong>.</p>",
-        actions: [{ label: "סגירה", primary: true, onClick: closeModal }]
-      });
-      return;
-    }
-
-    if (state.items.drawerKey) {
-      grantItem("archiveKey", "🗝️ מפתח ארכיון");
-      state.selectedItem = null;
-      renderInventory();
-      openModal({
-        title: "🗝️ המגירה נפתחה!",
-        bodyHtml: "<p>פתחת את המגירה ומצאת בפנים את <strong>מפתח הארכיון</strong> לדלת שבקיר צפון!</p>",
-        actions: [{ label: "מעולה", primary: true, onClick: closeModal }]
-      });
-    } else {
-      sfxFail();
-      openModal({
-        title: "🗄️ מגירה נעולה",
-        bodyHtml: "<p>המגירה נעולה. חפשי מפתח קטן בחדר (הוא מסתתר מתחת לכרית שבקיר דרום).</p>",
-        actions: [{ label: "הבנתי", primary: true, onClick: closeModal }]
-      });
-    }
-  });
-
-  /* Archive Door & Room */
-  document.getElementById("archiveDoorBtn").addEventListener("click", () => {
-    sfxTap();
-    if (state.archiveUnlocked) {
-      showWall("archive");
-      setStatus("נכנסת לחדר הארכיון הסודי.");
-      return;
-    }
-
-    if (state.items.archiveKey) {
-      state.archiveUnlocked = true;
-      state.selectedItem = null;
-      renderInventory();
-      sfxWin();
-      showWall("archive");
-      setStatus("פתחת את דלת הארכיון הסודי!");
-    } else {
-      sfxFail();
-      openModal({
-        title: "🚪 דלת הארכיון נעולה",
-        bodyHtml: "<p>נדרש <strong>מפתח ארכיון</strong> כדי להיכנס. הוא נמצא בתוך המגירה הנעולה.</p>",
-        actions: [{ label: "סגירה", primary: true, onClick: closeModal }]
-      });
-    }
-  });
-
-  document.getElementById("exitArchiveBtn").addEventListener("click", () => {
-    showWall("north");
-    setStatus("חזרת לחדר החקירות.");
-  });
-
-  document.getElementById("archiveClueBtn").addEventListener("click", () => {
-    sfxTap();
-    openModal({
-      title: "📜 תיק המספרים הסודי לכספת",
-      bodyHtml: `
-        <p>בתיק כתוב בכתב יד:</p>
-        <p style="color: var(--neon-gold-soft); font-weight: 800;">
-          • קוד הטלפון של יואב<br/>
-          • ולסיום: המספר של החודש שבו הכרנו
-        </p>
-      `,
-      actions: [{ label: "רשמתי לעצמי", primary: true, onClick: closeModal }]
-    });
-  });
-
-  document.getElementById("archivePassBtn").addEventListener("click", () => {
-    sfxTap();
-    grantItem("bowlingPass", "🎟️ כרטיס באולינג");
-    openModal({
-      title: "🎟️ כרטיס באולינג",
-      bodyHtml: "<p>מצאת כרטיס כניסה למסלול הבאולינג שבקיר דרום!</p>",
-      actions: [{ label: "מעולה", primary: true, onClick: closeModal }]
-    });
-  });
-
-  /* East: Sliding Picture, Secret Slot & Trips */
-  const slidingPicture = document.getElementById("slidingPicture");
-  const secretSlotLabel = document.getElementById("secretSlotLabel");
-
-  slidingPicture.addEventListener("click", () => {
-    sfxTap();
-    state.pictureSlid = !state.pictureSlid;
-    slidingPicture.classList.toggle("slid", state.pictureSlid);
-    setStatus(state.pictureSlid ? "הזזת את התמונה וחשפת תא נסתר בקיר!" : "החזרת את התמונה למקומה.");
-  });
-
-  document.getElementById("secretWallSlotBtn").addEventListener("click", () => {
-    sfxTap();
-    if (!state.pictureSlid) {
-      openModal({
-        title: "🧩 תא מוסתר",
-        bodyHtml: "<p>נסי להזיז את התמונה הממוסגרת שליד התא.</p>",
-        actions: [{ label: "סגירה", primary: true, onClick: closeModal }]
-      });
-      return;
-    }
-
-    if (state.bowlingCompleted && !state.items.strikeToken) {
-      grantItem("strikeToken", "🎳 אסימון סטרייק");
-    }
-
-    if (state.items.strikeToken) {
-      secretSlotLabel.textContent = "הושלם ✓";
-      state.selectedItem = null;
-      renderInventory();
-      sfxWin();
-      openModal({
-        title: "🧩 התא הושלם!",
-        bodyHtml: "<p>אסימון הסטרייק במקומו! זכרי: קוד הטלפון של יואב, והספרה האחרונה היא החודש שבו הכרנו.</p>",
-        actions: [{ label: "מעולה", primary: true, onClick: closeModal }]
-      });
-    } else {
-      openModal({
-        title: "🧩 תא נסתר בקיר",
-        bodyHtml: "<p>כאן משבצים <strong>אסימון סטרייק</strong> אחרי שמצליחים במסלול הבאולינג שבקיר דרום.</p>",
-        actions: [{ label: "סגירה", primary: true, onClick: closeModal }]
-      });
-    }
-  });
-
-  document.getElementById("tripsNoteBtn").addEventListener("click", () => {
-    sfxTap();
-    openModal({
-      title: "✈️ אתונה & בוקרשט",
-      bodyHtml: "<p>זיכרונות מהטיסות שלנו ל<strong>אתונה</strong> ו־<strong>בוקרשט</strong> — וכל הרפתקה שעוד לפנינו.</p>",
-      actions: [{ label: "סגירה", primary: true, onClick: closeModal }]
-    });
-  });
-
-  /* Maze */
-  const CELL = 28;
-  function resetMaze() {
-    state.mazeGrid = BASE_MAZE.map((r) => r.slice());
-    state.player = { r: 1, c: 1 };
-    state.heartsCollected = 0;
-    mazeHeartsCount.textContent = "0";
-    mazeStatusText.textContent = "אספי את כל 3 הלבבות (❤️) והגיעי לדגל (🚩)!";
-    drawMaze();
-  }
-
-  function drawMaze() {
-    mazeCtx.clearRect(0, 0, mazeCanvas.width, mazeCanvas.height);
-    for (let r = 0; r < 15; r++) {
-      for (let c = 0; c < 15; c++) {
-        const v = state.mazeGrid[r][c];
-        const x = c * CELL;
-        const y = r * CELL;
-        if (v === 1) {
-          mazeCtx.fillStyle = "#2d1d42";
-          mazeCtx.fillRect(x, y, CELL, CELL);
-          mazeCtx.strokeStyle = "rgba(245, 185, 66, 0.25)";
-          mazeCtx.strokeRect(x + 0.5, y + 0.5, CELL - 1, CELL - 1);
-        } else {
-          mazeCtx.fillStyle = "#110c1d";
-          mazeCtx.fillRect(x, y, CELL, CELL);
+    <script>
+        /* ================= DECORATIVE ROMANTIC BACKGROUND ================= */
+        const bgDecor = document.getElementById('bgDecor');
+        const decorSymbols = ['❤️', '💖', '✨', '🌹', '👑', '🦁', '💕'];
+        for (let i = 0; i < 24; i++) {
+            const el = document.createElement('div');
+            el.className = 'floating-item';
+            el.innerText = decorSymbols[i % decorSymbols.length];
+            el.style.left = (Math.random() * 96) + 'vw';
+            el.style.fontSize = (16 + Math.random() * 18) + 'px';
+            el.style.animationDuration = (9 + Math.random() * 10) + 's';
+            el.style.animationDelay = (-Math.random() * 12) + 's';
+            bgDecor.appendChild(el);
         }
 
-        mazeCtx.font = "18px serif";
-        mazeCtx.textAlign = "center";
-        mazeCtx.textBaseline = "middle";
-        if (v === 2) mazeCtx.fillText("❤️", x + CELL / 2, y + CELL / 2 + 1);
-        else if (v === 3) mazeCtx.fillText("🚩", x + CELL / 2, y + CELL / 2 + 1);
-      }
-    }
+        /* ================= TAB SWITCHING ================= */
+        function switchGame(gameId, btnEl) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+            btnEl.classList.add('active');
+            document.getElementById('panel-' + gameId).classList.add('active');
+        }
 
-    const px = state.player.c * CELL + CELL / 2;
-    const py = state.player.r * CELL + CELL / 2;
-    mazeCtx.beginPath();
-    mazeCtx.arc(px, py, CELL * 0.34, 0, Math.PI * 2);
-    mazeCtx.fillStyle = "#fde68a";
-    mazeCtx.fill();
-    mazeCtx.lineWidth = 2.5;
-    mazeCtx.strokeStyle = "#e11d48";
-    mazeCtx.stroke();
-  }
+        /* ================= GAME 1: SUBWAY DUEL ================= */
+        let duelTurn = 'simba'; // 'simba' -> 'arie' -> 'done'
+        let simbaTime = null;
+        let arieTime = null;
+        let currentLane = 1; // 0, 1, 2
+        let duelRunning = false;
+        let duelStartTs = 0;
+        let lastFrameTs = 0;
+        let spawnAccumulator = 0;
+        let obstacles = [];
+        let animFrameId = null;
+        let touchStartX = null;
 
-  function movePlayer(dr, dc) {
-    if (!mazeModal.classList.contains("open")) return;
-    const nr = state.player.r + dr;
-    const nc = state.player.c + dc;
-    if (nr < 0 || nr >= 15 || nc < 0 || nc >= 15) return;
+        const trackStage = document.getElementById('trackStage');
+        const obstaclesLayer = document.getElementById('obstaclesLayer');
+        const runnerAvatar = document.getElementById('runnerAvatar');
+        const runnerEmoji = document.getElementById('runnerEmoji');
+        const liveTimerEl = document.getElementById('live-timer');
+        const duelOverlay = document.getElementById('duelOverlay');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlayDesc = document.getElementById('overlayDesc');
+        const overlayBtn = document.getElementById('overlayBtn');
 
-    const cell = state.mazeGrid[nr][nc];
-    if (cell === 1) {
-      sfxFail();
-      resetMaze();
-      mazeStatusText.textContent = "נגעת בקיר — התחלנו את המבוך מהתחלה!";
-      return;
-    }
+        function updateRunnerVisual() {
+            runnerAvatar.style.left = (currentLane * 33.333) + '%';
+        }
 
-    sfxTap();
-    state.player = { r: nr, c: nc };
+        function moveLane(delta) {
+            if (!duelRunning) return;
+            currentLane = Math.max(0, Math.min(2, currentLane + delta));
+            updateRunnerVisual();
+        }
 
-    if (cell === 2) {
-      state.mazeGrid[nr][nc] = 0;
-      state.heartsCollected += 1;
-      mazeHeartsCount.textContent = String(state.heartsCollected);
-      sfxWin();
-    }
-
-    if (cell === 3) {
-      if (state.heartsCollected >= 3) {
-        state.mazeCompleted = true;
-        updateProgress();
-        sfxWin();
-        mazeStatusText.textContent = "יש! אספת את כל 3 הלבבות והגעת לדגל!";
-        setStatus("סיימת את מבוך הלבבות!");
-        setTimeout(() => mazeModal.classList.remove("open"), 650);
-      } else {
-        sfxFail();
-        mazeStatusText.textContent = `חסרים עוד לבבות (${state.heartsCollected}/3) לפני הדגל!`;
-      }
-    }
-
-    drawMaze();
-  }
-
-  document.getElementById("arcadeCabinetBtn").addEventListener("click", () => {
-    sfxTap();
-    resetMaze();
-    mazeModal.classList.add("open");
-  });
-
-  document.getElementById("mazeUpBtn").addEventListener("click", () => movePlayer(-1, 0));
-  document.getElementById("mazeDownBtn").addEventListener("click", () => movePlayer(1, 0));
-  document.getElementById("mazeLeftBtn").addEventListener("click", () => movePlayer(0, -1));
-  document.getElementById("mazeRightBtn").addEventListener("click", () => movePlayer(0, 1));
-  document.getElementById("mazeResetBtn").addEventListener("click", resetMaze);
-  document.getElementById("mazeCloseBtn").addEventListener("click", () => mazeModal.classList.remove("open"));
-
-  window.addEventListener("keydown", (e) => {
-    if (!mazeModal.classList.contains("open")) return;
-    if (e.key === "ArrowUp" || e.key === "w") { e.preventDefault(); movePlayer(-1, 0); }
-    else if (e.key === "ArrowDown" || e.key === "s") { e.preventDefault(); movePlayer(1, 0); }
-    else if (e.key === "ArrowLeft" || e.key === "a") { e.preventDefault(); movePlayer(0, -1); }
-    else if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); movePlayer(0, 1); }
-  });
-
-  /* Bowling */
-  function startBowling() {
-    stopBowling();
-    state.bowlingLastTs = performance.now();
-    bowlingFeedback.textContent = "";
-    bowlingFeedback.className = "msg-line";
-
-    function tick(now) {
-      const dt = Math.min(0.05, (now - state.bowlingLastTs) / 1000);
-      state.bowlingLastTs = now;
-      state.bowlingPosPct += state.bowlingDir * 56 * dt;
-      if (state.bowlingPosPct >= 95) { state.bowlingPosPct = 95; state.bowlingDir = -1; }
-      else if (state.bowlingPosPct <= 0) { state.bowlingPosPct = 0; state.bowlingDir = 1; }
-      bowlingCursor.style.left = `${state.bowlingPosPct}%`;
-      state.bowlingAnimId = requestAnimationFrame(tick);
-    }
-
-    state.bowlingAnimId = requestAnimationFrame(tick);
-  }
-
-  function stopBowling() {
-    if (state.bowlingAnimId) {
-      cancelAnimationFrame(state.bowlingAnimId);
-      state.bowlingAnimId = null;
-    }
-  }
-
-  document.getElementById("bowlingBtn").addEventListener("click", () => {
-    sfxTap();
-    if (!state.items.bowlingPass && !state.bowlingCompleted) {
-      sfxFail();
-      openModal({
-        title: "🎳 צריך כרטיס באולינג",
-        bodyHtml: "<p>קודם קחי את <strong>כרטיס הבאולינג</strong> מחדר הארכיון הסודי.</p>",
-        actions: [{ label: "הבנתי", primary: true, onClick: closeModal }]
-      });
-      return;
-    }
-    bowlingModal.classList.add("open");
-    startBowling();
-  });
-
-  document.getElementById("bowlingThrowBtn").addEventListener("click", () => {
-    const green = bowlingGreenZone.getBoundingClientRect();
-    const cur = bowlingCursor.getBoundingClientRect();
-    const center = cur.left + cur.width / 2;
-    if (center >= green.left - 4 && center <= green.right + 4) {
-      stopBowling();
-      state.bowlingCompleted = true;
-      grantItem("strikeToken", "🎳 אסימון סטרייק");
-      bowlingFeedback.textContent = "סטרייק מושלם! קיבלת אסימון סטרייק!";
-      bowlingFeedback.className = "msg-line good";
-      setTimeout(() => bowlingModal.classList.remove("open"), 800);
-    } else {
-      sfxFail();
-      bowlingFeedback.textContent = "כמעט! נסי לעצור ממש באזור הירוק.";
-      bowlingFeedback.className = "msg-line bad";
-    }
-  });
-
-  document.getElementById("bowlingCloseBtn").addEventListener("click", () => {
-    stopBowling();
-    bowlingModal.classList.remove("open");
-  });
-
-  /* Safe & Finale */
-  document.getElementById("safeBtn").addEventListener("click", () => {
-    sfxTap();
-    openModal({
-      title: "🔐 הכספת הסודית",
-      bodyHtml: `
-        <p>הקלידי את הקוד הסודי (קוד הטלפון של יואב + החודש שבו הכרנו):</p>
-        <input type="text" id="safeCodeInput" class="answer-box" placeholder="הקלידי קוד" maxlength="8" autocomplete="off" />
-      `,
-      actions: [
-        {
-          label: "פתיחת כספת",
-          primary: true,
-          onClick: () => {
-            const inp = document.getElementById("safeCodeInput");
-            if ((inp ? inp.value : "").trim() === CONFIG.safeCode) {
-              sfxWin();
-              document.getElementById("safeStatusSub").textContent = "נפתחה ✓";
-              closeModal();
-              openFinale();
-            } else {
-              sfxFail();
-              modalFeedback.textContent = "קוד לא נכון — רמז: קוד הטלפון של יואב + החודש שהכרנו.";
-              modalFeedback.className = "msg-line bad";
-            }
-          }
-        },
-        { label: "סגירה", primary: false, onClick: closeModal }
-      ]
-    });
-  });
-
-  function initScratch() {
-    scratchCtx.globalCompositeOperation = "source-over";
-    const g = scratchCtx.createLinearGradient(0, 0, scratchCanvas.width, scratchCanvas.height);
-    g.addColorStop(0, "#f5b942");
-    g.addColorStop(0.5, "#fde68a");
-    g.addColorStop(1, "#e11d48");
-    scratchCtx.fillStyle = g;
-    scratchCtx.fillRect(0, 0, scratchCanvas.width, scratchCanvas.height);
-
-    scratchCtx.fillStyle = "#161124";
-    scratchCtx.font = "bold 16px sans-serif";
-    scratchCtx.textAlign = "center";
-    scratchCtx.fillText("✨ גרדי כאן לחשיפת ההפתעה ✨", scratchCanvas.width / 2, scratchCanvas.height / 2 + 6);
-
-    let down = false;
-    function pt(e) {
-      const r = scratchCanvas.getBoundingClientRect();
-      const cx = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
-      const cy = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
-      return {
-        x: (cx - r.left) * (scratchCanvas.width / r.width),
-        y: (cy - r.top) * (scratchCanvas.height / r.height)
-      };
-    }
-    function rub(e) {
-      if (!down) return;
-      const p = pt(e);
-      scratchCtx.globalCompositeOperation = "destination-out";
-      scratchCtx.beginPath();
-      scratchCtx.arc(p.x, p.y, 19, 0, Math.PI * 2);
-      scratchCtx.fill();
-    }
-    scratchCanvas.onmousedown = (e) => { down = true; rub(e); };
-    window.addEventListener("mouseup", () => { down = false; });
-    scratchCanvas.onmousemove = rub;
-    scratchCanvas.ontouchstart = (e) => { down = true; rub(e); };
-    window.addEventListener("touchend", () => { down = false; });
-    scratchCanvas.ontouchmove = rub;
-  }
-
-  function openFinale() {
-    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
-    initScratch();
-    finaleModal.classList.add("open");
-  }
-
-  /* Hints, Sound, Timer & Reset */
-  hintBtn.addEventListener("click", () => {
-    sfxTap();
-    let tip = "הסתובבי בין הקירות (צפון, מזרח, דרום, מערב) ובדקי כל חפץ.";
-    if (!state.items.drawerKey) tip = "בקיר דרום יש כרית — לחצי עליה להזיז אותה ואז לחצי על '🔑 קחי מפתח'.";
-    else if (!state.items.archiveKey) tip = "יש לך מפתח מגירה! פתחי איתו את המגירה הנעולה בקיר צפון.";
-    else if (!state.archiveUnlocked) tip = "יש לך מפתח ארכיון — פתחי את דלת הארכיון שבקיר צפון.";
-    else if (!state.items.bowlingPass) tip = "בארכיון תמצאי את הרמז לקוד לכספת וכרטיס לבאולינג.";
-    else if (!state.bowlingCompleted) tip = "גשי לבאולינג בקיר דרום ועצרי את הסמן בדיוק בירוק.";
-    else tip = "קוד הכספת הוא קוד הטלפון של יואב + מספר החודש שבו הכרנו.";
-
-    openModal({
-      title: "💡 רמז מהיר",
-      bodyHtml: `<p>${tip}</p>`,
-      actions: [{ label: "הבנתי", primary: true, onClick: closeModal }]
-    });
-  });
-
-  soundBtn.addEventListener("click", () => {
-    state.soundOn = !state.soundOn;
-    soundBtn.textContent = state.soundOn ? "🔊 צליל" : "🔇 מושתק";
-    if (state.soundOn) sfxTap();
-  });
-
-  function fmtTime(s) {
-    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-  }
-
-  function startTimer() {
-    if (state.timerId) clearInterval(state.timerId);
-    timerDisplay.textContent = fmtTime(state.secondsLeft);
-    timerDisplay.classList.remove("urgent");
-
-    state.timerId = setInterval(() => {
-      state.secondsLeft -= 1;
-      if (state.secondsLeft <= 0) {
-        state.secondsLeft = 0;
-        clearInterval(state.timerId);
-        state.timerId = null;
-        timerDisplay.textContent = "00:00";
-        openModal({
-          title: "⏰ נגמר הזמן",
-          bodyHtml: "<p>אפשר לנסות שוב מתי שתרצי!</p>",
-          actions: [{ label: "שחקי שוב", primary: true, onClick: () => { closeModal(); resetGame(); } }]
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('panel-duel').classList.contains('active')) return;
+            if (e.key === 'ArrowLeft') moveLane(-1);
+            if (e.key === 'ArrowRight') moveLane(1);
         });
-        return;
-      }
-      timerDisplay.textContent = fmtTime(state.secondsLeft);
-      if (state.secondsLeft <= 60) timerDisplay.classList.add("urgent");
-    }, 1000);
-  }
 
-  function resetGame() {
-    stopBowling();
-    closeModal();
-    mazeModal.classList.remove("open");
-    bowlingModal.classList.remove("open");
-    finaleModal.classList.remove("open");
+        trackStage.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) touchStartX = e.touches[0].clientX;
+        }, { passive: true });
 
-    state.secondsLeft = CONFIG.totalSeconds;
-    state.currentWall = "north";
-    state.selectedItem = null;
-    state.pillowLifted = false;
-    state.pictureSlid = false;
-    state.uvOn = false;
-    state.seriesSolved = false;
-    state.archiveUnlocked = false;
-    state.mazeCompleted = false;
-    state.bowlingCompleted = false;
-    state.items = { drawerKey: false, uvLight: false, archiveKey: false, bowlingPass: false, strikeToken: false };
+        trackStage.addEventListener('touchend', (e) => {
+            if (touchStartX === null || e.changedTouches.length === 0) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 22) {
+                moveLane(dx > 0 ? 1 : -1);
+            }
+            touchStartX = null;
+        }, { passive: true });
 
-    pillowItem.classList.remove("lifted");
-    hiddenKeyUnderPillow.style.display = "block";
-    slidingPicture.classList.remove("slid");
-    secretSlotLabel.textContent = "תא נסתר בקיר";
-    document.getElementById("safeStatusSub").textContent = "נעולה";
-    uvOverlay.classList.remove("active");
+        function clearObstacles() {
+            obstacles = [];
+            obstaclesLayer.innerHTML = '';
+        }
 
-    renderInventory();
-    showWall("north");
-    setStatus("ברוכה הבאה לחדר החקירות. בדקי את התיבה והמגירה בצפון או הסתובבי לקירות האחרים.");
-    startTimer();
-  }
+        function startDuelTurn() {
+            if (duelTurn === 'done') {
+                duelTurn = 'simba';
+                simbaTime = null;
+                arieTime = null;
+                document.getElementById('score-simba').innerText = 'טרם שיחק';
+                document.getElementById('score-arie').innerText = 'טרם שיחק';
+                document.getElementById('card-arie').classList.remove('active-turn');
+                document.getElementById('card-simba').classList.add('active-turn');
+            }
 
-  startGameBtn.addEventListener("click", () => {
-    sfxWin();
-    homeScreen.style.display = "none";
-    gameShell.classList.add("active");
-    resetGame();
-  });
+            clearObstacles();
+            currentLane = 1;
+            updateRunnerVisual();
+            runnerEmoji.innerText = duelTurn === 'simba' ? '🦁' : '👑';
+            duelOverlay.classList.add('hidden');
+            duelRunning = true;
+            duelStartTs = performance.now();
+            lastFrameTs = duelStartTs;
+            spawnAccumulator = 0.45;
+            animFrameId = requestAnimationFrame(duelLoop);
+        }
 
-  restartBtn.addEventListener("click", () => { sfxTap(); resetGame(); });
-  document.getElementById("finaleRestartBtn").addEventListener("click", () => { sfxTap(); resetGame(); });
-})();
-</script>
+        function spawnObstacleWave() {
+            // Leave at least one safe lane, sometimes block 2 lanes as time progresses
+            const elapsedSec = (performance.now() - duelStartTs) / 1000;
+            const safeLane = Math.floor(Math.random() * 3);
+            const lanesToSpawn = [safeLane];
+
+            const allLanes = [0, 1, 2].filter(l => l !== safeLane);
+            if (elapsedSec > 3.5 && Math.random() < 0.65) {
+                lanesToSpawn.push(allLanes[Math.floor(Math.random() * allLanes.length)]);
+            }
+            if (elapsedSec > 9 && Math.random() < 0.4) {
+                const third = allLanes.find(l => !lanesToSpawn.includes(l));
+                if (third !== undefined) lanesToSpawn.push(third);
+            }
+
+            lanesToSpawn.forEach(lane => {
+                const el = document.createElement('div');
+                el.className = 'obstacle-item';
+                el.style.left = (lane * 33.333) + '%';
+                el.style.top = '-70px';
+                el.innerHTML = `<div class="train-box">🚆</div>`;
+                obstaclesLayer.appendChild(el);
+                obstacles.push({
+                    lane,
+                    y: -70,
+                    el,
+                    hitChecked: false
+                });
+            });
+        }
+
+        function duelLoop(now) {
+            if (!duelRunning) return;
+            const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
+            lastFrameTs = now;
+
+            const elapsedSec = (now - duelStartTs) / 1000;
+            liveTimerEl.innerText = elapsedSec.toFixed(2) + 's';
+
+            // Progressive speed & spawn rate (challenging!)
+            const speed = 250 + elapsedSec * 24;
+            const spawnInterval = Math.max(0.42, 0.96 - elapsedSec * 0.032);
+
+            spawnAccumulator += dt;
+            if (spawnAccumulator >= spawnInterval) {
+                spawnAccumulator = 0;
+                spawnObstacleWave();
+            }
+
+            const stageHeight = trackStage.clientHeight;
+            const runnerTop = stageHeight - 24 - 68;
+            const runnerBottom = stageHeight - 24;
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obs = obstacles[i];
+                obs.y += speed * dt;
+                obs.el.style.top = obs.y + 'px';
+
+                const obsTop = obs.y + 6;
+                const obsBottom = obs.y + 56;
+
+                // Collision check
+                const verticalOverlap = obsBottom >= runnerTop + 10 && obsTop <= runnerBottom - 10;
+                if (verticalOverlap && obs.lane === currentLane) {
+                    finishDuelTurn(elapsedSec);
+                    return;
+                }
+
+                if (obs.y > stageHeight + 80) {
+                    obs.el.remove();
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            animFrameId = requestAnimationFrame(duelLoop);
+        }
+
+        function finishDuelTurn(survivedSec) {
+            duelRunning = false;
+            cancelAnimationFrame(animFrameId);
+            const formatted = survivedSec.toFixed(2) + 's';
+
+            if (duelTurn === 'simba') {
+                simbaTime = survivedSec;
+                document.getElementById('score-simba').innerText = formatted;
+                document.getElementById('card-simba').classList.remove('active-turn');
+                document.getElementById('card-arie').classList.add('active-turn');
+                duelTurn = 'arie';
+
+                overlayTitle.innerText = `💥 סימבה החזיק ${formatted}!`;
+                overlayDesc.innerText = `עכשיו תור אריה (עדי)! כדי לנצח את סימבה, את צריכה לשרוד יותר מ-${formatted}. מוכנה?`;
+                overlayBtn.innerText = 'התחל תור אריה 👑';
+                duelOverlay.classList.remove('hidden');
+            } else if (duelTurn === 'arie') {
+                arieTime = survivedSec;
+                document.getElementById('score-arie').innerText = formatted;
+                document.getElementById('card-arie').classList.remove('active-turn');
+                duelTurn = 'done';
+
+                let prizeBanner = '';
+                if (simbaTime > arieTime) {
+                    overlayTitle.innerText = '🏆 סימבה ניצח במירוץ!';
+                    prizeBanner = '💆‍♂️ החובה הרשמית: עדי חייבת ליואב 15 דקות מסאז׳ מפנק!';
+                } else if (arieTime > simbaTime) {
+                    overlayTitle.innerText = '👑 אריה ניצחה במירוץ!';
+                    prizeBanner = '🎁 החובה הרשמית: יואב חייב לעדי מה שהיא רוצה!';
+                } else {
+                    overlayTitle.innerText = '🤝 תיקו מושלם!';
+                    prizeBanner = '❤️ שניכם אלופים — סיבוב חוזר או חיבוק ענק של דקה!';
+                }
+
+                overlayDesc.innerHTML = `
+                    סימבה: <strong>${simbaTime.toFixed(2)}s</strong> | אריה: <strong>${arieTime.toFixed(2)}s</strong><br><br>
+                    <span style="color: #ffd166; font-weight: 800; font-size: 1.08rem;">${prizeBanner}</span>
+                `;
+                overlayBtn.innerText = 'שחק שוב מהתחלה 🔄';
+                duelOverlay.classList.remove('hidden');
+            }
+        }
+
+        /* ================= GAME 2: ROMANTIC SLOT MACHINE ================= */
+        const slotSymbols = [
+            { id: 'kiss', emoji: '💋', label: 'נשיקה', dare: 'נשיקה חמה ומתוקה אחד לשנייה עכשיו!' },
+            { id: 'backrub', emoji: '💆‍♀️', label: 'נעים בגב', dare: 'נעים בגב למשך 2 דקות מלאות בלי להתלונן!' },
+            { id: 'spicy', emoji: '🌶️', label: 'רוטב חריף', dare: 'לאכול כף של רוטב חריף (או ביס חריף במיוחד)!' },
+            { id: 'icecream', emoji: '🍨', label: 'גלידה', dare: 'הזמנת גלידה מפנקת — מי שסיבב מפרגן!' },
+            { id: 'lion', emoji: '🦁', label: 'סימבה', dare: 'סימבה נותן לאריה חיבוק דוב של 20 שניות ומחמאה!' },
+            { id: 'queen', emoji: '👑', label: 'אריה', dare: 'אריה בוחרת שיר או סרט והשני זורם באהבה!' }
+        ];
+
+        let isSpinning = false;
+
+        function spinRomanticSlot() {
+            if (isSpinning) return;
+            isSpinning = true;
+            const spinBtn = document.getElementById('spinBtn');
+            spinBtn.disabled = true;
+
+            document.getElementById('dareTitle').innerText = 'גלגלי האהבה מסתובבים...';
+            document.getElementById('dareText').innerText = '✨ 🎰 ✨';
+
+            const finalIndices = [
+                Math.floor(Math.random() * slotSymbols.length),
+                Math.floor(Math.random() * slotSymbols.length),
+                Math.floor(Math.random() * slotSymbols.length)
+            ];
+
+            // 25% chance to force triple kiss combo for extra fun
+            if (Math.random() < 0.25) {
+                finalIndices[0] = 0;
+                finalIndices[1] = 0;
+                finalIndices[2] = 0;
+            }
+
+            const stopTimes = [750, 1250, 1750];
+            const intervals = [0, 1, 2].map((reelIdx) => {
+                return setInterval(() => {
+                    const randSym = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
+                    renderReel(reelIdx, randSym);
+                }, 75);
+            });
+
+            [0, 1, 2].forEach((reelIdx) => {
+                setTimeout(() => {
+                    clearInterval(intervals[reelIdx]);
+                    renderReel(reelIdx, slotSymbols[finalIndices[reelIdx]]);
+
+                    if (reelIdx === 2) {
+                        evaluateSlotResult(finalIndices.map(i => slotSymbols[i]));
+                        isSpinning = false;
+                        spinBtn.disabled = false;
+                    }
+                }, stopTimes[reelIdx]);
+            });
+        }
+
+        function renderReel(idx, sym) {
+            const win = document.getElementById('reel-' + idx);
+            win.innerHTML = `<div class="reel-emoji">${sym.emoji}</div><div class="reel-label">${sym.label}</div>`;
+        }
+
+        function evaluateSlotResult(picked) {
+            const [s0, s1, s2] = picked;
+            const dareTitleEl = document.getElementById('dareTitle');
+            const dareTextEl = document.getElementById('dareText');
+
+            // Special rule: 3 kisses = 1 minute kiss
+            if (s0.id === 'kiss' && s1.id === 'kiss' && s2.id === 'kiss') {
+                dareTitleEl.innerText = '🔥 קומבו קיצוני: 3 נשיקות! 🔥';
+                dareTextEl.innerText = '💋⏱️ חובה: להתנשק במשך דקה שלמה (60 שניות)!';
+                return;
+            }
+
+            // Any 3 matching symbols
+            if (s0.id === s1.id && s1.id === s2.id) {
+                dareTitleEl.innerText = `🎉 ג׳קפוט זוגי (${s0.label} × 3)!`;
+                dareTextEl.innerText = s0.dare;
+                return;
+            }
+
+            // Pair matching -> use the matched symbol's dare
+            if (s0.id === s1.id || s0.id === s2.id) {
+                dareTitleEl.innerText = `💖 זוג תואם (${s0.label})!`;
+                dareTextEl.innerText = s0.dare;
+                return;
+            }
+            if (s1.id === s2.id) {
+                dareTitleEl.innerText = `💖 זוג תואם (${s1.label})!`;
+                dareTextEl.innerText = s1.dare;
+                return;
+            }
+
+            // Mixed roll -> combine two fun elements
+            dareTitleEl.innerText = '🎲 קומבינציה שטוטית מיוחדת!';
+            dareTextEl.innerText = `${s0.emoji} ${s0.label} + ${s2.emoji} ${s2.label}: ${s1.dare}`;
+        }
+
+        /* ================= GAME 3: SPLIT-SCREEN TOUCH TRIVIA ================= */
+        const triviaQuestions = [
+            {
+                num: 1,
+                q: "מתי נכנסו לזוגיות?",
+                correct: "6 בינואר 2026",
+                wrong: ["6 בינואר 2025", "16 בינואר 2026", "5 בינואר 2026"]
+            },
+            {
+                num: 2,
+                q: "איך הכל התחיל בכלל?",
+                correct: "בגלל חוט שחור",
+                wrong: ["יואב השולט אז בגללו", "עדי אובססבית ליואב לא יכלה דקה אחת בלעדייו", "עדי כוסית על"]
+            },
+            {
+                num: 3,
+                q: "מה יואב אוהב הכי הרבה בעדי?",
+                correct: "את המיטה",
+                wrong: ["את הציצי שלה", "את האופי שלה", "את אחים שלה"]
+            },
+            {
+                num: 4,
+                q: "מה החלק בגוף שיואב אוהב הכי בעדי?",
+                correct: "את האוזניים שלה",
+                wrong: ["את השפתיים", "את הבטן", "את תחת"]
+            },
+            {
+                num: 5,
+                q: "כמה פעמים רצינו להיפרד וחזרנו?",
+                correct: "לא ניתן לדעת",
+                wrong: ["8", "6", "4"]
+            },
+            {
+                num: 6,
+                q: "האם יואב הוא השולט בזוגיות?",
+                correct: "ברור שיואב השולט 🦁",
+                wrong: ["אין מצב, אריה שולטת 👑", "שוויון מוחלט ❤️", "תלוי מי רעב"]
+            }
+        ];
+
+        let qIndex = 0;
+        let scoreAdi = 0;
+        let scoreYoav = 0;
+        let roundLocked = false;
+        let currentChoices = [];
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function loadTriviaQuestion() {
+            roundLocked = false;
+            const item = triviaQuestions[qIndex];
+            document.getElementById('qCounterText').innerText = `שאלה ${qIndex + 1} מתוך ${triviaQuestions.length}`;
+            document.getElementById('qCategoryBadge').innerText = `שאלה מספר ${item.num}`;
+            document.getElementById('qQuestionText').innerText = item.q;
+            document.getElementById('qRoundStatus').innerText = 'מי לוחץ ראשון על התשובה הנכונה? ⚡';
+
+            currentChoices = shuffleArray([item.correct, ...item.wrong]);
+            renderPlayerButtons('gridAdi', 'adi');
+            renderPlayerButtons('gridYoav', 'yoav');
+        }
+
+        function renderPlayerButtons(containerId, player) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            currentChoices.forEach((choiceText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'touch-ans-btn';
+                btn.id = `btn-${player}-${idx}`;
+                btn.innerText = choiceText;
+                btn.onclick = () => handleTouchAnswer(player, choiceText, idx);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleTouchAnswer(player, choiceText, idx) {
+            if (roundLocked) return;
+            const item = triviaQuestions[qIndex];
+            const isCorrect = choiceText === item.correct;
+            const clickedBtn = document.getElementById(`btn-${player}-${idx}`);
+
+            if (isCorrect) {
+                roundLocked = true;
+                if (player === 'adi') {
+                    scoreAdi++;
+                    document.getElementById('scoreAdi').innerText = scoreAdi + " נק'";
+                    document.getElementById('qRoundStatus').innerText = `👑 אריה (עדי) לחצה ראשונה ולקחה את הנקודה!`;
+                } else {
+                    scoreYoav++;
+                    document.getElementById('scoreYoav').innerText = scoreYoav + " נק'";
+                    document.getElementById('qRoundStatus').innerText = `🦁 סימבה (יואב) לחץ ראשון ולקח את הנקודה!`;
+                }
+
+                clickedBtn.classList.add('win-flash');
+
+                setTimeout(() => {
+                    qIndex++;
+                    if (qIndex < triviaQuestions.length) {
+                        loadTriviaQuestion();
+                    } else {
+                        showTriviaFinal();
+                    }
+                }, 1350);
+            } else {
+                // Wrong tap flashes red briefly so the other player can still steal the point!
+                clickedBtn.classList.add('wrong-flash');
+                clickedBtn.disabled = true;
+                const who = player === 'adi' ? 'אריה' : 'סימבה';
+                document.getElementById('qRoundStatus').innerText = `❌ ${who} טעה/תה! השני יכול לגנוב את הנקודה עכשיו!`;
+                setTimeout(() => {
+                    clickedBtn.classList.remove('wrong-flash');
+                }, 450);
+            }
+        }
+
+        function showTriviaFinal() {
+            let winnerMsg = '';
+            if (scoreYoav > scoreAdi) {
+                winnerMsg = `🏆 ניצחון לסימבה (יואב) ${scoreYoav}–${scoreAdi}!`;
+            } else if (scoreAdi > scoreYoav) {
+                winnerMsg = `👑 ניצחון לאריה (עדי) ${scoreAdi}–${scoreYoav}!`;
+            } else {
+                winnerMsg = `🤝 תיקו ${scoreAdi}–${scoreYoav}! שניכם מכירים אחד את השני בול!`;
+            }
+
+            document.getElementById('qCategoryBadge').innerText = 'סיום הדו-קרב!';
+            document.getElementById('qQuestionText').innerText = winnerMsg;
+            document.getElementById('qRoundStatus').innerText = 'לחצו על "משחק חדש" כדי לשחק שוב!';
+            document.getElementById('gridAdi').innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:12px;font-weight:800;">ציון אריה: ${scoreAdi} נקודות</div>`;
+            document.getElementById('gridYoav').innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:12px;font-weight:800;">ציון סימבה: ${scoreYoav} נקודות</div>`;
+        }
+
+        function resetTrivia() {
+            qIndex = 0;
+            scoreAdi = 0;
+            scoreYoav = 0;
+            document.getElementById('scoreAdi').innerText = "0 נק'";
+            document.getElementById('scoreYoav').innerText = "0 נק'";
+            loadTriviaQuestion();
+        }
+
+        loadTriviaQuestion();
+    </script>
 </body>
 </html>
