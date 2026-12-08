@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>בשבילך אריה שלי ❤️</title>
+    <title>העולם של עדי ✨</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Rubik:wght@300;400;600;800&display=swap" rel="stylesheet">
@@ -29,78 +29,48 @@
             position: fixed;
             inset: 0;
             z-index: 1;
-            cursor: grab;
+            cursor: crosshair;
         }
 
-        #canvas-container:active {
-            cursor: grabbing;
-        }
-
-        /* מסך פתיחה */
-        #intro-overlay {
+        /* כפתור ייעודי לבניית הלב ביד */
+        .build-mode-banner {
             position: fixed;
-            inset: 0;
-            background: radial-gradient(circle at center, #1b0633 0%, #030108 100%);
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 15;
+            background: rgba(255, 0, 85, 0.22);
+            border: 1px solid rgba(255, 117, 143, 0.6);
+            backdrop-filter: blur(12px);
+            padding: 7px 18px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: #ffe5ec;
+            display: none;
             align-items: center;
-            text-align: center;
-            padding: 25px;
-            transition: opacity 0.9s ease, visibility 0.9s ease;
+            gap: 10px;
+            box-shadow: 0 0 25px rgba(255, 0, 85, 0.45);
+            white-space: nowrap;
         }
 
-        #intro-overlay.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
+        .build-mode-banner.active {
+            display: flex;
         }
 
-        .intro-title {
-            font-family: 'Fredoka', sans-serif;
-            font-size: 3.1rem;
-            font-weight: 700;
-            background: linear-gradient(to right, #fff, #ff758f, #a2d2ff, #fff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 14px;
-            line-height: 1.2;
-        }
-
-        .intro-desc {
-            font-size: 1.15rem;
-            color: #d8c3f8;
-            max-width: 480px;
-            line-height: 1.6;
-            margin-bottom: 35px;
-        }
-
-        .start-btn {
-            background: linear-gradient(45deg, #ff0055, #7b2cbf);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: #fff;
-            padding: 18px 50px;
-            font-size: 1.25rem;
+        .progress-pill {
+            background: rgba(0, 0, 0, 0.45);
+            padding: 2px 10px;
+            border-radius: 20px;
             font-weight: 800;
-            border-radius: 60px;
-            cursor: pointer;
-            font-family: 'Rubik', sans-serif;
-            box-shadow: 0 0 45px rgba(255, 0, 85, 0.65);
-            transition: transform 0.25s, box-shadow 0.25s;
-        }
-
-        .start-btn:hover {
-            transform: scale(1.06);
-            box-shadow: 0 0 65px rgba(255, 0, 85, 0.95);
+            color: #ff85a1;
         }
 
         /* ממשק עליון */
         .hud-top {
             position: fixed;
-            top: 18px;
-            left: 18px;
-            right: 18px;
+            top: 16px;
+            left: 16px;
+            right: 16px;
             z-index: 10;
             display: flex;
             justify-content: space-between;
@@ -109,11 +79,11 @@
         }
 
         .header-pill {
-            background: rgba(12, 5, 28, 0.6);
+            background: rgba(12, 5, 28, 0.65);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(255, 255, 255, 0.16);
-            padding: 10px 22px;
+            padding: 10px 20px;
             border-radius: 50px;
             display: flex;
             align-items: center;
@@ -122,13 +92,13 @@
 
         .header-pill h2 {
             font-family: 'Fredoka', sans-serif;
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             color: #fff;
         }
 
         .step-dots {
             display: flex;
-            gap: 8px;
+            gap: 7px;
             pointer-events: auto;
         }
 
@@ -149,19 +119,19 @@
 
         .top-actions {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             pointer-events: auto;
         }
 
         .icon-btn {
-            background: rgba(12, 5, 28, 0.6);
+            background: rgba(12, 5, 28, 0.65);
             backdrop-filter: blur(18px);
             border: 1px solid rgba(255, 255, 255, 0.16);
             color: #fff;
-            width: 44px;
-            height: 44px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
-            font-size: 1.15rem;
+            font-size: 1.1rem;
             cursor: pointer;
             transition: all 0.25s;
             display: flex;
@@ -170,41 +140,41 @@
         }
 
         .icon-btn:hover {
-            background: rgba(255, 0, 85, 0.4);
+            background: rgba(255, 0, 85, 0.45);
             transform: scale(1.08);
         }
 
         /* כרטיס סיפור תחתון */
         .story-card {
             position: fixed;
-            bottom: 20px;
+            bottom: 18px;
             left: 50%;
             transform: translateX(-50%);
-            width: 92%;
-            max-width: 640px;
-            background: rgba(11, 4, 26, 0.78);
+            width: 93%;
+            max-width: 660px;
+            background: rgba(11, 4, 26, 0.82);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
             border: 1px solid rgba(255, 255, 255, 0.18);
             border-radius: 26px;
-            padding: 22px 28px;
+            padding: 20px 26px;
             z-index: 10;
             text-align: center;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(255, 0, 85, 0.2);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(255, 0, 85, 0.22);
         }
 
         .story-title {
             font-family: 'Fredoka', sans-serif;
-            font-size: 1.65rem;
+            font-size: 1.6rem;
             color: #fff;
-            margin-bottom: 8px;
+            margin-bottom: 7px;
         }
 
         .story-text {
-            font-size: 1.05rem;
-            line-height: 1.6;
-            color: #ece0ff;
-            margin-bottom: 18px;
+            font-size: 1.02rem;
+            line-height: 1.58;
+            color: #efe5ff;
+            margin-bottom: 16px;
             font-weight: 400;
         }
 
@@ -212,7 +182,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 10px;
+            gap: 9px;
             flex-wrap: wrap;
         }
 
@@ -220,24 +190,24 @@
             background: linear-gradient(135deg, #ff0055, #9d4edd);
             border: none;
             color: white;
-            padding: 12px 26px;
+            padding: 11px 24px;
             border-radius: 50px;
             font-family: 'Rubik', sans-serif;
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 6px 20px rgba(255, 0, 85, 0.4);
+            box-shadow: 0 6px 20px rgba(255, 0, 85, 0.45);
             transition: all 0.22s ease;
         }
 
         .nav-btn:hover {
             transform: translateY(-2px) scale(1.03);
-            box-shadow: 0 10px 28px rgba(255, 0, 85, 0.75);
+            box-shadow: 0 10px 28px rgba(255, 0, 85, 0.8);
         }
 
         .nav-btn.secondary {
             background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.22);
             box-shadow: none;
         }
 
@@ -245,37 +215,22 @@
             background: rgba(255, 255, 255, 0.18);
         }
 
-        .drag-hint {
-            position: fixed;
-            top: 74px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 9;
-            font-size: 0.78rem;
-            color: rgba(255, 255, 255, 0.6);
-            background: rgba(0, 0, 0, 0.4);
-            padding: 4px 14px;
-            border-radius: 20px;
-            pointer-events: none;
-            white-space: nowrap;
+        .nav-btn.special-gold {
+            background: linear-gradient(135deg, #ffbe0b, #ff0055);
+            box-shadow: 0 6px 22px rgba(255, 190, 11, 0.45);
         }
 
         @media (max-width: 600px) {
-            .intro-title { font-size: 2.3rem; }
-            .story-card { padding: 16px 18px; bottom: 14px; }
-            .story-title { font-size: 1.35rem; }
-            .story-text { font-size: 0.93rem; margin-bottom: 14px; }
-            .nav-btn { padding: 10px 18px; font-size: 0.88rem; }
+            .story-card { padding: 15px 17px; bottom: 12px; }
+            .story-title { font-size: 1.3rem; }
+            .story-text { font-size: 0.92rem; margin-bottom: 13px; }
+            .nav-btn { padding: 9px 15px; font-size: 0.84rem; }
+            .header-pill { padding: 8px 14px; gap: 8px; }
+            .header-pill h2 { font-size: 1rem; }
         }
     </style>
 </head>
 <body>
-
-    <div id="intro-overlay">
-        <h1 class="intro-title">אריה שלי, תיכנסי רגע ❤️</h1>
-        <p class="intro-desc">ישבתי ובניתי לך פה משהו קטן מלגו כי מגיע לך הכל. תסובבי עם האצבע ותעברי שלב שלב...</p>
-        <button class="start-btn" onclick="startWorld()">יאללה תראי ✨</button>
-    </div>
 
     <div class="hud-top">
         <div class="header-pill">
@@ -283,12 +238,17 @@
             <div class="step-dots" id="step-dots"></div>
         </div>
         <div class="top-actions">
-            <button class="icon-btn" title="רעידת אדמה" onclick="shakeBricks()">⚡</button>
+            <button class="icon-btn" title="פיצוץ" onclick="explodeBricks()">💥</button>
+            <button class="icon-btn" title="רעידה" onclick="shakeBricks()">⚡</button>
             <button class="icon-btn" id="sound-toggle" title="סאונד" onclick="toggleAudio()">🔊</button>
         </div>
     </div>
 
-    <div class="drag-hint">תגררי כדי לסובב ב-360° • תלחצי על הברק למעלה או על הפיצוץ למטה</div>
+    <div class="build-mode-banner" id="build-banner">
+        <span>🧱 תגררי / תלחצי על הלב כדי להדביק קוביות!</span>
+        <span class="progress-pill" id="build-progress">0%</span>
+        <button onclick="autoFinishBuild()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;padding:3px 10px;border-radius:12px;cursor:pointer;font-size:0.78rem;font-weight:700;">השלם הכל ✨</button>
+    </div>
 
     <div id="canvas-container"></div>
 
@@ -297,7 +257,7 @@
         <p class="story-text" id="story-text"></p>
         <div class="controls-row">
             <button class="nav-btn secondary" onclick="prevStage()">➡️ אחורה</button>
-            <button class="nav-btn secondary" onclick="explodeBricks()">💥 פוצץ הכל</button>
+            <button class="nav-btn special-gold" onclick="startInteractiveHeartBuild()">🧱 תבני את הלב בעצמך</button>
             <button class="nav-btn" id="next-btn" onclick="nextStage()">הבא ⬅️</button>
         </div>
     </div>
@@ -307,49 +267,52 @@
 
     <script>
         /* ==========================================================================
-           הטקסטים שלך – טבעיים, אמיתיים וישר מהלב
+           השלבים והכתיבה שלך – מותאם לעדי ולכל מה שאמרת
            ========================================================================== */
         const STAGES = [
             {
                 id: 'heart',
                 title: 'את אהבת חיי ❤️',
-                text: 'אני אוהב אותך ברמות שאי אפשר להסביר. את הדבר הכי חשוב שיש לי, ואני אשקיע את כל כולי בשבילך ואעשה הכל כדי שתמיד תחייכי.',
+                text: 'אני אוהב אותך יותר מכל דבר בעולם. את הדבר הכי חשוב שיש לי, ואני אשקיע את כל כולי בשבילך ואעשה הכל כדי שתהיי הכי מאושרת.',
                 btnText: 'תלחצי להמשיך ✈️'
             },
             {
                 id: 'plane',
                 title: 'מאתונה ועד בוקרשט ✈️',
-                text: 'אין על הטיולים שלנו ביחד. לא משנה לאן נטוס בעולם, כל עוד את יושבת לידי אני הבן אדם הכי מאושר שיש.',
-                btnText: 'יאללה להבא 🐶'
+                text: 'הטיולים שלנו ביחד באתונה ובוקרשט הם מהרגעים הכי יפים שלי. לא משנה לאן נטוס בעולם, כל עוד את לידי זה המקום הכי טוב שיש.',
+                btnText: 'עוד שלב 🐾'
             },
             {
                 id: 'pet',
-                title: 'במיוחד בשבילך 🐾',
-                text: 'ידעתי שיעשה לך חיוך לראות חיה חמודה מלגו, כי אין על הלב הטוב שלך ועל כמה שאת אוהבת חיות.',
-                btnText: 'עוד טיפה ✨'
+                title: 'במיוחד בשבילך 🐶',
+                text: 'הכנתי לך גור לגו מתוק כי את משוגעת על חיות, ויש לך לב יותר גדול ומתוק מכל מה שראיתי בחיים.',
+                btnText: 'לשם שלך 👑'
             },
             {
                 id: 'name',
                 title: 'ADI 👑',
-                text: 'אריה שלי, את הדבר הכי יפה שקרה לי. אני מטורף עלייך ותמיד אהיה שם בשבילך בהכל.',
-                btnText: 'לדבר האחרון... 💍'
+                text: 'אריה שלי, את המלכה שלי. אני אוהב אותך ברמות שאי אפשר לתאר ותמיד אלחם ואשקיע בשבילך בהכל.',
+                btnText: 'לסיום... 💍'
             },
             {
                 id: 'ring',
-                title: 'יש לנו דייט מחר לסרט 🍿🎬',
-                text: 'בניתי לך טבעת כסף עם יהלום ענק כי מגיע לך את כל העולם! תתכונני – מחר אנחנו יוצאים לסרט ביחד, רק אני ואת. אוהב אותך אינסוף ❤️',
-                btnText: 'לראות שוב מההתחלה 🔄'
+                title: 'דייט מחר לסרט 🎬🍿',
+                text: 'בניתי לך טבעת כסף עם יהלום מנצנץ כי מגיע לך את כל העולם. מחר אנחנו הולכים לסרט ביחד, רק אני ואת. אוהב אותך עד אינסוף ❤️',
+                btnText: 'התחל מההתחלה 🔄'
             }
         ];
 
         let currentStageIndex = 0;
+        let isInteractiveBuilding = false;
+        let builtCount = 0;
+        let totalToBuild = 0;
 
         /* ==========================================================================
-           מנוע 3D מתקדם – תאורה ריאליסטית, מתכות, יהלומים וזיקוקים
+           סצנת ה-3D – מתחילה ישר עם עולם הלגו והבמה החיה (בלי מסך פתיחה חוסם!)
            ========================================================================== */
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x04010a, 0.012);
+        scene.fog = new THREE.FogExp2(0x04010a, 0.011);
 
         const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
         camera.position.set(0, 9, 31);
@@ -360,136 +323,47 @@
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.35;
+        renderer.toneMappingExposure = 1.38;
         container.appendChild(renderer.domElement);
 
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
-        controls.dampingFactor = 0.05;
+        controls.dampingFactor = 0.055;
         controls.minDistance = 11;
         controls.maxDistance = 52;
         controls.maxPolarAngle = Math.PI / 1.85;
         controls.autoRotate = true;
         controls.autoRotateSpeed = 1.1;
 
-        // תאורה דרמטית רב-כיוונית (גורמת לכסף וליהלום להבריק בטירוף)
-        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x1a0836, 0.75);
-        scene.add(hemiLight);
+        // תאורה
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x1a0836, 0.8));
 
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
         keyLight.position.set(16, 32, 22);
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.width = 2048;
         keyLight.shadow.mapSize.height = 2048;
         scene.add(keyLight);
 
-        const silverRimLight = new THREE.PointLight(0xd8f3dc, 2.5, 65);
-        silverRimLight.position.set(-16, 18, 16);
-        scene.add(silverRimLight);
+        const pinkLight = new THREE.PointLight(0xff0055, 2.7, 65);
+        pinkLight.position.set(-18, 10, -16);
+        scene.add(pinkLight);
 
-        const pinkRimLight = new THREE.PointLight(0xff0055, 2.6, 65);
-        pinkRimLight.position.set(-18, 10, -16);
-        scene.add(pinkRimLight);
+        const cyanLight = new THREE.PointLight(0x00f5d4, 2.4, 65);
+        cyanLight.position.set(18, 10, -16);
+        scene.add(cyanLight);
 
-        const cyanRimLight = new THREE.PointLight(0x00f5d4, 2.2, 65);
-        cyanRimLight.position.set(18, 10, -16);
-        scene.add(cyanRimLight);
-
-        // במה תלת-ממדית מרחפת עם טבעות אור מסתובבות
-        const stageGroup = new THREE.Group();
-        const baseGeo = new THREE.CylinderGeometry(14, 15.5, 1.2, 64);
-        const baseMat = new THREE.MeshStandardMaterial({
-            color: 0x110726,
-            roughness: 0.2,
-            metalness: 0.75
-        });
-        const baseMesh = new THREE.Mesh(baseGeo, baseMat);
-        baseMesh.position.y = -8.6;
-        baseMesh.receiveShadow = true;
-        stageGroup.add(baseMesh);
-
-        const outerRingGeo = new THREE.TorusGeometry(16.5, 0.1, 16, 120);
-        const outerRingMat = new THREE.MeshBasicMaterial({ color: 0xff0055 });
-        const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
-        outerRing.rotation.x = Math.PI / 2;
-        outerRing.position.y = -8.4;
-        stageGroup.add(outerRing);
-
-        const innerRingGeo = new THREE.TorusGeometry(14.8, 0.08, 16, 120);
-        const innerRingMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4 });
-        const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
-        innerRing.rotation.x = Math.PI / 2;
-        innerRing.position.y = -8.1;
-        stageGroup.add(innerRing);
-        scene.add(stageGroup);
-
-        // גלקסיית כוכבים וחלקיקים מרחפים באוויר
-        const starCount = 1600;
-        const starGeo = new THREE.BufferGeometry();
-        const starPos = new Float32Array(starCount * 3);
-        const starColors = new Float32Array(starCount * 3);
-        const palette = [new THREE.Color(0xffffff), new THREE.Color(0xff758f), new THREE.Color(0x90e0ef), new THREE.Color(0xe0aaff)];
-
-        for (let i = 0; i < starCount; i++) {
-            starPos[i * 3] = (Math.random() - 0.5) * 170;
-            starPos[i * 3 + 1] = (Math.random() - 0.5) * 140;
-            starPos[i * 3 + 2] = (Math.random() - 0.5) * 170;
-            const c = palette[i % palette.length];
-            starColors[i * 3] = c.r;
-            starColors[i * 3 + 1] = c.g;
-            starColors[i * 3 + 2] = c.b;
-        }
-        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-        starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
-        const starMat = new THREE.PointsMaterial({ size: 0.42, vertexColors: true, transparent: true, opacity: 0.85 });
-        const starField = new THREE.Points(starGeo, starMat);
-        scene.add(starField);
-
-        // מערכת זיקוקים תלת-ממדית (מתפוצצת במעבר שלבים ובפיצוצים!)
-        const FIREWORK_COUNT = 220;
-        const fwGeo = new THREE.SphereGeometry(0.16, 8, 8);
-        const fwMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const fwInstanced = new THREE.InstancedMesh(fwGeo, fwMat, FIREWORK_COUNT);
-        scene.add(fwInstanced);
-
-        const fireworks = [];
-        for (let i = 0; i < FIREWORK_COUNT; i++) {
-            fireworks.push({
-                pos: new THREE.Vector3(0, -100, 0),
-                vel: new THREE.Vector3(0, 0, 0),
-                life: 0,
-                color: new THREE.Color(0xff0055)
-            });
-        }
-
-        function launchFireworks(originY = 4) {
-            const fwColors = [0xff0055, 0x00f5d4, 0xffffff, 0xc77dff, 0xffbe0b];
-            for (let i = 0; i < FIREWORK_COUNT; i++) {
-                const f = fireworks[i];
-                f.pos.set((Math.random() - 0.5) * 4, originY + (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 4);
-                const theta = Math.random() * Math.PI * 2;
-                const phi = Math.acos((Math.random() * 2) - 1);
-                const speed = Math.random() * 0.65 + 0.15;
-                f.vel.set(
-                    Math.sin(phi) * Math.cos(theta) * speed,
-                    Math.sin(phi) * Math.sin(theta) * speed + 0.15,
-                    Math.cos(phi) * speed
-                );
-                f.life = 1.0 + Math.random() * 0.5;
-                f.color.setHex(fwColors[i % fwColors.length]);
-            }
-        }
+        const silverLight = new THREE.PointLight(0xffffff, 2.2, 65);
+        silverLight.position.set(0, 20, 18);
+        scene.add(silverLight);
 
         /* ==========================================================================
-           קוביות הלגו התלת-ממדיות (1,100 קוביות עם השתקפות מטאלית/פלסטית)
+           מסך הבית / הבמה המרכזית בנויה כולה מקוביות לגו!
            ========================================================================== */
-        const MAX_BRICKS = 1100;
-        const BRICK_SIZE = 0.9;
-
         function createLegoBrickGeometry() {
-            const box = new THREE.BoxGeometry(BRICK_SIZE, BRICK_SIZE, BRICK_SIZE);
+            const box = new THREE.BoxGeometry(0.9, 0.9, 0.9);
             const stud = new THREE.CylinderGeometry(0.27, 0.27, 0.22, 16);
-            stud.translate(0, BRICK_SIZE / 2 + 0.11, 0);
+            stud.translate(0, 0.56, 0);
 
             const merged = new THREE.BufferGeometry();
             const pos1 = box.attributes.position.array;
@@ -521,11 +395,103 @@
         }
 
         const brickGeo = createLegoBrickGeometry();
-        const brickMat = new THREE.MeshStandardMaterial({
-            roughness: 0.18,
-            metalness: 0.35 // נותן ברק מטורף במיוחד לטבעת הכסף וליהלום!
-        });
 
+        // בניית משטח הבסיס מלגו אמיתי (במקום משטח חלק)
+        const baseLegoCoords = [];
+        const baseRadius = 13.5;
+        for (let x = -14; x <= 14; x++) {
+            for (let z = -14; z <= 14; z++) {
+                const dist = Math.hypot(x, z);
+                if (dist <= baseRadius) {
+                    const isRim = dist > baseRadius - 1.3;
+                    const color = isRim
+                        ? ((Math.abs(x + z) % 2 === 0) ? 0xff0055 : 0x00f5d4)
+                        : ((Math.abs(x * 3 + z * 7) % 4 === 0) ? 0x240046 : 0x10002b);
+                    baseLegoCoords.push({ x, y: -8.5, z, color });
+                }
+            }
+        }
+
+        const baseMat = new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.25 });
+        const baseInstanced = new THREE.InstancedMesh(brickGeo, baseMat, baseLegoCoords.length);
+        baseInstanced.receiveShadow = true;
+        const baseDummy = new THREE.Object3D();
+        const baseColor = new THREE.Color();
+        baseLegoCoords.forEach((b, idx) => {
+            baseDummy.position.set(b.x * 0.95, b.y, b.z * 0.95);
+            baseDummy.updateMatrix();
+            baseInstanced.setMatrixAt(idx, baseDummy.matrix);
+            baseColor.setHex(b.color);
+            baseInstanced.setColorAt(idx, baseColor);
+        });
+        scene.add(baseInstanced);
+
+        // קוביות לגו מרחפות ברקע כחלק ממסך הבית
+        const bgBrickCount = 140;
+        const bgInstanced = new THREE.InstancedMesh(brickGeo, baseMat, bgBrickCount);
+        scene.add(bgInstanced);
+        const bgBricks = [];
+        const bgColors = [0xff0055, 0xffbe0b, 0x00f5d4, 0xc77dff, 0x3a86ff];
+        for (let i = 0; i < bgBrickCount; i++) {
+            bgBricks.push({
+                x: (Math.random() - 0.5) * 80,
+                y: (Math.random() - 0.5) * 55,
+                z: (Math.random() - 0.5) * 80,
+                rx: Math.random() * Math.PI,
+                ry: Math.random() * Math.PI,
+                speed: Math.random() * 0.4 + 0.15,
+                color: new THREE.Color(bgColors[i % bgColors.length])
+            });
+            baseColor.copy(bgBricks[i].color);
+            bgInstanced.setColorAt(i, baseColor);
+        }
+
+        // שמי כוכבים
+        const starCount = 1500;
+        const starGeo = new THREE.BufferGeometry();
+        const starPos = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount * 3; i++) {
+            starPos[i] = (Math.random() - 0.5) * 180;
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.38, transparent: true, opacity: 0.8 }));
+        scene.add(starField);
+
+        // זיקוקים
+        const FIREWORK_COUNT = 220;
+        const fwGeo = new THREE.SphereGeometry(0.16, 8, 8);
+        const fwMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const fwInstanced = new THREE.InstancedMesh(fwGeo, fwMat, FIREWORK_COUNT);
+        scene.add(fwInstanced);
+        const fireworks = [];
+        for (let i = 0; i < FIREWORK_COUNT; i++) {
+            fireworks.push({ pos: new THREE.Vector3(0, -100, 0), vel: new THREE.Vector3(), life: 0, color: new THREE.Color(0xff0055) });
+        }
+
+        function launchFireworks(originY = 4) {
+            const fwColors = [0xff0055, 0x00f5d4, 0xffffff, 0xc77dff, 0xffbe0b];
+            for (let i = 0; i < FIREWORK_COUNT; i++) {
+                const f = fireworks[i];
+                f.pos.set((Math.random() - 0.5) * 4, originY + (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 4);
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos((Math.random() * 2) - 1);
+                const speed = Math.random() * 0.65 + 0.15;
+                f.vel.set(
+                    Math.sin(phi) * Math.cos(theta) * speed,
+                    Math.sin(phi) * Math.sin(theta) * speed + 0.15,
+                    Math.cos(phi) * speed
+                );
+                f.life = 1.0 + Math.random() * 0.5;
+                f.color.setHex(fwColors[i % fwColors.length]);
+            }
+        }
+
+        /* ==========================================================================
+           דגמי הלגו המרכזיים (1,100 קוביות)
+           ========================================================================== */
+        const MAX_BRICKS = 1100;
+        const BRICK_SIZE = 0.9;
+        const brickMat = new THREE.MeshStandardMaterial({ roughness: 0.18, metalness: 0.35 });
         const instancedBricks = new THREE.InstancedMesh(brickGeo, brickMat, MAX_BRICKS);
         instancedBricks.castShadow = true;
         instancedBricks.receiveShadow = true;
@@ -542,14 +508,12 @@
                 rot: new THREE.Vector3(Math.random() * Math.PI, Math.random() * Math.PI, 0),
                 color: new THREE.Color(0xff0055),
                 active: false,
+                built: true,
                 delay: 0,
                 isSparkle: false
             });
         }
 
-        /* ==========================================================================
-           5 הדגמים התלת-ממדיים (כולל טבעת כסף 925 אמיתית עם יהלום מנצנץ!)
-           ========================================================================== */
         function generateModel(type) {
             const voxels = [];
 
@@ -563,26 +527,23 @@
                             const eq = Math.pow(nx * nx + (9 / 4) * nz * nz + ny * ny - 1, 3) - nx * nx * Math.pow(ny, 3) - (9 / 80) * nz * nz * Math.pow(ny, 3);
                             if (eq <= 0) {
                                 const colors = [0xd90429, 0xef233c, 0xff0055, 0xff4d6d];
-                                const col = colors[Math.abs(x + y + z) % colors.length];
-                                voxels.push({ x, y: y + 1, z, color: col });
+                                voxels.push({ x, y: y + 1, z, color: colors[Math.abs(x + y + z) % colors.length] });
                             }
                         }
                     }
                 }
             } else if (type === 'plane') {
-                // מטוס לגו מפורט עם מנועים ועננים
                 for (let z = -8; z <= 8; z++) {
                     for (let x = -1; x <= 1; x++) {
                         for (let y = 0; y <= 2; y++) {
                             if (Math.abs(z) === 8 && (x !== 0 || y === 2)) continue;
                             let col = 0xf8f9fa;
                             if (y === 1) col = 0xff0055;
-                            if (z >= 5 && y === 2) col = 0x00b4d8; // חלון טייס
+                            if (z >= 5 && y === 2) col = 0x00b4d8;
                             voxels.push({ x, y, z, color: col });
                         }
                     }
                 }
-                // כנפיים + מנועים
                 for (let x = -9; x <= 9; x++) {
                     for (let z = -2; z <= 1; z++) {
                         if (Math.abs(x) <= 1) continue;
@@ -593,13 +554,11 @@
                     voxels.push({ x: mx, y: 0, z: 1, color: 0xadb5bd });
                     voxels.push({ x: mx, y: 0, z: 0, color: 0x495057 });
                 });
-                // זנב
                 for (let y = 3; y <= 6; y++) {
                     for (let z = -8; z <= -6; z++) {
                         voxels.push({ x: 0, y, z, color: 0xff0055 });
                     }
                 }
-                // עננים
                 [[-6, -4, 3], [6, -3, -3], [0, -5, 5]].forEach(([cx, cy, cz]) => {
                     for (let dx = -2; dx <= 2; dx++) {
                         for (let dz = -1; dz <= 1; dz++) {
@@ -608,7 +567,6 @@
                     }
                 });
             } else if (type === 'pet') {
-                // גור מתוק מלגו עם קולר ולב
                 for (let x = -2; x <= 2; x++) {
                     for (let y = -5; y <= -1; y++) {
                         for (let z = -3; z <= 2; z++) {
@@ -620,7 +578,6 @@
                     voxels.push({ x: lx, y: -6, z: lz, color: 0xfaedcd });
                     voxels.push({ x: lx, y: -7, z: lz, color: 0xfaedcd });
                 });
-                // זנב חמוד מאחורה
                 voxels.push({ x: 0, y: -2, z: -4, color: 0x7f4f24 });
                 voxels.push({ x: 0, y: -1, z: -5, color: 0xfaedcd });
 
@@ -645,7 +602,6 @@
                     voxels.push({ x, y: -1, z: 3, color: 0xff0055 });
                 }
             } else if (type === 'name') {
-                // ADI + כתר כסף ויהלומים
                 const letters = {
                     A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
                     D: ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
@@ -674,7 +630,6 @@
                     cursorX += grid[0].length + 2;
                 });
 
-                // כתר כסף מלכותי מעל
                 for (let x = -4; x <= 4; x++) {
                     voxels.push({ x, y: 6, z: 0, color: 0xd8e2dc });
                     if (x % 2 === 0) {
@@ -683,31 +638,23 @@
                     }
                 }
             } else if (type === 'ring') {
-                // טבעת כסף 925/פלטינה מבריקה ב-3D עם יהלום קרח מנצנץ!
                 const radius = 5.6;
                 const silverShades = [0xd8e2dc, 0xe9ecef, 0xced4da, 0xf8f9fa];
-
                 for (let angle = 0; angle < Math.PI * 2; angle += 0.13) {
                     const rx = Math.round(Math.cos(angle) * radius);
                     const ry = Math.round(Math.sin(angle) * radius) - 1;
                     const rxInner = Math.round(Math.cos(angle) * (radius - 0.85));
                     const ryInner = Math.round(Math.sin(angle) * (radius - 0.85)) - 1;
-
                     for (let z = -1; z <= 1; z++) {
-                        const sCol = silverShades[Math.abs(rx + ry + z) % silverShades.length];
-                        voxels.push({ x: rx, y: ry, z, color: sCol });
+                        voxels.push({ x: rx, y: ry, z, color: silverShades[Math.abs(rx + ry + z) % silverShades.length] });
                         voxels.push({ x: rxInner, y: ryInner, z, color: 0xadb5bd });
                     }
                 }
-
-                // שיני אחיזה מכסף ליהלום
                 for (let x = -1; x <= 1; x++) {
                     for (let z = -1; z <= 1; z++) {
                         voxels.push({ x, y: 5, z, color: 0xf8f9fa });
                     }
                 }
-
-                // יהלום ענק מנצנץ (קריסטל תכלת-לבן)
                 const diamondLayers = [
                     { y: 6, r: 2 },
                     { y: 7, r: 3 },
@@ -720,8 +667,7 @@
                         for (let z = -layer.r; z <= layer.r; z++) {
                             if (Math.abs(x) + Math.abs(z) <= layer.r + 1) {
                                 const dColors = [0xffffff, 0xcaf0f8, 0x90e0ef, 0x00f5d4];
-                                const col = dColors[Math.abs(x + layer.y + z) % dColors.length];
-                                voxels.push({ x, y: layer.y, z, color: col, isSparkle: true });
+                                voxels.push({ x, y: layer.y, z, color: dColors[Math.abs(x + layer.y + z) % dColors.length], isSparkle: true });
                             }
                         }
                     }
@@ -732,6 +678,9 @@
         }
 
         function loadStage(index) {
+            isInteractiveBuilding = false;
+            document.getElementById('build-banner').classList.remove('active');
+
             currentStageIndex = index;
             const stage = STAGES[index];
 
@@ -750,13 +699,15 @@
                 if (i < modelVoxels.length) {
                     const v = modelVoxels[i];
                     b.active = true;
+                    b.built = true;
                     b.target.set(v.x * BRICK_SIZE, v.y * BRICK_SIZE, v.z * BRICK_SIZE);
                     b.color.setHex(v.color);
                     b.isSparkle = !!v.isSparkle;
-                    b.vel.set((Math.random() - 0.5) * 0.8, Math.random() * 0.7 + 0.25, (Math.random() - 0.5) * 0.8);
-                    b.delay = (v.y + 8) * 1.4;
+                    b.vel.set((Math.random() - 0.5) * 0.85, Math.random() * 0.75 + 0.25, (Math.random() - 0.5) * 0.85);
+                    b.delay = (v.y + 8) * 1.3;
                 } else {
                     b.active = false;
+                    b.built = false;
                     b.isSparkle = false;
                     b.target.set((Math.random() - 0.5) * 65, -45, (Math.random() - 0.5) * 65);
                 }
@@ -766,14 +717,98 @@
             playBuildSound();
         }
 
+        /* ==========================================================================
+           מצב אינטראקטיבי: עדי בונה את הלב קובייה אחרי קובייה בעצמה!
+           ========================================================================== */
+        function startInteractiveHeartBuild() {
+            currentStageIndex = 0;
+            isInteractiveBuilding = true;
+            document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === 0));
+            document.getElementById('story-title').innerText = 'תבני לי את הלב ❤️';
+            document.getElementById('story-text').innerText = 'כל נגיעה או גרירה שלך מעלה קוביות לגו ומחברת אותן ללב ענק. תבני אותו עד הסוף!';
+            document.getElementById('build-banner').classList.add('active');
+
+            const heartVoxels = generateModel('heart');
+            totalToBuild = heartVoxels.length;
+            builtCount = 0;
+
+            for (let i = 0; i < MAX_BRICKS; i++) {
+                const b = bricksData[i];
+                if (i < heartVoxels.length) {
+                    const v = heartVoxels[i];
+                    b.active = true;
+                    b.built = false; // ממתינות שהחברה תבנה אותן
+                    b.target.set(v.x * BRICK_SIZE, v.y * BRICK_SIZE, v.z * BRICK_SIZE);
+                    b.color.setHex(v.color);
+                    b.isSparkle = false;
+                    // ממתינות מסודרות / מרחפות סביב המשטח
+                    const angle = (i / heartVoxels.length) * Math.PI * 10;
+                    const rad = 10 + (i % 5) * 0.9;
+                    b.pos.set(Math.cos(angle) * rad, -6.5 + (i % 4) * 0.7, Math.sin(angle) * rad);
+                    b.vel.set(0, 0, 0);
+                    b.delay = 0;
+                } else {
+                    b.active = false;
+                    b.built = false;
+                    b.target.set((Math.random() - 0.5) * 65, -45, (Math.random() - 0.5) * 65);
+                }
+            }
+            updateBuildProgress();
+        }
+
+        function attachNextBricks(count = 26) {
+            if (!isInteractiveBuilding) return;
+            let added = 0;
+            for (let i = 0; i < MAX_BRICKS && added < count; i++) {
+                const b = bricksData[i];
+                if (b.active && !b.built) {
+                    b.built = true;
+                    b.vel.set((Math.random() - 0.5) * 0.9, Math.random() * 1.1 + 0.5, (Math.random() - 0.5) * 0.9);
+                    builtCount++;
+                    added++;
+                }
+            }
+            updateBuildProgress();
+            if (added > 0) playSingleClick();
+
+            if (builtCount >= totalToBuild && isInteractiveBuilding) {
+                isInteractiveBuilding = false;
+                document.getElementById('build-banner').classList.remove('active');
+                document.getElementById('story-title').innerText = 'בנית לנו לב שלם ❤️';
+                document.getElementById('story-text').innerText = 'בדיוק ככה בנינו את מה שיש לנו – קובייה אחרי קובייה, באהבה הכי אמיתית בעולם. את הדבר הכי חשוב לי.';
+                launchFireworks(5);
+                playBuildSound();
+            }
+        }
+
+        function autoFinishBuild() {
+            attachNextBricks(MAX_BRICKS);
+        }
+
+        function updateBuildProgress() {
+            const pct = totalToBuild > 0 ? Math.min(100, Math.round((builtCount / totalToBuild) * 100)) : 0;
+            document.getElementById('build-progress').innerText = pct + '%';
+        }
+
+        // האזנה לגרירה ולחיצה לבניית הלב בזמן אמת
+        let isPointerDown = false;
+        container.addEventListener('pointerdown', () => {
+            isPointerDown = true;
+            if (isInteractiveBuilding) attachNextBricks(28);
+        });
+        window.addEventListener('pointerup', () => {
+            isPointerDown = false;
+        });
+        container.addEventListener('pointermove', () => {
+            if (isPointerDown && isInteractiveBuilding) {
+                attachNextBricks(14);
+            }
+        });
+
         function explodeBricks() {
             bricksData.forEach(b => {
-                if (b.active) {
-                    b.vel.set(
-                        (Math.random() - 0.5) * 2.6,
-                        Math.random() * 2.1 + 0.6,
-                        (Math.random() - 0.5) * 2.6
-                    );
+                if (b.active && b.built) {
+                    b.vel.set((Math.random() - 0.5) * 2.6, Math.random() * 2.1 + 0.6, (Math.random() - 0.5) * 2.6);
                     b.delay = 14;
                 }
             });
@@ -783,12 +818,8 @@
 
         function shakeBricks() {
             bricksData.forEach(b => {
-                if (b.active) {
-                    b.vel.set(
-                        (Math.random() - 0.5) * 1.1,
-                        Math.random() * 0.9,
-                        (Math.random() - 0.5) * 1.1
-                    );
+                if (b.active && b.built) {
+                    b.vel.set((Math.random() - 0.5) * 1.1, Math.random() * 0.9, (Math.random() - 0.5) * 1.1);
                 }
             });
             playBuildSound();
@@ -820,11 +851,22 @@
             const time = clock.getElapsedTime();
 
             controls.update();
-            starField.rotation.y = time * 0.025;
-            outerRing.rotation.z = time * 0.4;
-            innerRing.rotation.z = -time * 0.6;
+            starField.rotation.y = time * 0.02;
 
-            // עדכון זיקוקים
+            // אנימציית קוביות הרקע המרחפות
+            for (let i = 0; i < bgBrickCount; i++) {
+                const bg = bgBricks[i];
+                bg.y += Math.sin(time * bg.speed + i) * 0.015;
+                bg.ry += 0.008;
+                dummy.position.set(bg.x, bg.y, bg.z);
+                dummy.rotation.set(bg.rx, bg.ry, 0);
+                dummy.scale.setScalar(0.75);
+                dummy.updateMatrix();
+                bgInstanced.setMatrixAt(i, dummy.matrix);
+            }
+            bgInstanced.instanceMatrix.needsUpdate = true;
+
+            // זיקוקים
             for (let i = 0; i < FIREWORK_COUNT; i++) {
                 const f = fireworks[i];
                 if (f.life > 0) {
@@ -844,9 +886,31 @@
             fwInstanced.instanceMatrix.needsUpdate = true;
             if (fwInstanced.instanceColor) fwInstanced.instanceColor.needsUpdate = true;
 
-            // עדכון קוביות הלגו
+            // קוביות הדגם הראשי
             for (let i = 0; i < MAX_BRICKS; i++) {
                 const b = bricksData[i];
+
+                if (!b.active) {
+                    b.pos.lerp(b.target, 0.05);
+                    dummy.position.copy(b.pos);
+                    dummy.scale.setScalar(0.001);
+                    dummy.updateMatrix();
+                    instancedBricks.setMatrixAt(i, dummy.matrix);
+                    instancedBricks.setColorAt(i, b.color);
+                    continue;
+                }
+
+                if (!b.built) {
+                    // קובייה שעדיין מחכה שתודבק ללב – מרחפת בעדינות סביב המשטח
+                    const hoverY = b.pos.y + Math.sin(time * 2.2 + i) * 0.012;
+                    dummy.position.set(b.pos.x, hoverY, b.pos.z);
+                    dummy.rotation.set(0, time * 0.8 + i * 0.2, 0);
+                    dummy.scale.setScalar(0.95);
+                    dummy.updateMatrix();
+                    instancedBricks.setMatrixAt(i, dummy.matrix);
+                    instancedBricks.setColorAt(i, b.color);
+                    continue;
+                }
 
                 if (b.delay > 0) {
                     b.delay -= 0.42;
@@ -855,11 +919,10 @@
                     b.rot.x += 0.09;
                     b.rot.y += 0.09;
                 } else {
-                    const force = b.active ? 0.12 : 0.05;
+                    const force = 0.12;
                     b.vel.x += (b.target.x - b.pos.x) * force;
                     b.vel.y += (b.target.y - b.pos.y) * force;
                     b.vel.z += (b.target.z - b.pos.z) * force;
-
                     b.vel.multiplyScalar(0.77);
                     b.pos.add(b.vel);
 
@@ -869,8 +932,8 @@
                 }
 
                 let floatY = 0;
-                let scale = b.active ? 1 : 0.001;
-                if (b.active && b.delay <= 0) {
+                let scale = 1;
+                if (b.delay <= 0) {
                     floatY = Math.sin(time * 2.6 + b.pos.x * 0.25) * 0.16;
                     if (STAGES[currentStageIndex].id === 'heart') {
                         const beat = 1 + Math.pow(Math.sin(time * 3.6), 6) * 0.09;
@@ -878,7 +941,6 @@
                     } else {
                         dummy.position.set(b.pos.x, b.pos.y + floatY, b.pos.z);
                     }
-                    // נצנוץ חי ליהלום
                     if (b.isSparkle) {
                         scale = 0.92 + Math.sin(time * 8 + i) * 0.14;
                     }
@@ -907,43 +969,54 @@
         });
 
         /* ==========================================================================
-           סאונד ומוזיקת רקע
+           סאונד ומוזיקה
            ========================================================================== */
         let audioCtx = null;
         let soundEnabled = true;
 
-        function startWorld() {
-            document.getElementById('intro-overlay').classList.add('hidden');
-            initSound();
-            loadStage(0);
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+                const notes = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25];
+                let step = 0;
+                setInterval(() => {
+                    if (!soundEnabled || !audioCtx) return;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.022, audioCtx.currentTime + 0.3);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.2);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 2.3);
+                    step++;
+                }, 1450);
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
         }
 
-        function initSound() {
-            if (audioCtx) return;
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            audioCtx = new AudioContext();
-
-            const notes = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25];
-            let step = 0;
-            setInterval(() => {
-                if (!soundEnabled || !audioCtx) return;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
-                gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.022, audioCtx.currentTime + 0.3);
-                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.2);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 2.3);
-                step++;
-            }, 1450);
+        function playSingleClick() {
+            if (!soundEnabled) return;
+            ensureAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520 + Math.random() * 260, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.08);
         }
 
         function playBuildSound() {
-            if (!soundEnabled || !audioCtx) return;
+            if (!soundEnabled) return;
+            ensureAudio();
             for (let i = 0; i < 8; i++) {
                 setTimeout(() => {
                     if (!audioCtx || !soundEnabled) return;
@@ -962,7 +1035,8 @@
         }
 
         function playExplosionSound() {
-            if (!soundEnabled || !audioCtx) return;
+            if (!soundEnabled) return;
+            ensureAudio();
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'sawtooth';
@@ -979,6 +1053,7 @@
         function toggleAudio() {
             soundEnabled = !soundEnabled;
             document.getElementById('sound-toggle').innerText = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) ensureAudio();
         }
 
         loadStage(0);
