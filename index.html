@@ -6,7 +6,7 @@
     <title>הבית שלנו והסוד של עדי ✨</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Rubik:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -20,7 +20,7 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background: #070312;
+            background: #060212;
             font-family: 'Rubik', sans-serif;
             color: #fff;
         }
@@ -37,7 +37,7 @@
         }
 
         /* =====================================================================
-           מסך פתיחה / מסך בית רומנטי ומלא בלגו 3D
+           מסך בית רומנטי עם רקע לגו 3D חי
            ===================================================================== */
         #home-screen {
             position: fixed;
@@ -45,92 +45,93 @@
             z-index: 100;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-end;
             align-items: center;
             text-align: center;
-            padding: 24px;
-            background: radial-gradient(circle at 50% 35%, rgba(255, 0, 85, 0.22), rgba(15, 5, 36, 0.78) 65%, rgba(5, 2, 14, 0.94) 100%);
-            backdrop-filter: blur(6px);
-            transition: opacity 0.9s ease, transform 0.9s ease, visibility 0.9s ease;
+            padding: 24px 20px 36px;
+            background: radial-gradient(circle at 50% 35%, rgba(255, 0, 85, 0.12), rgba(6, 2, 18, 0.58) 70%, rgba(6, 2, 18, 0.88) 100%);
+            transition: opacity 0.8s ease, transform 0.8s ease, visibility 0.8s ease;
+            pointer-events: none;
         }
 
         #home-screen.hidden {
             opacity: 0;
-            transform: scale(1.08);
+            transform: scale(1.06);
             visibility: hidden;
             pointer-events: none;
         }
 
         .home-card {
-            background: rgba(18, 7, 42, 0.72);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border: 1px solid rgba(255, 133, 161, 0.35);
-            border-radius: 34px;
-            padding: 36px 32px;
-            max-width: 560px;
+            pointer-events: auto;
+            background: rgba(16, 6, 38, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 133, 161, 0.38);
+            border-radius: 30px;
+            padding: 26px 28px;
+            max-width: 540px;
             width: 100%;
-            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8), 0 0 50px rgba(255, 0, 85, 0.25);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 45px rgba(255, 0, 85, 0.25);
         }
 
         .home-tag {
             display: inline-block;
-            background: linear-gradient(90deg, rgba(255, 0, 85, 0.25), rgba(0, 245, 212, 0.25));
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            padding: 6px 16px;
+            background: linear-gradient(90deg, rgba(255, 0, 85, 0.28), rgba(255, 190, 11, 0.25));
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            padding: 5px 15px;
             border-radius: 50px;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 700;
             color: #ffd6e0;
-            margin-bottom: 14px;
+            margin-bottom: 10px;
         }
 
         .home-title {
             font-family: 'Fredoka', sans-serif;
-            font-size: 2.7rem;
-            line-height: 1.18;
+            font-size: 2.2rem;
+            line-height: 1.2;
             background: linear-gradient(90deg, #ffffff, #ff85a1, #ffd166, #ffffff);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 14px;
+            margin-bottom: 10px;
         }
 
         .home-sub {
-            font-size: 1.08rem;
-            line-height: 1.65;
+            font-size: 1rem;
+            line-height: 1.6;
             color: #f3e8ff;
-            margin-bottom: 28px;
+            margin-bottom: 22px;
         }
 
         .enter-btn {
             background: linear-gradient(135deg, #ff0055, #ff7b00);
             border: none;
             color: #fff;
-            padding: 16px 44px;
-            font-size: 1.2rem;
+            padding: 15px 40px;
+            font-size: 1.15rem;
             font-weight: 800;
             border-radius: 60px;
             cursor: pointer;
             font-family: 'Rubik', sans-serif;
             box-shadow: 0 10px 35px rgba(255, 0, 85, 0.55);
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
         }
 
         .enter-btn:hover {
-            transform: translateY(-3px) scale(1.04);
+            transform: translateY(-2px) scale(1.04);
             box-shadow: 0 15px 45px rgba(255, 0, 85, 0.85);
         }
 
         /* =====================================================================
-           סרגל שקופיות עליון + כפתורי שליטה
+           סרגל שקופיות עליון
            ===================================================================== */
         .top-hud {
             position: fixed;
-            top: 16px;
-            left: 16px;
-            right: 16px;
-            z-index: 20;
-            display: flex;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            z-index: 30;
+            display: none;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
@@ -140,31 +141,31 @@
         .slide-tabs {
             pointer-events: auto;
             display: flex;
-            gap: 8px;
-            background: rgba(14, 6, 32, 0.72);
+            gap: 6px;
+            background: rgba(14, 6, 32, 0.78);
             backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.16);
-            padding: 6px;
+            padding: 5px;
             border-radius: 50px;
         }
 
         .slide-tab {
             border: none;
             background: transparent;
-            color: rgba(255, 255, 255, 0.7);
-            padding: 9px 18px;
+            color: rgba(255, 255, 255, 0.72);
+            padding: 8px 16px;
             border-radius: 50px;
             font-family: 'Rubik', sans-serif;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: all 0.22s ease;
         }
 
         .slide-tab.active {
             background: linear-gradient(135deg, #ff0055, #9d4edd);
             color: #fff;
-            box-shadow: 0 4px 18px rgba(255, 0, 85, 0.45);
+            box-shadow: 0 4px 16px rgba(255, 0, 85, 0.45);
         }
 
         .hud-btns {
@@ -174,69 +175,67 @@
         }
 
         .hud-btn {
-            background: rgba(14, 6, 32, 0.72);
+            background: rgba(14, 6, 32, 0.78);
             backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.16);
             color: #fff;
-            height: 42px;
+            height: 40px;
             padding: 0 14px;
             border-radius: 50px;
             font-family: 'Rubik', sans-serif;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s ease;
             display: flex;
             align-items: center;
             gap: 6px;
         }
 
         .hud-btn:hover {
-            background: rgba(255, 0, 85, 0.35);
-            transform: translateY(-2px);
+            background: rgba(255, 0, 85, 0.38);
         }
 
         /* =====================================================================
-           שקופית 1: כרטיס הבית העתידי, האיש שזז והחיות
+           פאנל תחתון לשקופיות 1 ו-2
            ===================================================================== */
         .bottom-panel {
             position: fixed;
-            bottom: 18px;
+            bottom: 16px;
             left: 50%;
             transform: translateX(-50%);
             width: 94%;
             max-width: 720px;
-            z-index: 20;
-            background: rgba(13, 5, 30, 0.82);
+            z-index: 30;
+            background: rgba(13, 5, 30, 0.85);
             backdrop-filter: blur(22px);
             -webkit-backdrop-filter: blur(22px);
             border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 28px;
-            padding: 20px 26px;
+            border-radius: 26px;
+            padding: 18px 24px;
             text-align: center;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
-            transition: all 0.35s ease;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.88);
+            display: none;
         }
 
         .panel-title {
             font-family: 'Fredoka', sans-serif;
-            font-size: 1.55rem;
+            font-size: 1.48rem;
             margin-bottom: 6px;
             color: #fff;
         }
 
         .panel-desc {
-            font-size: 1rem;
-            line-height: 1.55;
+            font-size: 0.96rem;
+            line-height: 1.52;
             color: #efe5ff;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .action-row {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 10px;
+            gap: 9px;
             flex-wrap: wrap;
         }
 
@@ -244,80 +243,67 @@
             background: linear-gradient(135deg, #ff0055, #9d4edd);
             border: none;
             color: #fff;
-            padding: 12px 24px;
+            padding: 11px 22px;
             border-radius: 50px;
             font-family: 'Rubik', sans-serif;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 6px 22px rgba(255, 0, 85, 0.45);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .btn-main:hover {
-            transform: translateY(-2px) scale(1.03);
-            box-shadow: 0 10px 28px rgba(255, 0, 85, 0.75);
+            box-shadow: 0 6px 20px rgba(255, 0, 85, 0.45);
         }
 
         .btn-soft {
             background: rgba(255, 255, 255, 0.09);
             border: 1px solid rgba(255, 255, 255, 0.22);
             color: #fff;
-            padding: 11px 18px;
+            padding: 10px 16px;
             border-radius: 50px;
             font-family: 'Rubik', sans-serif;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 700;
             cursor: pointer;
-            transition: background 0.2s ease;
         }
 
         .btn-soft:hover {
             background: rgba(255, 255, 255, 0.18);
         }
 
-        /* =====================================================================
-           שקופית 2: בנייה בשחור לבן + הוראות + צבעים בסוף לסרט ב-19:00
-           ===================================================================== */
-        #bw-build-ui {
-            display: none;
-        }
-
         .instructions-strip {
             display: flex;
             justify-content: center;
-            gap: 8px;
+            gap: 7px;
             flex-wrap: wrap;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .step-chip {
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.16);
-            padding: 6px 12px;
-            border-radius: 16px;
-            font-size: 0.82rem;
+            padding: 5px 11px;
+            border-radius: 14px;
+            font-size: 0.8rem;
             color: #d8c3f8;
         }
 
-        .step-chip strong {
-            color: #fff;
+        .step-chip.done {
+            border-color: #00f5d4;
+            color: #00f5d4;
         }
 
         .progress-track {
             width: 100%;
-            height: 10px;
+            height: 9px;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 20px;
             overflow: hidden;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .progress-fill {
             height: 100%;
             width: 0%;
             background: linear-gradient(90deg, #adb5bd, #ffffff);
-            transition: width 0.25s ease;
+            transition: width 0.22s ease;
         }
 
         .progress-fill.colored {
@@ -327,11 +313,10 @@
         .movie-reveal-box {
             display: none;
             margin-top: 12px;
-            padding: 14px 18px;
-            border-radius: 20px;
-            background: linear-gradient(135deg, rgba(255, 0, 85, 0.25), rgba(255, 190, 11, 0.2));
-            border: 1px solid rgba(255, 209, 102, 0.65);
-            animation: popIn 0.45s ease;
+            padding: 13px 16px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(255, 0, 85, 0.28), rgba(255, 190, 11, 0.22));
+            border: 1px solid rgba(255, 209, 102, 0.7);
         }
 
         .movie-reveal-box.show {
@@ -340,50 +325,44 @@
 
         .movie-reveal-title {
             font-family: 'Fredoka', sans-serif;
-            font-size: 1.35rem;
+            font-size: 1.3rem;
             color: #ffd166;
             margin-bottom: 4px;
         }
 
         .movie-reveal-sub {
-            font-size: 0.98rem;
+            font-size: 0.95rem;
             color: #fff;
             font-weight: 600;
         }
 
-        @keyframes popIn {
-            from { opacity: 0; transform: scale(0.92); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
         @media (max-width: 600px) {
-            .home-title { font-size: 2rem; }
-            .home-card { padding: 26px 20px; }
+            .home-title { font-size: 1.75rem; }
+            .home-card { padding: 20px 18px; }
             .top-hud { flex-direction: column; align-items: stretch; }
-            .slide-tabs { justify-content: center; }
-            .hud-btns { justify-content: center; }
-            .bottom-panel { padding: 16px 18px; bottom: 12px; }
-            .panel-title { font-size: 1.28rem; }
-            .panel-desc { font-size: 0.92rem; }
+            .slide-tabs, .hud-btns { justify-content: center; }
+            .bottom-panel { padding: 14px 16px; bottom: 10px; }
+            .panel-title { font-size: 1.22rem; }
+            .panel-desc { font-size: 0.88rem; }
         }
     </style>
 </head>
 <body>
 
-    <!-- מסך בית / כניסה רומנטי עם לגו 3D שרץ מאחור -->
+    <!-- מסך בית רומנטי עם עולם לגו 3D מלא מאחור -->
     <div id="home-screen">
         <div class="home-card">
             <div class="home-tag">❤️ במיוחד בשביל עדי • עולם לגו 3D</div>
             <h1 class="home-title">הבית שלנו, החיות שלנו, והסוד שלי אלייך</h1>
             <p class="home-sub">
-                אריה שלי, הכנתי לך עולם קטן מלגו – קודם תראי את הבית העתידי שלנו עם עומר ועלמה והחיות שזזות, ואז תבני הפתעה מסתורית שתגלה לך מה מחכה לנו ב-7...
+                אריה שלי, תסובבי רגע את המסך ותיכנסי לעולם שבניתי לנו מלגו – קודם תראי את הבית העתידי שלנו עם עומר ועלמה והחיות שזזות, ואז תבני הפתעה מסתורית שתגלה לך מה מחכה לנו ב-7...
             </p>
             <button class="enter-btn" onclick="enterExperience()">תיכנסי פנימה ✨</button>
         </div>
     </div>
 
-    <!-- סרגל עליון למעבר בין שקופית 1 לשקופית 2 -->
-    <div class="top-hud" id="top-hud" style="display:none;">
+    <!-- סרגל שקופיות עליון -->
+    <div class="top-hud" id="top-hud">
         <div class="slide-tabs">
             <button class="slide-tab active" id="tab-1" onclick="switchSlide(1)">🏡 שקופית 1: הבית שלנו</button>
             <button class="slide-tab" id="tab-2" onclick="switchSlide(2)">🎬 שקופית 2: ההפתעה הסודית</button>
@@ -397,11 +376,11 @@
     <!-- קנבס התלת-ממד -->
     <div id="canvas-container"></div>
 
-    <!-- פאנל שקופית 1: הבית העתידי שלנו -->
-    <div class="bottom-panel" id="slide-1-ui" style="display:none;">
-        <h2 class="panel-title" id="s1-title">הבית העתידי שלנו מלגו 🏡</h2>
-        <p class="panel-desc" id="s1-desc">
-            בית לגו צבעוני עם גינה, סוס שזז, כלבים שזזים, ואיש לגו שמטייל – ולידו שני הילדים שלנו: <strong>עומר</strong> ו<strong>עלמה</strong>. תגררי כדי לסובב או תלחצי כדי לשלוח את האיש לטיול!
+    <!-- שקופית 1: הבית העתידי שלנו -->
+    <div class="bottom-panel" id="slide-1-ui">
+        <h2 class="panel-title">הבית העתידי שלנו מלגו 🏡</h2>
+        <p class="panel-desc">
+            בית לגו עם גינה, סוס שזז, כלבים שזזים, ואיש לגו שמטייל – ולידו הילדים שלנו <strong>עומר</strong> ו<strong>עלמה</strong>. תגררי כדי לסובב ב-360°!
         </p>
         <div class="action-row">
             <button class="btn-soft" onclick="walkWalkerToNext()">🚶 תזיז את האיש לטיול</button>
@@ -410,18 +389,18 @@
         </div>
     </div>
 
-    <!-- פאנל שקופית 2: בנייה בשחור לבן + הוראות + צביעה לסרט VIOLENT NIGHT 2 ב-19:00 -->
-    <div class="bottom-panel" id="slide-2-ui" style="display:none;">
+    <!-- שקופית 2: בנייה בשחור-לבן + הוראות + צבעים בסוף לסרט Violent Night 2 ב-7 -->
+    <div class="bottom-panel" id="slide-2-ui">
         <h2 class="panel-title" id="s2-title">בנייה מסתורית (שחור-לבן) 🧱</h2>
         <p class="panel-desc" id="s2-desc">
             תלחצי או תגררי על המסך כדי להרכיב את החלקים לפי ההוראות. כל עוד זה בשחור-לבן – אל תנחשי מה זה עד הסוף!
         </p>
 
         <div class="instructions-strip">
-            <div class="step-chip"><strong>1.</strong> בסיס ומסגרת</div>
-            <div class="step-chip"><strong>2.</strong> קישוטים וחיות מלגו</div>
-            <div class="step-chip"><strong>3.</strong> פרטים אחרונים</div>
-            <div class="step-chip"><strong>4.</strong> הדלקת צבעים!</div>
+            <div class="step-chip" id="chip-1"><strong>1.</strong> בסיס ומסגרת</div>
+            <div class="step-chip" id="chip-2"><strong>2.</strong> קישוטים וחיות מלגו</div>
+            <div class="step-chip" id="chip-3"><strong>3.</strong> פרטים אחרונים</div>
+            <div class="step-chip" id="chip-4"><strong>4.</strong> הדלקת צבעים!</div>
         </div>
 
         <div class="progress-track">
@@ -429,9 +408,9 @@
         </div>
 
         <div class="action-row">
-            <button class="btn-main" id="add-part-btn" onclick="buildNextBatch(32)">➕ הדבק חלק לגו</button>
+            <button class="btn-main" onclick="buildNextBatch(36)">➕ הדבק חלק לגו</button>
             <button class="btn-soft" onclick="resetSecretBuild()">🔄 בנה מחדש בשחור-לבן</button>
-            <button class="btn-soft" id="colorize-btn" onclick="revealFullColor()">🎨 הפעל צבעים עכשיו</button>
+            <button class="btn-soft" onclick="revealFullColor()">🎨 הפעל צבעים עכשיו</button>
         </div>
 
         <div class="movie-reveal-box" id="movie-box">
@@ -447,11 +426,11 @@
 
     <script>
         /* =====================================================================
-           הגדרת סצנת Three.js ותאורה
+           הגדרת סצנה ותאורה תקינה (ללא באגים במיזוג גיאומטריות)
            ===================================================================== */
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x070312, 0.011);
+        scene.fog = new THREE.FogExp2(0x060212, 0.01);
 
         const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
         camera.position.set(0, 12, 34);
@@ -461,8 +440,6 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.32;
         container.appendChild(renderer.domElement);
 
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -472,32 +449,32 @@
         controls.maxDistance = 58;
         controls.maxPolarAngle = Math.PI / 1.85;
         controls.autoRotate = true;
-        controls.autoRotateSpeed = 0.75;
+        controls.autoRotateSpeed = 0.85;
 
-        scene.add(new THREE.HemisphereLight(0xffffff, 0x180732, 0.85));
+        // תאורה חזקה וברורה
+        scene.add(new THREE.AmbientLight(0xffffff, 0.72));
 
-        const dirLight = new THREE.DirectionalLight(0xfff4e6, 1.45);
+        const dirLight = new THREE.DirectionalLight(0xfff4e6, 1.25);
         dirLight.position.set(18, 34, 22);
         dirLight.castShadow = true;
-        dirLight.shadow.mapSize.width = 2048;
-        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
         scene.add(dirLight);
 
-        const pinkGlow = new THREE.PointLight(0xff0055, 2.4, 70);
+        const pinkGlow = new THREE.PointLight(0xff0055, 2.0, 75);
         pinkGlow.position.set(-18, 12, -16);
         scene.add(pinkGlow);
 
-        const cyanGlow = new THREE.PointLight(0x00f5d4, 2.2, 70);
+        const cyanGlow = new THREE.PointLight(0x00f5d4, 1.8, 75);
         cyanGlow.position.set(18, 10, 16);
         scene.add(cyanGlow);
 
-        // גיאומטריית קוביית לגו אמיתית עם בליטה עגולה
+        // גיאומטריית לגו תקינה 100% (גוף + בליטה עגולה ממוזגים ב-non-indexed נקי)
         function createLegoBrickGeometry() {
-            const box = new THREE.BoxGeometry(0.92, 0.92, 0.92);
-            const stud = new THREE.CylinderGeometry(0.28, 0.28, 0.22, 16);
+            const box = new THREE.BoxGeometry(0.92, 0.92, 0.92).toNonIndexed();
+            const stud = new THREE.CylinderGeometry(0.28, 0.28, 0.22, 14).toNonIndexed();
             stud.translate(0, 0.57, 0);
 
-            const merged = new THREE.BufferGeometry();
             const pos1 = box.attributes.position.array;
             const pos2 = stud.attributes.position.array;
             const norm1 = box.attributes.normal.array;
@@ -511,32 +488,34 @@
             normals.set(norm1, 0);
             normals.set(norm2, norm1.length);
 
-            const index1 = box.index.array;
-            const index2 = stud.index.array;
-            const vertexOffset = pos1.length / 3;
-            const indices = new Uint16Array(index1.length + index2.length);
-            indices.set(index1, 0);
-            for (let i = 0; i < index2.length; i++) {
-                indices[index1.length + i] = index2[i] + vertexOffset;
-            }
-
+            const merged = new THREE.BufferGeometry();
             merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
             merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-            merged.setIndex(new THREE.BufferAttribute(indices, 1));
             return merged;
         }
 
         const brickGeo = createLegoBrickGeometry();
+        const dummy = new THREE.Object3D();
+        const tmpColor = new THREE.Color();
 
-        // קוביות לגו מרחפות ברקע (מככבות כבר במסך הבית!)
-        const bgCount = 160;
-        const bgMat = new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.2 });
+        // שמי כוכבים
+        const starCount = 1200;
+        const starGeo = new THREE.BufferGeometry();
+        const starPos = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount * 3; i++) {
+            starPos[i] = (Math.random() - 0.5) * 180;
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.36, transparent: true, opacity: 0.78 }));
+        scene.add(starField);
+
+        // קוביות לגו מרחפות ברקע
+        const bgCount = 140;
+        const bgMat = new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0.15 });
         const bgInstanced = new THREE.InstancedMesh(brickGeo, bgMat, bgCount);
         scene.add(bgInstanced);
         const bgItems = [];
         const bgPalette = [0xff0055, 0xffbe0b, 0x00f5d4, 0xc77dff, 0xff758f, 0x3a86ff];
-        const tmpColor = new THREE.Color();
-        const dummy = new THREE.Object3D();
 
         for (let i = 0; i < bgCount; i++) {
             bgItems.push({
@@ -551,24 +530,12 @@
             bgInstanced.setColorAt(i, bgItems[i].color);
         }
 
-        // שמי כוכבים
-        const starCount = 1300;
-        const starGeo = new THREE.BufferGeometry();
-        const starPos = new Float32Array(starCount * 3);
-        for (let i = 0; i < starCount * 3; i++) {
-            starPos[i] = (Math.random() - 0.5) * 180;
-        }
-        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-        const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.36, transparent: true, opacity: 0.75 }));
-        scene.add(starField);
-
         /* =====================================================================
-           קבוצת שקופית 1: הבית העתידי שלנו, האיש שזז, עומר ועלמה, והחיות
+           קבוצת מסך הבית מלגו: לב לגו תלת-ממדי + טבעת לגו מסתובבת + דמויות חמודות
            ===================================================================== */
-        const houseSceneGroup = new THREE.Group();
-        scene.add(houseSceneGroup);
+        const homeLegoGroup = new THREE.Group();
+        scene.add(homeLegoGroup);
 
-        // עוזר ליצירת קוביית לגו בודדת עם צללים
         function makeBrick(colorHex, x, y, z, sx = 1, sy = 1, sz = 1) {
             const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.25, metalness: 0.12 });
             const m = new THREE.Mesh(brickGeo, mat);
@@ -578,6 +545,42 @@
             m.receiveShadow = true;
             return m;
         }
+
+        // לב לגו ענק תלת-ממדי במרכז מסך הבית
+        const homeHeartGroup = new THREE.Group();
+        homeHeartGroup.position.set(0, 3.2, 0);
+        for (let x = -5; x <= 5; x++) {
+            for (let y = -5; y <= 5; y++) {
+                for (let z = -2; z <= 2; z++) {
+                    const nx = x / 4.4;
+                    const ny = (y + 0.8) / 4.4;
+                    const nz = z / 1.9;
+                    const eq = Math.pow(nx * nx + (9 / 4) * nz * nz + ny * ny - 1, 3) - nx * nx * Math.pow(ny, 3) - (9 / 80) * nz * nz * Math.pow(ny, 3);
+                    if (eq <= 0) {
+                        const cols = [0xff0055, 0xff4d6d, 0xff758f, 0xd90429];
+                        homeHeartGroup.add(makeBrick(cols[Math.abs(x + y + z) % cols.length], x * 0.94, y * 0.94, z * 0.94));
+                    }
+                }
+            }
+        }
+        homeLegoGroup.add(homeHeartGroup);
+
+        // טבעת קוביות לגו צבעונית מסתובבת מתחת ללב במסך הבית
+        const homeRingGroup = new THREE.Group();
+        homeRingGroup.position.set(0, -2.5, 0);
+        for (let a = 0; a < Math.PI * 2; a += 0.22) {
+            const r = 8.5;
+            const col = bgPalette[Math.round(a * 10) % bgPalette.length];
+            homeRingGroup.add(makeBrick(col, Math.cos(a) * r, 0, Math.sin(a) * r, 1.1, 0.8, 1.1));
+        }
+        homeLegoGroup.add(homeRingGroup);
+
+        /* =====================================================================
+           שקופית 1: הבית העתידי שלנו, האיש שזז, עומר ועלמה, והחיות
+           ===================================================================== */
+        const houseSceneGroup = new THREE.Group();
+        houseSceneGroup.visible = false;
+        scene.add(houseSceneGroup);
 
         // משטח דשא ושביל לגו לבית
         for (let gx = -12; gx <= 12; gx++) {
@@ -598,9 +601,7 @@
                 for (let z = -4; z <= 4; z++) {
                     const isWall = (Math.abs(x) === 4 || Math.abs(z) === 4 || y === 0);
                     if (!isWall) continue;
-                    // פתח דלת קדמית
                     if (z === 4 && Math.abs(x) <= 1 && y <= 2) continue;
-                    // חלונות
                     const isWin = (y === 2 && ((Math.abs(x) === 4 && z === 0) || (z === 4 && Math.abs(x) === 3)));
                     const col = isWin ? 0x90e0ef : (y === 0 ? 0x8d99ae : 0xff758f);
                     houseGroup.add(makeBrick(col, x * 0.94, y * 0.94, z * 0.94));
@@ -616,11 +617,10 @@
                 }
             }
         }
-        // ארובה קטנה
         houseGroup.add(makeBrick(0x6c757d, 2.5, 8.5, -2, 1.1, 1.8, 1.1));
         houseSceneGroup.add(houseGroup);
 
-        // פונקציה לבניית דמות לגו (איש / ילד / ילדה)
+        // דמות לגו
         function createLegoPerson(shirtColor, pantsColor, hairColor, scale = 1) {
             const g = new THREE.Group();
             const legs = new THREE.Group();
@@ -643,53 +643,49 @@
             return { root: g, legs, leftArm, rightArm };
         }
 
-        // האיש שמטייל בחצר ובשביל
         const walker = createLegoPerson(0x3a86ff, 0x1d3557, 0x2b2d42, 1.05);
         walker.root.position.set(4.5, -4.4, 5.5);
         houseSceneGroup.add(walker.root);
 
-        // ילד 1: עומר (עם תווית צפה מעליו)
         const omer = createLegoPerson(0x00f5d4, 0x2b2d42, 0x3d2314, 0.78);
         omer.root.position.set(2.2, -4.4, 2.2);
         houseSceneGroup.add(omer.root);
 
-        // ילדה 2: עלמה (עם תווית צפה מעליה)
         const alma = createLegoPerson(0xff0055, 0xc77dff, 0xffbe0b, 0.78);
         alma.root.position.set(4.8, -4.4, 2.5);
         houseSceneGroup.add(alma.root);
 
-        // סוס לגו שזז בחצר
+        // סוס לגו
         const horseGroup = new THREE.Group();
         horseGroup.position.set(-6.5, -4.4, 5.5);
-        const hBody = makeBrick(0x8d5524, 0, 1.3, 0, 1.2, 1.1, 2.5);
-        const hNeck = makeBrick(0x8d5524, 0, 2.2, 1.0, 0.95, 1.2, 0.95);
-        const hHead = makeBrick(0x8d5524, 0, 2.85, 1.55, 0.9, 0.85, 1.35);
-        const hMane = makeBrick(0x3b2314, 0, 2.5, 0.7, 0.55, 1.4, 0.6);
-        const hLegs = [
+        horseGroup.add(
+            makeBrick(0x8d5524, 0, 1.3, 0, 1.2, 1.1, 2.5),
+            makeBrick(0x8d5524, 0, 2.2, 1.0, 0.95, 1.2, 0.95),
+            makeBrick(0x8d5524, 0, 2.85, 1.55, 0.9, 0.85, 1.35),
+            makeBrick(0x3b2314, 0, 2.5, 0.7, 0.55, 1.4, 0.6),
             makeBrick(0x5c3a21, -0.45, 0.5, 0.9, 0.48, 1.0, 0.48),
             makeBrick(0x5c3a21, 0.45, 0.5, 0.9, 0.48, 1.0, 0.48),
             makeBrick(0x5c3a21, -0.45, 0.5, -0.9, 0.48, 1.0, 0.48),
             makeBrick(0x5c3a21, 0.45, 0.5, -0.9, 0.48, 1.0, 0.48)
-        ];
-        horseGroup.add(hBody, hNeck, hHead, hMane, ...hLegs);
+        );
         houseSceneGroup.add(horseGroup);
 
-        // שני כלבי לגו שזזים ליד הבית והילדים
+        // כלבי לגו
         function createLegoDog(furColor, earColor) {
             const dg = new THREE.Group();
-            const body = makeBrick(furColor, 0, 0.75, 0, 0.75, 0.65, 1.45);
-            const head = makeBrick(furColor, 0, 1.35, 0.75, 0.72, 0.7, 0.75);
-            const earL = makeBrick(earColor, -0.42, 1.4, 0.72, 0.25, 0.55, 0.45);
-            const earR = makeBrick(earColor, 0.42, 1.4, 0.72, 0.25, 0.55, 0.45);
             const tail = makeBrick(earColor, 0, 1.15, -0.85, 0.24, 0.55, 0.24);
-            const dLegs = [
+            dg.add(
+                makeBrick(furColor, 0, 0.75, 0, 0.75, 0.65, 1.45),
+                makeBrick(furColor, 0, 1.35, 0.75, 0.72, 0.7, 0.75),
+                makeBrick(earColor, -0.42, 1.4, 0.72, 0.25, 0.55, 0.45),
+                makeBrick(earColor, 0.42, 1.4, 0.72, 0.25, 0.55, 0.45),
+                tail,
                 makeBrick(furColor, -0.28, 0.28, 0.5, 0.26, 0.56, 0.26),
                 makeBrick(furColor, 0.28, 0.28, 0.5, 0.26, 0.56, 0.26),
                 makeBrick(furColor, -0.28, 0.28, -0.5, 0.26, 0.56, 0.26),
                 makeBrick(furColor, 0.28, 0.28, -0.5, 0.26, 0.56, 0.26)
-            ];
-            dg.add(body, head, earL, earR, tail, ...dLegs);
-            return { root: dg, tail, legs: dLegs };
+            );
+            return { root: dg, tail };
         }
 
         const dog1 = createLegoDog(0xf4a261, 0xe76f51);
@@ -700,19 +696,17 @@
         dog2.root.position.set(6.8, -4.4, 1.5);
         houseSceneGroup.add(dog2.root);
 
-        // שלטי שם תלת-ממדיים נקיים מעל עומר ועלמה שיראו בבירור
+        // תוויות שם מעל עומר ועלמה (עם ציור מעוגל תואם לכל דפדפן)
         function createFloatingNameLabel(text, bgColor) {
             const cvs = document.createElement('canvas');
             cvs.width = 256;
             cvs.height = 96;
             const c = cvs.getContext('2d');
             c.fillStyle = bgColor;
-            c.beginPath();
-            c.roundRect(14, 14, 228, 68, 24);
-            c.fill();
-            c.lineWidth = 4;
+            c.fillRect(18, 16, 220, 64);
+            c.lineWidth = 5;
             c.strokeStyle = '#ffffff';
-            c.stroke();
+            c.strokeRect(18, 16, 220, 64);
 
             c.fillStyle = '#ffffff';
             c.font = 'bold 42px Rubik, Arial, sans-serif';
@@ -721,9 +715,8 @@
             c.fillText(text, 128, 50);
 
             const tex = new THREE.CanvasTexture(cvs);
-            const spriteMat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-            const sprite = new THREE.Sprite(spriteMat);
-            sprite.scale.set(3.4, 1.3, 1);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+            sprite.scale.set(3.3, 1.25, 1);
             return sprite;
         }
 
@@ -735,7 +728,6 @@
         almaLabel.position.set(4.8, -0.4, 2.5);
         houseSceneGroup.add(almaLabel);
 
-        // מסלול טיול לאיש בתוך החצר
         const walkWaypoints = [
             { x: 4.5, z: 5.5 },
             { x: 7.5, z: 4.0 },
@@ -757,23 +749,14 @@
         }
 
         /* =====================================================================
-           קבוצת שקופית 2: בנייה מסתורית בשחור-לבן -> הפיכה לצבע בסרט ב-19:00
+           שקופית 2: בנייה מסתורית בשחור-לבן -> הפיכה לצבע בסרט ב-19:00
            ===================================================================== */
         const secretGroup = new THREE.Group();
         secretGroup.visible = false;
         scene.add(secretGroup);
 
-        const SECRET_COUNT = 520;
-        const secretMat = new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.25 });
-        const secretInstanced = new THREE.InstancedMesh(brickGeo, secretMat, SECRET_COUNT);
-        secretInstanced.castShadow = true;
-        secretInstanced.receiveShadow = true;
-        secretGroup.add(secretInstanced);
-
-        // בניית תבנית קישוטים, חיות ולב-סרט שמסתירה מה זה עד שמסיימים ומצבעים
         function buildSecretBlueprint() {
             const list = [];
-            // מסגרת קישוטים מסביב
             for (let a = 0; a < Math.PI * 2; a += 0.14) {
                 const r = 7.2;
                 list.push({
@@ -783,13 +766,11 @@
                     colorHex: (Math.round(a * 10) % 2 === 0) ? 0xff0055 : 0xffbe0b
                 });
             }
-            // לב מרכזי וקישוטי כוכבים/חיות קטנים בפנים
             for (let t = 0; t < Math.PI * 2; t += 0.06) {
                 const hx = 16 * Math.pow(Math.sin(t), 3) * 0.26;
                 const hy = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 0.26;
                 list.push({ x: hx, y: hy + 0.5, z: 1.2, colorHex: 0xff4d6d });
             }
-            // חיות קישוט בצדדים (אוזניים וכפות חמודות מלגו)
             const petAccents = [
                 [-4.5, 2.5, 0.8, 0xd4a373], [-4.5, 1.5, 0.8, 0xd4a373], [-5.2, 2.8, 0.8, 0x7f4f24],
                 [4.5, 2.5, 0.8, 0x00f5d4], [4.5, 1.5, 0.8, 0x00f5d4], [5.2, 2.8, 0.8, 0x7f4f24],
@@ -804,10 +785,16 @@
                     colorHex: base[3]
                 });
             }
-            return list.slice(0, SECRET_COUNT);
+            return list;
         }
 
         const blueprint = buildSecretBlueprint();
+        const secretMat = new THREE.MeshStandardMaterial({ roughness: 0.24, metalness: 0.2 });
+        const secretInstanced = new THREE.InstancedMesh(brickGeo, secretMat, blueprint.length);
+        secretInstanced.castShadow = true;
+        secretInstanced.receiveShadow = true;
+        secretGroup.add(secretInstanced);
+
         const secretBricks = [];
         let secretBuiltCount = 0;
         let isColorRevealed = false;
@@ -815,8 +802,7 @@
         function toGrayscaleHex(hex) {
             const c = new THREE.Color(hex);
             const lum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
-            const g = new THREE.Color(lum, lum, lum);
-            return g.getHex();
+            return new THREE.Color(lum, lum, lum).getHex();
         }
 
         for (let i = 0; i < blueprint.length; i++) {
@@ -836,6 +822,11 @@
             bar.style.width = pct + '%';
             bar.classList.toggle('colored', isColorRevealed);
 
+            document.getElementById('chip-1').classList.toggle('done', pct >= 25);
+            document.getElementById('chip-2').classList.toggle('done', pct >= 60);
+            document.getElementById('chip-3').classList.toggle('done', pct >= 100);
+            document.getElementById('chip-4').classList.toggle('done', isColorRevealed);
+
             if (!isColorRevealed) {
                 document.getElementById('s2-title').innerText = `בנייה מסתורית בשחור-לבן (${pct}%) 🧱`;
                 document.getElementById('s2-desc').innerText =
@@ -844,13 +835,12 @@
                         : 'סיימת לבנות בשחור-לבן! עכשיו תלחצי על "הפעל צבעים עכשיו" כדי לחשוף את ההפתעה...';
             } else {
                 document.getElementById('s2-title').innerText = 'הצבעים נדלקו! יש לנו דייט 🎬✨';
-                document.getElementById('s2-desc').innerText =
-                    'הכל נצבע בחיים – והסוד הגדול מחכה לך למטה.';
+                document.getElementById('s2-desc').innerText = 'הכל נצבע בחיים – והסוד הגדול מחכה לך למטה.';
                 document.getElementById('movie-box').classList.add('show');
             }
         }
 
-        function buildNextBatch(count = 28) {
+        function buildNextBatch(count = 36) {
             let added = 0;
             for (let i = 0; i < secretBricks.length && added < count; i++) {
                 const sb = secretBricks[i];
@@ -862,9 +852,8 @@
                 }
             }
             updateSecretUI();
-            if (added > 0) playClickTone(460 + secretBuiltCount * 0.5);
+            if (added > 0) playClickTone(460 + secretBuiltCount * 0.6);
 
-            // ברגע שסיימה לבנות – הצבעים נדלקים אוטומטית וחושפים את הסרט ב-19:00!
             if (secretBuiltCount >= secretBricks.length && !isColorRevealed) {
                 setTimeout(() => revealFullColor(), 350);
             }
@@ -897,16 +886,14 @@
             });
             if (secretInstanced.instanceColor) secretInstanced.instanceColor.needsUpdate = true;
             updateSecretUI();
-            playClickTone(340);
         }
 
-        // אתחול ראשוני של הצבעים האפורים בשקופית 2
         resetSecretBuild();
 
         /* =====================================================================
-           ניווט בין מסך בית, שקופית 1 ושקופית 2
+           ניווט בין מסך הבית, שקופית 1 ושקופית 2
            ===================================================================== */
-        let currentSlide = 1;
+        let mode = 'home'; // 'home' | 'slide1' | 'slide2'
 
         function enterExperience() {
             document.getElementById('home-screen').classList.add('hidden');
@@ -917,17 +904,23 @@
         }
 
         function goHome() {
+            mode = 'home';
+            homeLegoGroup.visible = true;
+            houseSceneGroup.visible = false;
+            secretGroup.visible = false;
             document.getElementById('top-hud').style.display = 'none';
             document.getElementById('slide-1-ui').style.display = 'none';
             document.getElementById('slide-2-ui').style.display = 'none';
             document.getElementById('home-screen').classList.remove('hidden');
+            camera.position.set(0, 8, 28);
         }
 
         function switchSlide(num) {
-            currentSlide = num;
+            mode = num === 1 ? 'slide1' : 'slide2';
             document.getElementById('tab-1').classList.toggle('active', num === 1);
             document.getElementById('tab-2').classList.toggle('active', num === 2);
 
+            homeLegoGroup.visible = false;
             houseSceneGroup.visible = (num === 1);
             secretGroup.visible = (num === 2);
 
@@ -943,23 +936,22 @@
             playClickTone(520);
         }
 
-        // גרירה ולחיצה לבנייה בשקופית 2
         let isDraggingSecret = false;
         container.addEventListener('pointerdown', () => {
             isDraggingSecret = true;
-            if (currentSlide === 2 && !isColorRevealed) buildNextBatch(30);
+            if (mode === 'slide2' && !isColorRevealed) buildNextBatch(34);
         });
         window.addEventListener('pointerup', () => {
             isDraggingSecret = false;
         });
         container.addEventListener('pointermove', () => {
-            if (isDraggingSecret && currentSlide === 2 && !isColorRevealed) {
-                buildNextBatch(12);
+            if (isDraggingSecret && mode === 'slide2' && !isColorRevealed) {
+                buildNextBatch(14);
             }
         });
 
         /* =====================================================================
-           לולאת אנימציה חיה (60 FPS)
+           לולאת אנימציה 60 FPS
            ===================================================================== */
         const clock = new THREE.Clock();
 
@@ -982,8 +974,16 @@
             }
             bgInstanced.instanceMatrix.needsUpdate = true;
 
+            // אנימציית מסך הבית מלגו
+            if (homeLegoGroup.visible) {
+                const beat = 1 + Math.pow(Math.sin(t * 3.2), 6) * 0.1;
+                homeHeartGroup.scale.setScalar(beat);
+                homeHeartGroup.rotation.y = Math.sin(t * 0.8) * 0.35;
+                homeRingGroup.rotation.y = t * 0.65;
+            }
+
+            // אנימציית שקופית 1: הבית, האיש שזז, עומר ועלמה והחיות
             if (houseSceneGroup.visible) {
-                // תנועת האיש שמטייל בחצר
                 const wp = walkWaypoints[waypointIdx];
                 const dx = wp.x - walker.root.position.x;
                 const dz = wp.z - walker.root.position.z;
@@ -1001,21 +1001,18 @@
                     waypointIdx = (waypointIdx + 1) % walkWaypoints.length;
                 }
 
-                // תנועת עומר ועלמה + התוויות מעליהם
                 omer.root.position.y = -4.4 + Math.abs(Math.sin(t * 3.5)) * 0.22;
                 omerLabel.position.set(omer.root.position.x, -0.35 + Math.abs(Math.sin(t * 3.5)) * 0.22, omer.root.position.z);
 
                 alma.root.position.y = -4.4 + Math.abs(Math.sin(t * 3.5 + 1.2)) * 0.22;
                 almaLabel.position.set(alma.root.position.x, -0.35 + Math.abs(Math.sin(t * 3.5 + 1.2)) * 0.22, alma.root.position.z);
 
-                // תנועת הסוס בחצר
                 const speedBoost = 1 + animalBoost;
                 if (animalBoost > 0) animalBoost = Math.max(0, animalBoost - 0.02);
                 horseGroup.position.x = -6.5 + Math.sin(t * 0.85 * speedBoost) * 2.2;
                 horseGroup.position.y = -4.4 + Math.abs(Math.sin(t * 5 * speedBoost)) * (0.15 + animalBoost * 0.25);
                 horseGroup.rotation.y = Math.cos(t * 0.85 * speedBoost) > 0 ? 0.35 : -0.35;
 
-                // תנועת הכלבים (זנבות ורגליים)
                 dog1.tail.rotation.z = Math.sin(t * 14 * speedBoost) * 0.6;
                 dog1.root.position.y = -4.4 + Math.abs(Math.sin(t * 6 * speedBoost)) * 0.16;
 
@@ -1023,6 +1020,7 @@
                 dog2.root.position.y = -4.4 + Math.abs(Math.cos(t * 6 * speedBoost)) * 0.16;
             }
 
+            // אנימציית שקופית 2: הבנייה המסתורית
             if (secretGroup.visible) {
                 for (let i = 0; i < secretBricks.length; i++) {
                     const sb = secretBricks[i];
@@ -1058,7 +1056,7 @@
         });
 
         /* =====================================================================
-           אודיו עדין ללא תלות בקבצים חיצוניים
+           אודיו עדין
            ===================================================================== */
         let audioCtx = null;
         let soundOn = true;
