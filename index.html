@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>העולם של עדי ✨</title>
+    <title>הבית שלנו והסוד של עדי ✨</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Rubik:wght@300;400;600;800&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background: #04010a;
+            background: #070312;
             font-family: 'Rubik', sans-serif;
             color: #fff;
         }
@@ -29,236 +29,416 @@
             position: fixed;
             inset: 0;
             z-index: 1;
-            cursor: crosshair;
+            cursor: grab;
         }
 
-        /* כפתור ייעודי לבניית הלב ביד */
-        .build-mode-banner {
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        /* =====================================================================
+           מסך פתיחה / מסך בית רומנטי ומלא בלגו 3D
+           ===================================================================== */
+        #home-screen {
             position: fixed;
-            top: 72px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 15;
-            background: rgba(255, 0, 85, 0.22);
-            border: 1px solid rgba(255, 117, 143, 0.6);
-            backdrop-filter: blur(12px);
-            padding: 7px 18px;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 24px;
+            background: radial-gradient(circle at 50% 35%, rgba(255, 0, 85, 0.22), rgba(15, 5, 36, 0.78) 65%, rgba(5, 2, 14, 0.94) 100%);
+            backdrop-filter: blur(6px);
+            transition: opacity 0.9s ease, transform 0.9s ease, visibility 0.9s ease;
+        }
+
+        #home-screen.hidden {
+            opacity: 0;
+            transform: scale(1.08);
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .home-card {
+            background: rgba(18, 7, 42, 0.72);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 133, 161, 0.35);
+            border-radius: 34px;
+            padding: 36px 32px;
+            max-width: 560px;
+            width: 100%;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8), 0 0 50px rgba(255, 0, 85, 0.25);
+        }
+
+        .home-tag {
+            display: inline-block;
+            background: linear-gradient(90deg, rgba(255, 0, 85, 0.25), rgba(0, 245, 212, 0.25));
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 6px 16px;
             border-radius: 50px;
             font-size: 0.85rem;
-            color: #ffe5ec;
-            display: none;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 0 25px rgba(255, 0, 85, 0.45);
-            white-space: nowrap;
+            font-weight: 700;
+            color: #ffd6e0;
+            margin-bottom: 14px;
         }
 
-        .build-mode-banner.active {
-            display: flex;
+        .home-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.7rem;
+            line-height: 1.18;
+            background: linear-gradient(90deg, #ffffff, #ff85a1, #ffd166, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 14px;
         }
 
-        .progress-pill {
-            background: rgba(0, 0, 0, 0.45);
-            padding: 2px 10px;
-            border-radius: 20px;
+        .home-sub {
+            font-size: 1.08rem;
+            line-height: 1.65;
+            color: #f3e8ff;
+            margin-bottom: 28px;
+        }
+
+        .enter-btn {
+            background: linear-gradient(135deg, #ff0055, #ff7b00);
+            border: none;
+            color: #fff;
+            padding: 16px 44px;
+            font-size: 1.2rem;
             font-weight: 800;
-            color: #ff85a1;
+            border-radius: 60px;
+            cursor: pointer;
+            font-family: 'Rubik', sans-serif;
+            box-shadow: 0 10px 35px rgba(255, 0, 85, 0.55);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
 
-        /* ממשק עליון */
-        .hud-top {
+        .enter-btn:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 15px 45px rgba(255, 0, 85, 0.85);
+        }
+
+        /* =====================================================================
+           סרגל שקופיות עליון + כפתורי שליטה
+           ===================================================================== */
+        .top-hud {
             position: fixed;
             top: 16px;
             left: 16px;
             right: 16px;
-            z-index: 10;
+            z-index: 20;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
             pointer-events: none;
         }
 
-        .header-pill {
-            background: rgba(12, 5, 28, 0.65);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            padding: 10px 20px;
-            border-radius: 50px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .header-pill h2 {
-            font-family: 'Fredoka', sans-serif;
-            font-size: 1.15rem;
-            color: #fff;
-        }
-
-        .step-dots {
-            display: flex;
-            gap: 7px;
+        .slide-tabs {
             pointer-events: auto;
-        }
-
-        .dot {
-            width: 11px;
-            height: 11px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.22);
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .dot.active {
-            background: #ff0055;
-            transform: scale(1.4);
-            box-shadow: 0 0 12px #ff0055;
-        }
-
-        .top-actions {
             display: flex;
             gap: 8px;
-            pointer-events: auto;
+            background: rgba(14, 6, 32, 0.72);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 6px;
+            border-radius: 50px;
         }
 
-        .icon-btn {
-            background: rgba(12, 5, 28, 0.65);
-            backdrop-filter: blur(18px);
+        .slide-tab {
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 9px 18px;
+            border-radius: 50px;
+            font-family: 'Rubik', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .slide-tab.active {
+            background: linear-gradient(135deg, #ff0055, #9d4edd);
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(255, 0, 85, 0.45);
+        }
+
+        .hud-btns {
+            pointer-events: auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        .hud-btn {
+            background: rgba(14, 6, 32, 0.72);
+            backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.16);
             color: #fff;
-            width: 42px;
             height: 42px;
-            border-radius: 50%;
-            font-size: 1.1rem;
+            padding: 0 14px;
+            border-radius: 50px;
+            font-family: 'Rubik', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
             cursor: pointer;
-            transition: all 0.25s;
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
-            justify-content: center;
+            gap: 6px;
         }
 
-        .icon-btn:hover {
-            background: rgba(255, 0, 85, 0.45);
-            transform: scale(1.08);
+        .hud-btn:hover {
+            background: rgba(255, 0, 85, 0.35);
+            transform: translateY(-2px);
         }
 
-        /* כרטיס סיפור תחתון */
-        .story-card {
+        /* =====================================================================
+           שקופית 1: כרטיס הבית העתידי, האיש שזז והחיות
+           ===================================================================== */
+        .bottom-panel {
             position: fixed;
             bottom: 18px;
             left: 50%;
             transform: translateX(-50%);
-            width: 93%;
-            max-width: 660px;
-            background: rgba(11, 4, 26, 0.82);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
+            width: 94%;
+            max-width: 720px;
+            z-index: 20;
+            background: rgba(13, 5, 30, 0.82);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
             border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 26px;
+            border-radius: 28px;
             padding: 20px 26px;
-            z-index: 10;
             text-align: center;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(255, 0, 85, 0.22);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+            transition: all 0.35s ease;
         }
 
-        .story-title {
+        .panel-title {
             font-family: 'Fredoka', sans-serif;
-            font-size: 1.6rem;
+            font-size: 1.55rem;
+            margin-bottom: 6px;
             color: #fff;
-            margin-bottom: 7px;
         }
 
-        .story-text {
-            font-size: 1.02rem;
-            line-height: 1.58;
+        .panel-desc {
+            font-size: 1rem;
+            line-height: 1.55;
             color: #efe5ff;
             margin-bottom: 16px;
-            font-weight: 400;
         }
 
-        .controls-row {
+        .action-row {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 9px;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
-        .nav-btn {
+        .btn-main {
             background: linear-gradient(135deg, #ff0055, #9d4edd);
             border: none;
-            color: white;
-            padding: 11px 24px;
+            color: #fff;
+            padding: 12px 24px;
             border-radius: 50px;
             font-family: 'Rubik', sans-serif;
-            font-size: 0.94rem;
+            font-size: 0.95rem;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 6px 20px rgba(255, 0, 85, 0.45);
-            transition: all 0.22s ease;
+            box-shadow: 0 6px 22px rgba(255, 0, 85, 0.45);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .nav-btn:hover {
+        .btn-main:hover {
             transform: translateY(-2px) scale(1.03);
-            box-shadow: 0 10px 28px rgba(255, 0, 85, 0.8);
+            box-shadow: 0 10px 28px rgba(255, 0, 85, 0.75);
         }
 
-        .nav-btn.secondary {
-            background: rgba(255, 255, 255, 0.08);
+        .btn-soft {
+            background: rgba(255, 255, 255, 0.09);
             border: 1px solid rgba(255, 255, 255, 0.22);
-            box-shadow: none;
+            color: #fff;
+            padding: 11px 18px;
+            border-radius: 50px;
+            font-family: 'Rubik', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
         }
 
-        .nav-btn.secondary:hover {
+        .btn-soft:hover {
             background: rgba(255, 255, 255, 0.18);
         }
 
-        .nav-btn.special-gold {
-            background: linear-gradient(135deg, #ffbe0b, #ff0055);
-            box-shadow: 0 6px 22px rgba(255, 190, 11, 0.45);
+        /* =====================================================================
+           שקופית 2: בנייה בשחור לבן + הוראות + צבעים בסוף לסרט ב-19:00
+           ===================================================================== */
+        #bw-build-ui {
+            display: none;
+        }
+
+        .instructions-strip {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .step-chip {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.82rem;
+            color: #d8c3f8;
+        }
+
+        .step-chip strong {
+            color: #fff;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #adb5bd, #ffffff);
+            transition: width 0.25s ease;
+        }
+
+        .progress-fill.colored {
+            background: linear-gradient(90deg, #ff0055, #ffbe0b, #00f5d4);
+        }
+
+        .movie-reveal-box {
+            display: none;
+            margin-top: 12px;
+            padding: 14px 18px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(255, 0, 85, 0.25), rgba(255, 190, 11, 0.2));
+            border: 1px solid rgba(255, 209, 102, 0.65);
+            animation: popIn 0.45s ease;
+        }
+
+        .movie-reveal-box.show {
+            display: block;
+        }
+
+        .movie-reveal-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.35rem;
+            color: #ffd166;
+            margin-bottom: 4px;
+        }
+
+        .movie-reveal-sub {
+            font-size: 0.98rem;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
         }
 
         @media (max-width: 600px) {
-            .story-card { padding: 15px 17px; bottom: 12px; }
-            .story-title { font-size: 1.3rem; }
-            .story-text { font-size: 0.92rem; margin-bottom: 13px; }
-            .nav-btn { padding: 9px 15px; font-size: 0.84rem; }
-            .header-pill { padding: 8px 14px; gap: 8px; }
-            .header-pill h2 { font-size: 1rem; }
+            .home-title { font-size: 2rem; }
+            .home-card { padding: 26px 20px; }
+            .top-hud { flex-direction: column; align-items: stretch; }
+            .slide-tabs { justify-content: center; }
+            .hud-btns { justify-content: center; }
+            .bottom-panel { padding: 16px 18px; bottom: 12px; }
+            .panel-title { font-size: 1.28rem; }
+            .panel-desc { font-size: 0.92rem; }
         }
     </style>
 </head>
 <body>
 
-    <div class="hud-top">
-        <div class="header-pill">
-            <h2>ADI ❤️</h2>
-            <div class="step-dots" id="step-dots"></div>
-        </div>
-        <div class="top-actions">
-            <button class="icon-btn" title="פיצוץ" onclick="explodeBricks()">💥</button>
-            <button class="icon-btn" title="רעידה" onclick="shakeBricks()">⚡</button>
-            <button class="icon-btn" id="sound-toggle" title="סאונד" onclick="toggleAudio()">🔊</button>
+    <!-- מסך בית / כניסה רומנטי עם לגו 3D שרץ מאחור -->
+    <div id="home-screen">
+        <div class="home-card">
+            <div class="home-tag">❤️ במיוחד בשביל עדי • עולם לגו 3D</div>
+            <h1 class="home-title">הבית שלנו, החיות שלנו, והסוד שלי אלייך</h1>
+            <p class="home-sub">
+                אריה שלי, הכנתי לך עולם קטן מלגו – קודם תראי את הבית העתידי שלנו עם עומר ועלמה והחיות שזזות, ואז תבני הפתעה מסתורית שתגלה לך מה מחכה לנו ב-7...
+            </p>
+            <button class="enter-btn" onclick="enterExperience()">תיכנסי פנימה ✨</button>
         </div>
     </div>
 
-    <div class="build-mode-banner" id="build-banner">
-        <span>🧱 תגררי / תלחצי על הלב כדי להדביק קוביות!</span>
-        <span class="progress-pill" id="build-progress">0%</span>
-        <button onclick="autoFinishBuild()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;padding:3px 10px;border-radius:12px;cursor:pointer;font-size:0.78rem;font-weight:700;">השלם הכל ✨</button>
+    <!-- סרגל עליון למעבר בין שקופית 1 לשקופית 2 -->
+    <div class="top-hud" id="top-hud" style="display:none;">
+        <div class="slide-tabs">
+            <button class="slide-tab active" id="tab-1" onclick="switchSlide(1)">🏡 שקופית 1: הבית שלנו</button>
+            <button class="slide-tab" id="tab-2" onclick="switchSlide(2)">🎬 שקופית 2: ההפתעה הסודית</button>
+        </div>
+        <div class="hud-btns">
+            <button class="hud-btn" onclick="goHome()">🏠 מסך בית</button>
+            <button class="hud-btn" id="sound-btn" onclick="toggleSound()">🔊</button>
+        </div>
     </div>
 
+    <!-- קנבס התלת-ממד -->
     <div id="canvas-container"></div>
 
-    <div class="story-card">
-        <h3 class="story-title" id="story-title"></h3>
-        <p class="story-text" id="story-text"></p>
-        <div class="controls-row">
-            <button class="nav-btn secondary" onclick="prevStage()">➡️ אחורה</button>
-            <button class="nav-btn special-gold" onclick="startInteractiveHeartBuild()">🧱 תבני את הלב בעצמך</button>
-            <button class="nav-btn" id="next-btn" onclick="nextStage()">הבא ⬅️</button>
+    <!-- פאנל שקופית 1: הבית העתידי שלנו -->
+    <div class="bottom-panel" id="slide-1-ui" style="display:none;">
+        <h2 class="panel-title" id="s1-title">הבית העתידי שלנו מלגו 🏡</h2>
+        <p class="panel-desc" id="s1-desc">
+            בית לגו צבעוני עם גינה, סוס שזז, כלבים שזזים, ואיש לגו שמטייל – ולידו שני הילדים שלנו: <strong>עומר</strong> ו<strong>עלמה</strong>. תגררי כדי לסובב או תלחצי כדי לשלוח את האיש לטיול!
+        </p>
+        <div class="action-row">
+            <button class="btn-soft" onclick="walkWalkerToNext()">🚶 תזיז את האיש לטיול</button>
+            <button class="btn-soft" onclick="pulseAnimals()">🐴🐶 תפעיל את החיות</button>
+            <button class="btn-main" onclick="switchSlide(2)">לשקופית 2: הבנייה הסודית ⬅️</button>
+        </div>
+    </div>
+
+    <!-- פאנל שקופית 2: בנייה בשחור לבן + הוראות + צביעה לסרט VIOLENT NIGHT 2 ב-19:00 -->
+    <div class="bottom-panel" id="slide-2-ui" style="display:none;">
+        <h2 class="panel-title" id="s2-title">בנייה מסתורית (שחור-לבן) 🧱</h2>
+        <p class="panel-desc" id="s2-desc">
+            תלחצי או תגררי על המסך כדי להרכיב את החלקים לפי ההוראות. כל עוד זה בשחור-לבן – אל תנחשי מה זה עד הסוף!
+        </p>
+
+        <div class="instructions-strip">
+            <div class="step-chip"><strong>1.</strong> בסיס ומסגרת</div>
+            <div class="step-chip"><strong>2.</strong> קישוטים וחיות מלגו</div>
+            <div class="step-chip"><strong>3.</strong> פרטים אחרונים</div>
+            <div class="step-chip"><strong>4.</strong> הדלקת צבעים!</div>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="bw-progress"></div>
+        </div>
+
+        <div class="action-row">
+            <button class="btn-main" id="add-part-btn" onclick="buildNextBatch(32)">➕ הדבק חלק לגו</button>
+            <button class="btn-soft" onclick="resetSecretBuild()">🔄 בנה מחדש בשחור-לבן</button>
+            <button class="btn-soft" id="colorize-btn" onclick="revealFullColor()">🎨 הפעל צבעים עכשיו</button>
+        </div>
+
+        <div class="movie-reveal-box" id="movie-box">
+            <div class="movie-reveal-title">🎬 VIOLENT NIGHT 2 • סרט ביחד!</div>
+            <div class="movie-reveal-sub">
+                הפתעה! אנחנו הולכים לראות <strong>Violent Night 2</strong> – תהיי מוכנה ב-<strong>7</strong>! ❤️
+            </div>
         </div>
     </div>
 
@@ -266,56 +446,15 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
     <script>
-        /* ==========================================================================
-           השלבים והכתיבה שלך – מותאם לעדי ולכל מה שאמרת
-           ========================================================================== */
-        const STAGES = [
-            {
-                id: 'heart',
-                title: 'את אהבת חיי ❤️',
-                text: 'אני אוהב אותך יותר מכל דבר בעולם. את הדבר הכי חשוב שיש לי, ואני אשקיע את כל כולי בשבילך ואעשה הכל כדי שתהיי הכי מאושרת.',
-                btnText: 'תלחצי להמשיך ✈️'
-            },
-            {
-                id: 'plane',
-                title: 'מאתונה ועד בוקרשט ✈️',
-                text: 'הטיולים שלנו ביחד באתונה ובוקרשט הם מהרגעים הכי יפים שלי. לא משנה לאן נטוס בעולם, כל עוד את לידי זה המקום הכי טוב שיש.',
-                btnText: 'עוד שלב 🐾'
-            },
-            {
-                id: 'pet',
-                title: 'במיוחד בשבילך 🐶',
-                text: 'הכנתי לך גור לגו מתוק כי את משוגעת על חיות, ויש לך לב יותר גדול ומתוק מכל מה שראיתי בחיים.',
-                btnText: 'לשם שלך 👑'
-            },
-            {
-                id: 'name',
-                title: 'ADI 👑',
-                text: 'אריה שלי, את המלכה שלי. אני אוהב אותך ברמות שאי אפשר לתאר ותמיד אלחם ואשקיע בשבילך בהכל.',
-                btnText: 'לסיום... 💍'
-            },
-            {
-                id: 'ring',
-                title: 'דייט מחר לסרט 🎬🍿',
-                text: 'בניתי לך טבעת כסף עם יהלום מנצנץ כי מגיע לך את כל העולם. מחר אנחנו הולכים לסרט ביחד, רק אני ואת. אוהב אותך עד אינסוף ❤️',
-                btnText: 'התחל מההתחלה 🔄'
-            }
-        ];
-
-        let currentStageIndex = 0;
-        let isInteractiveBuilding = false;
-        let builtCount = 0;
-        let totalToBuild = 0;
-
-        /* ==========================================================================
-           סצנת ה-3D – מתחילה ישר עם עולם הלגו והבמה החיה (בלי מסך פתיחה חוסם!)
-           ========================================================================== */
+        /* =====================================================================
+           הגדרת סצנת Three.js ותאורה
+           ===================================================================== */
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x04010a, 0.011);
+        scene.fog = new THREE.FogExp2(0x070312, 0.011);
 
         const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.set(0, 9, 31);
+        camera.position.set(0, 12, 34);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -323,47 +462,40 @@
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.38;
+        renderer.toneMappingExposure = 1.32;
         container.appendChild(renderer.domElement);
 
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
-        controls.dampingFactor = 0.055;
-        controls.minDistance = 11;
-        controls.maxDistance = 52;
+        controls.dampingFactor = 0.06;
+        controls.minDistance = 12;
+        controls.maxDistance = 58;
         controls.maxPolarAngle = Math.PI / 1.85;
         controls.autoRotate = true;
-        controls.autoRotateSpeed = 1.1;
+        controls.autoRotateSpeed = 0.75;
 
-        // תאורה
-        scene.add(new THREE.HemisphereLight(0xffffff, 0x1a0836, 0.8));
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x180732, 0.85));
 
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
-        keyLight.position.set(16, 32, 22);
-        keyLight.castShadow = true;
-        keyLight.shadow.mapSize.width = 2048;
-        keyLight.shadow.mapSize.height = 2048;
-        scene.add(keyLight);
+        const dirLight = new THREE.DirectionalLight(0xfff4e6, 1.45);
+        dirLight.position.set(18, 34, 22);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        scene.add(dirLight);
 
-        const pinkLight = new THREE.PointLight(0xff0055, 2.7, 65);
-        pinkLight.position.set(-18, 10, -16);
-        scene.add(pinkLight);
+        const pinkGlow = new THREE.PointLight(0xff0055, 2.4, 70);
+        pinkGlow.position.set(-18, 12, -16);
+        scene.add(pinkGlow);
 
-        const cyanLight = new THREE.PointLight(0x00f5d4, 2.4, 65);
-        cyanLight.position.set(18, 10, -16);
-        scene.add(cyanLight);
+        const cyanGlow = new THREE.PointLight(0x00f5d4, 2.2, 70);
+        cyanGlow.position.set(18, 10, 16);
+        scene.add(cyanGlow);
 
-        const silverLight = new THREE.PointLight(0xffffff, 2.2, 65);
-        silverLight.position.set(0, 20, 18);
-        scene.add(silverLight);
-
-        /* ==========================================================================
-           מסך הבית / הבמה המרכזית בנויה כולה מקוביות לגו!
-           ========================================================================== */
+        // גיאומטריית קוביית לגו אמיתית עם בליטה עגולה
         function createLegoBrickGeometry() {
-            const box = new THREE.BoxGeometry(0.9, 0.9, 0.9);
-            const stud = new THREE.CylinderGeometry(0.27, 0.27, 0.22, 16);
-            stud.translate(0, 0.56, 0);
+            const box = new THREE.BoxGeometry(0.92, 0.92, 0.92);
+            const stud = new THREE.CylinderGeometry(0.28, 0.28, 0.22, 16);
+            stud.translate(0, 0.57, 0);
 
             const merged = new THREE.BufferGeometry();
             const pos1 = box.attributes.position.array;
@@ -396,568 +528,525 @@
 
         const brickGeo = createLegoBrickGeometry();
 
-        // בניית משטח הבסיס מלגו אמיתי (במקום משטח חלק)
-        const baseLegoCoords = [];
-        const baseRadius = 13.5;
-        for (let x = -14; x <= 14; x++) {
-            for (let z = -14; z <= 14; z++) {
-                const dist = Math.hypot(x, z);
-                if (dist <= baseRadius) {
-                    const isRim = dist > baseRadius - 1.3;
-                    const color = isRim
-                        ? ((Math.abs(x + z) % 2 === 0) ? 0xff0055 : 0x00f5d4)
-                        : ((Math.abs(x * 3 + z * 7) % 4 === 0) ? 0x240046 : 0x10002b);
-                    baseLegoCoords.push({ x, y: -8.5, z, color });
-                }
-            }
-        }
-
-        const baseMat = new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.25 });
-        const baseInstanced = new THREE.InstancedMesh(brickGeo, baseMat, baseLegoCoords.length);
-        baseInstanced.receiveShadow = true;
-        const baseDummy = new THREE.Object3D();
-        const baseColor = new THREE.Color();
-        baseLegoCoords.forEach((b, idx) => {
-            baseDummy.position.set(b.x * 0.95, b.y, b.z * 0.95);
-            baseDummy.updateMatrix();
-            baseInstanced.setMatrixAt(idx, baseDummy.matrix);
-            baseColor.setHex(b.color);
-            baseInstanced.setColorAt(idx, baseColor);
-        });
-        scene.add(baseInstanced);
-
-        // קוביות לגו מרחפות ברקע כחלק ממסך הבית
-        const bgBrickCount = 140;
-        const bgInstanced = new THREE.InstancedMesh(brickGeo, baseMat, bgBrickCount);
+        // קוביות לגו מרחפות ברקע (מככבות כבר במסך הבית!)
+        const bgCount = 160;
+        const bgMat = new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.2 });
+        const bgInstanced = new THREE.InstancedMesh(brickGeo, bgMat, bgCount);
         scene.add(bgInstanced);
-        const bgBricks = [];
-        const bgColors = [0xff0055, 0xffbe0b, 0x00f5d4, 0xc77dff, 0x3a86ff];
-        for (let i = 0; i < bgBrickCount; i++) {
-            bgBricks.push({
-                x: (Math.random() - 0.5) * 80,
-                y: (Math.random() - 0.5) * 55,
-                z: (Math.random() - 0.5) * 80,
+        const bgItems = [];
+        const bgPalette = [0xff0055, 0xffbe0b, 0x00f5d4, 0xc77dff, 0xff758f, 0x3a86ff];
+        const tmpColor = new THREE.Color();
+        const dummy = new THREE.Object3D();
+
+        for (let i = 0; i < bgCount; i++) {
+            bgItems.push({
+                x: (Math.random() - 0.5) * 85,
+                y: (Math.random() - 0.5) * 58,
+                z: (Math.random() - 0.5) * 85,
                 rx: Math.random() * Math.PI,
                 ry: Math.random() * Math.PI,
-                speed: Math.random() * 0.4 + 0.15,
-                color: new THREE.Color(bgColors[i % bgColors.length])
+                speed: Math.random() * 0.5 + 0.2,
+                color: new THREE.Color(bgPalette[i % bgPalette.length])
             });
-            baseColor.copy(bgBricks[i].color);
-            bgInstanced.setColorAt(i, baseColor);
+            bgInstanced.setColorAt(i, bgItems[i].color);
         }
 
         // שמי כוכבים
-        const starCount = 1500;
+        const starCount = 1300;
         const starGeo = new THREE.BufferGeometry();
         const starPos = new Float32Array(starCount * 3);
         for (let i = 0; i < starCount * 3; i++) {
             starPos[i] = (Math.random() - 0.5) * 180;
         }
         starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-        const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.38, transparent: true, opacity: 0.8 }));
+        const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.36, transparent: true, opacity: 0.75 }));
         scene.add(starField);
 
-        // זיקוקים
-        const FIREWORK_COUNT = 220;
-        const fwGeo = new THREE.SphereGeometry(0.16, 8, 8);
-        const fwMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const fwInstanced = new THREE.InstancedMesh(fwGeo, fwMat, FIREWORK_COUNT);
-        scene.add(fwInstanced);
-        const fireworks = [];
-        for (let i = 0; i < FIREWORK_COUNT; i++) {
-            fireworks.push({ pos: new THREE.Vector3(0, -100, 0), vel: new THREE.Vector3(), life: 0, color: new THREE.Color(0xff0055) });
+        /* =====================================================================
+           קבוצת שקופית 1: הבית העתידי שלנו, האיש שזז, עומר ועלמה, והחיות
+           ===================================================================== */
+        const houseSceneGroup = new THREE.Group();
+        scene.add(houseSceneGroup);
+
+        // עוזר ליצירת קוביית לגו בודדת עם צללים
+        function makeBrick(colorHex, x, y, z, sx = 1, sy = 1, sz = 1) {
+            const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.25, metalness: 0.12 });
+            const m = new THREE.Mesh(brickGeo, mat);
+            m.position.set(x, y, z);
+            m.scale.set(sx, sy, sz);
+            m.castShadow = true;
+            m.receiveShadow = true;
+            return m;
         }
 
-        function launchFireworks(originY = 4) {
-            const fwColors = [0xff0055, 0x00f5d4, 0xffffff, 0xc77dff, 0xffbe0b];
-            for (let i = 0; i < FIREWORK_COUNT; i++) {
-                const f = fireworks[i];
-                f.pos.set((Math.random() - 0.5) * 4, originY + (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 4);
-                const theta = Math.random() * Math.PI * 2;
-                const phi = Math.acos((Math.random() * 2) - 1);
-                const speed = Math.random() * 0.65 + 0.15;
-                f.vel.set(
-                    Math.sin(phi) * Math.cos(theta) * speed,
-                    Math.sin(phi) * Math.sin(theta) * speed + 0.15,
-                    Math.cos(phi) * speed
-                );
-                f.life = 1.0 + Math.random() * 0.5;
-                f.color.setHex(fwColors[i % fwColors.length]);
+        // משטח דשא ושביל לגו לבית
+        for (let gx = -12; gx <= 12; gx++) {
+            for (let gz = -12; gz <= 12; gz++) {
+                if (Math.hypot(gx, gz) <= 12.5) {
+                    const isPath = (gx >= -1 && gx <= 1 && gz >= 2 && gz <= 11);
+                    const col = isPath ? 0xffd166 : ((Math.abs(gx + gz) % 2 === 0) ? 0x2ec4b6 : 0x219ebc);
+                    houseSceneGroup.add(makeBrick(col, gx * 0.96, -5, gz * 0.96, 1, 0.65, 1));
+                }
             }
         }
 
-        /* ==========================================================================
-           דגמי הלגו המרכזיים (1,100 קוביות)
-           ========================================================================== */
-        const MAX_BRICKS = 1100;
-        const BRICK_SIZE = 0.9;
-        const brickMat = new THREE.MeshStandardMaterial({ roughness: 0.18, metalness: 0.35 });
-        const instancedBricks = new THREE.InstancedMesh(brickGeo, brickMat, MAX_BRICKS);
-        instancedBricks.castShadow = true;
-        instancedBricks.receiveShadow = true;
-        scene.add(instancedBricks);
+        // בית לגו צבעוני עם גג, חלונות ודלת
+        const houseGroup = new THREE.Group();
+        houseGroup.position.set(-2.5, -4.4, -2.5);
+        for (let x = -4; x <= 4; x++) {
+            for (let y = 0; y <= 4; y++) {
+                for (let z = -4; z <= 4; z++) {
+                    const isWall = (Math.abs(x) === 4 || Math.abs(z) === 4 || y === 0);
+                    if (!isWall) continue;
+                    // פתח דלת קדמית
+                    if (z === 4 && Math.abs(x) <= 1 && y <= 2) continue;
+                    // חלונות
+                    const isWin = (y === 2 && ((Math.abs(x) === 4 && z === 0) || (z === 4 && Math.abs(x) === 3)));
+                    const col = isWin ? 0x90e0ef : (y === 0 ? 0x8d99ae : 0xff758f);
+                    houseGroup.add(makeBrick(col, x * 0.94, y * 0.94, z * 0.94));
+                }
+            }
+        }
+        // גג לגו משופע
+        for (let layer = 0; layer < 4; layer++) {
+            const span = 5 - layer;
+            for (let x = -span; x <= span; x++) {
+                for (let z = -5; z <= 5; z++) {
+                    houseGroup.add(makeBrick(layer % 2 === 0 ? 0xff0055 : 0xffbe0b, x * 0.94, (5 + layer) * 0.94, z * 0.94));
+                }
+            }
+        }
+        // ארובה קטנה
+        houseGroup.add(makeBrick(0x6c757d, 2.5, 8.5, -2, 1.1, 1.8, 1.1));
+        houseSceneGroup.add(houseGroup);
 
-        const bricksData = [];
-        const dummy = new THREE.Object3D();
+        // פונקציה לבניית דמות לגו (איש / ילד / ילדה)
+        function createLegoPerson(shirtColor, pantsColor, hairColor, scale = 1) {
+            const g = new THREE.Group();
+            const legs = new THREE.Group();
+            legs.add(makeBrick(pantsColor, -0.35, 0.5, 0, 0.65, 1.1, 0.65));
+            legs.add(makeBrick(pantsColor, 0.35, 0.5, 0, 0.65, 1.1, 0.65));
+            g.add(legs);
 
-        for (let i = 0; i < MAX_BRICKS; i++) {
-            bricksData.push({
-                pos: new THREE.Vector3((Math.random() - 0.5) * 45, Math.random() * 35 + 12, (Math.random() - 0.5) * 45),
-                target: new THREE.Vector3(0, -60, 0),
-                vel: new THREE.Vector3(0, 0, 0),
-                rot: new THREE.Vector3(Math.random() * Math.PI, Math.random() * Math.PI, 0),
-                color: new THREE.Color(0xff0055),
-                active: false,
-                built: true,
-                delay: 0,
-                isSparkle: false
+            const torso = makeBrick(shirtColor, 0, 1.65, 0, 1.3, 1.25, 0.8);
+            g.add(torso);
+
+            const leftArm = makeBrick(shirtColor, -0.95, 1.7, 0, 0.55, 1.1, 0.55);
+            const rightArm = makeBrick(shirtColor, 0.95, 1.7, 0, 0.55, 1.1, 0.55);
+            g.add(leftArm, rightArm);
+
+            const head = makeBrick(0xffcdb2, 0, 2.95, 0, 1.05, 1.05, 1.05);
+            const hair = makeBrick(hairColor, 0, 3.55, 0, 1.1, 0.45, 1.1);
+            g.add(head, hair);
+
+            g.scale.setScalar(scale);
+            return { root: g, legs, leftArm, rightArm };
+        }
+
+        // האיש שמטייל בחצר ובשביל
+        const walker = createLegoPerson(0x3a86ff, 0x1d3557, 0x2b2d42, 1.05);
+        walker.root.position.set(4.5, -4.4, 5.5);
+        houseSceneGroup.add(walker.root);
+
+        // ילד 1: עומר (עם תווית צפה מעליו)
+        const omer = createLegoPerson(0x00f5d4, 0x2b2d42, 0x3d2314, 0.78);
+        omer.root.position.set(2.2, -4.4, 2.2);
+        houseSceneGroup.add(omer.root);
+
+        // ילדה 2: עלמה (עם תווית צפה מעליה)
+        const alma = createLegoPerson(0xff0055, 0xc77dff, 0xffbe0b, 0.78);
+        alma.root.position.set(4.8, -4.4, 2.5);
+        houseSceneGroup.add(alma.root);
+
+        // סוס לגו שזז בחצר
+        const horseGroup = new THREE.Group();
+        horseGroup.position.set(-6.5, -4.4, 5.5);
+        const hBody = makeBrick(0x8d5524, 0, 1.3, 0, 1.2, 1.1, 2.5);
+        const hNeck = makeBrick(0x8d5524, 0, 2.2, 1.0, 0.95, 1.2, 0.95);
+        const hHead = makeBrick(0x8d5524, 0, 2.85, 1.55, 0.9, 0.85, 1.35);
+        const hMane = makeBrick(0x3b2314, 0, 2.5, 0.7, 0.55, 1.4, 0.6);
+        const hLegs = [
+            makeBrick(0x5c3a21, -0.45, 0.5, 0.9, 0.48, 1.0, 0.48),
+            makeBrick(0x5c3a21, 0.45, 0.5, 0.9, 0.48, 1.0, 0.48),
+            makeBrick(0x5c3a21, -0.45, 0.5, -0.9, 0.48, 1.0, 0.48),
+            makeBrick(0x5c3a21, 0.45, 0.5, -0.9, 0.48, 1.0, 0.48)
+        ];
+        horseGroup.add(hBody, hNeck, hHead, hMane, ...hLegs);
+        houseSceneGroup.add(horseGroup);
+
+        // שני כלבי לגו שזזים ליד הבית והילדים
+        function createLegoDog(furColor, earColor) {
+            const dg = new THREE.Group();
+            const body = makeBrick(furColor, 0, 0.75, 0, 0.75, 0.65, 1.45);
+            const head = makeBrick(furColor, 0, 1.35, 0.75, 0.72, 0.7, 0.75);
+            const earL = makeBrick(earColor, -0.42, 1.4, 0.72, 0.25, 0.55, 0.45);
+            const earR = makeBrick(earColor, 0.42, 1.4, 0.72, 0.25, 0.55, 0.45);
+            const tail = makeBrick(earColor, 0, 1.15, -0.85, 0.24, 0.55, 0.24);
+            const dLegs = [
+                makeBrick(furColor, -0.28, 0.28, 0.5, 0.26, 0.56, 0.26),
+                makeBrick(furColor, 0.28, 0.28, 0.5, 0.26, 0.56, 0.26),
+                makeBrick(furColor, -0.28, 0.28, -0.5, 0.26, 0.56, 0.26),
+                makeBrick(furColor, 0.28, 0.28, -0.5, 0.26, 0.56, 0.26)
+            ];
+            dg.add(body, head, earL, earR, tail, ...dLegs);
+            return { root: dg, tail, legs: dLegs };
+        }
+
+        const dog1 = createLegoDog(0xf4a261, 0xe76f51);
+        dog1.root.position.set(1.2, -4.4, 6.2);
+        houseSceneGroup.add(dog1.root);
+
+        const dog2 = createLegoDog(0xffffff, 0x2b2d42);
+        dog2.root.position.set(6.8, -4.4, 1.5);
+        houseSceneGroup.add(dog2.root);
+
+        // שלטי שם תלת-ממדיים נקיים מעל עומר ועלמה שיראו בבירור
+        function createFloatingNameLabel(text, bgColor) {
+            const cvs = document.createElement('canvas');
+            cvs.width = 256;
+            cvs.height = 96;
+            const c = cvs.getContext('2d');
+            c.fillStyle = bgColor;
+            c.beginPath();
+            c.roundRect(14, 14, 228, 68, 24);
+            c.fill();
+            c.lineWidth = 4;
+            c.strokeStyle = '#ffffff';
+            c.stroke();
+
+            c.fillStyle = '#ffffff';
+            c.font = 'bold 42px Rubik, Arial, sans-serif';
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText(text, 128, 50);
+
+            const tex = new THREE.CanvasTexture(cvs);
+            const spriteMat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+            const sprite = new THREE.Sprite(spriteMat);
+            sprite.scale.set(3.4, 1.3, 1);
+            return sprite;
+        }
+
+        const omerLabel = createFloatingNameLabel('עומר', '#0077b6');
+        omerLabel.position.set(2.2, -0.4, 2.2);
+        houseSceneGroup.add(omerLabel);
+
+        const almaLabel = createFloatingNameLabel('עלמה', '#d90429');
+        almaLabel.position.set(4.8, -0.4, 2.5);
+        houseSceneGroup.add(almaLabel);
+
+        // מסלול טיול לאיש בתוך החצר
+        const walkWaypoints = [
+            { x: 4.5, z: 5.5 },
+            { x: 7.5, z: 4.0 },
+            { x: 6.5, z: -2.0 },
+            { x: 1.5, z: -5.5 },
+            { x: 0.5, z: 6.5 }
+        ];
+        let waypointIdx = 0;
+        let animalBoost = 0;
+
+        function walkWalkerToNext() {
+            waypointIdx = (waypointIdx + 1) % walkWaypoints.length;
+            playClickTone(580);
+        }
+
+        function pulseAnimals() {
+            animalBoost = 2.6;
+            playClickTone(720);
+        }
+
+        /* =====================================================================
+           קבוצת שקופית 2: בנייה מסתורית בשחור-לבן -> הפיכה לצבע בסרט ב-19:00
+           ===================================================================== */
+        const secretGroup = new THREE.Group();
+        secretGroup.visible = false;
+        scene.add(secretGroup);
+
+        const SECRET_COUNT = 520;
+        const secretMat = new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.25 });
+        const secretInstanced = new THREE.InstancedMesh(brickGeo, secretMat, SECRET_COUNT);
+        secretInstanced.castShadow = true;
+        secretInstanced.receiveShadow = true;
+        secretGroup.add(secretInstanced);
+
+        // בניית תבנית קישוטים, חיות ולב-סרט שמסתירה מה זה עד שמסיימים ומצבעים
+        function buildSecretBlueprint() {
+            const list = [];
+            // מסגרת קישוטים מסביב
+            for (let a = 0; a < Math.PI * 2; a += 0.14) {
+                const r = 7.2;
+                list.push({
+                    x: Math.cos(a) * r,
+                    y: Math.sin(a) * r,
+                    z: 0,
+                    colorHex: (Math.round(a * 10) % 2 === 0) ? 0xff0055 : 0xffbe0b
+                });
+            }
+            // לב מרכזי וקישוטי כוכבים/חיות קטנים בפנים
+            for (let t = 0; t < Math.PI * 2; t += 0.06) {
+                const hx = 16 * Math.pow(Math.sin(t), 3) * 0.26;
+                const hy = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 0.26;
+                list.push({ x: hx, y: hy + 0.5, z: 1.2, colorHex: 0xff4d6d });
+            }
+            // חיות קישוט בצדדים (אוזניים וכפות חמודות מלגו)
+            const petAccents = [
+                [-4.5, 2.5, 0.8, 0xd4a373], [-4.5, 1.5, 0.8, 0xd4a373], [-5.2, 2.8, 0.8, 0x7f4f24],
+                [4.5, 2.5, 0.8, 0x00f5d4], [4.5, 1.5, 0.8, 0x00f5d4], [5.2, 2.8, 0.8, 0x7f4f24],
+                [-3.5, -3.2, 1.0, 0xffbe0b], [0, -3.5, 1.0, 0xffffff], [3.5, -3.2, 1.0, 0xff0055]
+            ];
+            for (let i = 0; i < 80; i++) {
+                const base = petAccents[i % petAccents.length];
+                list.push({
+                    x: base[0] + ((i % 3) - 1) * 0.6,
+                    y: base[1] + (Math.floor(i / 3) % 2) * 0.6,
+                    z: base[2],
+                    colorHex: base[3]
+                });
+            }
+            return list.slice(0, SECRET_COUNT);
+        }
+
+        const blueprint = buildSecretBlueprint();
+        const secretBricks = [];
+        let secretBuiltCount = 0;
+        let isColorRevealed = false;
+
+        function toGrayscaleHex(hex) {
+            const c = new THREE.Color(hex);
+            const lum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+            const g = new THREE.Color(lum, lum, lum);
+            return g.getHex();
+        }
+
+        for (let i = 0; i < blueprint.length; i++) {
+            const bp = blueprint[i];
+            secretBricks.push({
+                pos: new THREE.Vector3((Math.random() - 0.5) * 28, -9 + (i % 5) * 0.7, (Math.random() - 0.5) * 28),
+                target: new THREE.Vector3(bp.x, bp.y, bp.z),
+                vel: new THREE.Vector3(),
+                built: false,
+                colorHex: bp.colorHex
             });
         }
 
-        function generateModel(type) {
-            const voxels = [];
+        function updateSecretUI() {
+            const pct = Math.round((secretBuiltCount / secretBricks.length) * 100);
+            const bar = document.getElementById('bw-progress');
+            bar.style.width = pct + '%';
+            bar.classList.toggle('colored', isColorRevealed);
 
-            if (type === 'heart') {
-                for (let x = -7; x <= 7; x++) {
-                    for (let y = -7; y <= 7; y++) {
-                        for (let z = -3; z <= 3; z++) {
-                            const nx = x / 6.3;
-                            const ny = (y + 1.2) / 6.3;
-                            const nz = z / 2.8;
-                            const eq = Math.pow(nx * nx + (9 / 4) * nz * nz + ny * ny - 1, 3) - nx * nx * Math.pow(ny, 3) - (9 / 80) * nz * nz * Math.pow(ny, 3);
-                            if (eq <= 0) {
-                                const colors = [0xd90429, 0xef233c, 0xff0055, 0xff4d6d];
-                                voxels.push({ x, y: y + 1, z, color: colors[Math.abs(x + y + z) % colors.length] });
-                            }
-                        }
-                    }
-                }
-            } else if (type === 'plane') {
-                for (let z = -8; z <= 8; z++) {
-                    for (let x = -1; x <= 1; x++) {
-                        for (let y = 0; y <= 2; y++) {
-                            if (Math.abs(z) === 8 && (x !== 0 || y === 2)) continue;
-                            let col = 0xf8f9fa;
-                            if (y === 1) col = 0xff0055;
-                            if (z >= 5 && y === 2) col = 0x00b4d8;
-                            voxels.push({ x, y, z, color: col });
-                        }
-                    }
-                }
-                for (let x = -9; x <= 9; x++) {
-                    for (let z = -2; z <= 1; z++) {
-                        if (Math.abs(x) <= 1) continue;
-                        voxels.push({ x, y: 1, z, color: Math.abs(x) > 7 ? 0xff0055 : 0xe9ecef });
-                    }
-                }
-                [-4, 4].forEach(mx => {
-                    voxels.push({ x: mx, y: 0, z: 1, color: 0xadb5bd });
-                    voxels.push({ x: mx, y: 0, z: 0, color: 0x495057 });
-                });
-                for (let y = 3; y <= 6; y++) {
-                    for (let z = -8; z <= -6; z++) {
-                        voxels.push({ x: 0, y, z, color: 0xff0055 });
-                    }
-                }
-                [[-6, -4, 3], [6, -3, -3], [0, -5, 5]].forEach(([cx, cy, cz]) => {
-                    for (let dx = -2; dx <= 2; dx++) {
-                        for (let dz = -1; dz <= 1; dz++) {
-                            voxels.push({ x: cx + dx, y: cy, z: cz + dz, color: 0xcaf0f8 });
-                        }
-                    }
-                });
-            } else if (type === 'pet') {
-                for (let x = -2; x <= 2; x++) {
-                    for (let y = -5; y <= -1; y++) {
-                        for (let z = -3; z <= 2; z++) {
-                            voxels.push({ x, y, z, color: (x === 0 && z === 2) ? 0xffffff : 0xd4a373 });
-                        }
-                    }
-                }
-                [[-2, 2], [2, 2], [-2, -3], [2, -3]].forEach(([lx, lz]) => {
-                    voxels.push({ x: lx, y: -6, z: lz, color: 0xfaedcd });
-                    voxels.push({ x: lx, y: -7, z: lz, color: 0xfaedcd });
-                });
-                voxels.push({ x: 0, y: -2, z: -4, color: 0x7f4f24 });
-                voxels.push({ x: 0, y: -1, z: -5, color: 0xfaedcd });
-
-                for (let x = -3; x <= 3; x++) {
-                    for (let y = 0; y <= 5; y++) {
-                        for (let z = -1; z <= 4; z++) {
-                            let col = 0xd4a373;
-                            if (y === 3 && z === 4 && (x === -2 || x === 2)) col = 0x111111;
-                            else if (y === 1 && z === 4 && (x === -2 || x === 2)) col = 0xff758f;
-                            voxels.push({ x, y, z, color: col });
-                        }
-                    }
-                }
-                voxels.push({ x: 0, y: 1, z: 5, color: 0x111111 });
-                for (let y = 1; y <= 5; y++) {
-                    for (let z = 0; z <= 2; z++) {
-                        voxels.push({ x: -4, y, z, color: 0x7f4f24 });
-                        voxels.push({ x: 4, y, z, color: 0x7f4f24 });
-                    }
-                }
-                for (let x = -2; x <= 2; x++) {
-                    voxels.push({ x, y: -1, z: 3, color: 0xff0055 });
-                }
-            } else if (type === 'name') {
-                const letters = {
-                    A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
-                    D: ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
-                    I: ["111", "010", "010", "010", "010", "010", "111"]
-                };
-                const word = ['A', 'D', 'I'];
-                let cursorX = -8;
-                const letterColors = [0xff0055, 0xc77dff, 0x00f5d4];
-
-                word.forEach((char, idx) => {
-                    const grid = letters[char];
-                    for (let r = 0; r < grid.length; r++) {
-                        for (let c = 0; c < grid[0].length; c++) {
-                            if (grid[r][c] === '1') {
-                                for (let z = -1; z <= 1; z++) {
-                                    voxels.push({
-                                        x: cursorX + c,
-                                        y: (grid.length - r) - 3,
-                                        z: z,
-                                        color: letterColors[idx]
-                                    });
-                                }
-                            }
-                        }
-                    }
-                    cursorX += grid[0].length + 2;
-                });
-
-                for (let x = -4; x <= 4; x++) {
-                    voxels.push({ x, y: 6, z: 0, color: 0xd8e2dc });
-                    if (x % 2 === 0) {
-                        voxels.push({ x, y: 7, z: 0, color: 0xe9ecef });
-                        voxels.push({ x, y: 8, z: 0, color: x === 0 ? 0xff0055 : 0x00f5d4 });
-                    }
-                }
-            } else if (type === 'ring') {
-                const radius = 5.6;
-                const silverShades = [0xd8e2dc, 0xe9ecef, 0xced4da, 0xf8f9fa];
-                for (let angle = 0; angle < Math.PI * 2; angle += 0.13) {
-                    const rx = Math.round(Math.cos(angle) * radius);
-                    const ry = Math.round(Math.sin(angle) * radius) - 1;
-                    const rxInner = Math.round(Math.cos(angle) * (radius - 0.85));
-                    const ryInner = Math.round(Math.sin(angle) * (radius - 0.85)) - 1;
-                    for (let z = -1; z <= 1; z++) {
-                        voxels.push({ x: rx, y: ry, z, color: silverShades[Math.abs(rx + ry + z) % silverShades.length] });
-                        voxels.push({ x: rxInner, y: ryInner, z, color: 0xadb5bd });
-                    }
-                }
-                for (let x = -1; x <= 1; x++) {
-                    for (let z = -1; z <= 1; z++) {
-                        voxels.push({ x, y: 5, z, color: 0xf8f9fa });
-                    }
-                }
-                const diamondLayers = [
-                    { y: 6, r: 2 },
-                    { y: 7, r: 3 },
-                    { y: 8, r: 3 },
-                    { y: 9, r: 2 },
-                    { y: 10, r: 1 }
-                ];
-                diamondLayers.forEach(layer => {
-                    for (let x = -layer.r; x <= layer.r; x++) {
-                        for (let z = -layer.r; z <= layer.r; z++) {
-                            if (Math.abs(x) + Math.abs(z) <= layer.r + 1) {
-                                const dColors = [0xffffff, 0xcaf0f8, 0x90e0ef, 0x00f5d4];
-                                voxels.push({ x, y: layer.y, z, color: dColors[Math.abs(x + layer.y + z) % dColors.length], isSparkle: true });
-                            }
-                        }
-                    }
-                });
+            if (!isColorRevealed) {
+                document.getElementById('s2-title').innerText = `בנייה מסתורית בשחור-לבן (${pct}%) 🧱`;
+                document.getElementById('s2-desc').innerText =
+                    pct < 100
+                        ? 'תלחצי או תגררי כדי לחבר את החלקים. עדיין אין צבעים כדי לשמור על ההפתעה!'
+                        : 'סיימת לבנות בשחור-לבן! עכשיו תלחצי על "הפעל צבעים עכשיו" כדי לחשוף את ההפתעה...';
+            } else {
+                document.getElementById('s2-title').innerText = 'הצבעים נדלקו! יש לנו דייט 🎬✨';
+                document.getElementById('s2-desc').innerText =
+                    'הכל נצבע בחיים – והסוד הגדול מחכה לך למטה.';
+                document.getElementById('movie-box').classList.add('show');
             }
-
-            return voxels;
         }
 
-        function loadStage(index) {
-            isInteractiveBuilding = false;
-            document.getElementById('build-banner').classList.remove('active');
-
-            currentStageIndex = index;
-            const stage = STAGES[index];
-
-            document.getElementById('story-title').innerText = stage.title;
-            document.getElementById('story-text').innerText = stage.text;
-            document.getElementById('next-btn').innerText = stage.btnText;
-
-            document.querySelectorAll('.dot').forEach((d, i) => {
-                d.classList.toggle('active', i === index);
-            });
-
-            const modelVoxels = generateModel(stage.id);
-
-            for (let i = 0; i < MAX_BRICKS; i++) {
-                const b = bricksData[i];
-                if (i < modelVoxels.length) {
-                    const v = modelVoxels[i];
-                    b.active = true;
-                    b.built = true;
-                    b.target.set(v.x * BRICK_SIZE, v.y * BRICK_SIZE, v.z * BRICK_SIZE);
-                    b.color.setHex(v.color);
-                    b.isSparkle = !!v.isSparkle;
-                    b.vel.set((Math.random() - 0.5) * 0.85, Math.random() * 0.75 + 0.25, (Math.random() - 0.5) * 0.85);
-                    b.delay = (v.y + 8) * 1.3;
-                } else {
-                    b.active = false;
-                    b.built = false;
-                    b.isSparkle = false;
-                    b.target.set((Math.random() - 0.5) * 65, -45, (Math.random() - 0.5) * 65);
-                }
-            }
-
-            launchFireworks(stage.id === 'ring' ? 7 : 4);
-            playBuildSound();
-        }
-
-        /* ==========================================================================
-           מצב אינטראקטיבי: עדי בונה את הלב קובייה אחרי קובייה בעצמה!
-           ========================================================================== */
-        function startInteractiveHeartBuild() {
-            currentStageIndex = 0;
-            isInteractiveBuilding = true;
-            document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === 0));
-            document.getElementById('story-title').innerText = 'תבני לי את הלב ❤️';
-            document.getElementById('story-text').innerText = 'כל נגיעה או גרירה שלך מעלה קוביות לגו ומחברת אותן ללב ענק. תבני אותו עד הסוף!';
-            document.getElementById('build-banner').classList.add('active');
-
-            const heartVoxels = generateModel('heart');
-            totalToBuild = heartVoxels.length;
-            builtCount = 0;
-
-            for (let i = 0; i < MAX_BRICKS; i++) {
-                const b = bricksData[i];
-                if (i < heartVoxels.length) {
-                    const v = heartVoxels[i];
-                    b.active = true;
-                    b.built = false; // ממתינות שהחברה תבנה אותן
-                    b.target.set(v.x * BRICK_SIZE, v.y * BRICK_SIZE, v.z * BRICK_SIZE);
-                    b.color.setHex(v.color);
-                    b.isSparkle = false;
-                    // ממתינות מסודרות / מרחפות סביב המשטח
-                    const angle = (i / heartVoxels.length) * Math.PI * 10;
-                    const rad = 10 + (i % 5) * 0.9;
-                    b.pos.set(Math.cos(angle) * rad, -6.5 + (i % 4) * 0.7, Math.sin(angle) * rad);
-                    b.vel.set(0, 0, 0);
-                    b.delay = 0;
-                } else {
-                    b.active = false;
-                    b.built = false;
-                    b.target.set((Math.random() - 0.5) * 65, -45, (Math.random() - 0.5) * 65);
-                }
-            }
-            updateBuildProgress();
-        }
-
-        function attachNextBricks(count = 26) {
-            if (!isInteractiveBuilding) return;
+        function buildNextBatch(count = 28) {
             let added = 0;
-            for (let i = 0; i < MAX_BRICKS && added < count; i++) {
-                const b = bricksData[i];
-                if (b.active && !b.built) {
-                    b.built = true;
-                    b.vel.set((Math.random() - 0.5) * 0.9, Math.random() * 1.1 + 0.5, (Math.random() - 0.5) * 0.9);
-                    builtCount++;
+            for (let i = 0; i < secretBricks.length && added < count; i++) {
+                const sb = secretBricks[i];
+                if (!sb.built) {
+                    sb.built = true;
+                    sb.vel.set((Math.random() - 0.5) * 0.7, Math.random() * 0.8 + 0.3, (Math.random() - 0.5) * 0.7);
+                    secretBuiltCount++;
                     added++;
                 }
             }
-            updateBuildProgress();
-            if (added > 0) playSingleClick();
+            updateSecretUI();
+            if (added > 0) playClickTone(460 + secretBuiltCount * 0.5);
 
-            if (builtCount >= totalToBuild && isInteractiveBuilding) {
-                isInteractiveBuilding = false;
-                document.getElementById('build-banner').classList.remove('active');
-                document.getElementById('story-title').innerText = 'בנית לנו לב שלם ❤️';
-                document.getElementById('story-text').innerText = 'בדיוק ככה בנינו את מה שיש לנו – קובייה אחרי קובייה, באהבה הכי אמיתית בעולם. את הדבר הכי חשוב לי.';
-                launchFireworks(5);
-                playBuildSound();
+            // ברגע שסיימה לבנות – הצבעים נדלקים אוטומטית וחושפים את הסרט ב-19:00!
+            if (secretBuiltCount >= secretBricks.length && !isColorRevealed) {
+                setTimeout(() => revealFullColor(), 350);
             }
         }
 
-        function autoFinishBuild() {
-            attachNextBricks(MAX_BRICKS);
+        function revealFullColor() {
+            isColorRevealed = true;
+            secretBricks.forEach((sb, idx) => {
+                sb.built = true;
+                sb.vel.set((Math.random() - 0.5) * 0.8, Math.random() * 0.9 + 0.3, (Math.random() - 0.5) * 0.8);
+                tmpColor.setHex(sb.colorHex);
+                secretInstanced.setColorAt(idx, tmpColor);
+            });
+            secretBuiltCount = secretBricks.length;
+            if (secretInstanced.instanceColor) secretInstanced.instanceColor.needsUpdate = true;
+            updateSecretUI();
+            playChordTone();
         }
 
-        function updateBuildProgress() {
-            const pct = totalToBuild > 0 ? Math.min(100, Math.round((builtCount / totalToBuild) * 100)) : 0;
-            document.getElementById('build-progress').innerText = pct + '%';
+        function resetSecretBuild() {
+            isColorRevealed = false;
+            secretBuiltCount = 0;
+            document.getElementById('movie-box').classList.remove('show');
+            secretBricks.forEach((sb, idx) => {
+                sb.built = false;
+                sb.pos.set((Math.random() - 0.5) * 28, -9 + (idx % 5) * 0.7, (Math.random() - 0.5) * 28);
+                sb.vel.set(0, 0, 0);
+                tmpColor.setHex(toGrayscaleHex(sb.colorHex));
+                secretInstanced.setColorAt(idx, tmpColor);
+            });
+            if (secretInstanced.instanceColor) secretInstanced.instanceColor.needsUpdate = true;
+            updateSecretUI();
+            playClickTone(340);
         }
 
-        // האזנה לגרירה ולחיצה לבניית הלב בזמן אמת
-        let isPointerDown = false;
+        // אתחול ראשוני של הצבעים האפורים בשקופית 2
+        resetSecretBuild();
+
+        /* =====================================================================
+           ניווט בין מסך בית, שקופית 1 ושקופית 2
+           ===================================================================== */
+        let currentSlide = 1;
+
+        function enterExperience() {
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('top-hud').style.display = 'flex';
+            switchSlide(1);
+            ensureAudio();
+            playChordTone();
+        }
+
+        function goHome() {
+            document.getElementById('top-hud').style.display = 'none';
+            document.getElementById('slide-1-ui').style.display = 'none';
+            document.getElementById('slide-2-ui').style.display = 'none';
+            document.getElementById('home-screen').classList.remove('hidden');
+        }
+
+        function switchSlide(num) {
+            currentSlide = num;
+            document.getElementById('tab-1').classList.toggle('active', num === 1);
+            document.getElementById('tab-2').classList.toggle('active', num === 2);
+
+            houseSceneGroup.visible = (num === 1);
+            secretGroup.visible = (num === 2);
+
+            document.getElementById('slide-1-ui').style.display = (num === 1) ? 'block' : 'none';
+            document.getElementById('slide-2-ui').style.display = (num === 2) ? 'block' : 'none';
+
+            if (num === 1) {
+                camera.position.set(0, 12, 34);
+            } else {
+                camera.position.set(0, 3, 24);
+                updateSecretUI();
+            }
+            playClickTone(520);
+        }
+
+        // גרירה ולחיצה לבנייה בשקופית 2
+        let isDraggingSecret = false;
         container.addEventListener('pointerdown', () => {
-            isPointerDown = true;
-            if (isInteractiveBuilding) attachNextBricks(28);
+            isDraggingSecret = true;
+            if (currentSlide === 2 && !isColorRevealed) buildNextBatch(30);
         });
         window.addEventListener('pointerup', () => {
-            isPointerDown = false;
+            isDraggingSecret = false;
         });
         container.addEventListener('pointermove', () => {
-            if (isPointerDown && isInteractiveBuilding) {
-                attachNextBricks(14);
+            if (isDraggingSecret && currentSlide === 2 && !isColorRevealed) {
+                buildNextBatch(12);
             }
         });
 
-        function explodeBricks() {
-            bricksData.forEach(b => {
-                if (b.active && b.built) {
-                    b.vel.set((Math.random() - 0.5) * 2.6, Math.random() * 2.1 + 0.6, (Math.random() - 0.5) * 2.6);
-                    b.delay = 14;
-                }
-            });
-            launchFireworks(3);
-            playExplosionSound();
-        }
-
-        function shakeBricks() {
-            bricksData.forEach(b => {
-                if (b.active && b.built) {
-                    b.vel.set((Math.random() - 0.5) * 1.1, Math.random() * 0.9, (Math.random() - 0.5) * 1.1);
-                }
-            });
-            playBuildSound();
-        }
-
-        function nextStage() {
-            loadStage((currentStageIndex + 1) % STAGES.length);
-        }
-
-        function prevStage() {
-            loadStage((currentStageIndex - 1 + STAGES.length) % STAGES.length);
-        }
-
-        const dotsContainer = document.getElementById('step-dots');
-        STAGES.forEach((_, idx) => {
-            const dot = document.createElement('div');
-            dot.className = 'dot' + (idx === 0 ? ' active' : '');
-            dot.onclick = () => loadStage(idx);
-            dotsContainer.appendChild(dot);
-        });
-
-        /* ==========================================================================
-           לולאת אנימציה 60 FPS
-           ========================================================================== */
+        /* =====================================================================
+           לולאת אנימציה חיה (60 FPS)
+           ===================================================================== */
         const clock = new THREE.Clock();
 
         function animate() {
             requestAnimationFrame(animate);
-            const time = clock.getElapsedTime();
-
+            const t = clock.getElapsedTime();
             controls.update();
-            starField.rotation.y = time * 0.02;
 
-            // אנימציית קוביות הרקע המרחפות
-            for (let i = 0; i < bgBrickCount; i++) {
-                const bg = bgBricks[i];
-                bg.y += Math.sin(time * bg.speed + i) * 0.015;
-                bg.ry += 0.008;
-                dummy.position.set(bg.x, bg.y, bg.z);
-                dummy.rotation.set(bg.rx, bg.ry, 0);
-                dummy.scale.setScalar(0.75);
+            starField.rotation.y = t * 0.018;
+
+            // קוביות לגו מרחפות ברקע
+            for (let i = 0; i < bgCount; i++) {
+                const b = bgItems[i];
+                const fy = b.y + Math.sin(t * b.speed + i) * 1.4;
+                dummy.position.set(b.x, fy, b.z);
+                dummy.rotation.set(b.rx + t * 0.3, b.ry + t * 0.4, 0);
+                dummy.scale.setScalar(0.8);
                 dummy.updateMatrix();
                 bgInstanced.setMatrixAt(i, dummy.matrix);
             }
             bgInstanced.instanceMatrix.needsUpdate = true;
 
-            // זיקוקים
-            for (let i = 0; i < FIREWORK_COUNT; i++) {
-                const f = fireworks[i];
-                if (f.life > 0) {
-                    f.pos.add(f.vel);
-                    f.vel.y -= 0.012;
-                    f.life -= 0.018;
-                    dummy.position.copy(f.pos);
-                    dummy.scale.setScalar(Math.max(0.001, f.life));
+            if (houseSceneGroup.visible) {
+                // תנועת האיש שמטייל בחצר
+                const wp = walkWaypoints[waypointIdx];
+                const dx = wp.x - walker.root.position.x;
+                const dz = wp.z - walker.root.position.z;
+                const dist = Math.hypot(dx, dz);
+                if (dist > 0.25) {
+                    walker.root.position.x += (dx / dist) * 0.045;
+                    walker.root.position.z += (dz / dist) * 0.045;
+                    walker.root.rotation.y = Math.atan2(dx, dz);
+                    const swing = Math.sin(t * 9) * 0.55;
+                    walker.legs.children[0].rotation.x = swing;
+                    walker.legs.children[1].rotation.x = -swing;
+                    walker.leftArm.rotation.x = -swing * 0.7;
+                    walker.rightArm.rotation.x = swing * 0.7;
                 } else {
-                    dummy.position.set(0, -100, 0);
-                    dummy.scale.setScalar(0.001);
+                    waypointIdx = (waypointIdx + 1) % walkWaypoints.length;
                 }
-                dummy.updateMatrix();
-                fwInstanced.setMatrixAt(i, dummy.matrix);
-                fwInstanced.setColorAt(i, f.color);
+
+                // תנועת עומר ועלמה + התוויות מעליהם
+                omer.root.position.y = -4.4 + Math.abs(Math.sin(t * 3.5)) * 0.22;
+                omerLabel.position.set(omer.root.position.x, -0.35 + Math.abs(Math.sin(t * 3.5)) * 0.22, omer.root.position.z);
+
+                alma.root.position.y = -4.4 + Math.abs(Math.sin(t * 3.5 + 1.2)) * 0.22;
+                almaLabel.position.set(alma.root.position.x, -0.35 + Math.abs(Math.sin(t * 3.5 + 1.2)) * 0.22, alma.root.position.z);
+
+                // תנועת הסוס בחצר
+                const speedBoost = 1 + animalBoost;
+                if (animalBoost > 0) animalBoost = Math.max(0, animalBoost - 0.02);
+                horseGroup.position.x = -6.5 + Math.sin(t * 0.85 * speedBoost) * 2.2;
+                horseGroup.position.y = -4.4 + Math.abs(Math.sin(t * 5 * speedBoost)) * (0.15 + animalBoost * 0.25);
+                horseGroup.rotation.y = Math.cos(t * 0.85 * speedBoost) > 0 ? 0.35 : -0.35;
+
+                // תנועת הכלבים (זנבות ורגליים)
+                dog1.tail.rotation.z = Math.sin(t * 14 * speedBoost) * 0.6;
+                dog1.root.position.y = -4.4 + Math.abs(Math.sin(t * 6 * speedBoost)) * 0.16;
+
+                dog2.tail.rotation.z = Math.cos(t * 14 * speedBoost) * 0.6;
+                dog2.root.position.y = -4.4 + Math.abs(Math.cos(t * 6 * speedBoost)) * 0.16;
             }
-            fwInstanced.instanceMatrix.needsUpdate = true;
-            if (fwInstanced.instanceColor) fwInstanced.instanceColor.needsUpdate = true;
 
-            // קוביות הדגם הראשי
-            for (let i = 0; i < MAX_BRICKS; i++) {
-                const b = bricksData[i];
-
-                if (!b.active) {
-                    b.pos.lerp(b.target, 0.05);
-                    dummy.position.copy(b.pos);
-                    dummy.scale.setScalar(0.001);
-                    dummy.updateMatrix();
-                    instancedBricks.setMatrixAt(i, dummy.matrix);
-                    instancedBricks.setColorAt(i, b.color);
-                    continue;
-                }
-
-                if (!b.built) {
-                    // קובייה שעדיין מחכה שתודבק ללב – מרחפת בעדינות סביב המשטח
-                    const hoverY = b.pos.y + Math.sin(time * 2.2 + i) * 0.012;
-                    dummy.position.set(b.pos.x, hoverY, b.pos.z);
-                    dummy.rotation.set(0, time * 0.8 + i * 0.2, 0);
-                    dummy.scale.setScalar(0.95);
-                    dummy.updateMatrix();
-                    instancedBricks.setMatrixAt(i, dummy.matrix);
-                    instancedBricks.setColorAt(i, b.color);
-                    continue;
-                }
-
-                if (b.delay > 0) {
-                    b.delay -= 0.42;
-                    b.pos.add(b.vel);
-                    b.vel.y -= 0.026;
-                    b.rot.x += 0.09;
-                    b.rot.y += 0.09;
-                } else {
-                    const force = 0.12;
-                    b.vel.x += (b.target.x - b.pos.x) * force;
-                    b.vel.y += (b.target.y - b.pos.y) * force;
-                    b.vel.z += (b.target.z - b.pos.z) * force;
-                    b.vel.multiplyScalar(0.77);
-                    b.pos.add(b.vel);
-
-                    b.rot.x *= 0.84;
-                    b.rot.y *= 0.84;
-                    b.rot.z *= 0.84;
-                }
-
-                let floatY = 0;
-                let scale = 1;
-                if (b.delay <= 0) {
-                    floatY = Math.sin(time * 2.6 + b.pos.x * 0.25) * 0.16;
-                    if (STAGES[currentStageIndex].id === 'heart') {
-                        const beat = 1 + Math.pow(Math.sin(time * 3.6), 6) * 0.09;
-                        dummy.position.set(b.pos.x * beat, b.pos.y * beat + floatY, b.pos.z * beat);
+            if (secretGroup.visible) {
+                for (let i = 0; i < secretBricks.length; i++) {
+                    const sb = secretBricks[i];
+                    if (sb.built) {
+                        sb.vel.x += (sb.target.x - sb.pos.x) * 0.12;
+                        sb.vel.y += (sb.target.y - sb.pos.y) * 0.12;
+                        sb.vel.z += (sb.target.z - sb.pos.z) * 0.12;
+                        sb.vel.multiplyScalar(0.76);
+                        sb.pos.add(sb.vel);
+                        const pulse = isColorRevealed ? Math.sin(t * 3 + i * 0.1) * 0.08 : 0;
+                        dummy.position.set(sb.pos.x, sb.pos.y + pulse, sb.pos.z);
+                        dummy.rotation.set(0, isColorRevealed ? Math.sin(t * 1.2) * 0.12 : 0, 0);
+                        dummy.scale.setScalar(1);
                     } else {
-                        dummy.position.set(b.pos.x, b.pos.y + floatY, b.pos.z);
+                        const idleY = sb.pos.y + Math.sin(t * 2 + i) * 0.015;
+                        dummy.position.set(sb.pos.x, idleY, sb.pos.z);
+                        dummy.rotation.set(0, t * 0.6 + i * 0.3, 0);
+                        dummy.scale.setScalar(0.88);
                     }
-                    if (b.isSparkle) {
-                        scale = 0.92 + Math.sin(time * 8 + i) * 0.14;
-                    }
-                } else {
-                    dummy.position.copy(b.pos);
+                    dummy.updateMatrix();
+                    secretInstanced.setMatrixAt(i, dummy.matrix);
                 }
-
-                dummy.rotation.set(b.rot.x, b.rot.y, b.rot.z);
-                dummy.scale.setScalar(scale);
-                dummy.updateMatrix();
-
-                instancedBricks.setMatrixAt(i, dummy.matrix);
-                instancedBricks.setColorAt(i, b.color);
+                secretInstanced.instanceMatrix.needsUpdate = true;
             }
-
-            instancedBricks.instanceMatrix.needsUpdate = true;
-            if (instancedBricks.instanceColor) instancedBricks.instanceColor.needsUpdate = true;
 
             renderer.render(scene, camera);
         }
@@ -968,95 +1057,59 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        /* ==========================================================================
-           סאונד ומוזיקה
-           ========================================================================== */
+        /* =====================================================================
+           אודיו עדין ללא תלות בקבצים חיצוניים
+           ===================================================================== */
         let audioCtx = null;
-        let soundEnabled = true;
+        let soundOn = true;
 
         function ensureAudio() {
             if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AudioContext();
-                const notes = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25];
-                let step = 0;
-                setInterval(() => {
-                    if (!soundEnabled || !audioCtx) return;
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
-                    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.022, audioCtx.currentTime + 0.3);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.2);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start();
-                    osc.stop(audioCtx.currentTime + 2.3);
-                    step++;
-                }, 1450);
+                const AC = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AC();
             }
             if (audioCtx.state === 'suspended') audioCtx.resume();
         }
 
-        function playSingleClick() {
-            if (!soundEnabled) return;
+        function playClickTone(freq = 520) {
+            if (!soundOn) return;
             ensureAudio();
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'triangle';
-            osc.frequency.setValueAtTime(520 + Math.random() * 260, audioCtx.currentTime);
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
             gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.11);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start();
-            osc.stop(audioCtx.currentTime + 0.08);
+            osc.stop(audioCtx.currentTime + 0.11);
         }
 
-        function playBuildSound() {
-            if (!soundEnabled) return;
+        function playChordTone() {
+            if (!soundOn) return;
             ensureAudio();
-            for (let i = 0; i < 8; i++) {
-                setTimeout(() => {
-                    if (!audioCtx || !soundEnabled) return;
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(420 + i * 80, audioCtx.currentTime);
-                    gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.11);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start();
-                    osc.stop(audioCtx.currentTime + 0.11);
-                }, i * 60);
-            }
+            [523.25, 659.25, 783.99].forEach((f, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(f, audioCtx.currentTime + idx * 0.08);
+                gain.gain.setValueAtTime(0.001, audioCtx.currentTime + idx * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.03, audioCtx.currentTime + idx * 0.08 + 0.25);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.08 + 1.4);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + idx * 0.08);
+                osc.stop(audioCtx.currentTime + idx * 0.08 + 1.45);
+            });
         }
 
-        function playExplosionSound() {
-            if (!soundEnabled) return;
-            ensureAudio();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(190, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(38, audioCtx.currentTime + 0.45);
-            gain.gain.setValueAtTime(0.075, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.45);
+        function toggleSound() {
+            soundOn = !soundOn;
+            document.getElementById('sound-btn').innerText = soundOn ? '🔊' : '🔇';
+            if (soundOn) ensureAudio();
         }
 
-        function toggleAudio() {
-            soundEnabled = !soundEnabled;
-            document.getElementById('sound-toggle').innerText = soundEnabled ? '🔊' : '🔇';
-            if (soundEnabled) ensureAudio();
-        }
-
-        loadStage(0);
         animate();
     </script>
 </body>
