@@ -10,13 +10,12 @@
   <style>
     :root {
       --bg-deep: #04050d;
-      --bg-nebula: #0c1026;
       --gold: #f5d076;
       --gold-glow: rgba(245, 208, 118, 0.55);
       --rose: #ff5e8e;
-      --rose-glow: rgba(255, 94, 142, 0.5);
-      --glass: rgba(255, 255, 255, 0.05);
-      --glass-border: rgba(255, 255, 255, 0.14);
+      --rose-glow: rgba(255, 94, 142, 0.55);
+      --glass: rgba(16, 21, 48, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.16);
       --text-main: #f8f9fc;
       --text-muted: #b3bdd6;
     }
@@ -28,24 +27,19 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background: radial-gradient(circle at 50% 0%, #131838 0%, var(--bg-deep) 65%);
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 15%, #151b3f 0%, var(--bg-deep) 75%);
       color: var(--text-main);
       font-family: 'Heebo', sans-serif;
-      overflow-x: hidden;
-      min-height: 100vh;
-      line-height: 1.7;
     }
 
     /* רקע כוכבים קבוע */
     #starfield {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       z-index: 0;
@@ -55,17 +49,17 @@
     /* כפתור מוזיקה מרחף */
     .music-btn {
       position: fixed;
-      top: 20px;
-      left: 20px;
+      top: 18px;
+      left: 18px;
       z-index: 1000;
-      background: rgba(15, 20, 45, 0.75);
+      background: rgba(15, 20, 45, 0.8);
       backdrop-filter: blur(12px);
       border: 1px solid var(--gold);
       color: var(--gold);
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 50px;
       font-family: 'Heebo', sans-serif;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 500;
       cursor: pointer;
       display: flex;
@@ -76,7 +70,7 @@
     }
 
     .music-btn:hover {
-      transform: scale(1.05);
+      transform: scale(1.04);
       box-shadow: 0 0 28px var(--gold-glow);
     }
 
@@ -84,7 +78,7 @@
       display: flex;
       align-items: flex-end;
       gap: 2px;
-      height: 14px;
+      height: 13px;
     }
 
     .music-bars span {
@@ -92,7 +86,6 @@
       height: 4px;
       background: var(--gold);
       border-radius: 2px;
-      transition: height 0.2s ease;
     }
 
     .music-btn.playing .music-bars span {
@@ -103,22 +96,129 @@
 
     @keyframes equalizer {
       0% { height: 4px; }
-      100% { height: 14px; }
+      100% { height: 13px; }
+    }
+
+    /* מחוון שקופיות עליון */
+    .slide-dots {
+      position: fixed;
+      top: 24px;
+      right: 22px;
+      z-index: 900;
+      display: flex;
+      gap: 8px;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .slide-dots.visible {
+      opacity: 1;
+    }
+
+    .dot-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      transition: all 0.35s ease;
+    }
+
+    .dot-indicator.active {
+      width: 24px;
+      border-radius: 10px;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    /* כפתור לב "המשך" בצד המסך */
+    .heart-next-btn {
+      position: fixed;
+      left: 22px;
+      bottom: 24px;
+      z-index: 950;
+      background: linear-gradient(135deg, var(--rose), #d9386a);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 13px 22px;
+      border-radius: 50px;
+      font-family: 'Heebo', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 30px var(--rose-glow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.4s ease;
+      animation: pulseHeartBtn 2.2s infinite;
+    }
+
+    .heart-next-btn.visible {
+      display: flex;
+    }
+
+    .heart-next-btn:hover {
+      transform: scale(1.06) translateY(-2px);
+      box-shadow: 0 14px 36px var(--rose);
+    }
+
+    .heart-next-btn .heart-icon {
+      font-size: 1.25rem;
+      display: inline-block;
+      animation: miniBeat 1.2s infinite;
+    }
+
+    @keyframes pulseHeartBtn {
+      0%, 100% { box-shadow: 0 8px 25px var(--rose-glow); }
+      50% { box-shadow: 0 12px 38px rgba(255, 94, 142, 0.85); }
+    }
+
+    @keyframes miniBeat {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.25); }
+    }
+
+    /* כפתור חזרה קטן בצד ימין למטה */
+    .prev-slide-btn {
+      position: fixed;
+      right: 22px;
+      bottom: 26px;
+      z-index: 950;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+      padding: 10px 16px;
+      border-radius: 50px;
+      font-family: 'Heebo', sans-serif;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: none;
+      backdrop-filter: blur(8px);
+      transition: all 0.25s ease;
+    }
+
+    .prev-slide-btn.visible {
+      display: block;
+    }
+
+    .prev-slide-btn:hover {
+      color: #fff;
+      border-color: var(--gold);
     }
 
     /* שלב 0: מסך נעילה קולנועי */
     #intro-gate {
       position: fixed;
       inset: 0;
-      z-index: 999;
-      background: radial-gradient(circle at center, #121736 0%, #03040a 100%);
+      z-index: 1100;
+      background: radial-gradient(circle at center, #141a3d 0%, #03040a 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: 24px;
-      transition: opacity 1.2s ease, transform 1.2s ease, visibility 1.2s;
+      transition: opacity 1.1s ease, transform 1.1s ease, visibility 1.1s;
     }
 
     #intro-gate.unlocked {
@@ -131,26 +231,26 @@
     .gate-subtitle {
       color: var(--gold);
       letter-spacing: 3px;
-      font-size: 0.9rem;
-      margin-bottom: 12px;
-      text-transform: uppercase;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
     }
 
     .gate-title {
       font-family: 'Frank Ruhl Libre', serif;
-      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-size: clamp(2.5rem, 6vw, 4.4rem);
       font-weight: 900;
       background: linear-gradient(135deg, #fff 20%, var(--gold) 80%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .gate-desc {
       color: var(--text-muted);
-      max-width: 440px;
+      max-width: 430px;
       font-size: 1.05rem;
-      margin-bottom: 45px;
+      margin-bottom: 42px;
+      line-height: 1.6;
     }
 
     .star-portal-wrap {
@@ -168,7 +268,7 @@
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 2px dashed rgba(245, 208, 118, 0.35);
+      border: 2px dashed rgba(245, 208, 118, 0.4);
       animation: spinSlow 14s linear infinite;
     }
 
@@ -201,133 +301,129 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .star-portal-wrap:active .portal-core,
     .star-portal-wrap.holding .portal-core {
       transform: scale(0.92);
       box-shadow: 0 0 65px var(--gold), 0 0 100px var(--rose-glow);
     }
 
     .hold-hint {
-      margin-top: 22px;
+      margin-top: 20px;
       font-size: 0.9rem;
       color: var(--gold);
-      opacity: 0.85;
       animation: pulseText 2s infinite;
     }
 
-    @keyframes spinSlow {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes pulseText { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 
-    @keyframes pulseText {
-      0%, 100% { opacity: 0.5; }
-      50% { opacity: 1; }
-    }
-
-    /* מבנה ראשי */
-    main {
+    /* מערכת השקופיות (Slides Deck) */
+    .slides-wrapper {
       position: relative;
+      width: 100%;
+      height: 100vh;
       z-index: 2;
-      max-width: 1050px;
-      margin: 0 auto;
-      padding: 0 20px 120px;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 75px 20px 90px;
       opacity: 0;
-      transition: opacity 1.5s ease 0.4s;
+      visibility: hidden;
+      transform: translateY(25px) scale(0.98);
+      transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s;
+      overflow-y: auto;
     }
 
-    main.visible {
+    .slide.active {
       opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
     }
 
-    section {
-      padding: 90px 0;
-      position: relative;
+    .slide-inner {
+      width: 100%;
+      max-width: 960px;
+      margin: auto;
+      text-align: center;
     }
 
     .section-tag {
       display: inline-block;
       color: var(--gold);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       letter-spacing: 2px;
       border: 1px solid rgba(245, 208, 118, 0.35);
-      padding: 5px 16px;
+      padding: 4px 15px;
       border-radius: 50px;
-      margin-bottom: 14px;
-      background: rgba(245, 208, 118, 0.06);
+      margin-bottom: 12px;
+      background: rgba(245, 208, 118, 0.07);
     }
 
     .section-title {
       font-family: 'Frank Ruhl Libre', serif;
-      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      font-size: clamp(1.9rem, 4.5vw, 3rem);
       font-weight: 900;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       line-height: 1.2;
     }
 
     .section-lead {
       color: var(--text-muted);
-      max-width: 620px;
-      margin: 0 auto 45px;
-      font-size: 1.08rem;
+      max-width: 600px;
+      margin: 0 auto 28px;
+      font-size: 1.02rem;
+      line-height: 1.6;
     }
 
-    .center {
-      text-align: center;
-    }
-
-    /* שלב 1: פתיחה ושעון אהבה חי */
-    .hero-section {
-      min-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding-top: 60px;
-    }
-
+    /* שקופית 1: פתיחה ושעון אהבה חי */
     .hero-badge {
       color: var(--rose);
       font-weight: 700;
       font-size: 1rem;
-      margin-bottom: 10px;
-      letter-spacing: 1px;
+      margin-bottom: 8px;
     }
 
     .hero-name {
       font-family: 'Frank Ruhl Libre', serif;
-      font-size: clamp(3rem, 8vw, 5.5rem);
+      font-size: clamp(3rem, 8vw, 5.4rem);
       font-weight: 900;
       background: linear-gradient(120deg, #ffffff 15%, var(--gold) 55%, var(--rose) 95%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       filter: drop-shadow(0 6px 25px rgba(245, 208, 118, 0.25));
     }
 
     .hero-intro {
-      max-width: 640px;
-      font-size: 1.18rem;
+      max-width: 620px;
+      margin: 0 auto 36px;
+      font-size: 1.12rem;
       color: var(--text-muted);
-      margin-bottom: 48px;
+      line-height: 1.7;
     }
 
     .timer-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      width: 100%;
-      max-width: 680px;
-      margin-bottom: 24px;
+      gap: 14px;
+      max-width: 660px;
+      margin: 0 auto 20px;
     }
 
     .timer-box {
       background: var(--glass);
       backdrop-filter: blur(14px);
       border: 1px solid var(--glass-border);
-      border-radius: 22px;
-      padding: 22px 10px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+      border-radius: 20px;
+      padding: 20px 8px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
       position: relative;
       overflow: hidden;
     }
@@ -344,7 +440,7 @@
 
     .timer-num {
       font-family: 'Frank Ruhl Libre', serif;
-      font-size: clamp(2rem, 5vw, 3rem);
+      font-size: clamp(1.9rem, 4.5vw, 2.8rem);
       font-weight: 900;
       color: var(--gold);
       display: block;
@@ -352,38 +448,29 @@
     }
 
     .timer-label {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text-muted);
       margin-top: 6px;
       display: block;
     }
 
     .since-date {
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       color: var(--gold);
-      opacity: 0.9;
     }
 
-    /* שלב 2: מפת הכוכבים האינטראקטיבית של עדי */
-    .constellation-container {
-      background: radial-gradient(circle at center, rgba(24, 32, 74, 0.65) 0%, rgba(7, 10, 26, 0.85) 100%);
-      border: 1px solid var(--glass-border);
-      border-radius: 30px;
-      padding: 24px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
-      position: relative;
-      overflow: hidden;
-    }
-
+    /* שקופית 2: מפת הכוכבים + חלונית קופצת על המסך */
     .constellation-stage {
       position: relative;
       width: 100%;
-      height: 440px;
-      border-radius: 20px;
-      background: radial-gradient(circle at 50% 50%, #101638 0%, #050714 100%);
+      max-width: 780px;
+      height: 410px;
+      margin: 0 auto;
+      border-radius: 26px;
+      background: radial-gradient(circle at 50% 50%, rgba(20, 28, 66, 0.85) 0%, rgba(5, 7, 20, 0.92) 100%);
+      border: 1px solid rgba(245, 208, 118, 0.25);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
       overflow: hidden;
-      margin-bottom: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     #constellation-svg {
@@ -396,10 +483,10 @@
 
     .const-line {
       stroke: var(--gold);
-      stroke-width: 2;
+      stroke-width: 1.8;
       stroke-dasharray: 500;
       stroke-dashoffset: 500;
-      opacity: 0.75;
+      opacity: 0.8;
       filter: drop-shadow(0 0 6px var(--gold));
       transition: stroke-dashoffset 1s ease;
     }
@@ -411,8 +498,8 @@
     .star-node {
       position: absolute;
       transform: translate(-50%, -50%);
-      width: 48px;
-      height: 48px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       background: transparent;
       border: none;
@@ -424,93 +511,143 @@
     }
 
     .star-dot {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       background: #fff;
-      box-shadow: 0 0 15px #fff, 0 0 30px var(--gold);
+      box-shadow: 0 0 16px #fff, 0 0 32px var(--gold);
       transition: all 0.35s ease;
-      position: relative;
     }
 
     .star-node::after {
       content: attr(data-num);
       position: absolute;
-      top: -18px;
-      font-size: 0.75rem;
+      top: -16px;
+      font-size: 0.8rem;
       color: var(--gold);
       font-weight: 700;
-      opacity: 0.85;
     }
 
-    .star-node.active .star-dot,
     .star-node.visited .star-dot {
       background: var(--gold);
-      transform: scale(1.45);
-      box-shadow: 0 0 20px var(--gold), 0 0 40px var(--rose);
+      transform: scale(1.4);
+      box-shadow: 0 0 22px var(--gold), 0 0 42px var(--rose);
     }
 
-    .star-node.active .star-dot {
-      animation: starPing 1.4s infinite;
-    }
-
-    @keyframes starPing {
-      0% { box-shadow: 0 0 0 0 rgba(245, 208, 118, 0.8); }
-      70% { box-shadow: 0 0 0 18px rgba(245, 208, 118, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(245, 208, 118, 0); }
-    }
-
-    .star-readout {
-      min-height: 150px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(245, 208, 118, 0.25);
-      border-radius: 20px;
-      padding: 24px 28px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      transition: all 0.4s ease;
-    }
-
-    .star-readout-title {
-      font-family: 'Frank Ruhl Libre', serif;
-      font-size: 1.5rem;
-      color: var(--gold);
-      margin-bottom: 8px;
-      font-weight: 700;
-    }
-
-    .star-readout-text {
-      color: var(--text-main);
-      font-size: 1.08rem;
-      max-width: 680px;
-      margin: 0 auto;
-    }
-
-    .star-counter {
+    .star-progress-pill {
       margin-top: 14px;
-      font-size: 0.85rem;
-      color: var(--text-muted);
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      padding: 6px 18px;
+      border-radius: 50px;
+      font-size: 0.88rem;
+      color: var(--gold);
     }
 
-    /* שלב 3: קפסולת ההרפתקאות (Boarding Pass) */
+    /* חלונית קופצת על המסך לכוכבים (Modal Overlay) */
+    .star-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(3, 5, 14, 0.72);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s;
+    }
+
+    .star-modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .star-modal-card {
+      background: linear-gradient(145deg, #161e47 0%, #0b0f26 100%);
+      border: 1px solid var(--gold);
+      border-radius: 26px;
+      max-width: 480px;
+      width: 100%;
+      padding: 34px 28px;
+      text-align: center;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(245, 208, 118, 0.25);
+      transform: scale(0.88) translateY(15px);
+      transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+    }
+
+    .star-modal-backdrop.open .star-modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-star-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0%, var(--gold) 70%);
+      color: #090c1d;
+      font-weight: 900;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      box-shadow: 0 0 25px var(--gold-glow);
+    }
+
+    .modal-title {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 1.65rem;
+      color: var(--gold);
+      margin-bottom: 12px;
+      font-weight: 900;
+    }
+
+    .modal-body {
+      font-size: 1.1rem;
+      color: #fff;
+      line-height: 1.75;
+      margin-bottom: 24px;
+    }
+
+    .modal-close-btn {
+      background: linear-gradient(90deg, var(--gold), #e0a93b);
+      color: #090b17;
+      border: none;
+      padding: 11px 28px;
+      border-radius: 50px;
+      font-family: 'Heebo', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .modal-close-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* שקופית 3: כרטיס עלייה לדייט (Boarding Pass) */
     .mood-buttons {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
-      margin-bottom: 35px;
+      gap: 10px;
+      margin-bottom: 24px;
     }
 
     .mood-btn {
       background: var(--glass);
       border: 1px solid var(--glass-border);
       color: var(--text-main);
-      padding: 12px 22px;
+      padding: 10px 18px;
       border-radius: 50px;
       font-family: 'Heebo', sans-serif;
-      font-size: 1rem;
+      font-size: 0.95rem;
       cursor: pointer;
       transition: all 0.3s ease;
     }
@@ -521,25 +658,22 @@
       color: #090b17;
       font-weight: 700;
       border-color: var(--gold);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(245, 208, 118, 0.35);
+      box-shadow: 0 8px 22px rgba(245, 208, 118, 0.35);
     }
 
     .boarding-pass {
-      max-width: 720px;
+      max-width: 680px;
       margin: 0 auto;
       background: linear-gradient(135deg, #161d42 0%, #0d1129 100%);
       border: 1px solid rgba(245, 208, 118, 0.45);
-      border-radius: 26px;
+      border-radius: 24px;
       overflow: hidden;
       box-shadow: 0 25px 55px rgba(0, 0, 0, 0.65);
-      position: relative;
-      transition: transform 0.5s ease, opacity 0.4s ease;
     }
 
     .bp-header {
       background: linear-gradient(90deg, rgba(245, 208, 118, 0.18), rgba(255, 94, 142, 0.15));
-      padding: 18px 28px;
+      padding: 14px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -548,22 +682,22 @@
 
     .bp-airline {
       font-weight: 900;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
       color: var(--gold);
-      font-size: 0.95rem;
+      font-size: 0.88rem;
     }
 
     .bp-class {
       background: var(--rose);
       color: #fff;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       padding: 4px 12px;
       border-radius: 20px;
     }
 
     .bp-body {
-      padding: 30px 28px;
+      padding: 24px;
       text-align: right;
     }
 
@@ -571,13 +705,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 24px;
-      gap: 12px;
+      margin-bottom: 16px;
+      gap: 10px;
     }
 
     .bp-city {
       font-family: 'Frank Ruhl Libre', serif;
-      font-size: clamp(1.4rem, 3.5vw, 2rem);
+      font-size: clamp(1.25rem, 3.2vw, 1.8rem);
       font-weight: 900;
       color: #fff;
     }
@@ -586,7 +720,7 @@
       flex: 1;
       text-align: center;
       color: var(--gold);
-      font-size: 1.3rem;
+      font-size: 1.2rem;
       position: relative;
     }
 
@@ -594,140 +728,128 @@
       content: '';
       position: absolute;
       top: 50%;
-      left: 10%;
-      right: 10%;
+      left: 8%;
+      right: 8%;
       border-top: 1px dashed rgba(245, 208, 118, 0.4);
-      z-index: 0;
     }
 
     .bp-plane span {
       position: relative;
       z-index: 1;
       background: #121736;
-      padding: 0 10px;
+      padding: 0 8px;
     }
 
     .bp-desc {
       color: var(--text-muted);
-      font-size: 1.05rem;
-      margin-bottom: 24px;
-      line-height: 1.7;
+      font-size: 1rem;
+      margin-bottom: 18px;
+      line-height: 1.65;
     }
 
     .bp-meta {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      padding-top: 20px;
+      gap: 10px;
+      padding-top: 16px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .bp-meta-item small {
       display: block;
       color: var(--text-muted);
-      font-size: 0.78rem;
+      font-size: 0.75rem;
     }
 
     .bp-meta-item strong {
       color: var(--gold);
-      font-size: 0.98rem;
+      font-size: 0.92rem;
     }
 
     .bp-cta {
-      margin-top: 24px;
+      margin-top: 18px;
       width: 100%;
-      padding: 14px;
+      padding: 12px;
       border-radius: 14px;
       border: none;
       background: linear-gradient(90deg, var(--rose), #ff7a59);
       color: #fff;
       font-family: 'Heebo', sans-serif;
-      font-size: 1.05rem;
+      font-size: 0.98rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s ease;
     }
 
     .bp-cta:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 25px var(--rose-glow);
     }
 
-    /* שלב 4: כמוסות זמן (מכתבים לרגעים מיוחדים) */
+    /* שקופית 4: כמוסות זמן */
     .capsules-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      max-width: 880px;
+      margin: 0 auto;
     }
 
     .capsule-card {
       background: var(--glass);
       border: 1px solid var(--glass-border);
-      border-radius: 24px;
-      padding: 28px 24px;
+      border-radius: 22px;
+      padding: 24px 18px;
       cursor: pointer;
-      transition: all 0.4s ease;
-      position: relative;
-      overflow: hidden;
+      transition: all 0.35s ease;
       text-align: center;
     }
 
     .capsule-card:hover {
-      transform: translateY(-6px);
+      transform: translateY(-5px);
       border-color: var(--gold);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
     }
 
     .capsule-icon {
-      font-size: 2.5rem;
-      margin-bottom: 14px;
+      font-size: 2.2rem;
+      margin-bottom: 10px;
       display: block;
-      transition: transform 0.4s ease;
-    }
-
-    .capsule-card.opened .capsule-icon {
-      transform: scale(1.15);
     }
 
     .capsule-title {
       font-family: 'Frank Ruhl Libre', serif;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       color: var(--gold);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       font-weight: 700;
     }
 
     .capsule-hint {
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       color: var(--text-muted);
     }
 
     .capsule-secret {
       display: none;
-      margin-top: 16px;
-      padding-top: 16px;
+      margin-top: 14px;
+      padding-top: 14px;
       border-top: 1px dashed rgba(245, 208, 118, 0.35);
       color: var(--text-main);
-      font-size: 1rem;
-      line-height: 1.75;
-      animation: fadeIn 0.6s ease;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      animation: fadeIn 0.5s ease;
     }
 
-    .capsule-card.opened .capsule-secret {
-      display: block;
-    }
+    .capsule-card.opened .capsule-secret { display: block; }
+    .capsule-card.opened .capsule-hint { display: none; }
 
-    .capsule-card.opened .capsule-hint {
-      display: none;
-    }
-
-    /* שלב 5: מד הדופק והמכתב בדיו חיה */
+    /* שקופית 5: מד הדופק והמכתב בדיו חיה */
     .finale-box {
-      background: radial-gradient(circle at top, rgba(255, 94, 142, 0.14) 0%, rgba(10, 14, 34, 0.9) 75%);
-      border: 1px solid rgba(255, 94, 142, 0.35);
-      border-radius: 32px;
-      padding: 50px 26px;
-      text-align: center;
+      max-width: 720px;
+      margin: 0 auto;
+      background: radial-gradient(circle at top, rgba(255, 94, 142, 0.16) 0%, rgba(10, 14, 34, 0.92) 75%);
+      border: 1px solid rgba(255, 94, 142, 0.38);
+      border-radius: 28px;
+      padding: 36px 24px;
       box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
     }
 
@@ -736,12 +858,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px 0;
+      padding: 16px 0;
     }
 
     .heart-btn {
-      width: 130px;
-      height: 130px;
+      width: 120px;
+      height: 120px;
       border-radius: 50%;
       background: radial-gradient(circle, #ff7aa2 0%, var(--rose) 65%, #9e1946 100%);
       border: 3px solid rgba(255, 255, 255, 0.4);
@@ -749,11 +871,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 3.4rem;
+      font-size: 3.1rem;
       cursor: pointer;
       user-select: none;
-      position: relative;
-      transition: transform 0.15s ease;
       animation: heartBeat 1.6s infinite;
     }
 
@@ -771,104 +891,81 @@
     }
 
     .charge-bar-wrap {
-      width: 240px;
+      width: 220px;
       height: 8px;
       background: rgba(255, 255, 255, 0.1);
       border-radius: 10px;
       overflow: hidden;
-      margin-top: 24px;
+      margin-top: 20px;
     }
 
     .charge-bar-fill {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, var(--rose), var(--gold));
-      transition: width 0.05s linear;
     }
 
     .letter-reveal {
       display: none;
-      max-width: 720px;
-      margin: 0 auto;
       text-align: right;
-      padding: 20px 10px;
     }
 
     .letter-reveal.visible {
       display: block;
-      animation: fadeIn 1s ease;
-    }
-
-    .letter-paper {
-      background: rgba(255, 252, 245, 0.04);
-      border: 1px solid rgba(245, 208, 118, 0.35);
-      border-radius: 24px;
-      padding: 36px 28px;
-      position: relative;
+      animation: fadeIn 0.9s ease;
     }
 
     .letter-salutation {
       font-family: 'Frank Ruhl Libre', serif;
-      font-size: 2rem;
+      font-size: 1.8rem;
       color: var(--gold);
-      margin-bottom: 20px;
+      margin-bottom: 14px;
       font-weight: 900;
     }
 
     #typed-letter {
-      font-size: 1.16rem;
-      line-height: 2;
+      font-size: 1.08rem;
+      line-height: 1.9;
       color: #fff;
       white-space: pre-line;
-      min-height: 220px;
+      min-height: 190px;
     }
 
     .cursor-blink {
       display: inline-block;
       width: 2px;
-      height: 1.2em;
+      height: 1.1em;
       background: var(--gold);
       vertical-align: middle;
       animation: blink 0.8s infinite;
     }
 
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0; }
-    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
     .letter-signature {
-      margin-top: 28px;
+      margin-top: 20px;
       font-family: 'Frank Ruhl Libre', serif;
-      font-size: 1.5rem;
+      font-size: 1.35rem;
       color: var(--rose);
       font-weight: 700;
       opacity: 0;
       transition: opacity 1s ease;
     }
 
-    .letter-signature.show {
-      opacity: 1;
-    }
+    .letter-signature.show { opacity: 1; }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(12px); }
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @media (max-width: 640px) {
-      .timer-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .constellation-stage {
-        height: 360px;
-      }
-      .bp-meta {
-        grid-template-columns: 1fr;
-      }
-      .letter-paper {
-        padding: 26px 18px;
-      }
+    @media (max-width: 720px) {
+      .timer-grid { grid-template-columns: repeat(2, 1fr); }
+      .constellation-stage { height: 330px; }
+      .capsules-grid { grid-template-columns: 1fr; }
+      .bp-meta { grid-template-columns: 1fr; }
+      .heart-next-btn { left: 14px; bottom: 16px; padding: 11px 18px; font-size: 0.92rem; }
+      .prev-slide-btn { right: 14px; bottom: 18px; padding: 8px 13px; font-size: 0.82rem; }
     }
   </style>
 </head>
@@ -876,12 +973,41 @@
 
   <canvas id="starfield"></canvas>
 
+  <!-- כפתור מוזיקה -->
   <button class="music-btn" id="musicToggle" aria-label="נגן מנגינה">
     <div class="music-bars">
       <span></span><span></span><span></span>
     </div>
-    <span id="musicText">הפעל מנגינה רומנטית</span>
+    <span id="musicText">הפעל מנגינה</span>
   </button>
+
+  <!-- נקודות התקדמות למעלה -->
+  <div class="slide-dots" id="slideDots">
+    <span class="dot-indicator active"></span>
+    <span class="dot-indicator"></span>
+    <span class="dot-indicator"></span>
+    <span class="dot-indicator"></span>
+    <span class="dot-indicator"></span>
+  </div>
+
+  <!-- כפתור לב להמשך בשקופיות -->
+  <button class="heart-next-btn" id="nextSlideBtn">
+    <span class="heart-icon">❤️</span>
+    <span id="nextBtnText">המשך</span>
+  </button>
+
+  <!-- כפתור חזרה אחורה -->
+  <button class="prev-slide-btn" id="prevSlideBtn">→ הקודם</button>
+
+  <!-- חלונית קופצת על המסך לכוכבים (Modal) -->
+  <div class="star-modal-backdrop" id="starModal">
+    <div class="star-modal-card">
+      <div class="modal-star-badge" id="modalStarNum">1</div>
+      <h3 class="modal-title" id="modalStarTitle">כותרת הכוכב</h3>
+      <p class="modal-body" id="modalStarBody">תוכן הזיכרון יופיע כאן</p>
+      <button class="modal-close-btn" id="closeStarModal">סגור וחזור לכוכבים ✨</button>
+    </div>
+  </div>
 
   <!-- שלב 0: מסך נעילה קולנועי -->
   <div id="intro-gate">
@@ -896,176 +1022,171 @@
       </svg>
       <div class="portal-core">✨</div>
     </div>
-    <div class="hold-hint" id="gateHint">לחצי והחזיקי 2 שניות לפתיחה</div>
+    <div class="hold-hint">לחצי והחזיקי 2 שניות לפתיחה</div>
   </div>
 
-  <main id="mainContent">
+  <!-- מערכת השקופיות -->
+  <div class="slides-wrapper">
 
-    <!-- שלב 1: פתיחה ושעון אהבה חי -->
-    <section class="hero-section">
-      <div class="hero-badge">מאז ה-6 בינואר 2026 ❤️</div>
-      <h1 class="hero-name">עדי שלי</h1>
-      <p class="hero-intro">
-        רציתי להכין לך משהו שאף אחד לא הכין לאף אחת מעולם. מקום שמזכיר לי — ולך — כל שנייה, כל צחוק וכל סיבה שבגללה את הדבר הכי טוב שקרה לי.
-      </p>
+    <!-- שקופית 1: פתיחה ושעון אהבה חי -->
+    <div class="slide active" data-slide="0">
+      <div class="slide-inner">
+        <div class="hero-badge">מאז ה-6 בינואר 2026 ❤️</div>
+        <h1 class="hero-name">עדי שלי</h1>
+        <p class="hero-intro">
+          רציתי להכין לך משהו שאף אחד לא הכין לאף אחת מעולם. מסע קצר שמזכיר לי — ולך — כל שנייה, כל צחוק וכל סיבה שבגללה את הדבר הכי טוב שקרה לי.
+        </p>
 
-      <div class="timer-grid">
-        <div class="timer-box">
-          <span class="timer-num" id="t-days">0</span>
-          <span class="timer-label">ימים יחד</span>
+        <div class="timer-grid">
+          <div class="timer-box">
+            <span class="timer-num" id="t-days">0</span>
+            <span class="timer-label">ימים יחד</span>
+          </div>
+          <div class="timer-box">
+            <span class="timer-num" id="t-hours">0</span>
+            <span class="timer-label">שעות</span>
+          </div>
+          <div class="timer-box">
+            <span class="timer-num" id="t-mins">0</span>
+            <span class="timer-label">דקות</span>
+          </div>
+          <div class="timer-box">
+            <span class="timer-num" id="t-secs">0</span>
+            <span class="timer-label">שניות</span>
+          </div>
         </div>
-        <div class="timer-box">
-          <span class="timer-num" id="t-hours">0</span>
-          <span class="timer-label">שעות</span>
-        </div>
-        <div class="timer-box">
-          <span class="timer-num" id="t-mins">0</span>
-          <span class="timer-label">דקות</span>
-        </div>
-        <div class="timer-box">
-          <span class="timer-num" id="t-secs">0</span>
-          <span class="timer-label">שניות</span>
-        </div>
+        <div class="since-date">וכל מאית שנייה איתך רק גורמת לי לרצות לראות אותך יותר.</div>
       </div>
-      <div class="since-date">וכל מאית שנייה איתך רק גורמת לי לרצות לראות אותך יותר.</div>
-    </section>
+    </div>
 
-    <!-- שלב 2: מפת הכוכבים של עדי -->
-    <section id="constellation-section">
-      <div class="center">
+    <!-- שקופית 2: מפת הכוכבים של עדי -->
+    <div class="slide" data-slide="1">
+      <div class="slide-inner">
         <span class="section-tag">שלב 01 • מפת הכוכבים שלנו</span>
         <h2 class="section-title">7 סיבות למה את כל העולם שלי</h2>
-        <p class="section-lead">לחצי על כל אחד מהכוכבים בשמיים לפי הסדר (מ-1 עד 7) כדי לחבר את קבוצת הכוכבים שלך ולגלות מה מסתתר מאחורי כל אור.</p>
-      </div>
+        <p class="section-lead">לחצי על כל אחד מהכוכבים בשמיים (מ-1 עד 7) כדי לפתוח חלונית סודית ולחבר את קבוצת הכוכבים שלך.</p>
 
-      <div class="constellation-container">
         <div class="constellation-stage" id="constStage">
           <svg id="constellation-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
-          <!-- הכוכבים נוצרים דינמית ב-JS -->
+          <!-- הכוכבים נוצרים דינמית -->
         </div>
 
-        <div class="star-readout" id="starReadout">
-          <div class="star-readout-title" id="starTitle">✨ בחרי כוכב בשמיים כדי להתחיל</div>
-          <div class="star-readout-text" id="starText">כל כוכב כאן מחזיק משהו אמיתי עלייך ועלינו. תתחילי מכוכב מספר 1...</div>
-          <div class="star-counter" id="starCounter">התגלו 0 מתוך 7 כוכבים</div>
-        </div>
+        <div class="star-progress-pill" id="starCounter">התגלו 0 מתוך 7 כוכבים ✨</div>
       </div>
-    </section>
+    </div>
 
-    <!-- שלב 3: כרטיס עלייה לדייט הבא שלנו -->
-    <section id="date-section">
-      <div class="center">
+    <!-- שקופית 3: כרטיס עלייה לדייט הבא שלנו -->
+    <div class="slide" data-slide="2">
+      <div class="slide-inner">
         <span class="section-tag">שלב 02 • הדייט הבא שלנו</span>
         <h2 class="section-title">לאן טסים היום או מחר?</h2>
-        <p class="section-lead">בחרי את האווירה שהכי בא לך עליה עכשיו — והכרטיס הרשמי לדייט שלנו יופיע מיד מוכן להזמנה.</p>
-      </div>
+        <p class="section-lead">בחרי את האווירה שהכי בא לך עליה עכשיו — והכרטיס הרשמי לדייט שלנו יופיע מיד.</p>
 
-      <div class="mood-buttons">
-        <button class="mood-btn selected" data-date="spot">🌌 לשבת בספוט שלנו</button>
-        <button class="mood-btn" data-date="movie">🎬 סרט יחד</button>
-        <button class="mood-btn" data-date="food">🍽️ לצאת לאכול טוב</button>
-        <button class="mood-btn" data-date="series">🛋️ מרתון סדרה ביחד</button>
-      </div>
-
-      <div class="boarding-pass" id="boardingPass">
-        <div class="bp-header">
-          <span class="bp-airline">ADI &amp; ME AIRLINES • VIP PASS</span>
-          <span class="bp-class">מחלקה ראשונה בלבד</span>
+        <div class="mood-buttons">
+          <button class="mood-btn selected" data-date="spot">🌌 לשבת בספוט שלנו</button>
+          <button class="mood-btn" data-date="movie">🎬 סרט יחד</button>
+          <button class="mood-btn" data-date="food">🍽️ לצאת לאכול טוב</button>
+          <button class="mood-btn" data-date="series">🛋️ מרתון סדרה ביחד</button>
         </div>
-        <div class="bp-body">
-          <div class="bp-route">
-            <div class="bp-city" id="bpFrom">הגעגועים שלי</div>
-            <div class="bp-plane"><span>✈️</span></div>
-            <div class="bp-city" id="bpTo">ספוט שקט רק שנינו</div>
+
+        <div class="boarding-pass">
+          <div class="bp-header">
+            <span class="bp-airline">ADI &amp; ME AIRLINES • VIP PASS</span>
+            <span class="bp-class">מחלקה ראשונה בלבד</span>
           </div>
-          <p class="bp-desc" id="bpDesc">
-            בלי רעש, בלי טלפונים, רק שנינו יושבים יחד, מדברים, צוחקים, ואני שואל אותך את מה שאני באמת רוצה לשאול...
-          </p>
-          <div class="bp-meta">
-            <div class="bp-meta-item">
-              <small>נוסעת VIP</small>
-              <strong>עדי (הכי יפה שיש)</strong>
+          <div class="bp-body">
+            <div class="bp-route">
+              <div class="bp-city">הגעגועים שלי</div>
+              <div class="bp-plane"><span>✈️</span></div>
+              <div class="bp-city" id="bpTo">ספוט שקט רק שנינו</div>
             </div>
-            <div class="bp-meta-item">
-              <small>מועד המראה</small>
-              <strong>היום או מחר — מתי שתגידי</strong>
+            <p class="bp-desc" id="bpDesc">
+              בלי רעש, בלי טלפונים, רק שנינו יושבים יחד, מדברים, צוחקים, ואני שואל אותך את מה שאני באמת רוצה לשאול...
+            </p>
+            <div class="bp-meta">
+              <div class="bp-meta-item">
+                <small>נוסעת VIP</small>
+                <strong>עדי (הכי יפה שיש)</strong>
+              </div>
+              <div class="bp-meta-item">
+                <small>מועד המראה</small>
+                <strong>היום או מחר — מתי שתגידי</strong>
+              </div>
+              <div class="bp-meta-item">
+                <small>פסקול הטיסה</small>
+                <strong>אני בוחר (כי הטעם שלך 6/10 😉)</strong>
+              </div>
             </div>
-            <div class="bp-meta-item">
-              <small>פסקול הטיסה</small>
-              <strong>אני בוחר (כי הטעם שלך 6/10 😉)</strong>
-            </div>
+            <button class="bp-cta" id="confirmDateBtn">✅ אני בוחרת בזה — שלח לי הודעה מתי יוצאים!</button>
           </div>
-          <button class="bp-cta" id="confirmDateBtn">✅ אני בוחרת בזה — שלח לי הודעה מתי יוצאים!</button>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- שלב 4: כמוסות זמן אישיות -->
-    <section id="capsules-section">
-      <div class="center">
+    <!-- שקופית 4: כמוסות זמן אישיות -->
+    <div class="slide" data-slide="3">
+      <div class="slide-inner">
         <span class="section-tag">שלב 03 • כמוסות זמן</span>
         <h2 class="section-title">פתקים שנשמרו במיוחד בשבילך</h2>
         <p class="section-lead">לחצי על כל כמוסה כדי לפתוח אותה ולקרוא מה השארתי לך בפנים.</p>
+
+        <div class="capsules-grid">
+          <div class="capsule-card" onclick="this.classList.toggle('opened')">
+            <span class="capsule-icon">🌙</span>
+            <h3 class="capsule-title">לפתוח כשאת מתגעגעת</h3>
+            <p class="capsule-hint">לחצי לפתיחת הכמוסה</p>
+            <div class="capsule-secret">
+              תזכרי שגם כשאנחנו לא באותו מקום פיזית, הראש והלב שלי איתך בכל שנייה. אני מחכה לרגע הבא שנראה אחד את השנייה יותר מכל דבר אחר בעולם.
+            </div>
+          </div>
+
+          <div class="capsule-card" onclick="this.classList.toggle('opened')">
+            <span class="capsule-icon">🎧</span>
+            <h3 class="capsule-title">לפתוח כשבא לך לצחוק</h3>
+            <p class="capsule-hint">לחצי לפתיחת הכמוסה</p>
+            <div class="capsule-secret">
+              אני מודה: את טופ חכמות, הכי מצחיקה שיש, ויש לך אופי שאין לאף בן אדם בעולם... אבל בואי נודה באמת, הפלייליסט שלך הוא נורמלי מינוס ביום טוב. מזל שאני כאן לאזן אותך ❤️
+            </div>
+          </div>
+
+          <div class="capsule-card" onclick="this.classList.toggle('opened')">
+            <span class="capsule-icon">🛡️</span>
+            <h3 class="capsule-title">לפתוח כשצריך תזכורת</h3>
+            <p class="capsule-hint">לחצי לפתיחת הכמוסה</p>
+            <div class="capsule-secret">
+              אני בחיים לא אשכח איך לא ויתרת עליי ונלחמת עליי ברגעים הכי קשים. זו המתנה הכי גדולה שקיבלתי בחיים, ואני תמיד אעריך את זה ואעמוד לצידך בדיוק ככה.
+            </div>
+          </div>
+        </div>
       </div>
+    </div>
 
-      <div class="capsules-grid">
-        <div class="capsule-card" onclick="this.classList.toggle('opened')">
-          <span class="capsule-icon">🌙</span>
-          <h3 class="capsule-title">לפתוח כשאת מתגעגעת</h3>
-          <p class="capsule-hint">לחצי לפתיחת הכמוסה</p>
-          <div class="capsule-secret">
-            תזכרי שגם כשאנחנו לא באותו מקום פיזית, הראש והלב שלי איתך בכל שנייה. אני מחכה לרגע הבא שנראה אחד את השנייה יותר מכל דבר אחר בעולם.
-          </div>
-        </div>
-
-        <div class="capsule-card" onclick="this.classList.toggle('opened')">
-          <span class="capsule-icon">🎧</span>
-          <h3 class="capsule-title">לפתוח כשבא לך לצחוק</h3>
-          <p class="capsule-hint">לחצי לפתיחת הכמוסה</p>
-          <div class="capsule-secret">
-            אני מודה: את טופ חכמות, הכי מצחיקה שיש, ויש לך אופי שאין לאף בן אדם בעולם... אבל בואי נודה באמת, הפלייליסט שלך הוא נורמלי מינוס ביום טוב. מזל שאני כאן לאזן אותך ❤️
-          </div>
-        </div>
-
-        <div class="capsule-card" onclick="this.classList.toggle('opened')">
-          <span class="capsule-icon">🛡️</span>
-          <h3 class="capsule-title">לפתוח כשצריך תזכורת</h3>
-          <p class="capsule-hint">לחצי לפתיחת הכמוסה</p>
-          <div class="capsule-secret">
-            אני בחיים לא אשכח איך לא ויתרת עליי ונלחמת עליי ברגעים הכי קשים. זו המתנה הכי גדולה שקיבלתי בחיים, ואני תמיד אעריך את זה ואעמוד לצידך בדיוק ככה.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- שלב 5: מד הדופק והמכתב בדיו חיה -->
-    <section id="finale-section">
-      <div class="center">
+    <!-- שקופית 5: מד הדופק והמכתב בדיו חיה -->
+    <div class="slide" data-slide="4">
+      <div class="slide-inner">
         <span class="section-tag">שלב 04 • הסוד האחרון</span>
         <h2 class="section-title">המכתב שלי אלייך</h2>
         <p class="section-lead">כדי לפתוח את המכתב האחרון, הניחי את האצבע על הלב והחזיקי לחוץ עד שהדופק יגיע לשיא.</p>
-      </div>
 
-      <div class="finale-box">
-        <div class="heart-lock-area" id="heartLockArea">
-          <div class="heart-btn" id="heartHoldBtn">❤️</div>
-          <div class="charge-bar-wrap">
-            <div class="charge-bar-fill" id="heartChargeFill"></div>
+        <div class="finale-box">
+          <div class="heart-lock-area" id="heartLockArea">
+            <div class="heart-btn" id="heartHoldBtn">❤️</div>
+            <div class="charge-bar-wrap">
+              <div class="charge-bar-fill" id="heartChargeFill"></div>
+            </div>
+            <p class="hold-hint" style="margin-top: 14px;">לחצי והחזיקי 3 שניות לפתיחת המכתב</p>
           </div>
-          <p class="hold-hint" style="margin-top: 16px;">לחצי והחזיקי 3 שניות לפתיחת המכתב</p>
-        </div>
 
-        <div class="letter-reveal" id="letterReveal">
-          <div class="letter-paper">
+          <div class="letter-reveal" id="letterReveal">
             <div class="letter-salutation">עדי שלי,</div>
             <div id="typed-letter"></div>
             <div class="letter-signature" id="letterSignature">אוהב אותך יותר ממה שמילים יכולות לתאר ❤️</div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
 
-  </main>
+  </div>
 
   <script>
     /* =========================================
@@ -1107,7 +1228,7 @@
     animateStars();
 
     /* =========================================
-       2. מנגינת פסנתר רומנטית מובנית (Web Audio API)
+       2. מנגינת פסנתר רומנטית מובנית
     ========================================= */
     let audioCtx = null;
     let isPlaying = false;
@@ -1115,7 +1236,6 @@
     const musicBtn = document.getElementById('musicToggle');
     const musicText = document.getElementById('musicText');
 
-    // אקורדים רומנטיים רכים (Fmaj7 - C - Am7 - G)
     const melodyNotes = [
       261.63, 329.63, 392.00, 493.88,
       261.63, 329.63, 392.00, 523.25,
@@ -1162,7 +1282,7 @@
       isPlaying = false;
       clearInterval(musicInterval);
       musicBtn.classList.remove('playing');
-      musicText.textContent = 'הפעל מנגינה רומנטית';
+      musicText.textContent = 'הפעל מנגינה';
     }
 
     musicBtn.addEventListener('click', () => {
@@ -1171,12 +1291,59 @@
     });
 
     /* =========================================
-       3. פתיחת שער הכניסה (לחיצה ארוכה)
+       3. ניהול שקופיות + כפתור לב להמשך
+    ========================================= */
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot-indicator');
+    const nextSlideBtn = document.getElementById('nextSlideBtn');
+    const nextBtnText = document.getElementById('nextBtnText');
+    const prevSlideBtn = document.getElementById('prevSlideBtn');
+    const slideDots = document.getElementById('slideDots');
+    let currentSlide = 0;
+
+    const nextLabels = [
+      "למפת הכוכבים",
+      "לדייט הבא שלנו",
+      "לכמוסות הזמן",
+      "למכתב האחרון",
+      ""
+    ];
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[currentSlide].classList.remove('active');
+      dots[currentSlide].classList.remove('active');
+
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      slides[currentSlide].scrollTop = 0;
+      dots[currentSlide].classList.add('active');
+
+      // ניהול כפתור קדימה (הלב)
+      if (currentSlide === slides.length - 1) {
+        nextSlideBtn.classList.remove('visible');
+      } else {
+        nextSlideBtn.classList.add('visible');
+        nextBtnText.textContent = nextLabels[currentSlide] || "המשך";
+      }
+
+      // ניהול כפתור אחורה
+      if (currentSlide > 0) {
+        prevSlideBtn.classList.add('visible');
+      } else {
+        prevSlideBtn.classList.remove('visible');
+      }
+    }
+
+    nextSlideBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+    prevSlideBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+
+    /* =========================================
+       4. פתיחת שער הכניסה (לחיצה ארוכה)
     ========================================= */
     const gatePortal = document.getElementById('gatePortal');
     const gateCircle = document.getElementById('gateCircle');
     const introGate = document.getElementById('intro-gate');
-    const mainContent = document.getElementById('mainContent');
     let gateTimer = null;
     let gateProgress = 0;
 
@@ -1191,8 +1358,9 @@
         if (gateProgress >= 100) {
           clearInterval(gateTimer);
           introGate.classList.add('unlocked');
-          mainContent.classList.add('visible');
-          startMusic(); // מפעיל בעדינות את המוזיקה בכניסה
+          slideDots.classList.add('visible');
+          goToSlide(0);
+          startMusic();
         }
       }, 45);
     }
@@ -1211,7 +1379,7 @@
     window.addEventListener('touchend', cancelGateHold);
 
     /* =========================================
-       4. שעון אהבה חי (מאז 6 בינואר 2026)
+       5. שעון אהבה חי (מאז 6 בינואר 2026)
     ========================================= */
     const startDate = new Date('2026-01-06T00:00:00');
 
@@ -1236,54 +1404,57 @@
     updateTimer();
 
     /* =========================================
-       5. מפת הכוכבים האינטראקטיבית של עדי (צורת לב)
+       6. מפת הכוכבים + חלונית קופצת על המסך
     ========================================= */
     const starMemories = [
       {
         x: 50, y: 34,
-        title: "כוכב #1 • הילדה שהכי זורמת איתי",
+        title: "הילדה שהכי זורמת איתי",
         text: "אני אוהב אותך כי את חמודה בטירוף ותמיד זורמת עם כל השטויות שלי, לא משנה כמה הן הזויות."
       },
       {
         x: 32, y: 20,
-        title: "כוכב #2 • נלחמת עליי ברגעים הכי קשים",
+        title: "נלחמת עליי ברגעים הכי קשים",
         text: "לא ויתרת עליי ונלחמת עליי דווקא כשהיה הכי קשה. זה הדבר שאני הכי מעריך בעולם ולעולם לא אשכח לך את זה."
       },
       {
         x: 16, y: 38,
-        title: "כוכב #3 • יופי שאין עוד כמוהו",
+        title: "יופי שאין עוד כמוהו",
         text: "את יפה ברמות שאי אפשר להסביר, ופשוט אין עוד אנשים כמוך בעולם הזה."
       },
       {
         x: 50, y: 78,
-        title: "כוכב #4 • האופי הכי מדהים שיש",
+        title: "האופי הכי מדהים שיש",
         text: "מעבר לכל היופי שלך, יש לך את הלב והאופי הכי מדהימים שאני מכיר."
       },
       {
         x: 84, y: 38,
-        title: "כוכב #5 • כל מאית שנייה איתך",
+        title: "כל מאית שנייה איתך",
         text: "את הילדה הכי מצחיקה שיש, והיחידה בעולם שאני רוצה להיפגש איתה כל מאית שנייה מחדש."
       },
       {
         x: 68, y: 20,
-        title: "כוכב #6 • טופ חכמות (עם טעם מוזיקלי חשוד)",
+        title: "טופ חכמות (עם טעם מוזיקלי חשוד)",
         text: "את חד משמעית בטופ של החכמות... אבל בואי נדבר רגע על הטעם שלך בשירים — נורמלי מינוס במקרה הטוב 😂 מזל שיש לך אותי."
       },
       {
         x: 50, y: 52,
-        title: "כוכב #7 • הלב של היקום שלי",
+        title: "הלב של היקום שלי",
         text: "חיברת את כל הכוכבים שלנו. כל נקודה כאן היא חלק ממה שהופך אותך להכי מיוחדת בחיים שלי."
       }
     ];
 
     const constStage = document.getElementById('constStage');
     const constSvg = document.getElementById('constellation-svg');
-    const starTitle = document.getElementById('starTitle');
-    const starText = document.getElementById('starText');
     const starCounter = document.getElementById('starCounter');
+    const starModal = document.getElementById('starModal');
+    const modalStarNum = document.getElementById('modalStarNum');
+    const modalStarTitle = document.getElementById('modalStarTitle');
+    const modalStarBody = document.getElementById('modalStarBody');
+    const closeStarModal = document.getElementById('closeStarModal');
     const visitedStars = new Set();
 
-    // יצירת קווים מראש
+    // יצירת קווים
     for (let i = 0; i < starMemories.length; i++) {
       const nextIdx = (i + 1) % (starMemories.length - 1);
       if (i < starMemories.length - 1) {
@@ -1298,7 +1469,7 @@
       }
     }
 
-    // יצירת כפתורי הכוכבים
+    // יצירת הכוכבים ופתיחת החלונית במרכז המסך
     starMemories.forEach((item, idx) => {
       const btn = document.createElement('button');
       btn.className = 'star-node';
@@ -1308,12 +1479,15 @@
       btn.innerHTML = '<span class="star-dot"></span>';
 
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.star-node').forEach(n => n.classList.remove('active'));
-        btn.classList.add('active', 'visited');
+        btn.classList.add('visited');
         visitedStars.add(idx);
 
-        starTitle.textContent = item.title;
-        starText.textContent = item.text;
+        // עדכון החלונית הקופצת
+        modalStarNum.textContent = idx + 1;
+        modalStarTitle.textContent = item.title;
+        modalStarBody.textContent = item.text;
+        starModal.classList.add('open');
+
         starCounter.textContent = `התגלו ${visitedStars.size} מתוך ${starMemories.length} כוכבים ✨`;
 
         if (idx > 0) {
@@ -1330,29 +1504,33 @@
       constStage.appendChild(btn);
     });
 
+    closeStarModal.addEventListener('click', () => {
+      starModal.classList.remove('open');
+    });
+
+    starModal.addEventListener('click', (e) => {
+      if (e.target === starModal) starModal.classList.remove('open');
+    });
+
     /* =========================================
-       6. מחולל כרטיס עלייה לדייט (Boarding Pass)
+       7. מחולל כרטיס עלייה לדייט
     ========================================= */
     const dateOptions = {
       spot: {
         to: "ספוט שקט רק שנינו",
-        desc: "בלי רעש, בלי טלפונים, רק שנינו יושבים יחד, מדברים, צוחקים, ואני שואל אותך את מה שאני באמת רוצה לשאול...",
-        song: "אני בוחר (כי הטעם שלך 6/10 😉)"
+        desc: "בלי רעש, בלי טלפונים, רק שנינו יושבים יחד, מדברים, צוחקים, ואני שואל אותך את מה שאני באמת רוצה לשאול..."
       },
       movie: {
         to: "ערב סרט VIP",
-        desc: "פופקורן, חושך, ואת לידי — סרט טוב היום או מחר, העיקר להיות איתך כל מאית שנייה.",
-        song: "פסקול של קולנוע"
+        desc: "פופקורן, חושך, ואת לידי — סרט טוב היום או מחר, העיקר להיות איתך כל מאית שנייה."
       },
       food: {
         to: "המסעדה שתבחרי",
-        desc: "הולכים לאכול איפשהו טוב היום או מחר, אוכל מעולה, צחוקים שלך, וזמן איכות רק שלנו.",
-        song: "אווירה של מסעדה טובה"
+        desc: "הולכים לאכול איפשהו טוב היום או מחר, אוכל מעולה, צחוקים שלך, וזמן איכות רק שלנו."
       },
       series: {
         to: "מרתון הסדרה שלנו",
-        desc: "להתכרבל יחד, לראות את הסדרה שלנו פרק אחרי פרק, ולעצור רק כדי לצחוק מהשטויות שלנו.",
-        song: "פתיח של הסדרה"
+        desc: "להתכרבל יחד, לראות את הסדרה שלנו פרק אחרי פרק, ולעצור רק כדי לצחוק מהשטויות שלנו."
       }
     };
 
@@ -1377,7 +1555,7 @@
     });
 
     /* =========================================
-       7. מד הדופק והמכתב בדיו חיה (Typewriter)
+       8. מד הדופק והמכתב בדיו חיה
     ========================================= */
     const heartHoldBtn = document.getElementById('heartHoldBtn');
     const heartChargeFill = document.getElementById('heartChargeFill');
