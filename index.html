@@ -3,20 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>רק רגע אחד איתך</title>
+  <title>גישה מאובטחת // יום שישי</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=Frank+Ruhl+Libre:wght@700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #07070c;
-      --bg-card: rgba(255, 255, 255, 0.05);
-      --border-glass: rgba(255, 255, 255, 0.12);
-      --primary: #ff4d6d;
-      --primary-glow: rgba(255, 77, 109, 0.45);
+      --bg-dark: #050508;
+      --card-bg: rgba(18, 18, 28, 0.72);
+      --border-glass: rgba(255, 255, 255, 0.14);
+      --primary: #ff2a5f;
+      --primary-glow: rgba(255, 42, 95, 0.55);
       --gold: #ffd166;
-      --text-main: #f8f9fa;
-      --text-muted: #adb5bd;
+      --gold-glow: rgba(255, 209, 102, 0.45);
+      --cyan: #00f5d4;
+      --text-main: #ffffff;
+      --text-muted: #9fa6b2;
     }
 
     * {
@@ -24,37 +26,36 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     body {
       background-color: var(--bg-dark);
       color: var(--text-main);
       font-family: 'Assistant', sans-serif;
-      overflow-x: hidden;
-      min-height: 100vh;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
     }
 
-    #heartCanvas {
+    #bgCanvas {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       z-index: 0;
-      pointer-events: none;
     }
 
-    .container {
+    .app-shell {
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 540px;
-      padding: 24px;
-      min-height: 100vh;
+      max-width: 480px;
+      height: 100dvh;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -62,420 +63,519 @@
       text-align: center;
     }
 
-    .screen {
+    .step {
       display: none;
       width: 100%;
-      animation: fadeInUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .screen.active {
-      display: flex;
       flex-direction: column;
       align-items: center;
+      animation: popIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(22px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    h1, h2 {
-      font-family: 'Frank Ruhl Libre', serif;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .hero-spacer {
-      height: 240px;
-    }
-
-    .subtitle {
-      font-size: 1.15rem;
-      color: var(--text-muted);
-      line-height: 1.6;
-      margin-bottom: 28px;
-      font-weight: 300;
-    }
-
-    .highlight {
-      color: var(--text-main);
-      font-weight: 600;
-    }
-
-    .btn {
-      background: linear-gradient(135deg, #ff4d6d 0%, #c9184a 100%);
-      color: white;
-      border: none;
-      padding: 15px 32px;
-      border-radius: 50px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      font-family: 'Assistant', sans-serif;
-      cursor: pointer;
-      box-shadow: 0 10px 30px var(--primary-glow);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .btn:hover {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 14px 36px rgba(255, 77, 109, 0.65);
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border-glass);
-      box-shadow: none;
-      backdrop-filter: blur(10px);
-    }
-
-    .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-    }
-
-    /* שלב 1: ניקוי רעשים */
-    .scratch-wrapper {
-      position: relative;
-      width: 100%;
-      height: 225px;
-      border-radius: 20px;
-      overflow: hidden;
-      border: 1px solid var(--border-glass);
-      background: rgba(20, 20, 32, 0.72);
-      backdrop-filter: blur(12px);
-      margin: 20px 0;
+    .step.active {
       display: flex;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(16px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .badge {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 24px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-    }
-
-    .hidden-truth {
-      font-size: 1.22rem;
-      line-height: 1.7;
-      color: var(--text-main);
-      z-index: 1;
-    }
-
-    #scratchCanvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 2;
-      cursor: grab;
-      touch-action: none;
-    }
-
-    .hint-text {
-      font-size: 0.92rem;
-      color: var(--gold);
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 42, 95, 0.14);
+      border: 1px solid rgba(255, 42, 95, 0.4);
+      color: #ff7597;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
       margin-bottom: 14px;
     }
 
-    /* שלב 2: כרטיסיות מעשים / רגעים */
-    .cards-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      width: 100%;
-      margin: 20px 0 26px;
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+      animation: blink 1.2s infinite;
     }
 
-    .memory-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-glass);
-      backdrop-filter: blur(14px);
-      border-radius: 18px;
-      padding: 18px 20px;
-      text-align: right;
-      cursor: pointer;
-      transition: all 0.35s ease;
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
     }
 
-    .memory-card:hover {
-      border-color: rgba(255, 77, 109, 0.5);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 600;
-      font-size: 1.08rem;
-      color: var(--text-main);
-    }
-
-    .card-icon {
-      font-size: 1.25rem;
-      transition: transform 0.3s ease;
-    }
-
-    .memory-card.open .card-icon {
-      transform: rotate(45deg);
-    }
-
-    .card-body {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.45s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.3s ease, opacity 0.3s ease;
-      opacity: 0;
-      font-size: 0.98rem;
-      line-height: 1.65;
-      color: #d8dee9;
-    }
-
-    .memory-card.open .card-body {
-      max-height: 200px;
-      margin-top: 12px;
-      opacity: 1;
-    }
-
-    /* כרטיס המעשה שמופיע בסיום */
-    .action-pass {
-      display: none;
-      width: 100%;
-      margin-top: 22px;
-      padding: 24px 20px;
-      border-radius: 22px;
-      background: linear-gradient(145deg, rgba(255, 77, 109, 0.16), rgba(255, 209, 102, 0.1));
-      border: 1px solid rgba(255, 209, 102, 0.45);
-      backdrop-filter: blur(16px);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
-      animation: fadeInUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .action-tag {
-      display: inline-block;
-      font-size: 0.8rem;
-      letter-spacing: 0.06em;
-      color: var(--gold);
-      border: 1px solid rgba(255, 209, 102, 0.4);
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-      font-weight: 700;
-    }
-
-    .action-title {
+    h1 {
       font-family: 'Frank Ruhl Libre', serif;
-      font-size: 1.45rem;
-      color: var(--text-main);
+      font-size: 2.1rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 1.7rem;
       margin-bottom: 8px;
     }
 
-    .action-sub {
-      font-size: 1rem;
+    .sub {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    /* סורק טביעת אצבע */
+    .scanner-wrap {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      margin: 12px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .scanner-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 42, 95, 0.45);
+      animation: spinSlow 10s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    .scanner-btn {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 42, 95, 0.25) 0%, rgba(15, 15, 25, 0.9) 75%);
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 25px var(--primary-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .scanner-btn.holding {
+      transform: scale(0.93);
+      box-shadow: 0 0 40px var(--primary);
+    }
+
+    .scan-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(to top, rgba(255, 42, 95, 0.65), rgba(255, 209, 102, 0.45));
+      transition: height 0.05s linear;
+    }
+
+    .fingerprint-svg {
+      width: 44px;
+      height: 44px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      z-index: 2;
+    }
+
+    .scan-status {
+      font-size: 0.9rem;
+      color: var(--gold);
+      font-weight: 600;
+      min-height: 22px;
+    }
+
+    /* משחקון תפיסת ניצוצות */
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 270px;
+      border-radius: 22px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      margin: 14px 0 18px;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--gold));
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .spark-orb {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff6cc, var(--gold) 55%, #ff8800 100%);
+      box-shadow: 0 0 24px var(--gold-glow), 0 0 8px #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      cursor: pointer;
+      animation: floatOrb 1.8s ease-in-out infinite alternate;
+      transition: transform 0.15s ease;
+    }
+
+    .spark-orb:active {
+      transform: scale(0.8);
+    }
+
+    @keyframes floatOrb {
+      from { transform: translateY(-6px) scale(0.96); }
+      to { transform: translateY(6px) scale(1.05); }
+    }
+
+    .arena-msg {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      right: 0;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    /* כרטיס VIP סופי */
+    .vip-ticket {
+      width: 100%;
+      border-radius: 26px;
+      padding: 26px 22px;
+      background: linear-gradient(155deg, rgba(28, 24, 38, 0.92) 0%, rgba(12, 12, 18, 0.96) 100%);
+      border: 1.5px solid rgba(255, 209, 102, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(255, 42, 95, 0.2);
+      backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .vip-ticket::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent 42%, rgba(255, 209, 102, 0.12) 50%, transparent 58%);
+      animation: sheen 4s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sheen {
+      0% { transform: translateX(-40%) translateY(-40%); }
+      100% { transform: translateX(40%) translateY(40%); }
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.18);
+      margin-bottom: 18px;
+    }
+
+    .ticket-main-title {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 1.75rem;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .ticket-time {
+      display: inline-block;
+      background: rgba(255, 42, 95, 0.2);
+      border: 1px solid rgba(255, 42, 95, 0.45);
+      color: #ff85a1;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin: 8px 0 16px;
+    }
+
+    .ticket-details {
+      font-size: 1.05rem;
+      line-height: 1.65;
       color: #e9ecef;
-      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .countdown-box {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .cd-cell {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px 4px;
+    }
+
+    .cd-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+      display: block;
+    }
+
+    .cd-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .btn-gold {
+      width: 100%;
+      background: linear-gradient(135deg, #ffd166 0%, #f4a261 100%);
+      color: #111;
+      border: none;
+      padding: 15px 24px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-family: 'Assistant', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(255, 209, 102, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(255, 209, 102, 0.5);
+    }
+
+    .btn-gold:active {
+      transform: scale(0.98);
+    }
+
+    .saved-note {
+      display: none;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--cyan);
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
 
-  <canvas id="heartCanvas"></canvas>
+  <canvas id="bgCanvas"></canvas>
 
-  <div class="container">
+  <div class="app-shell">
 
-    <!-- מסך 0: פתיחה -->
-    <div id="screen-0" class="screen active">
-      <div class="hero-spacer"></div>
-      <h1 id="heroTitle" style="font-size: 2rem; margin-bottom: 12px;">היי.</h1>
-      <p class="subtitle">
-        בלי דיבורים חוזרים.<br>
-        <span class="highlight">רק דברים שקורים בפועל.</span>
-      </p>
-      <button class="btn" onclick="goToScreen(1)">להתחיל</button>
+    <!-- שלב 0: פתיחה + סורק ביומטרי מהיר -->
+    <div id="step-0" class="step active">
+      <div style="height: 190px;"></div>
+      <div class="badge"><span class="dot-live"></span> מצב מעשים // ללא מילים</div>
+      <h1 id="titleText">בלי דיבורים.</h1>
+      <p class="sub">תלחצי על הלב למעלה או תניחי אצבע כדי לפתוח.</p>
+
+      <div class="scanner-wrap" id="scannerWrap">
+        <div class="scanner-ring"></div>
+        <div class="scanner-btn" id="scannerBtn">
+          <div class="scan-fill" id="scanFill"></div>
+          <svg class="fingerprint-svg" viewBox="0 0 24 24">
+            <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+          </svg>
+        </div>
+      </div>
+      <div class="scan-status" id="scanStatus">תחזיקי 1.5 שניות לאימות</div>
     </div>
 
-    <!-- מסך 1: ניקוי הרעש -->
-    <div id="screen-1" class="screen">
-      <h2 style="font-size: 1.65rem; margin-bottom: 8px;">מנקים את הרעש</h2>
-      <p class="hint-text">✨ תעבירי את האצבע ותמחקי את כל מה שהכביד</p>
+    <!-- שלב 1: 5 שניות אקשן (לטעון את האנרגיה שלנו ל-100%) -->
+    <div id="step-1" class="step">
+      <div class="badge">שלב מהיר // 5 שניות</div>
+      <h2>תפסי 5 ניצוצות</h2>
+      <p class="sub" style="margin-bottom: 12px;">מנקים את האפור ומטעינים את הווייב מחדש</p>
 
-      <div class="scratch-wrapper">
-        <div class="hidden-truth">
-          מתחת לכל הרעש –<br>
-          <strong style="color: #ff4d6d;">המעשים מדברים.</strong><br>
-          אני פה בשבילך, בלי דיבורים באוויר.
-        </div>
-        <canvas id="scratchCanvas"></canvas>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="energyFill"></div>
       </div>
 
-      <button class="btn btn-ghost" onclick="goToScreen(2)">הלאה &larr;</button>
+      <div class="arena" id="arena">
+        <div class="arena-msg" id="arenaMsg">לחצי על הניצוץ הזהוב!</div>
+      </div>
     </div>
 
-    <!-- מסך 2: מעשים / רגעים + סיום במעשה אחד -->
-    <div id="screen-2" class="screen">
-      <h2 style="font-size: 1.65rem; margin-bottom: 8px;">מה שבאמת קורה</h2>
-      <p class="subtitle" style="margin-bottom: 10px; font-size: 0.98rem;">תלחצי על הכרטיסיות</p>
+    <!-- שלב 2: כרטיס VIP סגור ביומן -->
+    <div id="step-2" class="step">
+      <div class="vip-ticket">
+        <div class="ticket-top">
+          <span>PASS // מאושר</span>
+          <span>NO EXCUSES</span>
+        </div>
 
-      <div class="cards-grid" id="cardsContainer"></div>
+        <div class="ticket-main-title">יום שישי הקרוב</div>
+        <div class="ticket-time">שעה 21:00 בול</div>
 
-      <button class="btn" id="doActionBtn" onclick="triggerAction()">לחשיפת התוכנית שלנו</button>
+        <div class="ticket-details">
+          תהיי מוכנה – <strong style="color: var(--gold);">אני לוקח אותך לאנשהו.</strong><br>
+          תסגרי ביומן ותלבשי יפה וחם.
+        </div>
 
-      <div class="action-pass" id="actionPass">
-        <div class="action-tag" id="actionTag">סגור ומוכן</div>
-        <div class="action-title" id="actionTitle"></div>
-        <div class="action-sub" id="actionSub"></div>
+        <div class="countdown-box" id="countdownBox">
+          <div class="cd-cell"><span class="cd-num" id="cdDays">00</span><span class="cd-lbl">ימים</span></div>
+          <div class="cd-cell"><span class="cd-num" id="cdHours">00</span><span class="cd-lbl">שעות</span></div>
+          <div class="cd-cell"><span class="cd-num" id="cdMins">00</span><span class="cd-lbl">דקות</span></div>
+          <div class="cd-cell"><span class="cd-num" id="cdSecs">00</span><span class="cd-lbl">שניות</span></div>
+        </div>
+
+        <button class="btn-gold" onclick="downloadCalendarInvite()">📅 תנעלי לי את זה ביומן</button>
+        <div class="saved-note" id="savedNote">הקובץ ירד – תלחצי עליו כדי לשמור ביומן שלך ✨</div>
       </div>
     </div>
 
   </div>
 
   <script>
-    /* =====================================================================
-       === כאן אתה עורך את הפרטים האישיים שלך ===
-       ===================================================================== */
-    const PERSONAL_DATA = {
-      herName: "", // אפשר להשאיר ריק או לכתוב שם/כינוי
-
-      cards: [
-        {
-          title: "1. פחות מילים, יותר נוכחות",
-          text: "לא עוד הבטחות באוויר – להיות שם באמת, ברוגע, בלי לחץ."
-        },
-        {
-          title: "2. לחזור לכיף שלנו",
-          text: "לצחוק, לעשות דברים שאנחנו אוהבים, ולהרגיש שוב קלילים יחד."
-        },
-        {
-          title: "3. קצב שמתאים לך",
-          text: "בלי לדחוף ובלי ללחוץ. צעד אחרי צעד."
-        }
-      ],
-
-      // המעשה / התוכנית שמופיעה בסוף במקום מכתב
-      actionPass: {
-        tag: "המעשה הבא",
-        title: "הערב עליי – בלי לחשוב פעמיים",
-        sub: "הזמנתי / ארגנתי לנו משהו שרק שנינו אוהבים. בלי ויכוחים ובלי דרמה – רק זמן טוב ביחד."
-      }
+    /* ==============================================================
+       === הגדרות אישיות (אפשר לשנות רק אם בא לך) ===
+       ============================================================== */
+    const CONFIG = {
+      herName: "", // אפשר להוסיף שם/כינוי או להשאיר ריק
+      sparkPhrases: [
+        "1/5 • פחות רעש",
+        "2/5 • יותר כיף",
+        "3/5 • הווייב חוזר",
+        "4/5 • כמעט מוכן...",
+        "5/5 • ננעל!"
+      ]
     };
 
-    /* === הזרקת תוכן === */
-    document.getElementById('heroTitle').innerText = PERSONAL_DATA.herName
-      ? `היי ${PERSONAL_DATA.herName}.`
-      : `היי.`;
-
-    const cardsContainer = document.getElementById('cardsContainer');
-    PERSONAL_DATA.cards.forEach((card) => {
-      const div = document.createElement('div');
-      div.className = 'memory-card';
-      div.innerHTML = `
-        <div class="card-header">
-          <span>${card.title}</span>
-          <span class="card-icon">+</span>
-        </div>
-        <div class="card-body">${card.text}</div>
-      `;
-      div.addEventListener('click', () => div.classList.toggle('open'));
-      cardsContainer.appendChild(div);
-    });
-
-    document.getElementById('actionTag').innerText = PERSONAL_DATA.actionPass.tag;
-    document.getElementById('actionTitle').innerText = PERSONAL_DATA.actionPass.title;
-    document.getElementById('actionSub').innerText = PERSONAL_DATA.actionPass.sub;
-
-    function goToScreen(num) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(`screen-${num}`).classList.add('active');
-      if (num === 1) initScratchCard();
+    if (CONFIG.herName) {
+      document.getElementById('titleText').innerText = `${CONFIG.herName}, בלי דיבורים.`;
     }
 
-    /* === קנבס 1: לב חלקיקים === */
-    const canvas = document.getElementById('heartCanvas');
+    /* ==============================================================
+       === רקע חלקיקים: לב פועם שמתפוצץ בלחיצה ===
+       ============================================================== */
+    const canvas = document.getElementById('bgCanvas');
     const ctx = canvas.getContext('2d');
-    let width, height;
+    let W, H;
+    let particles = [];
     let pointer = { x: -9999, y: -9999 };
-    let explodeMode = false;
+    let burstStrength = 0;
 
     function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
     }
     window.addEventListener('resize', resize);
     resize();
 
-    window.addEventListener('mousemove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
-    window.addEventListener('touchmove', e => {
-      if (e.touches.length > 0) {
-        pointer.x = e.touches[0].clientX;
-        pointer.y = e.touches[0].clientY;
-      }
-    }, { passive: true });
-
-    function getHeartPoint(t) {
-      const x = 16 * Math.pow(Math.sin(t), 3);
-      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-      return { x, y };
+    function heartFormula(t) {
+      return {
+        x: 16 * Math.pow(Math.sin(t), 3),
+        y: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
+      };
     }
 
-    const PARTICLE_COUNT = 380;
-    const particles = [];
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
+    for (let i = 0; i < 420; i++) {
       const t = Math.random() * Math.PI * 2;
-      const spread = 0.75 + Math.random() * 0.35;
-      const pt = getHeartPoint(t);
+      const spread = 0.72 + Math.random() * 0.36;
+      const pt = heartFormula(t);
       particles.push({
-        baseX: pt.x * spread,
-        baseY: pt.y * spread,
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: 0,
-        vy: 0,
-        size: Math.random() * 2.2 + 1,
-        color: Math.random() > 0.25 ? '#ff4d6d' : '#ffd166',
+        bx: pt.x * spread,
+        by: pt.y * spread,
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 6,
+        vy: (Math.random() - 0.5) * 6,
+        size: Math.random() * 2.3 + 0.9,
+        color: Math.random() > 0.25 ? '#ff2a5f' : '#ffd166',
         alpha: Math.random() * 0.6 + 0.4
       });
     }
 
-    let time = 0;
-    function animateHeart() {
-      ctx.fillStyle = 'rgba(7, 7, 12, 0.22)';
-      ctx.fillRect(0, 0, width, height);
+    function triggerBurst(power = 12) {
+      burstStrength = power;
+      particles.forEach(p => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (Math.random() * 0.7 + 0.3) * power;
+        p.vx += Math.cos(angle) * speed;
+        p.vy += Math.sin(angle) * speed;
+      });
+    }
 
-      time += 0.04;
-      const pulse = 1 + Math.sin(time * 2.2) * 0.06 + Math.sin(time * 4.4) * 0.03;
-      const scale = Math.min(width, height) * 0.017 * pulse;
+    window.addEventListener('pointerdown', e => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      // אם לוחצים באזור הלב למעלה – פיצוץ מגניב
+      if (e.clientY < H * 0.38) {
+        triggerBurst(14);
+      }
+    });
 
-      const isHero = document.getElementById('screen-0').classList.contains('active');
-      const centerX = width / 2;
-      const centerY = isHero ? height * 0.25 : height * 0.5;
+    window.addEventListener('pointermove', e => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    });
+
+    let tick = 0;
+    function renderCanvas() {
+      ctx.fillStyle = 'rgba(5, 5, 8, 0.24)';
+      ctx.fillRect(0, 0, W, H);
+
+      tick += 0.045;
+      const beat = 1 + Math.sin(tick * 2.2) * 0.07 + Math.sin(tick * 4.4) * 0.035;
+      const isStep0 = document.getElementById('step-0').classList.contains('active');
+      const scale = Math.min(W, H) * (isStep0 ? 0.0165 : 0.022) * beat;
+      const cx = W / 2;
+      const cy = isStep0 ? H * 0.21 : H * 0.5;
 
       particles.forEach(p => {
-        const targetX = centerX + p.baseX * scale;
-        const targetY = centerY + p.baseY * scale;
+        const tx = cx + p.bx * scale;
+        const ty = cy + p.by * scale;
 
         const dx = p.x - pointer.x;
         const dy = p.y - pointer.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 90) {
-          const force = (90 - dist) / 90;
-          p.vx += (dx / dist) * force * 3.5;
-          p.vy += (dy / dist) * force * 3.5;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 85) {
+          const f = (85 - dist) / 85;
+          p.vx += (dx / dist) * f * 3.2;
+          p.vy += (dy / dist) * f * 3.2;
         }
 
-        if (explodeMode) {
-          p.vx += (Math.random() - 0.5) * 3;
-          p.vy += (Math.random() - 0.5) * 3;
-        }
-
-        p.vx += (targetX - p.x) * 0.055;
-        p.vy += (targetY - p.y) * 0.055;
+        p.vx += (tx - p.x) * 0.06;
+        p.vy += (ty - p.y) * 0.06;
         p.vx *= 0.84;
         p.vy *= 0.84;
 
@@ -485,67 +585,177 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fillStyle = p.color;
-        ctx.globalAlpha = isHero ? p.alpha : p.alpha * 0.35;
+        ctx.globalAlpha = isStep0 ? p.alpha : p.alpha * 0.32;
         ctx.fill();
       });
 
       ctx.globalAlpha = 1;
-      requestAnimationFrame(animateHeart);
+      requestAnimationFrame(renderCanvas);
     }
-    animateHeart();
+    renderCanvas();
 
-    /* === קנבס 2: מחיקת הרעש === */
-    function initScratchCard() {
-      const sCanvas = document.getElementById('scratchCanvas');
-      const sCtx = sCanvas.getContext('2d');
-      const rect = sCanvas.parentElement.getBoundingClientRect();
-      sCanvas.width = rect.width;
-      sCanvas.height = rect.height;
+    function switchStep(num) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById(`step-${num}`).classList.add('active');
+      triggerBurst(16);
+      if (num === 1) spawnSpark();
+      if (num === 2) startFridayCountdown();
+    }
 
-      sCtx.fillStyle = '#2b2d42';
-      sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
+    /* ==============================================================
+       === שלב 0: סורק טביעת אצבע (1.4 שניות) ===
+       ============================================================== */
+    const scannerWrap = document.getElementById('scannerWrap');
+    const scannerBtn = document.getElementById('scannerBtn');
+    const scanFill = document.getElementById('scanFill');
+    const scanStatus = document.getElementById('scanStatus');
 
-      sCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-      sCtx.font = '600 18px Assistant';
-      sCtx.textAlign = 'center';
-      const noiseWords = ['ריבים', 'עייפות', 'אי הבנות', 'לחץ', 'עצבים', 'אגו', 'שתיקות', 'כעס'];
-      for (let y = 35; y < sCanvas.height; y += 45) {
-        for (let x = 50; x < sCanvas.width; x += 110) {
-          const word = noiseWords[(x + y) % noiseWords.length];
-          sCtx.fillText(word, x, y);
+    let scanProgress = 0;
+    let scanTimer = null;
+    let scanCompleted = false;
+
+    function startScan(e) {
+      if (scanCompleted) return;
+      e.preventDefault();
+      scannerBtn.classList.add('holding');
+      scanStatus.innerText = "סורק...";
+      if (navigator.vibrate) navigator.vibrate(25);
+
+      scanTimer = setInterval(() => {
+        scanProgress += 4;
+        scanFill.style.height = `${scanProgress}%`;
+        if (scanProgress >= 100) {
+          clearInterval(scanTimer);
+          scanCompleted = true;
+          scanStatus.innerText = "אושר! נכנסים...";
+          if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
+          setTimeout(() => switchStep(1), 260);
         }
-      }
-
-      let isDrawing = false;
-      function scratch(x, y) {
-        sCtx.globalCompositeOperation = 'destination-out';
-        sCtx.beginPath();
-        sCtx.arc(x, y, 32, 0, Math.PI * 2);
-        sCtx.fill();
-      }
-
-      function getPos(e) {
-        const r = sCanvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: clientX - r.left, y: clientY - r.top };
-      }
-
-      sCanvas.addEventListener('mousedown', e => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); });
-      sCanvas.addEventListener('mousemove', e => { if (!isDrawing) return; const p = getPos(e); scratch(p.x, p.y); });
-      window.addEventListener('mouseup', () => { isDrawing = false; });
-
-      sCanvas.addEventListener('touchstart', e => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); }, { passive: true });
-      sCanvas.addEventListener('touchmove', e => { if (!isDrawing) return; const p = getPos(e); scratch(p.x, p.y); }, { passive: true });
-      sCanvas.addEventListener('touchend', () => { isDrawing = false; });
+      }, 45);
     }
 
-    /* === הפעלת המעשה בסוף === */
-    function triggerAction() {
-      explodeMode = true;
-      setTimeout(() => { explodeMode = false; }, 650);
-      document.getElementById('doActionBtn').style.display = 'none';
-      document.getElementById('actionPass').style.display = 'block';
+    function stopScan() {
+      if (scanCompleted) return;
+      clearInterval(scanTimer);
+      scannerBtn.classList.remove('holding');
+      scanProgress = 0;
+      scanFill.style.height = "0%";
+      scanStatus.innerText = "תחזיקי 1.5 שניות לאימות";
+    }
+
+    scannerWrap.addEventListener('pointerdown', startScan);
+    window.addEventListener('pointerup', stopScan);
+    window.addEventListener('pointercancel', stopScan);
+
+    /* ==============================================================
+       === שלב 1: תפיסת 5 ניצוצות (5 שניות מהירות) ===
+       ============================================================== */
+    const arena = document.getElementById('arena');
+    const energyFill = document.getElementById('energyFill');
+    const arenaMsg = document.getElementById('arenaMsg');
+    let caughtCount = 0;
+
+    function spawnSpark() {
+      const old = arena.querySelector('.spark-orb');
+      if (old) old.remove();
+
+      const orb = document.createElement('div');
+      orb.className = 'spark-orb';
+      orb.innerText = '✨';
+
+      const maxX = arena.clientWidth - 70;
+      const maxY = arena.clientHeight - 90;
+      orb.style.left = `${Math.max(16, Math.random() * maxX)}px`;
+      orb.style.top = `${Math.max(16, Math.random() * maxY)}px`;
+
+      orb.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        caughtCount++;
+        if (navigator.vibrate) navigator.vibrate(30);
+        triggerBurst(9);
+
+        const pct = (caughtCount / 5) * 100;
+        energyFill.style.width = `${pct}%`;
+        arenaMsg.innerText = CONFIG.sparkPhrases[caughtCount - 1] || "";
+
+        if (caughtCount >= 5) {
+          orb.remove();
+          setTimeout(() => switchStep(2), 380);
+        } else {
+          spawnSpark();
+        }
+      });
+
+      arena.appendChild(orb);
+    }
+
+    /* ==============================================================
+       === שלב 2: ספירה לאחור ליום שישי ב-21:00 + הורדת אירוע ליומן ===
+       ============================================================== */
+    function getNextFriday2100() {
+      const now = new Date();
+      const target = new Date(now);
+      const day = now.getDay(); // 5 = יום שישי
+      let daysUntilFriday = (5 - day + 7) % 7;
+      if (daysUntilFriday === 0 && (now.getHours() > 21 || (now.getHours() === 21 && now.getMinutes() > 0))) {
+        daysUntilFriday = 7;
+      }
+      target.setDate(now.getDate() + daysUntilFriday);
+      target.setHours(21, 0, 0, 0);
+      return target;
+    }
+
+    function startFridayCountdown() {
+      const target = getNextFriday2100();
+
+      function update() {
+        const diff = Math.max(0, target - new Date());
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / 1000 / 60) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+
+        document.getElementById('cdDays').innerText = String(d).padStart(2, '0');
+        document.getElementById('cdHours').innerText = String(h).padStart(2, '0');
+        document.getElementById('cdMins').innerText = String(m).padStart(2, '0');
+        document.getElementById('cdSecs').innerText = String(s).padStart(2, '0');
+      }
+
+      update();
+      setInterval(update, 1000);
+    }
+
+    function downloadCalendarInvite() {
+      triggerBurst(18);
+      const start = getNextFriday2100();
+      const end = new Date(start.getTime() + 3 * 60 * 60 * 1000);
+
+      const fmt = (dt) => dt.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//VIP Date//HE',
+        'BEGIN:VEVENT',
+        `DTSTART:${fmt(start)}`,
+        `DTEND:${fmt(end)}`,
+        'SUMMARY:יום שישי ב-21:00 // תהיי מוכנה ✨',
+        'DESCRIPTION:אני לוקח אותך לאנשהו. תלבשי יפה וחם.',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'friday-night.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      document.getElementById('savedNote').style.display = 'block';
     }
   </script>
 </body>
