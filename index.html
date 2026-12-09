@@ -10,7 +10,7 @@
   <style>
     :root {
       --bg-dark: #050508;
-      --card-bg: rgba(18, 18, 28, 0.72);
+      --card-bg: rgba(18, 18, 28, 0.74);
       --border-glass: rgba(255, 255, 255, 0.14);
       --primary: #ff2a5f;
       --primary-glow: rgba(255, 42, 95, 0.55);
@@ -68,7 +68,7 @@
       width: 100%;
       flex-direction: column;
       align-items: center;
-      animation: popIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: popIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .step.active {
@@ -76,7 +76,7 @@
     }
 
     @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.94) translateY(16px); }
+      0% { opacity: 0; transform: scale(0.95) translateY(14px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
@@ -92,7 +92,7 @@
       font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.05em;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .dot-live {
@@ -111,30 +111,48 @@
 
     h1 {
       font-family: 'Frank Ruhl Libre', serif;
-      font-size: 2.1rem;
+      font-size: 2.05rem;
       line-height: 1.2;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     h2 {
       font-family: 'Frank Ruhl Libre', serif;
-      font-size: 1.7rem;
-      margin-bottom: 8px;
+      font-size: 1.65rem;
+      margin-bottom: 6px;
     }
 
     .sub {
       color: var(--text-muted);
-      font-size: 1.05rem;
-      line-height: 1.5;
-      margin-bottom: 24px;
+      font-size: 1rem;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .btn-main {
+      background: linear-gradient(135deg, var(--primary) 0%, #c9184a 100%);
+      color: #fff;
+      border: none;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: 'Assistant', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 10px 26px var(--primary-glow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-main:active {
+      transform: scale(0.96);
     }
 
     /* סורק טביעת אצבע */
     .scanner-wrap {
       position: relative;
-      width: 116px;
-      height: 116px;
-      margin: 12px 0 18px;
+      width: 112px;
+      height: 112px;
+      margin: 10px 0 14px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -154,8 +172,8 @@
     }
 
     .scanner-btn {
-      width: 92px;
-      height: 92px;
+      width: 90px;
+      height: 90px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(255, 42, 95, 0.25) 0%, rgba(15, 15, 25, 0.9) 75%);
       border: 2px solid var(--primary);
@@ -184,8 +202,8 @@
     }
 
     .fingerprint-svg {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       fill: none;
       stroke: #fff;
       stroke-width: 1.8;
@@ -204,13 +222,13 @@
     .arena {
       position: relative;
       width: 100%;
-      height: 270px;
+      height: 245px;
       border-radius: 22px;
       background: var(--card-bg);
       border: 1px solid var(--border-glass);
       backdrop-filter: blur(12px);
       overflow: hidden;
-      margin: 14px 0 18px;
+      margin: 10px 0 14px;
       box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
     }
 
@@ -220,7 +238,7 @@
       background: rgba(255, 255, 255, 0.1);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .progress-bar-fill {
@@ -232,17 +250,17 @@
 
     .spark-orb {
       position: absolute;
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #fff6cc, var(--gold) 55%, #ff8800 100%);
       box-shadow: 0 0 24px var(--gold-glow), 0 0 8px #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       cursor: pointer;
-      animation: floatOrb 1.8s ease-in-out infinite alternate;
+      animation: floatOrb 1.7s ease-in-out infinite alternate;
       transition: transform 0.15s ease;
     }
 
@@ -257,20 +275,104 @@
 
     .arena-msg {
       position: absolute;
-      bottom: 12px;
+      bottom: 10px;
       left: 0;
       right: 0;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: #e2e8f0;
       font-weight: 600;
       pointer-events: none;
+    }
+
+    /* בחירת ווייב מהירה */
+    .vibe-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .vibe-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .vibe-card:hover {
+      border-color: var(--gold);
+      background: rgba(255, 209, 102, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .vibe-card:active {
+      transform: scale(0.98);
+    }
+
+    /* כרטיס גירוד רמז */
+    .hint-box {
+      position: relative;
+      width: 100%;
+      height: 165px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border-glass);
+      background: rgba(18, 18, 30, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .hint-secret {
+      font-size: 1.15rem;
+      line-height: 1.6;
+      color: #fff;
+      z-index: 1;
+    }
+
+    #hintCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    /* מד טעינה מהיר */
+    .boost-meter {
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-glass);
+      overflow: hidden;
+      margin: 14px 0 18px;
+    }
+
+    .boost-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--gold), var(--cyan));
+      transition: width 0.16s ease;
     }
 
     /* כרטיס VIP סופי */
     .vip-ticket {
       width: 100%;
       border-radius: 26px;
-      padding: 26px 22px;
+      padding: 24px 20px;
       background: linear-gradient(155deg, rgba(28, 24, 38, 0.92) 0%, rgba(12, 12, 18, 0.96) 100%);
       border: 1.5px solid rgba(255, 209, 102, 0.55);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(255, 42, 95, 0.2);
@@ -305,14 +407,14 @@
       font-weight: 700;
       color: var(--gold);
       letter-spacing: 0.06em;
-      padding-bottom: 14px;
+      padding-bottom: 12px;
       border-bottom: 1px dashed rgba(255, 255, 255, 0.18);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .ticket-main-title {
       font-family: 'Frank Ruhl Libre', serif;
-      font-size: 1.75rem;
+      font-size: 1.7rem;
       color: #fff;
       margin-bottom: 6px;
     }
@@ -325,22 +427,22 @@
       padding: 6px 16px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 1.05rem;
-      margin: 8px 0 16px;
+      font-size: 1.02rem;
+      margin: 6px 0 14px;
     }
 
     .ticket-details {
-      font-size: 1.05rem;
-      line-height: 1.65;
+      font-size: 1.02rem;
+      line-height: 1.6;
       color: #e9ecef;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .countdown-box {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .cd-cell {
@@ -351,14 +453,14 @@
     }
 
     .cd-num {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
       color: var(--gold);
       display: block;
     }
 
     .cd-lbl {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
     }
 
@@ -367,19 +469,14 @@
       background: linear-gradient(135deg, #ffd166 0%, #f4a261 100%);
       color: #111;
       border: none;
-      padding: 15px 24px;
+      padding: 14px 22px;
       border-radius: 14px;
-      font-size: 1.05rem;
+      font-size: 1.03rem;
       font-weight: 800;
       font-family: 'Assistant', sans-serif;
       cursor: pointer;
       box-shadow: 0 10px 28px rgba(255, 209, 102, 0.35);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .btn-gold:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 34px rgba(255, 209, 102, 0.5);
     }
 
     .btn-gold:active {
@@ -388,8 +485,8 @@
 
     .saved-note {
       display: none;
-      margin-top: 12px;
-      font-size: 0.9rem;
+      margin-top: 10px;
+      font-size: 0.88rem;
       color: var(--cyan);
       font-weight: 600;
     }
@@ -401,12 +498,12 @@
 
   <div class="app-shell">
 
-    <!-- שלב 0: פתיחה + סורק ביומטרי מהיר -->
+    <!-- שלב 0: פתיחה + סורק ביומטרי -->
     <div id="step-0" class="step active">
-      <div style="height: 190px;"></div>
+      <div style="height: 175px;"></div>
       <div class="badge"><span class="dot-live"></span> מצב מעשים // ללא מילים</div>
       <h1 id="titleText">בלי דיבורים.</h1>
-      <p class="sub">תלחצי על הלב למעלה או תניחי אצבע כדי לפתוח.</p>
+      <p class="sub">תלחצי על הלב למעלה או תחזיקי אצבע לפתיחה.</p>
 
       <div class="scanner-wrap" id="scannerWrap">
         <div class="scanner-ring"></div>
@@ -420,11 +517,11 @@
       <div class="scan-status" id="scanStatus">תחזיקי 1.5 שניות לאימות</div>
     </div>
 
-    <!-- שלב 1: 5 שניות אקשן (לטעון את האנרגיה שלנו ל-100%) -->
+    <!-- שלב 1: תפיסת 5 ניצוצות -->
     <div id="step-1" class="step">
-      <div class="badge">שלב מהיר // 5 שניות</div>
+      <div class="badge">שלב 1 // ניצוצות</div>
       <h2>תפסי 5 ניצוצות</h2>
-      <p class="sub" style="margin-bottom: 12px;">מנקים את האפור ומטעינים את הווייב מחדש</p>
+      <p class="sub" style="margin-bottom: 10px;">מנקים את האפור ומטעינים את הווייב</p>
 
       <div class="progress-bar-wrap">
         <div class="progress-bar-fill" id="energyFill"></div>
@@ -435,12 +532,65 @@
       </div>
     </div>
 
-    <!-- שלב 2: כרטיס VIP סגור ביומן -->
+    <!-- שלב 2: בחירת ווייב לערב -->
     <div id="step-2" class="step">
+      <div class="badge">שלב 2 // ווייב</div>
+      <h2>איך בא לך שירגיש?</h2>
+      <p class="sub">בחירה אחת מהירה – בלי התלבטויות</p>
+
+      <div class="vibe-grid">
+        <div class="vibe-card" onclick="pickVibe('רגוע, קליל ובלי דרמה')">
+          <span>רגוע וקליל</span>
+          <span>✨</span>
+        </div>
+        <div class="vibe-card" onclick="pickVibe('צחוק, כיף ואנרגיה טובה')">
+          <span>צחוק ואנרגיה</span>
+          <span>⚡</span>
+        </div>
+        <div class="vibe-card" onclick="pickVibe('קרוב, חם ורק שנינו')">
+          <span>קרוב וחם</span>
+          <span>🔥</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- שלב 3: גירוד רמז קצר -->
+    <div id="step-3" class="step">
+      <div class="badge">שלב 3 // רמז</div>
+      <h2>תגרדי רמז קצר</h2>
+      <p class="sub" style="margin-bottom: 10px;">העבירי אצבע על השכבה הכהה</p>
+
+      <div class="hint-box">
+        <div class="hint-secret">
+          אין רמז מלא – <strong style="color: var(--gold);">ההפתעה מחכה בשישי.</strong><br>
+          רק תדעי שהכל כבר סגור מראש.
+        </div>
+        <canvas id="hintCanvas"></canvas>
+      </div>
+
+      <button class="btn-main" onclick="switchStep(4)">הלאה לטעינה</button>
+    </div>
+
+    <!-- שלב 4: בוסט טעינה מהיר -->
+    <div id="step-4" class="step">
+      <div class="badge">שלב 4 // נעילה</div>
+      <h2>תמלאי את המד ל-100%</h2>
+      <p class="sub" style="margin-bottom: 6px;">תלחצי מהר על הכפתור</p>
+
+      <div class="boost-meter">
+        <div class="boost-fill" id="boostFill"></div>
+      </div>
+      <div id="boostPct" style="font-weight: 800; color: var(--gold); margin-bottom: 14px;">0%</div>
+
+      <button class="btn-main" id="boostBtn" onclick="tapBoost()">⚡ תני בוסט</button>
+    </div>
+
+    <!-- שלב 5: כרטיס VIP סגור ביומן -->
+    <div id="step-5" class="step">
       <div class="vip-ticket">
         <div class="ticket-top">
           <span>PASS // מאושר</span>
-          <span>NO EXCUSES</span>
+          <span id="chosenVibeBadge">NO EXCUSES</span>
         </div>
 
         <div class="ticket-main-title">יום שישי הקרוב</div>
@@ -451,7 +601,7 @@
           תסגרי ביומן ותלבשי יפה וחם.
         </div>
 
-        <div class="countdown-box" id="countdownBox">
+        <div class="countdown-box">
           <div class="cd-cell"><span class="cd-num" id="cdDays">00</span><span class="cd-lbl">ימים</span></div>
           <div class="cd-cell"><span class="cd-num" id="cdHours">00</span><span class="cd-lbl">שעות</span></div>
           <div class="cd-cell"><span class="cd-num" id="cdMins">00</span><span class="cd-lbl">דקות</span></div>
@@ -466,11 +616,8 @@
   </div>
 
   <script>
-    /* ==============================================================
-       === הגדרות אישיות (אפשר לשנות רק אם בא לך) ===
-       ============================================================== */
     const CONFIG = {
-      herName: "", // אפשר להוסיף שם/כינוי או להשאיר ריק
+      herName: "",
       sparkPhrases: [
         "1/5 • פחות רעש",
         "2/5 • יותר כיף",
@@ -484,6 +631,8 @@
       document.getElementById('titleText').innerText = `${CONFIG.herName}, בלי דיבורים.`;
     }
 
+    let selectedVibe = "NO EXCUSES";
+
     /* ==============================================================
        === רקע חלקיקים: לב פועם שמתפוצץ בלחיצה ===
        ============================================================== */
@@ -492,7 +641,6 @@
     let W, H;
     let particles = [];
     let pointer = { x: -9999, y: -9999 };
-    let burstStrength = 0;
 
     function resize() {
       W = canvas.width = window.innerWidth;
@@ -526,7 +674,6 @@
     }
 
     function triggerBurst(power = 12) {
-      burstStrength = power;
       particles.forEach(p => {
         const angle = Math.random() * Math.PI * 2;
         const speed = (Math.random() * 0.7 + 0.3) * power;
@@ -538,8 +685,7 @@
     window.addEventListener('pointerdown', e => {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
-      // אם לוחצים באזור הלב למעלה – פיצוץ מגניב
-      if (e.clientY < H * 0.38) {
+      if (e.clientY < H * 0.36) {
         triggerBurst(14);
       }
     });
@@ -557,9 +703,9 @@
       tick += 0.045;
       const beat = 1 + Math.sin(tick * 2.2) * 0.07 + Math.sin(tick * 4.4) * 0.035;
       const isStep0 = document.getElementById('step-0').classList.contains('active');
-      const scale = Math.min(W, H) * (isStep0 ? 0.0165 : 0.022) * beat;
+      const scale = Math.min(W, H) * (isStep0 ? 0.016 : 0.022) * beat;
       const cx = W / 2;
-      const cy = isStep0 ? H * 0.21 : H * 0.5;
+      const cy = isStep0 ? H * 0.2 : H * 0.5;
 
       particles.forEach(p => {
         const tx = cx + p.bx * scale;
@@ -585,7 +731,7 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fillStyle = p.color;
-        ctx.globalAlpha = isStep0 ? p.alpha : p.alpha * 0.32;
+        ctx.globalAlpha = isStep0 ? p.alpha : p.alpha * 0.3;
         ctx.fill();
       });
 
@@ -597,13 +743,17 @@
     function switchStep(num) {
       document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
       document.getElementById(`step-${num}`).classList.add('active');
-      triggerBurst(16);
+      triggerBurst(15);
       if (num === 1) spawnSpark();
-      if (num === 2) startFridayCountdown();
+      if (num === 3) initHintScratch();
+      if (num === 5) {
+        document.getElementById('chosenVibeBadge').innerText = selectedVibe;
+        startFridayCountdown();
+      }
     }
 
     /* ==============================================================
-       === שלב 0: סורק טביעת אצבע (1.4 שניות) ===
+       === שלב 0: סורק טביעת אצבע ===
        ============================================================== */
     const scannerWrap = document.getElementById('scannerWrap');
     const scannerBtn = document.getElementById('scannerBtn');
@@ -629,7 +779,7 @@
           scanCompleted = true;
           scanStatus.innerText = "אושר! נכנסים...";
           if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
-          setTimeout(() => switchStep(1), 260);
+          setTimeout(() => switchStep(1), 240);
         }
       }, 45);
     }
@@ -648,7 +798,7 @@
     window.addEventListener('pointercancel', stopScan);
 
     /* ==============================================================
-       === שלב 1: תפיסת 5 ניצוצות (5 שניות מהירות) ===
+       === שלב 1: תפיסת 5 ניצוצות ===
        ============================================================== */
     const arena = document.getElementById('arena');
     const energyFill = document.getElementById('energyFill');
@@ -663,10 +813,10 @@
       orb.className = 'spark-orb';
       orb.innerText = '✨';
 
-      const maxX = arena.clientWidth - 70;
-      const maxY = arena.clientHeight - 90;
-      orb.style.left = `${Math.max(16, Math.random() * maxX)}px`;
-      orb.style.top = `${Math.max(16, Math.random() * maxY)}px`;
+      const maxX = arena.clientWidth - 68;
+      const maxY = arena.clientHeight - 85;
+      orb.style.left = `${Math.max(14, Math.random() * maxX)}px`;
+      orb.style.top = `${Math.max(14, Math.random() * maxY)}px`;
 
       orb.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
@@ -680,7 +830,7 @@
 
         if (caughtCount >= 5) {
           orb.remove();
-          setTimeout(() => switchStep(2), 380);
+          setTimeout(() => switchStep(2), 340);
         } else {
           spawnSpark();
         }
@@ -690,12 +840,77 @@
     }
 
     /* ==============================================================
-       === שלב 2: ספירה לאחור ליום שישי ב-21:00 + הורדת אירוע ליומן ===
+       === שלב 2: בחירת ווייב ===
+       ============================================================== */
+    function pickVibe(vibe) {
+      selectedVibe = vibe;
+      if (navigator.vibrate) navigator.vibrate(30);
+      switchStep(3);
+    }
+
+    /* ==============================================================
+       === שלב 3: גירוד רמז ===
+       ============================================================== */
+    function initHintScratch() {
+      const hCanvas = document.getElementById('hintCanvas');
+      const hCtx = hCanvas.getContext('2d');
+      const rect = hCanvas.parentElement.getBoundingClientRect();
+      hCanvas.width = rect.width;
+      hCanvas.height = rect.height;
+
+      hCtx.fillStyle = '#232538';
+      hCtx.fillRect(0, 0, hCanvas.width, hCanvas.height);
+
+      hCtx.fillStyle = 'rgba(255, 209, 102, 0.45)';
+      hCtx.font = '700 17px Assistant';
+      hCtx.textAlign = 'center';
+      hCtx.fillText('✨ גרדי כאן לחשיפה ✨', hCanvas.width / 2, hCanvas.height / 2 + 6);
+
+      let drawing = false;
+      function erase(x, y) {
+        hCtx.globalCompositeOperation = 'destination-out';
+        hCtx.beginPath();
+        hCtx.arc(x, y, 28, 0, Math.PI * 2);
+        hCtx.fill();
+      }
+      function pos(e) {
+        const r = hCanvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: cx - r.left, y: cy - r.top };
+      }
+
+      hCanvas.addEventListener('mousedown', e => { drawing = true; const p = pos(e); erase(p.x, p.y); });
+      hCanvas.addEventListener('mousemove', e => { if (drawing) { const p = pos(e); erase(p.x, p.y); } });
+      window.addEventListener('mouseup', () => { drawing = false; });
+
+      hCanvas.addEventListener('touchstart', e => { drawing = true; const p = pos(e); erase(p.x, p.y); }, { passive: true });
+      hCanvas.addEventListener('touchmove', e => { if (drawing) { const p = pos(e); erase(p.x, p.y); } }, { passive: true });
+      hCanvas.addEventListener('touchend', () => { drawing = false; });
+    }
+
+    /* ==============================================================
+       === שלב 4: מד טעינה מהיר ===
+       ============================================================== */
+    let boostVal = 0;
+    function tapBoost() {
+      boostVal = Math.min(100, boostVal + 20);
+      if (navigator.vibrate) navigator.vibrate(20);
+      triggerBurst(7);
+      document.getElementById('boostFill').style.width = `${boostVal}%`;
+      document.getElementById('boostPct').innerText = `${boostVal}%`;
+      if (boostVal >= 100) {
+        setTimeout(() => switchStep(5), 260);
+      }
+    }
+
+    /* ==============================================================
+       === שלב 5: ספירה לאחור ליום שישי ב-21:00 + יומן ===
        ============================================================== */
     function getNextFriday2100() {
       const now = new Date();
       const target = new Date(now);
-      const day = now.getDay(); // 5 = יום שישי
+      const day = now.getDay();
       let daysUntilFriday = (5 - day + 7) % 7;
       if (daysUntilFriday === 0 && (now.getHours() > 21 || (now.getHours() === 21 && now.getMinutes() > 0))) {
         daysUntilFriday = 7;
@@ -740,7 +955,7 @@
         `DTSTART:${fmt(start)}`,
         `DTEND:${fmt(end)}`,
         'SUMMARY:יום שישי ב-21:00 // תהיי מוכנה ✨',
-        'DESCRIPTION:אני לוקח אותך לאנשהו. תלבשי יפה וחם.',
+        `DESCRIPTION:אני לוקח אותך לאנשהו. תלבשי יפה וחם. (${selectedVibe})`,
         'END:VEVENT',
         'END:VCALENDAR'
       ].join('\r\n');
