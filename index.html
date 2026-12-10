@@ -2,976 +2,287 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>גישה מאובטחת // יום שישי</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=Frank+Ruhl+Libre:wght@700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>הודעה בדרך אלייך...</title>
   <style>
-    :root {
-      --bg-dark: #050508;
-      --card-bg: rgba(18, 18, 28, 0.74);
-      --border-glass: rgba(255, 255, 255, 0.14);
-      --primary: #ff2a5f;
-      --primary-glow: rgba(255, 42, 95, 0.55);
-      --gold: #ffd166;
-      --gold-glow: rgba(255, 209, 102, 0.45);
-      --cyan: #00f5d4;
-      --text-main: #ffffff;
-      --text-muted: #9fa6b2;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
+    }
+
+    :root {
+      --bg-dark: #0f0c18;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --pink: #ff4d8d;
+      --rose: #ff85b3;
+      --gold: #ffd166;
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.72);
     }
 
     body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: 'Assistant', sans-serif;
-      overflow: hidden;
-      height: 100dvh;
-      width: 100vw;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 77, 141, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(255, 209, 102, 0.14), transparent 45%),
+        var(--bg-dark);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    #bgCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-    }
-
-    .app-shell {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 480px;
-      height: 100dvh;
       padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
+      overflow-x: hidden;
     }
 
-    .step {
-      display: none;
+    .card {
       width: 100%;
-      flex-direction: column;
-      align-items: center;
-      animation: popIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .step.active {
-      display: flex;
-    }
-
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.95) translateY(14px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
+      max-width: 410px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 28px;
+      padding: 28px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 14px;
+      gap: 7px;
+      padding: 6px 13px;
       border-radius: 999px;
-      background: rgba(255, 42, 95, 0.14);
-      border: 1px solid rgba(255, 42, 95, 0.4);
-      color: #ff7597;
+      background: rgba(255, 77, 141, 0.16);
+      border: 1px solid rgba(255, 77, 141, 0.35);
+      color: var(--rose);
       font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      margin-bottom: 12px;
-    }
-
-    .dot-live {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--primary);
-      box-shadow: 0 0 8px var(--primary);
-      animation: blink 1.2s infinite;
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
-    }
-
-    h1 {
-      font-family: 'Frank Ruhl Libre', serif;
-      font-size: 2.05rem;
-      line-height: 1.2;
-      margin-bottom: 8px;
-    }
-
-    h2 {
-      font-family: 'Frank Ruhl Libre', serif;
-      font-size: 1.65rem;
-      margin-bottom: 6px;
-    }
-
-    .sub {
-      color: var(--text-muted);
-      font-size: 1rem;
-      line-height: 1.45;
+      font-weight: 600;
+      letter-spacing: 0.2px;
       margin-bottom: 18px;
     }
 
-    .btn-main {
-      background: linear-gradient(135deg, var(--primary) 0%, #c9184a 100%);
-      color: #fff;
-      border: none;
-      padding: 13px 28px;
-      border-radius: 999px;
-      font-size: 1rem;
-      font-weight: 700;
-      font-family: 'Assistant', sans-serif;
-      cursor: pointer;
-      box-shadow: 0 10px 26px var(--primary-glow);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .btn-main:active {
-      transform: scale(0.96);
-    }
-
-    /* סורק טביעת אצבע */
-    .scanner-wrap {
-      position: relative;
-      width: 112px;
-      height: 112px;
-      margin: 10px 0 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .scanner-ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 2px dashed rgba(255, 42, 95, 0.45);
-      animation: spinSlow 10s linear infinite;
-    }
-
-    @keyframes spinSlow {
-      to { transform: rotate(360deg); }
-    }
-
-    .scanner-btn {
-      width: 90px;
-      height: 90px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 42, 95, 0.25) 0%, rgba(15, 15, 25, 0.9) 75%);
-      border: 2px solid var(--primary);
-      box-shadow: 0 0 25px var(--primary-glow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .scanner-btn.holding {
-      transform: scale(0.93);
-      box-shadow: 0 0 40px var(--primary);
-    }
-
-    .scan-fill {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 0%;
-      background: linear-gradient(to top, rgba(255, 42, 95, 0.65), rgba(255, 209, 102, 0.45));
-      transition: height 0.05s linear;
-    }
-
-    .fingerprint-svg {
-      width: 42px;
-      height: 42px;
-      fill: none;
-      stroke: #fff;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      z-index: 2;
-    }
-
-    .scan-status {
-      font-size: 0.9rem;
-      color: var(--gold);
-      font-weight: 600;
-      min-height: 22px;
-    }
-
-    /* משחקון תפיסת ניצוצות */
-    .arena {
-      position: relative;
-      width: 100%;
-      height: 245px;
-      border-radius: 22px;
-      background: var(--card-bg);
-      border: 1px solid var(--border-glass);
-      backdrop-filter: blur(12px);
-      overflow: hidden;
-      margin: 10px 0 14px;
-      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
-    }
-
-    .progress-bar-wrap {
-      width: 100%;
+    .dot {
+      width: 8px;
       height: 8px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 6px;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--primary), var(--gold));
-      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .spark-orb {
-      position: absolute;
-      width: 52px;
-      height: 52px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fff6cc, var(--gold) 55%, #ff8800 100%);
-      box-shadow: 0 0 24px var(--gold-glow), 0 0 8px #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.3rem;
-      cursor: pointer;
-      animation: floatOrb 1.7s ease-in-out infinite alternate;
-      transition: transform 0.15s ease;
+      background: var(--pink);
+      box-shadow: 0 0 10px var(--pink);
+      animation: pulse 1.5s infinite;
     }
 
-    .spark-orb:active {
-      transform: scale(0.8);
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
     }
 
-    @keyframes floatOrb {
-      from { transform: translateY(-6px) scale(0.96); }
-      to { transform: translateY(6px) scale(1.05); }
+    .step {
+      display: none;
+      animation: fadeUp 0.4s ease forwards;
     }
 
-    .arena-msg {
-      position: absolute;
-      bottom: 10px;
-      left: 0;
-      right: 0;
-      font-size: 0.9rem;
-      color: #e2e8f0;
-      font-weight: 600;
-      pointer-events: none;
-    }
-
-    /* בחירת ווייב מהירה */
-    .vibe-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      width: 100%;
-      margin-bottom: 14px;
-    }
-
-    .vibe-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-glass);
-      border-radius: 16px;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .vibe-card:hover {
-      border-color: var(--gold);
-      background: rgba(255, 209, 102, 0.08);
-      transform: translateY(-1px);
-    }
-
-    .vibe-card:active {
-      transform: scale(0.98);
-    }
-
-    /* כרטיס גירוד רמז */
-    .hint-box {
-      position: relative;
-      width: 100%;
-      height: 165px;
-      border-radius: 20px;
-      overflow: hidden;
-      border: 1px solid var(--border-glass);
-      background: rgba(18, 18, 30, 0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-
-    .hint-secret {
-      font-size: 1.15rem;
-      line-height: 1.6;
-      color: #fff;
-      z-index: 1;
-    }
-
-    #hintCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 2;
-      cursor: grab;
-      touch-action: none;
-    }
-
-    /* מד טעינה מהיר */
-    .boost-meter {
-      width: 100%;
-      height: 18px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border-glass);
-      overflow: hidden;
-      margin: 14px 0 18px;
-    }
-
-    .boost-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--primary), var(--gold), var(--cyan));
-      transition: width 0.16s ease;
-    }
-
-    /* כרטיס VIP סופי */
-    .vip-ticket {
-      width: 100%;
-      border-radius: 26px;
-      padding: 24px 20px;
-      background: linear-gradient(155deg, rgba(28, 24, 38, 0.92) 0%, rgba(12, 12, 18, 0.96) 100%);
-      border: 1.5px solid rgba(255, 209, 102, 0.55);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(255, 42, 95, 0.2);
-      backdrop-filter: blur(18px);
-      position: relative;
-      overflow: hidden;
-      text-align: center;
-    }
-
-    .vip-ticket::before {
-      content: "";
-      position: absolute;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
-      background: linear-gradient(45deg, transparent 42%, rgba(255, 209, 102, 0.12) 50%, transparent 58%);
-      animation: sheen 4s infinite;
-      pointer-events: none;
-    }
-
-    @keyframes sheen {
-      0% { transform: translateX(-40%) translateY(-40%); }
-      100% { transform: translateX(40%) translateY(40%); }
-    }
-
-    .ticket-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--gold);
-      letter-spacing: 0.06em;
-      padding-bottom: 12px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.18);
-      margin-bottom: 14px;
-    }
-
-    .ticket-main-title {
-      font-family: 'Frank Ruhl Libre', serif;
-      font-size: 1.7rem;
-      color: #fff;
-      margin-bottom: 6px;
-    }
-
-    .ticket-time {
-      display: inline-block;
-      background: rgba(255, 42, 95, 0.2);
-      border: 1px solid rgba(255, 42, 95, 0.45);
-      color: #ff85a1;
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 1.02rem;
-      margin: 6px 0 14px;
-    }
-
-    .ticket-details {
-      font-size: 1.02rem;
-      line-height: 1.6;
-      color: #e9ecef;
-      margin-bottom: 16px;
-    }
-
-    .countdown-box {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .cd-cell {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 8px 4px;
-    }
-
-    .cd-num {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--gold);
+    .step.active {
       display: block;
     }
 
-    .cd-lbl {
-      font-size: 0.7rem;
-      color: var(--text-muted);
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .btn-gold {
-      width: 100%;
-      background: linear-gradient(135deg, #ffd166 0%, #f4a261 100%);
-      color: #111;
-      border: none;
-      padding: 14px 22px;
-      border-radius: 14px;
-      font-size: 1.03rem;
+    .icon-ring {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 18px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(255, 77, 141, 0.25), rgba(255, 209, 102, 0.18));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      box-shadow: 0 12px 28px rgba(255, 77, 141, 0.18);
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      line-height: 1.3;
+      margin-bottom: 10px;
       font-weight: 800;
-      font-family: 'Assistant', sans-serif;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .clue-box {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px dashed rgba(255, 209, 102, 0.45);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 22px;
+      color: #fff6dc;
+      font-size: 0.96rem;
+      line-height: 1.55;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 20px;
+      font-size: 1rem;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 10px 28px rgba(255, 209, 102, 0.35);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      font-family: inherit;
     }
 
-    .btn-gold:active {
-      transform: scale(0.98);
+    .btn:active {
+      transform: scale(0.97);
     }
 
-    .saved-note {
-      display: none;
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink), #ff2e63);
+      color: #fff;
+      box-shadow: 0 12px 26px rgba(255, 77, 141, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       margin-top: 10px;
-      font-size: 0.88rem;
-      color: var(--cyan);
+      font-size: 0.9rem;
+      padding: 12px 16px;
+    }
+
+    .final-banner {
+      background: linear-gradient(135deg, rgba(255, 77, 141, 0.22), rgba(255, 209, 102, 0.2));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 18px;
+    }
+
+    .final-banner .big-line {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .final-banner .sub-line {
+      font-size: 0.92rem;
+      color: var(--gold);
       font-weight: 600;
+      margin-bottom: 0;
+    }
+
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 50;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -30px;
+      font-size: 1.3rem;
+      animation: floatUp 2.6s ease-out forwards;
+      opacity: 0;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-95vh) scale(1.25); opacity: 0; }
     }
   </style>
 </head>
 <body>
+  <div class="hearts-layer" id="heartsLayer"></div>
 
-  <canvas id="bgCanvas"></canvas>
-
-  <div class="app-shell">
-
-    <!-- שלב 0: פתיחה + סורק ביומטרי -->
-    <div id="step-0" class="step active">
-      <div style="height: 175px;"></div>
-      <div class="badge"><span class="dot-live"></span> מצב מעשים // ללא מילים</div>
-      <h1 id="titleText">בלי דיבורים.</h1>
-      <p class="sub">תלחצי על הלב למעלה או תחזיקי אצבע לפתיחה.</p>
-
-      <div class="scanner-wrap" id="scannerWrap">
-        <div class="scanner-ring"></div>
-        <div class="scanner-btn" id="scannerBtn">
-          <div class="scan-fill" id="scanFill"></div>
-          <svg class="fingerprint-svg" viewBox="0 0 24 24">
-            <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
-          </svg>
-        </div>
-      </div>
-      <div class="scan-status" id="scanStatus">תחזיקי 1.5 שניות לאימות</div>
+  <main class="card">
+    <div class="badge">
+      <span class="dot"></span>
+      <span>שידור חי מהשטח</span>
     </div>
 
-    <!-- שלב 1: תפיסת 5 ניצוצות -->
-    <div id="step-1" class="step">
-      <div class="badge">שלב 1 // ניצוצות</div>
-      <h2>תפסי 5 ניצוצות</h2>
-      <p class="sub" style="margin-bottom: 10px;">מנקים את האפור ומטעינים את הווייב</p>
+    <!-- שלב 1: מסתורי ולא ברור מה זה -->
+    <section class="step active" id="step1">
+      <div class="icon-ring">📩</div>
+      <h1>התקבלה הודעה חדשה</h1>
+      <p>מישהו שלח לך משהו קטן שלא כדאי להשאיר סגור בפנים...</p>
+      <button class="btn btn-primary" onclick="goToStep(2)">לפתיחת ההודעה</button>
+    </section>
 
-      <div class="progress-bar-wrap">
-        <div class="progress-bar-fill" id="energyFill"></div>
+    <!-- שלב 2: רמז קטן וחמוד -->
+    <section class="step" id="step2">
+      <div class="icon-ring">👀</div>
+      <h1>יש לך משימה אחת</h1>
+      <div class="clue-box">
+        בלי לחשוב יותר מדי.<br />
+        תשימי נעליים, קחי את הטלפון, וצאי רגע החוצה.
       </div>
+      <button class="btn btn-primary" onclick="revealOutside()">אני בדרך החוצה</button>
+      <button class="btn btn-secondary" onclick="goToStep(1)">רגע, מה היה כתוב?</button>
+    </section>
 
-      <div class="arena" id="arena">
-        <div class="arena-msg" id="arenaMsg">לחצי על הניצוץ הזהוב!</div>
+    <!-- שלב 3: חשיפה סופית -->
+    <section class="step" id="step3">
+      <div class="icon-ring">❤️</div>
+      <h1>הפתעה מחכה לך בחוץ</h1>
+      <div class="final-banner">
+        <div class="big-line">אני כבר כאן בחוץ עם כמה דברים בשבילך</div>
+        <div class="sub-line">צאי אליי, אל תתני לי לחכות לבד ✨</div>
       </div>
-    </div>
-
-    <!-- שלב 2: בחירת ווייב לערב -->
-    <div id="step-2" class="step">
-      <div class="badge">שלב 2 // ווייב</div>
-      <h2>איך בא לך שירגיש?</h2>
-      <p class="sub">בחירה אחת מהירה – בלי התלבטויות</p>
-
-      <div class="vibe-grid">
-        <div class="vibe-card" onclick="pickVibe('רגוע, קליל ובלי דרמה')">
-          <span>רגוע וקליל</span>
-          <span>✨</span>
-        </div>
-        <div class="vibe-card" onclick="pickVibe('צחוק, כיף ואנרגיה טובה')">
-          <span>צחוק ואנרגיה</span>
-          <span>⚡</span>
-        </div>
-        <div class="vibe-card" onclick="pickVibe('קרוב, חם ורק שנינו')">
-          <span>קרוב וחם</span>
-          <span>🔥</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- שלב 3: גירוד רמז קצר -->
-    <div id="step-3" class="step">
-      <div class="badge">שלב 3 // רמז</div>
-      <h2>תגרדי רמז קצר</h2>
-      <p class="sub" style="margin-bottom: 10px;">העבירי אצבע על השכבה הכהה</p>
-
-      <div class="hint-box">
-        <div class="hint-secret">
-          אין רמז מלא – <strong style="color: var(--gold);">ההפתעה מחכה בשישי.</strong><br>
-          רק תדעי שהכל כבר סגור מראש.
-        </div>
-        <canvas id="hintCanvas"></canvas>
-      </div>
-
-      <button class="btn-main" onclick="switchStep(4)">הלאה לטעינה</button>
-    </div>
-
-    <!-- שלב 4: בוסט טעינה מהיר -->
-    <div id="step-4" class="step">
-      <div class="badge">שלב 4 // נעילה</div>
-      <h2>תמלאי את המד ל-100%</h2>
-      <p class="sub" style="margin-bottom: 6px;">תלחצי מהר על הכפתור</p>
-
-      <div class="boost-meter">
-        <div class="boost-fill" id="boostFill"></div>
-      </div>
-      <div id="boostPct" style="font-weight: 800; color: var(--gold); margin-bottom: 14px;">0%</div>
-
-      <button class="btn-main" id="boostBtn" onclick="tapBoost()">⚡ תני בוסט</button>
-    </div>
-
-    <!-- שלב 5: כרטיס VIP סגור ביומן -->
-    <div id="step-5" class="step">
-      <div class="vip-ticket">
-        <div class="ticket-top">
-          <span>PASS // מאושר</span>
-          <span id="chosenVibeBadge">NO EXCUSES</span>
-        </div>
-
-        <div class="ticket-main-title">יום שישי הקרוב</div>
-        <div class="ticket-time">שעה 21:00 בול</div>
-
-        <div class="ticket-details">
-          תהיי מוכנה – <strong style="color: var(--gold);">אני לוקח אותך לאנשהו.</strong><br>
-          תסגרי ביומן ותלבשי יפה וחם.
-        </div>
-
-        <div class="countdown-box">
-          <div class="cd-cell"><span class="cd-num" id="cdDays">00</span><span class="cd-lbl">ימים</span></div>
-          <div class="cd-cell"><span class="cd-num" id="cdHours">00</span><span class="cd-lbl">שעות</span></div>
-          <div class="cd-cell"><span class="cd-num" id="cdMins">00</span><span class="cd-lbl">דקות</span></div>
-          <div class="cd-cell"><span class="cd-num" id="cdSecs">00</span><span class="cd-lbl">שניות</span></div>
-        </div>
-
-        <button class="btn-gold" onclick="downloadCalendarInvite()">📅 תנעלי לי את זה ביומן</button>
-        <div class="saved-note" id="savedNote">הקובץ ירד – תלחצי עליו כדי לשמור ביומן שלך ✨</div>
-      </div>
-    </div>
-
-  </div>
+      <p style="margin-bottom: 0;">הדלת מחכה לך בצד השני.</p>
+    </section>
+  </main>
 
   <script>
-    const CONFIG = {
-      herName: "",
-      sparkPhrases: [
-        "1/5 • פחות רעש",
-        "2/5 • יותר כיף",
-        "3/5 • הווייב חוזר",
-        "4/5 • כמעט מוכן...",
-        "5/5 • ננעל!"
-      ]
-    };
-
-    if (CONFIG.herName) {
-      document.getElementById('titleText').innerText = `${CONFIG.herName}, בלי דיבורים.`;
+    function goToStep(stepNumber) {
+      document.querySelectorAll('.step').forEach((el) => el.classList.remove('active'));
+      document.getElementById(`step${stepNumber}`).classList.add('active');
     }
 
-    let selectedVibe = "NO EXCUSES";
-
-    /* ==============================================================
-       === רקע חלקיקים: לב פועם שמתפוצץ בלחיצה ===
-       ============================================================== */
-    const canvas = document.getElementById('bgCanvas');
-    const ctx = canvas.getContext('2d');
-    let W, H;
-    let particles = [];
-    let pointer = { x: -9999, y: -9999 };
-
-    function resize() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    function heartFormula(t) {
-      return {
-        x: 16 * Math.pow(Math.sin(t), 3),
-        y: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
-      };
+    function revealOutside() {
+      goToStep(3);
+      launchHearts();
     }
 
-    for (let i = 0; i < 420; i++) {
-      const t = Math.random() * Math.PI * 2;
-      const spread = 0.72 + Math.random() * 0.36;
-      const pt = heartFormula(t);
-      particles.push({
-        bx: pt.x * spread,
-        by: pt.y * spread,
-        x: Math.random() * W,
-        y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 6,
-        vy: (Math.random() - 0.5) * 6,
-        size: Math.random() * 2.3 + 0.9,
-        color: Math.random() > 0.25 ? '#ff2a5f' : '#ffd166',
-        alpha: Math.random() * 0.6 + 0.4
-      });
-    }
+    function launchHearts() {
+      const layer = document.getElementById('heartsLayer');
+      const emojis = ['❤️', '💖', '✨', '🥰', '💕'];
 
-    function triggerBurst(power = 12) {
-      particles.forEach(p => {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = (Math.random() * 0.7 + 0.3) * power;
-        p.vx += Math.cos(angle) * speed;
-        p.vy += Math.sin(angle) * speed;
-      });
-    }
+      for (let i = 0; i < 22; i++) {
+        setTimeout(() => {
+          const heart = document.createElement('span');
+          heart.className = 'floating-heart';
+          heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          heart.style.left = `${Math.random() * 92 + 4}%`;
+          heart.style.animationDuration = `${2.1 + Math.random() * 1.3}s`;
+          layer.appendChild(heart);
 
-    window.addEventListener('pointerdown', e => {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      if (e.clientY < H * 0.36) {
-        triggerBurst(14);
+          setTimeout(() => heart.remove(), 3500);
+        }, i * 85);
       }
-    });
-
-    window.addEventListener('pointermove', e => {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-    });
-
-    let tick = 0;
-    function renderCanvas() {
-      ctx.fillStyle = 'rgba(5, 5, 8, 0.24)';
-      ctx.fillRect(0, 0, W, H);
-
-      tick += 0.045;
-      const beat = 1 + Math.sin(tick * 2.2) * 0.07 + Math.sin(tick * 4.4) * 0.035;
-      const isStep0 = document.getElementById('step-0').classList.contains('active');
-      const scale = Math.min(W, H) * (isStep0 ? 0.016 : 0.022) * beat;
-      const cx = W / 2;
-      const cy = isStep0 ? H * 0.2 : H * 0.5;
-
-      particles.forEach(p => {
-        const tx = cx + p.bx * scale;
-        const ty = cy + p.by * scale;
-
-        const dx = p.x - pointer.x;
-        const dy = p.y - pointer.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 85) {
-          const f = (85 - dist) / 85;
-          p.vx += (dx / dist) * f * 3.2;
-          p.vy += (dy / dist) * f * 3.2;
-        }
-
-        p.vx += (tx - p.x) * 0.06;
-        p.vy += (ty - p.y) * 0.06;
-        p.vx *= 0.84;
-        p.vy *= 0.84;
-
-        p.x += p.vx;
-        p.y += p.vy;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = isStep0 ? p.alpha : p.alpha * 0.3;
-        ctx.fill();
-      });
-
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(renderCanvas);
-    }
-    renderCanvas();
-
-    function switchStep(num) {
-      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
-      document.getElementById(`step-${num}`).classList.add('active');
-      triggerBurst(15);
-      if (num === 1) spawnSpark();
-      if (num === 3) initHintScratch();
-      if (num === 5) {
-        document.getElementById('chosenVibeBadge').innerText = selectedVibe;
-        startFridayCountdown();
-      }
-    }
-
-    /* ==============================================================
-       === שלב 0: סורק טביעת אצבע ===
-       ============================================================== */
-    const scannerWrap = document.getElementById('scannerWrap');
-    const scannerBtn = document.getElementById('scannerBtn');
-    const scanFill = document.getElementById('scanFill');
-    const scanStatus = document.getElementById('scanStatus');
-
-    let scanProgress = 0;
-    let scanTimer = null;
-    let scanCompleted = false;
-
-    function startScan(e) {
-      if (scanCompleted) return;
-      e.preventDefault();
-      scannerBtn.classList.add('holding');
-      scanStatus.innerText = "סורק...";
-      if (navigator.vibrate) navigator.vibrate(25);
-
-      scanTimer = setInterval(() => {
-        scanProgress += 4;
-        scanFill.style.height = `${scanProgress}%`;
-        if (scanProgress >= 100) {
-          clearInterval(scanTimer);
-          scanCompleted = true;
-          scanStatus.innerText = "אושר! נכנסים...";
-          if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
-          setTimeout(() => switchStep(1), 240);
-        }
-      }, 45);
-    }
-
-    function stopScan() {
-      if (scanCompleted) return;
-      clearInterval(scanTimer);
-      scannerBtn.classList.remove('holding');
-      scanProgress = 0;
-      scanFill.style.height = "0%";
-      scanStatus.innerText = "תחזיקי 1.5 שניות לאימות";
-    }
-
-    scannerWrap.addEventListener('pointerdown', startScan);
-    window.addEventListener('pointerup', stopScan);
-    window.addEventListener('pointercancel', stopScan);
-
-    /* ==============================================================
-       === שלב 1: תפיסת 5 ניצוצות ===
-       ============================================================== */
-    const arena = document.getElementById('arena');
-    const energyFill = document.getElementById('energyFill');
-    const arenaMsg = document.getElementById('arenaMsg');
-    let caughtCount = 0;
-
-    function spawnSpark() {
-      const old = arena.querySelector('.spark-orb');
-      if (old) old.remove();
-
-      const orb = document.createElement('div');
-      orb.className = 'spark-orb';
-      orb.innerText = '✨';
-
-      const maxX = arena.clientWidth - 68;
-      const maxY = arena.clientHeight - 85;
-      orb.style.left = `${Math.max(14, Math.random() * maxX)}px`;
-      orb.style.top = `${Math.max(14, Math.random() * maxY)}px`;
-
-      orb.addEventListener('pointerdown', (e) => {
-        e.stopPropagation();
-        caughtCount++;
-        if (navigator.vibrate) navigator.vibrate(30);
-        triggerBurst(9);
-
-        const pct = (caughtCount / 5) * 100;
-        energyFill.style.width = `${pct}%`;
-        arenaMsg.innerText = CONFIG.sparkPhrases[caughtCount - 1] || "";
-
-        if (caughtCount >= 5) {
-          orb.remove();
-          setTimeout(() => switchStep(2), 340);
-        } else {
-          spawnSpark();
-        }
-      });
-
-      arena.appendChild(orb);
-    }
-
-    /* ==============================================================
-       === שלב 2: בחירת ווייב ===
-       ============================================================== */
-    function pickVibe(vibe) {
-      selectedVibe = vibe;
-      if (navigator.vibrate) navigator.vibrate(30);
-      switchStep(3);
-    }
-
-    /* ==============================================================
-       === שלב 3: גירוד רמז ===
-       ============================================================== */
-    function initHintScratch() {
-      const hCanvas = document.getElementById('hintCanvas');
-      const hCtx = hCanvas.getContext('2d');
-      const rect = hCanvas.parentElement.getBoundingClientRect();
-      hCanvas.width = rect.width;
-      hCanvas.height = rect.height;
-
-      hCtx.fillStyle = '#232538';
-      hCtx.fillRect(0, 0, hCanvas.width, hCanvas.height);
-
-      hCtx.fillStyle = 'rgba(255, 209, 102, 0.45)';
-      hCtx.font = '700 17px Assistant';
-      hCtx.textAlign = 'center';
-      hCtx.fillText('✨ גרדי כאן לחשיפה ✨', hCanvas.width / 2, hCanvas.height / 2 + 6);
-
-      let drawing = false;
-      function erase(x, y) {
-        hCtx.globalCompositeOperation = 'destination-out';
-        hCtx.beginPath();
-        hCtx.arc(x, y, 28, 0, Math.PI * 2);
-        hCtx.fill();
-      }
-      function pos(e) {
-        const r = hCanvas.getBoundingClientRect();
-        const cx = e.touches ? e.touches[0].clientX : e.clientX;
-        const cy = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: cx - r.left, y: cy - r.top };
-      }
-
-      hCanvas.addEventListener('mousedown', e => { drawing = true; const p = pos(e); erase(p.x, p.y); });
-      hCanvas.addEventListener('mousemove', e => { if (drawing) { const p = pos(e); erase(p.x, p.y); } });
-      window.addEventListener('mouseup', () => { drawing = false; });
-
-      hCanvas.addEventListener('touchstart', e => { drawing = true; const p = pos(e); erase(p.x, p.y); }, { passive: true });
-      hCanvas.addEventListener('touchmove', e => { if (drawing) { const p = pos(e); erase(p.x, p.y); } }, { passive: true });
-      hCanvas.addEventListener('touchend', () => { drawing = false; });
-    }
-
-    /* ==============================================================
-       === שלב 4: מד טעינה מהיר ===
-       ============================================================== */
-    let boostVal = 0;
-    function tapBoost() {
-      boostVal = Math.min(100, boostVal + 20);
-      if (navigator.vibrate) navigator.vibrate(20);
-      triggerBurst(7);
-      document.getElementById('boostFill').style.width = `${boostVal}%`;
-      document.getElementById('boostPct').innerText = `${boostVal}%`;
-      if (boostVal >= 100) {
-        setTimeout(() => switchStep(5), 260);
-      }
-    }
-
-    /* ==============================================================
-       === שלב 5: ספירה לאחור ליום שישי ב-21:00 + יומן ===
-       ============================================================== */
-    function getNextFriday2100() {
-      const now = new Date();
-      const target = new Date(now);
-      const day = now.getDay();
-      let daysUntilFriday = (5 - day + 7) % 7;
-      if (daysUntilFriday === 0 && (now.getHours() > 21 || (now.getHours() === 21 && now.getMinutes() > 0))) {
-        daysUntilFriday = 7;
-      }
-      target.setDate(now.getDate() + daysUntilFriday);
-      target.setHours(21, 0, 0, 0);
-      return target;
-    }
-
-    function startFridayCountdown() {
-      const target = getNextFriday2100();
-
-      function update() {
-        const diff = Math.max(0, target - new Date());
-        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-        const m = Math.floor((diff / 1000 / 60) % 60);
-        const s = Math.floor((diff / 1000) % 60);
-
-        document.getElementById('cdDays').innerText = String(d).padStart(2, '0');
-        document.getElementById('cdHours').innerText = String(h).padStart(2, '0');
-        document.getElementById('cdMins').innerText = String(m).padStart(2, '0');
-        document.getElementById('cdSecs').innerText = String(s).padStart(2, '0');
-      }
-
-      update();
-      setInterval(update, 1000);
-    }
-
-    function downloadCalendarInvite() {
-      triggerBurst(18);
-      const start = getNextFriday2100();
-      const end = new Date(start.getTime() + 3 * 60 * 60 * 1000);
-
-      const fmt = (dt) => dt.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-
-      const icsContent = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//VIP Date//HE',
-        'BEGIN:VEVENT',
-        `DTSTART:${fmt(start)}`,
-        `DTEND:${fmt(end)}`,
-        'SUMMARY:יום שישי ב-21:00 // תהיי מוכנה ✨',
-        `DESCRIPTION:אני לוקח אותך לאנשהו. תלבשי יפה וחם. (${selectedVibe})`,
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join('\r\n');
-
-      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'friday-night.ics';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      document.getElementById('savedNote').style.display = 'block';
     }
   </script>
 </body>
 </html>
+
+
+
