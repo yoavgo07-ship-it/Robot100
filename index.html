@@ -3,367 +3,414 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>האי הסודי שלנו — מסע 3D ✨</title>
+  <title>האי הסודי שלנו — 3D</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
+      background: #090d16;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      background: #070b19; color: #fff;
+      color: #f8fafc;
     }
-    canvas { display: block; width: 100%; height: 100%; }
-
-    /* מסך פתיחה */
-    #start-screen {
-      position: fixed; inset: 0; z-index: 40;
-      background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 70%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 24px; transition: opacity 0.6s ease, visibility 0.6s ease;
-    }
-    #start-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .badge {
-      background: rgba(244, 63, 94, 0.2); border: 1px solid rgba(251, 113, 133, 0.5);
-      color: #fda4af; padding: 6px 16px; border-radius: 999px; font-size: 0.9rem; margin-bottom: 14px;
-    }
-    h1 {
-      font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 900; margin-bottom: 14px;
-      background: linear-gradient(135deg, #fff, #fbcfe8, #fb7185);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    #start-screen p {
-      max-width: 500px; color: #cbd5e1; line-height: 1.65; margin-bottom: 26px; font-size: 1.05rem;
-    }
-    .btn {
-      background: linear-gradient(135deg, #f43f5e, #e11d48);
-      color: #fff; border: none; padding: 14px 32px; border-radius: 999px;
-      font-size: 1.08rem; font-weight: 800; cursor: pointer;
-      box-shadow: 0 10px 30px rgba(244, 63, 94, 0.45);
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    .btn:hover { filter: brightness(1.08); }
-    .btn:active { transform: scale(0.96); }
-    .btn-sec {
-      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: none; margin-top: 10px; padding: 10px 22px; font-size: 0.95rem;
+    canvas#view {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+      cursor: crosshair; touch-action: none;
     }
 
-    /* HUD עליון */
-    #hud-top {
-      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 15;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    /* כוונת מרכזית עדינה */
+    #crosshair {
+      position: fixed; left: 50%; top: 50%; width: 10px; height: 10px;
+      margin: -5px 0 0 -5px; border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.14);
+      pointer-events: none; z-index: 6;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    #crosshair.active {
+      transform: scale(1.75);
+      border-color: #fda4af;
+      background: rgba(244, 63, 94, 0.35);
+    }
+
+    /* ממשק מינימלי ונקי */
+    #top-bar {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 10;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
       pointer-events: none;
     }
-    .panel {
+    .hud-box {
       pointer-events: auto;
-      background: rgba(10, 15, 30, 0.76); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 18px;
-      padding: 10px 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      background: rgba(9, 13, 22, 0.52);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 10px 14px;
+      max-width: 480px;
     }
-    #clue-box { max-width: 460px; }
-    #clue-stage { font-size: 0.8rem; color: #fda4af; font-weight: 800; margin-bottom: 3px; }
-    #clue-text { font-size: 0.96rem; line-height: 1.45; color: #f8fafc; }
-    #clue-sub { font-size: 0.82rem; color: #94a3b8; margin-top: 4px; }
+    #stage-label {
+      font-size: 0.78rem; letter-spacing: 0.3px;
+      color: #fda4af; font-weight: 700; margin-bottom: 3px;
+    }
+    #clue-line {
+      font-size: 0.95rem; line-height: 1.45; color: #f1f5f9;
+    }
+    .right-stack {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    }
+    .pill-btn {
+      pointer-events: auto;
+      background: rgba(9, 13, 22, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc; border-radius: 999px;
+      padding: 8px 14px; font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .pill-btn:hover {
+      background: rgba(225, 29, 72, 0.65);
+      border-color: rgba(253, 164, 175, 0.5);
+    }
 
-    #right-hud { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-    #progress-pill { font-weight: 800; font-size: 0.95rem; color: #fbcfe8; }
-    #extra-hint-btn {
-      cursor: pointer; background: rgba(225, 29, 72, 0.82); border-color: rgba(253, 164, 175, 0.45);
-      font-weight: 700; font-size: 0.88rem;
+    /* פס פריטים תחתון עדין */
+    #pocket {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 10;
+      display: flex; gap: 6px; padding: 6px 10px; border-radius: 999px;
+      background: rgba(9, 13, 22, 0.52); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
-
-    /* מיני-מפה */
-    #minimap-wrap {
-      position: fixed; bottom: 16px; right: 16px; z-index: 15;
-      width: 124px; height: 124px; border-radius: 50%;
-      background: rgba(10, 15, 30, 0.82); border: 2px solid rgba(251, 113, 133, 0.5);
-      overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-    }
-    #minimap { width: 100%; height: 100%; display: block; }
-
-    /* בקרת מגע למובייל / עכבר */
-    #touch-controls {
-      position: fixed; bottom: 16px; left: 16px; z-index: 15;
-      display: flex; gap: 14px; align-items: flex-end;
-    }
-    .dpad {
-      display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 5px;
-    }
-    .pad-btn {
-      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255,255,255,0.2);
-      color: #fff; border-radius: 12px; font-size: 1.1rem; font-weight: 700;
-      display: grid; place-items: center; cursor: pointer; touch-action: none;
-    }
-    .pad-btn:active { background: #e11d48; }
-    .pad-empty { pointer-events: none; opacity: 0; }
-
-    /* כפתור אינטראקציה כשמתקרבים לפריט */
-    #interact-bar {
-      position: fixed; bottom: 155px; left: 50%; transform: translateX(-50%); z-index: 20;
-      display: none;
-    }
-    #interact-bar.show { display: block; }
-
-    /* סרגל פריטים שנמצאו */
-    #found-strip {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 14;
-      display: flex; gap: 6px; padding: 7px 12px; border-radius: 999px;
-      background: rgba(10, 15, 30, 0.75); border: 1px solid rgba(255,255,255,0.14);
-    }
-    .f-slot {
-      width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
-      font-size: 1.05rem; background: rgba(255,255,255,0.06); filter: grayscale(1) opacity(0.3);
+    .pocket-item {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      filter: grayscale(1) opacity(0.28);
       transition: all 0.25s ease;
     }
-    .f-slot.done { filter: none; background: rgba(244,63,94,0.3); border: 1px solid #fb7185; cursor: pointer; }
+    .pocket-item.unlocked {
+      filter: none;
+      background: rgba(244, 63, 94, 0.25);
+      border: 1px solid rgba(253, 164, 175, 0.6);
+      cursor: pointer;
+    }
 
-    /* מודל חידה / זיכרון */
-    .overlay {
-      position: fixed; inset: 0; z-index: 35;
-      background: rgba(5, 8, 18, 0.8); backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center; padding: 20px;
+    /* כפתור אינטראקציה כשמתקרבים לפריט */
+    #action-prompt {
+      position: fixed; bottom: 66px; left: 50%; transform: translateX(-50%); z-index: 12;
+      display: none;
     }
-    .overlay.open { display: flex; }
-    .card {
-      background: #131b2e; border: 1px solid rgba(251, 113, 133, 0.45);
-      border-radius: 26px; padding: 26px 22px; max-width: 420px; width: 100%;
-      text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.65);
+    #action-prompt.visible { display: block; }
+    .action-btn {
+      background: rgba(190, 18, 60, 0.9);
+      border: 1px solid rgba(254, 205, 211, 0.55);
+      color: #fff; padding: 11px 22px; border-radius: 999px;
+      font-size: 0.96rem; font-weight: 700; cursor: pointer; font-family: inherit;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
-    .card .icon { font-size: 3.2rem; margin-bottom: 8px; }
-    .card h2 { font-size: 1.45rem; color: #fda4af; margin-bottom: 10px; }
-    .card p { font-size: 1rem; line-height: 1.6; color: #e2e8f0; margin-bottom: 16px; white-space: pre-line; }
-    .card input {
-      width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(15, 23, 42, 0.9); color: #fff; font-size: 1rem; text-align: center;
-      margin-bottom: 12px; outline: none; font-family: inherit;
-    }
-    .card input:focus { border-color: #fb7185; }
-    .err { color: #fb7185; font-size: 0.9rem; min-height: 20px; margin-bottom: 8px; font-weight: 700; }
 
-    /* מכתב סיום מעל הזיקוקים */
-    #final-card {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 32;
-      background: rgba(255, 241, 242, 0.95); color: #1e293b; border: 3px solid #f43f5e;
-      border-radius: 26px; padding: 24px; max-width: 450px; width: calc(100% - 28px);
-      text-align: center; display: none; box-shadow: 0 20px 60px rgba(244, 63, 94, 0.5);
+    /* בקרת מגע למסכי מגע */
+    #touch-pad {
+      position: fixed; bottom: 16px; left: 14px; z-index: 11;
+      display: none; gap: 5px;
+      grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 42px);
     }
-    #final-card.open { display: block; }
-    #final-card h2 { color: #be123c; font-size: 1.65rem; margin-bottom: 10px; }
-    #final-card p { color: #334155; font-size: 1.02rem; line-height: 1.65; margin-bottom: 14px; white-space: pre-line; }
+    @media (hover: none) and (pointer: coarse) {
+      #touch-pad { display: grid; }
+    }
+    .t-btn {
+      background: rgba(9, 13, 22, 0.55); border: 1px solid rgba(255,255,255,0.18);
+      color: #fff; border-radius: 10px; font-size: 1rem; font-weight: 700;
+      display: grid; place-items: center; touch-action: none;
+    }
+    .t-empty { pointer-events: none; opacity: 0; }
 
-    #toast {
-      position: fixed; top: 96px; left: 50%; transform: translateX(-50%); z-index: 25;
-      background: #e11d48; color: #fff; padding: 9px 18px; border-radius: 999px;
-      font-weight: 700; font-size: 0.92rem; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    /* הודעה צפה קצרה */
+    #notice {
+      position: fixed; top: 88px; left: 50%; transform: translateX(-50%); z-index: 15;
+      background: rgba(9, 13, 22, 0.82); border: 1px solid rgba(253, 164, 175, 0.4);
+      color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 0.88rem;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
       max-width: 90vw; text-align: center;
     }
-    #toast.show { opacity: 1; }
+    #notice.show { opacity: 1; }
+
+    /* מסך פתיחה שקוף מעל העולם החי */
+    #intro-overlay {
+      position: fixed; inset: 0; z-index: 30;
+      background: rgba(7, 11, 20, 0.68); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #intro-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .sheet {
+      background: rgba(12, 18, 32, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px; padding: 28px 24px; max-width: 430px; width: 100%;
+      text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .sheet h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 10px; }
+    .sheet p { color: #cbd5e1; font-size: 0.98rem; line-height: 1.6; margin-bottom: 20px; }
+    .primary-btn {
+      background: #e11d48; color: #fff; border: none;
+      padding: 12px 28px; border-radius: 999px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+    }
+    .primary-btn:hover { background: #f43f5e; }
+    .ghost-btn {
+      background: transparent; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.2);
+      padding: 9px 18px; border-radius: 999px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; font-family: inherit; margin-top: 10px;
+    }
+
+    /* מודל חידה וזיכרון */
+    .dialog-backdrop {
+      position: fixed; inset: 0; z-index: 25;
+      background: rgba(5, 8, 15, 0.72); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .dialog-backdrop.open { display: flex; }
+    .dialog-card {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(253, 164, 175, 0.38);
+      border-radius: 22px; padding: 24px 20px; max-width: 400px; width: 100%;
+      text-align: center;
+    }
+    .dialog-card .em { font-size: 2.6rem; margin-bottom: 8px; }
+    .dialog-card h2 { font-size: 1.35rem; color: #fda4af; margin-bottom: 8px; }
+    .dialog-card p { font-size: 0.98rem; line-height: 1.55; color: #e2e8f0; margin-bottom: 14px; white-space: pre-line; }
+    .dialog-card input {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(9, 13, 22, 0.9);
+      color: #fff; font-size: 0.98rem; text-align: center; outline: none; font-family: inherit;
+      margin-bottom: 8px;
+    }
+    .dialog-card input:focus { border-color: #fb7185; }
+    .err-msg { color: #fb7185; font-size: 0.86rem; min-height: 18px; margin-bottom: 8px; }
+
+    /* מכתב סיום מעל הזיקוקים */
+    #ending-note {
+      position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 22;
+      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(8px);
+      border: 1px solid rgba(253, 164, 175, 0.45);
+      border-radius: 20px; padding: 20px; max-width: 430px; width: calc(100% - 28px);
+      text-align: center; display: none;
+    }
+    #ending-note.open { display: block; }
+    #ending-note h2 { color: #fda4af; font-size: 1.45rem; margin-bottom: 8px; }
+    #ending-note p { color: #f1f5f9; font-size: 0.98rem; line-height: 1.6; margin-bottom: 12px; white-space: pre-line; }
   </style>
 </head>
 <body>
 
-  <!-- פתיחה -->
-  <div id="start-screen">
-    <div class="badge">✨ עולם 3D • חקירה, חידות וזיקוקים</div>
-    <h1>האי הסודי שלנו</h1>
-    <p>
-      נכנסים לתוך האי בתלת-ממד. הולכים בין העצים, הנחל, הבקתה והמדורה, מפצחים חידות ורמזים,
-      ואוספים את כל <strong>7 הפריטים</strong> שקנינו אחד לשני.<br/>
-      בסוף מחכה מופע זיקוקים בשמיים והפתעה.
-    </p>
-    <button class="btn" id="btn-start">כניסה לעולם ה-3D 🚀</button>
-    <button class="btn btn-sec" id="btn-edit-guide">איך מתאימים טקסטים וחידות בקוד?</button>
+  <canvas id="view"></canvas>
+  <div id="crosshair"></div>
+
+  <!-- מסך פתיחה -->
+  <div id="intro-overlay">
+    <div class="sheet">
+      <h1>האי הסודי שלנו</h1>
+      <p>
+        טיול רגלי ב-3D לאורך הנחל, הגשר, הבקתה והמדורה.<br/>
+        בכל שלב מחכה רמז וחידה לפתיחת אחד מ-7 הפריטים שלנו — ובסוף שמי הלילה יתמלאו בזיקוקים.
+      </p>
+      <button class="primary-btn" id="start-btn">התחלת המסע</button><br/>
+      <button class="ghost-btn" id="controls-info-btn">שליטה ומקלדת</button>
+    </div>
   </div>
 
   <!-- HUD עליון -->
-  <div id="hud-top">
-    <div class="panel" id="clue-box">
-      <div id="clue-stage">שלב 1 מתוך 7</div>
-      <div id="clue-text">הולכים ומחפשים...</div>
-      <div id="clue-sub">תנועה: W/A/S/D או חצים • סיבוב מבט: Q/E או גרירה במסך</div>
+  <div id="top-bar">
+    <div class="hud-box">
+      <div id="stage-label">שלב 1 מתוך 7</div>
+      <div id="clue-line">טוען את הרמז הראשון...</div>
     </div>
-    <div id="right-hud">
-      <div class="panel" id="progress-pill">0 / 7 פריטים</div>
-      <button class="panel" id="extra-hint-btn">💡 רמז נוסף</button>
+    <div class="right-stack">
+      <button class="pill-btn" id="counter-btn">0 / 7</button>
+      <button class="pill-btn" id="hint-btn">רמז נוסף</button>
     </div>
   </div>
 
-  <div id="toast"></div>
+  <div id="notice"></div>
 
-  <!-- כפתור איסוף/פתיחה כשקרובים לפריט -->
-  <div id="interact-bar">
-    <button class="btn" id="btn-interact">🔍 בדקי את הפריט כאן</button>
+  <!-- כפתור קרבה לפריט -->
+  <div id="action-prompt">
+    <button class="action-btn" id="open-puzzle-btn">פתיחת חידת הפריט</button>
   </div>
-
-  <!-- סרגל פריטים שנאספו -->
-  <div id="found-strip"></div>
 
   <!-- בקרת מגע -->
-  <div id="touch-controls">
-    <div class="dpad">
-      <div class="pad-empty"></div>
-      <button class="pad-btn" data-key="ArrowUp">▲</button>
-      <div class="pad-empty"></div>
-      <button class="pad-btn" data-key="ArrowLeft">◀</button>
-      <button class="pad-btn" data-key="ArrowDown">▼</button>
-      <button class="pad-btn" data-key="ArrowRight">▶</button>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:6px;">
-      <button class="pad-btn" style="width:46px;height:42px;" id="turn-left">↺</button>
-      <button class="pad-btn" style="width:46px;height:42px;" id="turn-right">↻</button>
-    </div>
+  <div id="touch-pad">
+    <div class="t-empty"></div>
+    <button class="t-btn" data-k="ArrowUp">▲</button>
+    <div class="t-empty"></div>
+    <button class="t-btn" data-k="ArrowLeft">◀</button>
+    <button class="t-btn" data-k="ArrowDown">▼</button>
+    <button class="t-btn" data-k="ArrowRight">▶</button>
   </div>
 
-  <!-- מיני-מפה -->
-  <div id="minimap-wrap">
-    <canvas id="minimap" width="124" height="124"></canvas>
-  </div>
+  <!-- סרגל פריטים -->
+  <div id="pocket"></div>
 
-  <!-- מודל חידה לפני קבלת הפריט -->
-  <div class="overlay" id="puzzle-modal">
-    <div class="card">
-      <div class="icon" id="p-icon">🔐</div>
-      <h2 id="p-title">חידת הפתיחה</h2>
-      <p id="p-question">שאלה</p>
-      <input type="text" id="p-input" placeholder="כתבי את התשובה כאן..." autocomplete="off" />
-      <div class="err" id="p-err"></div>
-      <button class="btn" id="p-submit">אישור ופתיחת הפריט ✨</button>
-      <br/>
-      <button class="btn btn-sec" id="p-cancel">חזרה להליכה באי</button>
+  <!-- מודל חידה -->
+  <div class="dialog-backdrop" id="puzzle-backdrop">
+    <div class="dialog-card">
+      <div class="em" id="puz-em">🔐</div>
+      <h2 id="puz-title">חידה</h2>
+      <p id="puz-q">שאלה</p>
+      <input type="text" id="puz-input" placeholder="התשובה שלך..." autocomplete="off" />
+      <div class="err-msg" id="puz-err"></div>
+      <button class="primary-btn" id="puz-check">אישור</button><br/>
+      <button class="ghost-btn" id="puz-back">חזרה להליכה</button>
     </div>
   </div>
 
-  <!-- מודל זיכרון אחרי פתרון -->
-  <div class="overlay" id="memory-modal">
-    <div class="card">
-      <div class="icon" id="m-icon">🎁</div>
-      <h2 id="m-title">שם הפריט</h2>
-      <p id="m-story">זיכרון</p>
-      <button class="btn" id="m-next">לרמז הבא ➡️</button>
+  <!-- מודל זיכרון -->
+  <div class="dialog-backdrop" id="mem-backdrop">
+    <div class="dialog-card">
+      <div class="em" id="mem-em">✨</div>
+      <h2 id="mem-title">פריט</h2>
+      <p id="mem-text">זיכרון</p>
+      <button class="primary-btn" id="mem-continue">המשך לשלב הבא</button>
     </div>
   </div>
 
-  <!-- כרטיס סיום מעל הזיקוקים -->
-  <div id="final-card">
-    <h2>🎆 כל הכבוד! השלמנו את המסע 🎆</h2>
-    <p id="final-msg">אספת את כל 7 הפריטים שלנו והדלקת את שמי הלילה בזיקוקים.
-כל רגע איתך הוא הרפתקה אחת גדולה — אוהב אותך הכי בעולם ❤️</p>
-    <button class="btn" id="btn-watch-sky">צפייה בזיקוקים בשמיים ✨</button>
+  <!-- מכתב סיום -->
+  <div id="ending-note">
+    <h2>כל 7 הפריטים נאספו</h2>
+    <p>כל פריט בדרך הזו הוא רגע אמיתי שלנו, והשמיים שמעלינו עכשיו מלאים בזיקוקים לכבודך.
+אוהב אותך הכי בעולם ❤️</p>
+    <button class="primary-btn" id="hide-note-btn">הסתר כרטיס וצפה בזיקוקים</button>
   </div>
-
-  <canvas id="scene"></canvas>
 
   <script>
     // =========================================================================
-    // כאן אפשר להתאים אישית את 7 השלבים, הרמזים, החידות והזיכרונות!
-    // x, z הם מיקום הפריט על האי (רדיוס האי בערך 14)
-    // answers היא רשימת תשובות אפשריות (אפשר להוסיף תשובות שמתאימות לכם)
+    // 7 השלבים והפריטים — ניתן לערוך רמזים, חידות ותשובות לפי הסיפור שלכם
     // =========================================================================
     const STAGES = [
       {
-        id: 'black_cord',
         icon: '🖤',
         name: 'חוט שחור',
-        x: -6.5, z: 3.5,
-        clue: 'לכי אל הנחל הכחול בצד המערבי של האי — ליד המים מחכה חוט שחור שמחבר בינינו.',
-        extraHint: 'הנחל עובר בצד השמאלי של המפה, סמוך למים הכחולים.',
-        puzzleTitle: 'חידה 1: הקשר שלנו',
-        question: 'מה הצבע של החוט שמחבר בינינו תמיד? (כתבי בעברית)',
+        x: -4.2, z: 3.6,
+        clue: 'לכי אל הנחל הזורם בצד המערבי — על גדת המים מחכה חוט שחור.',
+        hint: 'הנחל עובר בצד השמאלי של השטח, ליד המים הכחולים.',
+        puzzleTitle: 'חידה 1 — חוט שחור',
+        question: 'מה הצבע של החוט שמחבר בינינו תמיד?',
         answers: ['שחור', 'החוט השחור', 'חוט שחור'],
         memory: 'החוט השחור שתמיד מזכיר לי שאנחנו מחוברים לא משנה איפה אנחנו נמצאים.'
       },
       {
-        id: 'lego_flowers',
         icon: '💐',
         name: 'לגו של פרחים',
-        x: 3.8, z: -2.2,
-        clue: 'התקרבי לאזור הבקתה שבצפון-מזרח — בין הדשא לבקתה מסתתר זר פרחים שלא נובל.',
-        extraHint: 'חפשי ליד הבקתה הקטנה בחלק העליון-ימני של האי.',
-        puzzleTitle: 'חידה 2: זר שלא נובל',
-        question: 'איזה צעצוע בנייה של פרחים מצאנו/בנינו יחד? (מילה אחת או שתיים)',
+        x: 3.4, z: -1.8,
+        clue: 'התקרבי אל הבקתה שבצפון-מזרח — ליד הקיר הדרומי שלה מסתתר לגו של פרחים.',
+        hint: 'הבקתה נמצאת בחלק העליון-ימני של השטח.',
+        puzzleTitle: 'חידה 2 — לגו של פרחים',
+        question: 'ממה עשויים הפרחים שלא נובלים שבנינו/קנינו?',
         answers: ['לגו', 'לגו פרחים', 'לגו של פרחים', 'פרחי לגו'],
-        memory: 'פרחים מלגו שלא נובלים אף פעם — בדיוק כמו האהבה שלנו.'
+        memory: 'פרחים מלגו שלא נובלים אף פעם — בדיוק כמו מה שיש בינינו.'
       },
       {
-        id: 'lego_cars',
         icon: '🏎️',
         name: 'לגו של מכוניות',
-        x: -2.2, z: 7.2,
-        clue: 'רדי לכיוון החלק הדרומי של האי, ליד הגשר — מכונית קטנה מחכה לנסיעה הבאה.',
-        extraHint: 'היא נמצאת בחלק התחתון של האי, ליד הגשר.',
-        puzzleTitle: 'חידה 3: מוכנים לדרך',
-        question: 'מה חונה ליד הגשר ומסמל נסיעות וטיולים יחד?',
+        x: -1.6, z: 6.8,
+        clue: 'לכי לכיוון הגשר שבחלק הדרומי — מכונית קטנה חונה סמוך אליו.',
+        hint: 'חפשי בחלק התחתון של השטח, ליד גשר העץ.',
+        puzzleTitle: 'חידה 3 — לגו של מכוניות',
+        question: 'מה מסמל את הנסיעות והטיולים שלנו וחונה ליד הגשר?',
         answers: ['מכונית', 'מכוניות', 'לגו מכוניות', 'לגו של מכוניות', 'רכב', 'אוטו'],
         memory: 'אין על הטיולים, הנסיעות והצחוקים שלנו בדרך. מוכנה לסיבוב הבא?'
       },
       {
-        id: 'pandora_heart',
         icon: '🤍',
         name: 'שרשרת פנדורה עם לב כסוף',
-        x: -7.5, z: -6.2,
-        clue: 'עלי לצד הצפון-מערבי של האי ליד העץ הגדול — נוצץ שם תליון לב כסוף.',
-        extraHint: 'היא נמצאת בפינה הצפון-מערבית (למעלה-שמאלה) ליד העץ.',
-        puzzleTitle: 'חידה 4: הלב הכסוף',
-        question: 'איזה מותג תכשיטים מפורסם קשור ללב הכסוף שלנו?',
+        x: -6.8, z: -5.4,
+        clue: 'התקדמי לפינה הצפון-מערבית ליד העצים הגבוהים — תלויה שם שרשרת פנדורה עם לב כסוף.',
+        hint: 'הפינה העליונה-שמאלית של השטח, ליד העצים.',
+        puzzleTitle: 'חידה 4 — שרשרת פנדורה',
+        question: 'איזה מותג תכשיטים קשור ללב הכסוף שלנו?',
         answers: ['פנדורה', 'פאנדורה', 'pandora'],
         memory: 'שרשרת פנדורה עם לב כסוף — שתדעי שהלב שלי תמיד אצלך.'
       },
       {
-        id: 'plush_duo',
         icon: '🧸',
         name: 'קפיברה וסטיץ׳ הכחול',
-        x: 6.8, z: 5.5,
-        clue: 'לכי אל המדורה הבוערת בצד הדרום-מזרחי — יושב שם צמד בובות שאף אחד לא שוכח.',
-        extraHint: 'המדורה נמצאת בפינה הימנית-תחתונה של האי.',
-        puzzleTitle: 'חידה 5: הצמד הכי חמוד',
-        question: 'איזו דמות כחולה ומפורסמת מופיעה יחד עם הקפיברה? (או כתבי קפיברה וסטיץ׳)',
+        x: 5.8, z: 5.2,
+        clue: 'לכי אל המדורה הבוערת בפינה הדרום-מזרחית — ליד האש מחכים קפיברה וסטיץ׳ הכחול.',
+        hint: 'המדורה בוערת בפינה הימנית-תחתונה של השטח.',
+        puzzleTitle: 'חידה 5 — קפיברה וסטיץ׳',
+        question: 'איזו דמות כחולה מופיעה יחד עם הקפיברה?',
         answers: ['סטיץ', 'סטיץ׳', 'סטיץ הכחול', 'קפיברה וסטיץ', 'קפיברה וסטיץ׳', 'stitch'],
-        memory: 'קפיברה רגועה וסטיץ׳ כחול מלא אנרגיה — הצמד הכי מתוק שיש!'
+        memory: 'קפיברה רגועה וסטיץ׳ כחול מלא אנרגיה — הצמד הכי חמוד שיש!'
       },
       {
-        id: 'red_cuffs',
         icon: '❤️‍🔥',
         name: 'אזיקים אדומים',
-        x: 6.2, z: -5.8,
-        clue: 'הקיפי את הבקתה מהצד האחורי-ימני — תלוי שם משהו אדום ונועז שמחכה לך.',
-        extraHint: 'חפשי מאחורי הבקתה בצד הימני העליון של האי.',
-        puzzleTitle: 'חידה 6: סודי ונועז',
+        x: 5.6, z: -5.2,
+        clue: 'עברי מאחורי הבקתה בצד הצפון-מזרחי — תלויים שם אזיקים אדומים.',
+        hint: 'חפשי מעבר לבקתה בפינה הימנית-עליונה.',
+        puzzleTitle: 'חידה 6 — אזיקים אדומים',
         question: 'מה הצבע של האזיקים הסודיים שלנו?',
         answers: ['אדום', 'אדומים', 'האזיקים האדומים'],
-        memory: 'האזיקים האדומים — את הסודות והרגעים האלה נשמור רק לשנינו 😉'
+        memory: 'האזיקים האדומים — את הרגעים הסודיים האלה נשמור רק לשנינו 😉'
       },
       {
-        id: 'kiss_bell',
         icon: '🔔',
         name: 'פעמון של נשיקות',
-        x: 0.4, z: -6.8,
-        clue: 'המשיכי לצפון האי, מאחורי הנחל — מונח שם הפעמון האחרון שמפעיל את הזיקוקים!',
-        extraHint: 'חפשי בחלק הצפוני העליון של האי, מעבר לנחל.',
-        puzzleTitle: 'חידה 7: הצלצול האחרון',
-        question: 'צלצול אחד בפעמון הזה אומר שמגיעה לך...',
+        x: 0.2, z: -6.4,
+        clue: 'המשיכי לצפון השטח מעבר לנחל — שם מונח פעמון הנשיקות האחרון שמדליק את הזיקוקים.',
+        hint: 'חפשי בחלק הצפוני העליון, מעבר למים.',
+        puzzleTitle: 'חידה 7 — פעמון נשיקות',
+        question: 'מה מגיע לך אחרי צלצול אחד בפעמון הזה?',
         answers: ['נשיקה', 'נשיקות', 'אבלה', 'אימלה', 'אהבה'],
-        memory: 'צלצול אחד = נשיקה מיידית! מצאת את כל 7 הפריטים — עכשיו הזיקוקים עולים לשמיים!'
+        memory: 'צלצול אחד = נשיקה מיידית! מצאת את כל 7 הפריטים — עכשיו הזיקוקים בשמיים!'
       }
     ];
 
     // =========================================================================
-    // מצב המשחק ושליטה
+    // שטח טבעי עם גבהים (Terrain Height Function)
     // =========================================================================
-    let stageIdx = 0;
-    let gameStarted = false;
-    let finaleActive = false;
+    function getGroundHeight(x, z) {
+      // הנחל עובר סביב x ≈ -3.2 + sin(z * 0.35) * 0.8 ומנמיך מעט
+      const riverCenter = -3.2 + Math.sin(z * 0.32) * 0.85;
+      const distRiver = Math.abs(x - riverCenter);
+      if (distRiver < 1.15) {
+        return -0.22;
+      }
+      // גבעות עדינות ומציאותיות מחוץ למרכז ההליכה
+      const h1 = Math.sin(x * 0.22) * Math.cos(z * 0.22) * 0.35;
+      const h2 = Math.sin(x * 0.45 + z * 0.35) * 0.12;
+      const radial = Math.min(1, Math.hypot(x, z) / 14);
+      return (h1 + h2) * radial;
+    }
+
+    function isWaterAt(x, z) {
+      const riverCenter = -3.2 + Math.sin(z * 0.32) * 0.85;
+      return Math.abs(x - riverCenter) < 1.05;
+    }
+
+    // =========================================================================
+    // מצב משחק ומצלמת גוף ראשון (Yaw + Pitch)
+    // =========================================================================
+    const canvas = document.getElementById('view');
+    const ctx = canvas.getContext('2d');
+
+    let started = false;
+    let modalLocked = false;
+    let fireworksMode = false;
+    let currentStage = 0;
     const collected = new Set();
 
-    // מיקום ומבט של השחקן בעולם ה-3D (x, z, yaw בזווית רדיאנים)
-    const player = { x: 0, z: 9.5, yaw: Math.PI };
-    const keys = {};
-    let dragYaw = 0;
-    let isDragging = false;
-    let lastPointerX = 0;
+    const cam = {
+      x: 0.5,
+      z: 9.2,
+      yaw: Math.PI, // מביט צפונה (-Z)
+      pitch: -0.04,
+      bobPhase: 0
+    };
 
-    const canvas = document.getElementById('scene');
-    const ctx = canvas.getContext('2d');
-    const miniCanvas = document.getElementById('minimap');
-    const mctx = miniCanvas.getContext('2d');
+    const keys = {};
+    let draggingLook = false;
+    let lastX = 0, lastY = 0;
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -374,543 +421,683 @@
     window.addEventListener('resize', resize);
     resize();
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => t.classList.remove('show'), 3400);
+    function showNotice(msg) {
+      const el = document.getElementById('notice');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showNotice._t);
+      showNotice._t = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
-    function playChime(victory = false) {
+    function playTone(notes) {
       try {
-        const ctxA = new (window.AudioContext || window.webkitAudioContext)();
-        const notes = victory ? [523.25, 659.25, 783.99, 1046.5] : [880, 1174.66];
-        notes.forEach((freq, i) => {
-          const osc = ctxA.createOscillator();
-          const g = ctxA.createGain();
-          osc.type = 'triangle';
-          const start = ctxA.currentTime + i * 0.11;
-          osc.frequency.setValueAtTime(freq, start);
-          g.gain.setValueAtTime(0.14, start);
-          g.gain.exponentialRampToValueAtTime(0.0008, start + 0.55);
-          osc.connect(g);
-          g.connect(ctxA.destination);
-          osc.start(start);
-          osc.stop(start + 0.6);
+        const AudioC = window.AudioContext || window.webkitAudioContext;
+        const actx = new AudioC();
+        notes.forEach((n, idx) => {
+          const osc = actx.createOscillator();
+          const gain = actx.createGain();
+          osc.type = 'sine';
+          const t0 = actx.currentTime + idx * 0.12;
+          osc.frequency.setValueAtTime(n, t0);
+          gain.gain.setValueAtTime(0.12, t0);
+          gain.gain.exponentialRampToValueAtTime(0.0006, t0 + 0.5);
+          osc.connect(gain);
+          gain.connect(actx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.52);
         });
       } catch (_) {}
     }
 
-    // בניית סרגל הפריטים
-    const foundStrip = document.getElementById('found-strip');
+    // בניית כיס הפריטים
+    const pocket = document.getElementById('pocket');
     STAGES.forEach((st, idx) => {
-      const slot = document.createElement('div');
-      slot.className = 'f-slot';
-      slot.id = 'fslot-' + idx;
-      slot.textContent = st.icon;
-      slot.title = st.name;
-      slot.onclick = () => {
-        if (collected.has(idx)) {
-          showToast(`${st.icon} ${st.name}: ${st.memory}`);
-        }
+      const d = document.createElement('div');
+      d.className = 'pocket-item';
+      d.id = 'pk-' + idx;
+      d.textContent = st.icon;
+      d.title = st.name;
+      d.onclick = () => {
+        if (collected.has(idx)) showNotice(`${st.icon} ${st.name}: ${st.memory}`);
       };
-      foundStrip.appendChild(slot);
+      pocket.appendChild(d);
     });
 
-    function updateHUD() {
-      document.getElementById('progress-pill').textContent = `${collected.size} / ${STAGES.length} פריטים`;
-      if (stageIdx < STAGES.length) {
-        const cur = STAGES[stageIdx];
-        document.getElementById('clue-stage').textContent = `שלב ${stageIdx + 1} מתוך ${STAGES.length} • מחפשים: ${cur.name}`;
-        document.getElementById('clue-text').textContent = cur.clue;
+    function refreshHUD() {
+      document.getElementById('counter-btn').textContent = `${collected.size} / ${STAGES.length}`;
+      if (currentStage < STAGES.length) {
+        document.getElementById('stage-label').textContent = `שלב ${currentStage + 1} מתוך ${STAGES.length} • ${STAGES[currentStage].name}`;
+        document.getElementById('clue-line').textContent = STAGES[currentStage].clue;
       } else {
-        document.getElementById('clue-stage').textContent = 'הושלם! 🎆';
-        document.getElementById('clue-text').textContent = 'כל 7 הפריטים נאספו! צפי במופע הזיקוקים בשמיים.';
+        document.getElementById('stage-label').textContent = 'הושלם';
+        document.getElementById('clue-line').textContent = 'כל 7 הפריטים נאספו — מופע הזיקוקים פועל בשמי הלילה.';
       }
     }
-    updateHUD();
+    refreshHUD();
 
-    document.getElementById('extra-hint-btn').onclick = () => {
-      if (stageIdx >= STAGES.length) return showToast('כבר מצאת את הכל! 🎆');
-      showToast('💡 ' + STAGES[stageIdx].extraHint);
+    document.getElementById('start-btn').onclick = () => {
+      started = true;
+      document.getElementById('intro-overlay').classList.add('hidden');
+      playTone([523.25, 659.25]);
+      showNotice('השתמשי ב-WASD או בחצים להליכה, ובגרירת עכבר/אצבע לסיבוב המבט');
     };
 
-    document.getElementById('btn-start').onclick = () => {
-      document.getElementById('start-screen').classList.add('hidden');
-      gameStarted = true;
-      playChime(false);
-      showToast('התחילי ללכת ולסובב את המבט כדי למצוא את הפריט הראשון!');
+    document.getElementById('controls-info-btn').onclick = () => {
+      showNotice('הליכה: WASD או חצים • סיבוב מבט: גרירה / Q ו-E / עכבר');
     };
 
-    document.getElementById('btn-edit-guide').onclick = () => {
-      alert('בתוך הקוד יש מערך שנקרא STAGES.\nאפשר לשנות שם בקלות את הרמזים (clue), השאלות (question), התשובות האפשריות (answers) והזיכרונות (memory).');
+    document.getElementById('hint-btn').onclick = () => {
+      if (currentStage >= STAGES.length) return showNotice('כל הפריטים כבר נמצאו.');
+      showNotice(STAGES[currentStage].hint);
     };
 
     // קלט מקלדת ומגע
     window.addEventListener('keydown', (e) => { keys[e.code] = true; });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-    document.querySelectorAll('.pad-btn[data-key]').forEach(btn => {
-      const code = btn.dataset.key;
-      const down = (e) => { e.preventDefault(); keys[code] = true; };
-      const up = (e) => { e.preventDefault(); keys[code] = false; };
-      btn.addEventListener('pointerdown', down);
-      btn.addEventListener('pointerup', up);
-      btn.addEventListener('pointerleave', up);
-      btn.addEventListener('pointercancel', up);
+    document.querySelectorAll('.t-btn[data-k]').forEach(btn => {
+      const k = btn.dataset.k;
+      const on = (ev) => { ev.preventDefault(); keys[k] = true; };
+      const off = (ev) => { ev.preventDefault(); keys[k] = false; };
+      btn.addEventListener('pointerdown', on);
+      btn.addEventListener('pointerup', off);
+      btn.addEventListener('pointerleave', off);
+      btn.addEventListener('pointercancel', off);
     });
-
-    let turnDir = 0;
-    document.getElementById('turn-left').addEventListener('pointerdown', () => turnDir = -1);
-    document.getElementById('turn-right').addEventListener('pointerdown', () => turnDir = 1);
-    window.addEventListener('pointerup', () => turnDir = 0);
 
     canvas.addEventListener('pointerdown', (e) => {
-      isDragging = true;
-      lastPointerX = e.clientX;
+      if (!started || modalLocked) return;
+      draggingLook = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
     });
+
     window.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-      const dx = e.clientX - lastPointerX;
-      lastPointerX = e.clientX;
-      player.yaw += dx * 0.007;
+      if (!draggingLook || modalLocked) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      cam.yaw += dx * 0.0055;
+      cam.pitch = Math.max(-0.45, Math.min(0.45, cam.pitch + dy * 0.004));
     });
-    window.addEventListener('pointerup', () => { isDragging = false; });
 
-    // מודל חידה וזיכרון
-    const puzzleModal = document.getElementById('puzzle-modal');
-    const memoryModal = document.getElementById('memory-modal');
-    const pInput = document.getElementById('p-input');
-    const pErr = document.getElementById('p-err');
-    let modalOpen = false;
+    window.addEventListener('pointerup', () => { draggingLook = false; });
 
-    function openPuzzleForCurrentStage() {
-      if (stageIdx >= STAGES.length || modalOpen) return;
-      const st = STAGES[stageIdx];
-      modalOpen = true;
-      document.getElementById('p-icon').textContent = st.icon;
-      document.getElementById('p-title').textContent = st.puzzleTitle;
-      document.getElementById('p-question').textContent = st.question;
-      pInput.value = '';
-      pErr.textContent = '';
-      puzzleModal.classList.add('open');
-      setTimeout(() => pInput.focus(), 80);
+    // חידה וזיכרון
+    const puzBackdrop = document.getElementById('puzzle-backdrop');
+    const memBackdrop = document.getElementById('mem-backdrop');
+    const puzInput = document.getElementById('puz-input');
+    const puzErr = document.getElementById('puz-err');
+
+    function openPuzzle() {
+      if (currentStage >= STAGES.length || modalLocked) return;
+      const st = STAGES[currentStage];
+      modalLocked = true;
+      draggingLook = false;
+      document.getElementById('puz-em').textContent = st.icon;
+      document.getElementById('puz-title').textContent = st.puzzleTitle;
+      document.getElementById('puz-q').textContent = st.question;
+      puzInput.value = '';
+      puzErr.textContent = '';
+      puzBackdrop.classList.add('open');
+      setTimeout(() => puzInput.focus(), 70);
     }
 
-    document.getElementById('p-cancel').onclick = () => {
-      puzzleModal.classList.remove('open');
-      modalOpen = false;
-      // דוחפים מעט אחורה כדי שלא ייפתח אוטומטית באותה שנייה
-      player.x -= Math.sin(player.yaw) * 1.4;
-      player.z -= Math.cos(player.yaw) * 1.4;
+    document.getElementById('open-puzzle-btn').onclick = openPuzzle;
+
+    document.getElementById('puz-back').onclick = () => {
+      puzBackdrop.classList.remove('open');
+      modalLocked = false;
+      cam.x -= Math.sin(cam.yaw) * 1.2;
+      cam.z -= Math.cos(cam.yaw) * 1.2;
     };
 
-    function submitPuzzle() {
-      const st = STAGES[stageIdx];
-      const norm = pInput.value.trim().toLowerCase().replace(/["'״׳]/g, '');
-      const ok = st.answers.some(a => norm === a.trim().toLowerCase().replace(/["'״׳]/g, ''));
-      if (!ok) {
-        pErr.textContent = 'לא בדיוק... נסי שוב או לחצי על "רמז נוסף"!';
-        playChime(false);
+    function verifyPuzzle() {
+      const st = STAGES[currentStage];
+      const val = puzInput.value.trim().toLowerCase().replace(/["'״׳]/g, '');
+      const valid = st.answers.some(a => val === a.trim().toLowerCase().replace(/["'״׳]/g, ''));
+      if (!valid) {
+        puzErr.textContent = 'תשובה לא תואמת — נסי שוב או בקשי רמז נוסף.';
+        playTone([260, 220]);
         return;
       }
 
-      puzzleModal.classList.remove('open');
-      collected.add(stageIdx);
-      document.getElementById('fslot-' + stageIdx).classList.add('done');
-      playChime(true);
+      puzBackdrop.classList.remove('open');
+      collected.add(currentStage);
+      document.getElementById('pk-' + currentStage).classList.add('unlocked');
+      playTone([587.33, 783.99, 1046.5]);
 
-      document.getElementById('m-icon').textContent = st.icon;
-      document.getElementById('m-title').textContent = `מצאת: ${st.name}!`;
-      document.getElementById('m-story').textContent = st.memory;
-      memoryModal.classList.add('open');
+      document.getElementById('mem-em').textContent = st.icon;
+      document.getElementById('mem-title').textContent = st.name;
+      document.getElementById('mem-text').textContent = st.memory;
+      memBackdrop.classList.add('open');
     }
 
-    document.getElementById('p-submit').onclick = submitPuzzle;
-    pInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitPuzzle(); });
+    document.getElementById('puz-check').onclick = verifyPuzzle;
+    puzInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyPuzzle(); });
 
-    document.getElementById('m-next').onclick = () => {
-      memoryModal.classList.remove('open');
-      modalOpen = false;
-      stageIdx++;
-      updateHUD();
+    document.getElementById('mem-continue').onclick = () => {
+      memBackdrop.classList.remove('open');
+      modalLocked = false;
+      currentStage++;
+      refreshHUD();
 
-      if (stageIdx >= STAGES.length) {
-        finaleActive = true;
-        playChime(true);
-        spawnFirework(0, -10, '#fb7185');
-        spawnFirework(-6, -12, '#38bdf8');
-        spawnFirework(6, -11, '#facc15');
-        setTimeout(() => document.getElementById('final-card').classList.add('open'), 900);
-      } else {
-        showToast(`שלב ${stageIdx + 1}: ${STAGES[stageIdx].name}`);
+      if (currentStage >= STAGES.length) {
+        fireworksMode = true;
+        playTone([523.25, 659.25, 783.99, 1046.5]);
+        launchBurst(-2, -12, '#fb7185');
+        launchBurst(3, -14, '#38bdf8');
+        launchBurst(0, -10, '#facc15');
+        setTimeout(() => document.getElementById('ending-note').classList.add('open'), 1100);
       }
     };
 
-    document.getElementById('btn-interact').onclick = openPuzzleForCurrentStage;
-    document.getElementById('btn-watch-sky').onclick = () => {
-      document.getElementById('final-card').classList.remove('open');
-      showToast('מופע הזיקוקים דולק בשמיים! לחצי F5 למשחק חוזר.');
+    document.getElementById('hide-note-btn').onclick = () => {
+      document.getElementById('ending-note').classList.remove('open');
     };
 
     // =========================================================================
-    // עצמים תלת-ממדיים באי (3D World Objects: x, z, radius, height, color)
+    // אלמנטים מציאותיים בעולם ה-3D: בקתה, מדורה, עצים, סלעים וזיקוקים
     // =========================================================================
-    const worldProps = [
-      // בקתה
-      { type: 'cabin', x: 5.0, z: -4.2, r: 2.2, h: 3.2 },
-      // מדורה
-      { type: 'fire', x: 5.5, z: 4.5, r: 1.0, h: 1.3 },
-      // עצים
-      { type: 'tree', x: -6.2, z: -4.8, r: 0.9, h: 4.2, pink: true },
-      { type: 'tree', x: -8.5, z: 1.0, r: 0.85, h: 3.8, pink: false },
-      { type: 'tree', x: 8.2, z: 0.2, r: 0.9, h: 4.0, pink: false },
-      { type: 'tree', x: 1.8, z: -8.4, r: 0.85, h: 3.7, pink: true },
-      // סלעים
-      { type: 'rock', x: -4.8, z: 2.2, r: 0.9, h: 1.1 },
-      { type: 'rock', x: 2.2, z: 5.8, r: 0.8, h: 0.95 },
-      { type: 'rock', x: -1.5, z: -5.5, r: 0.85, h: 1.0 }
+    const scenery = [
+      { kind: 'cabin', x: 4.5, z: -3.6, r: 2.3 },
+      { kind: 'campfire', x: 4.8, z: 4.2, r: 1.0 },
+      { kind: 'tree', x: -6.2, z: -4.6, r: 0.75, scale: 1.25 },
+      { kind: 'tree', x: -7.8, z: 0.8, r: 0.7, scale: 1.1 },
+      { kind: 'tree', x: 7.6, z: 0.4, r: 0.75, scale: 1.2 },
+      { kind: 'tree', x: 1.8, z: -8.2, r: 0.7, scale: 1.15 },
+      { kind: 'tree', x: -1.2, z: 9.8, r: 0.7, scale: 1.05 },
+      { kind: 'rock', x: -5.2, z: 2.5, r: 0.85, s: 1.1 },
+      { kind: 'rock', x: 1.5, z: 5.5, r: 0.75, s: 0.9 },
+      { kind: 'rock', x: -1.8, z: -5.2, r: 0.8, s: 1.0 }
     ];
 
-    // זיקוקים ב-3D
-    const fireworks = [];
-    function spawnFirework(wx, wz, hexColor) {
-      const cx = wx;
-      const cy = 7.5 + Math.random() * 3.5;
-      const cz = wz;
-      const sparks = [];
-      const count = 36;
-      for (let i = 0; i < count; i++) {
-        const theta = (Math.PI * 2 * i) / count + Math.random() * 0.2;
-        const phi = (Math.random() - 0.35) * Math.PI;
-        const spd = 2.5 + Math.random() * 3.5;
-        sparks.push({
-          x: cx, y: cy, z: cz,
-          vx: Math.cos(theta) * Math.cos(phi) * spd,
-          vy: Math.sin(phi) * spd + 1.5,
-          vz: Math.sin(theta) * Math.cos(phi) * spd,
-          life: 1.0,
-          color: hexColor
+    const sparks = [];
+    const bursts = [];
+    let burstClock = 0;
+
+    function launchBurst(wx, wz, color) {
+      const topY = 7.5 + Math.random() * 3.8;
+      const pts = [];
+      const total = 44;
+      for (let i = 0; i < total; i++) {
+        const ang = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.25;
+        const elev = (Math.random() - 0.25) * Math.PI * 0.85;
+        const spd = 2.6 + Math.random() * 3.6;
+        pts.push({
+          x: wx, y: topY, z: wz,
+          vx: Math.cos(ang) * Math.cos(elev) * spd,
+          vy: Math.sin(elev) * spd + 1.8,
+          vz: Math.sin(ang) * Math.cos(elev) * spd,
+          alpha: 1,
+          color
         });
       }
-      fireworks.push(sparks);
+      bursts.push(pts);
     }
 
-    let fwTimer = 0;
+    // הקרנת נקודה תלת-ממדית (x, y, z) למסך עם Yaw ו-Pitch
+    function projectPoint(wx, wy, wz, vw, vh) {
+      const dx = wx - cam.x;
+      const dy = wy - (getGroundHeight(cam.x, cam.z) + 1.65 + Math.sin(cam.bobPhase) * 0.04);
+      const dz = wz - cam.z;
 
-    // הקרנת נקודה תלת-ממדית (x, y, z) למסך (sx, sy, scale)
-    function project3D(wx, wy, wz, vw, vh) {
-      const dx = wx - player.x;
-      const dy = wy - 1.65; // גובה עיניים
-      const dz = wz - player.z;
+      const cy = Math.cos(-cam.yaw);
+      const sy = Math.sin(-cam.yaw);
+      const rx = dx * cy - dz * sy;
+      const rz0 = dx * sy + dz * cy;
 
-      const cosY = Math.cos(-player.yaw);
-      const sinY = Math.sin(-player.yaw);
+      const cp = Math.cos(-cam.pitch);
+      const sp = Math.sin(-cam.pitch);
+      const ry = dy * cp - rz0 * sp;
+      const rz = dy * sp + rz0 * cp;
 
-      // סיבוב סביב ציר Y
-      const rx = dx * cosY - dz * sinY;
-      const rz = dx * sinY + dz * cosY;
+      if (rz <= 0.22) return null;
 
-      if (rz <= 0.25) return null; // מאחורי המצלמה
-
-      const fov = Math.min(vw, vh) * 0.78;
+      const fov = Math.min(vw, vh) * 0.82;
       const sx = vw * 0.5 + (rx / rz) * fov;
-      const sy = vh * 0.52 - (dy / rz) * fov;
+      const syScreen = vh * 0.5 - (ry / rz) * fov;
       const scale = fov / rz;
 
-      return { sx, sy, rz, scale };
+      return { sx, sy: syScreen, rz, scale };
     }
 
-    function updateMovement(dt) {
-      if (!gameStarted || modalOpen) return;
+    function stepPlayer(dt) {
+      if (!started || modalLocked) return;
 
-      const turnSpeed = 2.1;
-      if (keys['KeyQ']) player.yaw -= turnSpeed * dt;
-      if (keys['KeyE']) player.yaw += turnSpeed * dt;
-      if (turnDir !== 0) player.yaw += turnDir * turnSpeed * dt;
+      const rotSpeed = 1.95;
+      if (keys['KeyQ']) cam.yaw -= rotSpeed * dt;
+      if (keys['KeyE']) cam.yaw += rotSpeed * dt;
 
-      let forward = 0, strafe = 0;
-      if (keys['KeyW'] || keys['ArrowUp']) forward += 1;
-      if (keys['KeyS'] || keys['ArrowDown']) forward -= 1;
-      if (keys['KeyD'] || keys['ArrowRight']) strafe += 1;
-      if (keys['KeyA'] || keys['ArrowLeft']) strafe -= 1;
+      let fwd = 0, right = 0;
+      if (keys['KeyW'] || keys['ArrowUp']) fwd += 1;
+      if (keys['KeyS'] || keys['ArrowDown']) fwd -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) right += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) right -= 1;
 
-      if (forward !== 0 || strafe !== 0) {
-        const len = Math.hypot(forward, strafe);
-        forward /= len;
-        strafe /= len;
+      let moving = false;
+      if (fwd !== 0 || right !== 0) {
+        const mag = Math.hypot(fwd, right);
+        fwd /= mag;
+        right /= mag;
+        moving = true;
 
-        const speed = 5.4;
-        const moveX = (Math.sin(player.yaw) * forward + Math.cos(player.yaw) * strafe) * speed * dt;
-        const moveZ = (Math.cos(player.yaw) * forward - Math.sin(player.yaw) * strafe) * speed * dt;
+        const speed = 4.6;
+        const stepX = (Math.sin(cam.yaw) * fwd + Math.cos(cam.yaw) * right) * speed * dt;
+        const stepZ = (Math.cos(cam.yaw) * fwd - Math.sin(cam.yaw) * right) * speed * dt;
 
-        const nx = player.x + moveX;
-        const nz = player.z + moveZ;
+        const tx = cam.x + stepX;
+        const tz = cam.z + stepZ;
 
-        // שמירה בתוך גבולות האי (רדיוס 11.2) והימנעות מהתנגשות במכשולים גדולים
-        if (Math.hypot(nx, nz) < 11.2) {
+        if (Math.hypot(tx, tz) < 11.5) {
           let blocked = false;
-          for (const p of worldProps) {
-            if (p.type === 'fire') continue;
-            if (Math.hypot(nx - p.x, nz - p.z) < p.r + 0.55) {
+          for (const obj of scenery) {
+            if (obj.kind === 'campfire') continue;
+            if (Math.hypot(tx - obj.x, tz - obj.z) < obj.r + 0.45) {
               blocked = true;
               break;
             }
           }
           if (!blocked) {
-            player.x = nx;
-            player.z = nz;
+            cam.x = tx;
+            cam.z = tz;
           }
         }
       }
 
-      // בדיקת קרבה לפריט של השלב הנוכחי
-      const bar = document.getElementById('interact-bar');
-      if (stageIdx < STAGES.length) {
-        const target = STAGES[stageIdx];
-        const dist = Math.hypot(player.x - target.x, player.z - target.z);
-        if (dist < 2.2) {
-          bar.classList.add('show');
-          document.getElementById('btn-interact').textContent = `🔍 פתחי חידה עבור: ${target.name}`;
+      if (moving) cam.bobPhase += dt * 9.5;
+
+      // בדיקת קרבה לפריט הפעיל
+      const prompt = document.getElementById('action-prompt');
+      const ch = document.getElementById('crosshair');
+      if (currentStage < STAGES.length) {
+        const target = STAGES[currentStage];
+        const dist = Math.hypot(cam.x - target.x, cam.z - target.z);
+        if (dist < 2.15) {
+          prompt.classList.add('visible');
+          ch.classList.add('active');
+          document.getElementById('open-puzzle-btn').textContent = `בדיקת ${target.name} ופתרון חידה`;
         } else {
-          bar.classList.remove('show');
+          prompt.classList.remove('visible');
+          ch.classList.remove('active');
         }
       } else {
-        bar.classList.remove('show');
+        prompt.classList.remove('visible');
+        ch.classList.remove('active');
       }
     }
 
-    function drawMinimap() {
-      const mw = miniCanvas.width;
-      const mh = miniCanvas.height;
-      mctx.clearRect(0, 0, mw, mh);
+    // ציור בקתה מעץ מציאותית עם גג משופע, חלונות, ארובה ועשן
+    function drawCabin(obj, vw, vh, time) {
+      const gY = getGroundHeight(obj.x, obj.z);
+      const b = projectPoint(obj.x, gY, obj.z, vw, vh);
+      const t = projectPoint(obj.x, gY + 2.6, obj.z, vw, vh);
+      const rPeak = projectPoint(obj.x, gY + 3.65, obj.z, vw, vh);
+      if (!b || !t || !rPeak) return;
 
-      const cx = mw / 2;
-      const cy = mh / 2;
-      const scale = 4.5;
+      const w = b.scale * 2.5;
+      const wallTop = t.sy;
+      const wallBot = b.sy;
 
-      // רקע האי במיני-מפה
-      mctx.fillStyle = '#14532d';
-      mctx.beginPath();
-      mctx.arc(cx, cy, 11.5 * scale, 0, Math.PI * 2);
-      mctx.fill();
+      // צל רך על הקרקע
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(b.sx, b.sy + b.scale * 0.06, w * 0.62, b.scale * 0.22, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-      // נחל במיני-מפה
-      mctx.strokeStyle = '#38bdf8';
-      mctx.lineWidth = 4;
-      mctx.beginPath();
-      mctx.moveTo(cx - 4 * scale, cy - 11 * scale);
-      mctx.lineTo(cx - 3.2 * scale, cy + 11 * scale);
-      mctx.stroke();
+      // קירות עץ עם הצללת צד
+      const wallGrad = ctx.createLinearGradient(b.sx - w * 0.5, 0, b.sx + w * 0.5, 0);
+      wallGrad.addColorStop(0, '#9a5b32');
+      wallGrad.addColorStop(0.55, '#c27d48');
+      wallGrad.addColorStop(1, '#7c4422');
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(b.sx - w * 0.5, wallTop, w, wallBot - wallTop);
 
-      // יעד נוכחי (פולס עדין)
-      if (stageIdx < STAGES.length) {
-        const st = STAGES[stageIdx];
-        mctx.fillStyle = '#fb7185';
-        mctx.beginPath();
-        mctx.arc(cx + st.x * scale, cy + st.z * scale, 4.5, 0, Math.PI * 2);
-        mctx.fill();
+      // חלונות מוארים
+      const winW = w * 0.16;
+      const winH = (wallBot - wallTop) * 0.24;
+      const winY = wallTop + (wallBot - wallTop) * 0.34;
+      ctx.fillStyle = fireworksMode ? '#fde047' : '#fef08a';
+      ctx.fillRect(b.sx - w * 0.32, winY, winW, winH);
+      ctx.fillRect(b.sx + w * 0.16, winY, winW, winH);
+
+      // דלת עץ
+      const doorW = w * 0.18;
+      const doorH = (wallBot - wallTop) * 0.45;
+      ctx.fillStyle = '#5c2d12';
+      ctx.fillRect(b.sx - doorW * 0.5, wallBot - doorH, doorW, doorH);
+
+      // גג משופע עם גוונים
+      ctx.fillStyle = '#3f2314';
+      ctx.beginPath();
+      ctx.moveTo(b.sx - w * 0.64, wallTop + 2);
+      ctx.lineTo(rPeak.sx, rPeak.sy);
+      ctx.lineTo(b.sx + w * 0.64, wallTop + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // ארובה ועשן עולה
+      const chimX = b.sx + w * 0.28;
+      const chimBaseY = wallTop + (rPeak.sy - wallTop) * 0.45;
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(chimX - w * 0.06, chimBaseY - b.scale * 0.45, w * 0.12, b.scale * 0.55);
+
+      for (let i = 0; i < 6; i++) {
+        const p = ((time * 0.22 + i / 6) % 1);
+        const puffPt = projectPoint(
+          obj.x + 0.65 + Math.sin(time * 1.4 + i) * 0.25 + p * 0.5,
+          gY + 3.6 + p * 2.6,
+          obj.z - p * 0.4,
+          vw, vh
+        );
+        if (puffPt) {
+          ctx.fillStyle = `rgba(226, 232, 240, ${(1 - p) * 0.35})`;
+          ctx.beginPath();
+          ctx.arc(puffPt.sx, puffPt.sy, Math.max(3, puffPt.scale * (0.18 + p * 0.28)), 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
-
-      // שחקן
-      const px = cx + player.x * scale;
-      const py = cy + player.z * scale;
-      mctx.fillStyle = '#ffffff';
-      mctx.beginPath();
-      mctx.arc(px, py, 4, 0, Math.PI * 2);
-      mctx.fill();
-
-      // כיוון מבט
-      mctx.strokeStyle = '#facc15';
-      mctx.lineWidth = 2;
-      mctx.beginPath();
-      mctx.moveTo(px, py);
-      mctx.lineTo(px + Math.sin(player.yaw) * 11, py + Math.cos(player.yaw) * 11);
-      mctx.stroke();
     }
 
-    let lastTime = performance.now();
-    function loop(now) {
-      const dt = Math.min((now - lastTime) * 0.001, 0.05);
-      lastTime = now;
-      const t = now * 0.001;
+    // ציור עץ מציאותי עם גזע מוצל ועלווה שכבתית
+    function drawTree(obj, vw, vh) {
+      const gY = getGroundHeight(obj.x, obj.z);
+      const s = obj.scale || 1;
+      const base = projectPoint(obj.x, gY, obj.z, vw, vh);
+      const crownLow = projectPoint(obj.x, gY + 2.1 * s, obj.z, vw, vh);
+      const crownHigh = projectPoint(obj.x, gY + 3.4 * s, obj.z, vw, vh);
+      if (!base || !crownLow || !crownHigh) return;
 
-      updateMovement(dt);
+      // צל קרקע
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(base.sx, base.sy + base.scale * 0.04, base.scale * 0.9 * s, base.scale * 0.26 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // גזע
+      const trunkW = Math.max(3, base.scale * 0.24 * s);
+      ctx.fillStyle = '#5a3821';
+      ctx.fillRect(base.sx - trunkW * 0.5, crownLow.sy, trunkW, base.sy - crownLow.sy);
+
+      // עלווה שכבתית עם אור וצל
+      const r1 = Math.max(10, crownLow.scale * 1.15 * s);
+      const r2 = Math.max(8, crownHigh.scale * 0.9 * s);
+
+      ctx.fillStyle = fireworksMode ? '#14532d' : '#1b5e20';
+      ctx.beginPath();
+      ctx.arc(crownLow.sx, crownLow.sy, r1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = fireworksMode ? '#166534' : '#2e7d32';
+      ctx.beginPath();
+      ctx.arc(crownHigh.sx - r2 * 0.18, crownHigh.sy, r2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = fireworksMode ? '#22c55e' : '#43a047';
+      ctx.beginPath();
+      ctx.arc(crownHigh.sx + r2 * 0.22, crownHigh.sy - r2 * 0.15, r2 * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // ציור סלע עם הדגשת אור וצל
+    function drawRock(obj, vw, vh) {
+      const gY = getGroundHeight(obj.x, obj.z);
+      const p = projectPoint(obj.x, gY + 0.35 * obj.s, obj.z, vw, vh);
+      if (!p) return;
+
+      const rx = Math.max(8, p.scale * 0.72 * obj.s);
+      const ry = Math.max(5, p.scale * 0.42 * obj.s);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath();
+      ctx.ellipse(p.sx, p.sy + ry * 0.75, rx * 1.1, ry * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const rGrad = ctx.createRadialGradient(p.sx - rx * 0.3, p.sy - ry * 0.35, ry * 0.1, p.sx, p.sy, rx);
+      rGrad.addColorStop(0, '#94a3b8');
+      rGrad.addColorStop(0.6, '#64748b');
+      rGrad.addColorStop(1, '#334155');
+      ctx.fillStyle = rGrad;
+      ctx.beginPath();
+      ctx.ellipse(p.sx, p.sy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // ציור מדורה עם להבות וניצוצות
+    function drawCampfire(obj, vw, vh, time) {
+      const gY = getGroundHeight(obj.x, obj.z);
+      const p = projectPoint(obj.x, gY + 0.35, obj.z, vw, vh);
+      if (!p) return;
+
+      const glowR = Math.max(18, p.scale * 1.5);
+      const glow = ctx.createRadialGradient(p.sx, p.sy, 2, p.sx, p.sy, glowR);
+      glow.addColorStop(0, 'rgba(251, 146, 60, 0.55)');
+      glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // גזעי עצים בבסיס
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(p.sx - p.scale * 0.45, p.sy + p.scale * 0.08, p.scale * 0.9, Math.max(4, p.scale * 0.14));
+
+      // להבה מרצדת
+      const flick = 0.85 + Math.sin(time * 18) * 0.22;
+      const fh = Math.max(10, p.scale * 0.78 * flick);
+      const fw = Math.max(6, p.scale * 0.38);
+
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(p.sx - fw, p.sy + p.scale * 0.1);
+      ctx.quadraticCurveTo(p.sx, p.sy - fh, p.sx + fw, p.sy + p.scale * 0.1);
+      ctx.fill();
+
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(p.sx - fw * 0.5, p.sy + p.scale * 0.1);
+      ctx.quadraticCurveTo(p.sx, p.sy - fh * 0.65, p.sx + fw * 0.5, p.sy + p.scale * 0.1);
+      ctx.fill();
+
+      // ניצוץ עולה מדי פעם
+      if (Math.random() < 0.35) {
+        sparks.push({
+          x: obj.x + (Math.random() - 0.5) * 0.3,
+          y: gY + 0.6,
+          z: obj.z + (Math.random() - 0.5) * 0.3,
+          vy: 1.4 + Math.random() * 1.4,
+          life: 1
+        });
+      }
+    }
+
+    // =========================================================================
+    // לולאת הרינדור הראשית (שמיים, אופק, קרקע, נחל, גשר, עצמים וזיקוקים)
+    // =========================================================================
+    let prevTime = performance.now();
+
+    function render(now) {
+      const dt = Math.min((now - prevTime) * 0.001, 0.05);
+      prevTime = now;
+      const time = now * 0.001;
+
+      stepPlayer(dt);
 
       const vw = window.innerWidth;
       const vh = window.innerHeight;
+      const horizonY = vh * 0.5 - cam.pitch * vh * 0.72;
 
-      // שמיים: הופכים ללילה קסום בזמן זיקוקים או מתכהים בהדרגה
-      const prog = collected.size / STAGES.length;
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, vh);
-      if (finaleActive) {
-        skyGrad.addColorStop(0, '#040714');
-        skyGrad.addColorStop(0.65, '#1e1b4b');
-        skyGrad.addColorStop(1, '#4c0519');
+      // 1. שמיים ואופק — מצב יום/שקיעה או לילה עם זיקוקים
+      const sky = ctx.createLinearGradient(0, 0, 0, Math.max(horizonY + 40, vh * 0.55));
+      if (fireworksMode) {
+        sky.addColorStop(0, '#030712');
+        sky.addColorStop(0.55, '#0f172a');
+        sky.addColorStop(1, '#31102f');
       } else {
-        skyGrad.addColorStop(0, prog > 0.5 ? '#1e1b4b' : '#0284c7');
-        skyGrad.addColorStop(0.55, prog > 0.5 ? '#881337' : '#7dd3fc');
-        skyGrad.addColorStop(1, '#fde68a');
+        sky.addColorStop(0, '#1d4ed8');
+        sky.addColorStop(0.52, '#60a5fa');
+        sky.addColorStop(0.86, '#fde68a');
+        sky.addColorStop(1, '#fed7aa');
       }
-      ctx.fillStyle = skyGrad;
+      ctx.fillStyle = sky;
       ctx.fillRect(0, 0, vw, vh);
 
-      // קרקע האי בתלת-ממד (רשת משבצות על קרקע ירוקה עם עומק)
-      const groundGrad = ctx.createLinearGradient(0, vh * 0.5, 0, vh);
-      groundGrad.addColorStop(0, finaleActive ? '#14532d' : '#22c55e');
-      groundGrad.addColorStop(1, finaleActive ? '#052e16' : '#15803d');
-      ctx.fillStyle = groundGrad;
-      ctx.fillRect(0, vh * 0.5, vw, vh * 0.5);
-
-      // קווי רשת קרקע לתחושת עומק והליכה במרחב
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-      ctx.lineWidth = 1;
-      for (let g = -12; g <= 12; g += 2) {
-        const p1 = project3D(g, 0, -12, vw, vh);
-        const p2 = project3D(g, 0, 12, vw, vh);
-        if (p1 && p2) {
-          ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+      // כוכבים בשמי הלילה בזמן מופע הזיקוקים
+      if (fireworksMode) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        for (let i = 0; i < 55; i++) {
+          const sx = ((i * 197 + Math.sin(i) * 80) % vw + vw) % vw;
+          const sy = ((i * 89) % Math.max(80, horizonY * 0.9));
+          ctx.fillRect(sx, sy, 1.5, 1.5);
         }
-        const h1 = project3D(-12, 0, g, vw, vh);
-        const h2 = project3D(12, 0, g, vw, vh);
-        if (h1 && h2) {
-          ctx.beginPath(); ctx.moveTo(h1.sx, h1.sy); ctx.lineTo(h2.sx, h2.sy); ctx.stroke();
-        }
+      } else {
+        // הילת שמש רכה סמוך לאופק
+        const sunX = vw * 0.5 - Math.sin(cam.yaw) * vw * 0.35;
+        const sunY = horizonY - vh * 0.14;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 130);
+        sunGlow.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
+        sunGlow.addColorStop(0.25, 'rgba(253, 224, 71, 0.45)');
+        sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 130, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      // נחל כחול לאורך ציר X ≈ -3.6
-      for (let z = -11; z <= 11; z += 1.2) {
-        const wProj = project3D(-3.6, 0.03, z + Math.sin(t * 2 + z) * 0.15, vw, vh);
-        if (wProj) {
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+      // 2. קרקע טבעית עם גוונים והצללה
+      const groundGrad = ctx.createLinearGradient(0, Math.max(0, horizonY), 0, vh);
+      if (fireworksMode) {
+        groundGrad.addColorStop(0, '#0f291e');
+        groundGrad.addColorStop(1, '#06130d');
+      } else {
+        groundGrad.addColorStop(0, '#3f7d20');
+        groundGrad.addColorStop(0.45, '#2d6a1e');
+        groundGrad.addColorStop(1, '#1b4316');
+      }
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, Math.max(0, horizonY), vw, vh - Math.max(0, horizonY));
+
+      // 3. נחל זורם וגשר עץ
+      for (let z = -12; z <= 12; z += 0.9) {
+        const rc = -3.2 + Math.sin(z * 0.32) * 0.85;
+        const wPt = projectPoint(rc, -0.16, z, vw, vh);
+        if (wPt) {
+          const ripple = Math.sin(time * 4 + z * 1.6) * 0.08;
+          ctx.fillStyle = fireworksMode ? 'rgba(14, 116, 144, 0.72)' : 'rgba(56, 189, 248, 0.74)';
           ctx.beginPath();
-          ctx.ellipse(wProj.sx, wProj.sy, wProj.scale * 1.1, wProj.scale * 0.25, 0, 0, Math.PI * 2);
+          ctx.ellipse(wPt.sx, wPt.sy, Math.max(4, wPt.scale * (0.95 + ripple)), Math.max(2, wPt.scale * 0.22), 0, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // איסוף אובייקטים לציור לפי מרחק (Painter's Algorithm מהרחוק לקרוב)
-      const renderQueue = [];
+      // גשר עץ קטן מעל הנחל סביב z = 4.2
+      const bLeft = projectPoint(-4.4, getGroundHeight(-4.4, 4.2) + 0.22, 4.2, vw, vh);
+      const bRight = projectPoint(-2.0, getGroundHeight(-2.0, 4.2) + 0.22, 4.2, vw, vh);
+      if (bLeft && bRight) {
+        ctx.strokeStyle = '#7c4422';
+        ctx.lineWidth = Math.max(4, (bLeft.scale + bRight.scale) * 0.16);
+        ctx.beginPath();
+        ctx.moveTo(bLeft.sx, bLeft.sy);
+        ctx.lineTo(bRight.sx, bRight.sy);
+        ctx.stroke();
+      }
 
-      worldProps.forEach(prop => {
-        const d = Math.hypot(prop.x - player.x, prop.z - player.z);
-        renderQueue.push({ kind: 'prop', prop, dist: d });
+      // 4. מיון עצמים ופריטים לפי מרחק וציור
+      const drawList = [];
+      scenery.forEach(obj => {
+        drawList.push({ type: 'scene', obj, dist: Math.hypot(obj.x - cam.x, obj.z - cam.z) });
       });
 
-      // פריט שלב נוכחי (או פריטים שנאספו)
-      STAGES.forEach((st, idx) => {
-        if (idx === stageIdx && !collected.has(idx)) {
-          const d = Math.hypot(st.x - player.x, st.z - player.z);
-          renderQueue.push({ kind: 'target', st, idx, dist: d });
-        }
-      });
+      if (currentStage < STAGES.length) {
+        const st = STAGES[currentStage];
+        drawList.push({ type: 'target', st, dist: Math.hypot(st.x - cam.x, st.z - cam.z) });
+      }
 
-      renderQueue.sort((a, b) => b.dist - a.dist);
+      drawList.sort((a, b) => b.dist - a.dist);
 
-      renderQueue.forEach(item => {
-        if (item.kind === 'prop') {
-          const p = item.prop;
-          const base = project3D(p.x, 0, p.z, vw, vh);
-          const top = project3D(p.x, p.h, p.z, vw, vh);
-          if (!base || !top) return;
-
-          const s = base.scale;
-          if (p.type === 'cabin') {
-            const bw = s * 2.2, bh = top.sy - base.sy;
-            ctx.fillStyle = '#fef3c7';
-            ctx.fillRect(base.sx - bw / 2, top.sy + bh * 0.35, bw, bh * 0.65);
-            ctx.fillStyle = '#e11d48';
-            ctx.beginPath();
-            ctx.moveTo(base.sx - bw * 0.62, top.sy + bh * 0.38);
-            ctx.lineTo(base.sx, top.sy);
-            ctx.lineTo(base.sx + bw * 0.62, top.sy + bh * 0.38);
-            ctx.closePath();
-            ctx.fill();
-          } else if (p.type === 'tree') {
-            ctx.fillStyle = '#78350f';
-            ctx.fillRect(base.sx - s * 0.14, top.sy + (base.sy - top.sy) * 0.45, s * 0.28, (base.sy - top.sy) * 0.55);
-            ctx.fillStyle = p.pink ? '#f9a8d4' : '#16a34a';
-            ctx.beginPath();
-            ctx.arc(top.sx, top.sy + (base.sy - top.sy) * 0.32, s * 1.15, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (p.type === 'fire') {
-            const flick = 1 + Math.sin(t * 16) * 0.2;
-            ctx.fillStyle = '#fb923c';
-            ctx.beginPath();
-            ctx.arc(base.sx, base.sy - s * 0.45, s * 0.55 * flick, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#fde047';
-            ctx.beginPath();
-            ctx.arc(base.sx, base.sy - s * 0.42, s * 0.28 * flick, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (p.type === 'rock') {
-            ctx.fillStyle = '#64748b';
-            ctx.beginPath();
-            ctx.ellipse(base.sx, base.sy - s * 0.25, s * 0.85, s * 0.45, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        } else if (item.kind === 'target') {
+      for (const item of drawList) {
+        if (item.type === 'scene') {
+          const o = item.obj;
+          if (o.kind === 'cabin') drawCabin(o, vw, vh, time);
+          else if (o.kind === 'tree') drawTree(o, vw, vh);
+          else if (o.kind === 'rock') drawRock(o, vw, vh);
+          else if (o.kind === 'campfire') drawCampfire(o, vw, vh, time);
+        } else if (item.type === 'target') {
           const st = item.st;
-          const bob = 1.1 + Math.sin(t * 3.5) * 0.18;
-          const pr = project3D(st.x, bob, st.z, vw, vh);
-          if (!pr) return;
+          const gy = getGroundHeight(st.x, st.z);
+          const bobY = gy + 0.85 + Math.sin(time * 3.2) * 0.14;
+          const pr = projectPoint(st.x, bobY, st.z, vw, vh);
+          if (pr) {
+            const rad = Math.max(14, Math.min(48, pr.scale * 0.65));
+            ctx.strokeStyle = 'rgba(253, 164, 175, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(pr.sx, pr.sy, rad * 0.92 + Math.sin(time * 5) * 2.5, 0, Math.PI * 2);
+            ctx.stroke();
 
-          const rad = Math.max(16, Math.min(54, pr.scale * 0.75));
-          // הילה זוהרת סביב הפריט הפעיל
-          ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
-          ctx.lineWidth = 3;
+            ctx.font = `${Math.round(rad * 1.1)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(st.icon, pr.sx, pr.sy);
+          }
+        }
+      }
+
+      // ניצוצות מדורה
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.y += sp.vy * dt;
+        sp.life -= dt * 0.9;
+        if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+        const pt = projectPoint(sp.x, sp.y, sp.z, vw, vh);
+        if (pt) {
+          ctx.fillStyle = `rgba(253, 224, 71, ${sp.life})`;
           ctx.beginPath();
-          ctx.arc(pr.sx, pr.sy, rad * 0.95 + Math.sin(t * 5) * 3, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.font = `${Math.round(rad * 1.15)}px sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(st.icon, pr.sx, pr.sy);
+          ctx.arc(pt.sx, pt.sy, Math.max(1.5, pt.scale * 0.06), 0, Math.PI * 2);
+          ctx.fill();
         }
-      });
+      }
 
-      // מופע זיקוקים בסיום
-      if (finaleActive) {
-        fwTimer += dt;
-        if (fwTimer > 0.75) {
-          fwTimer = 0;
-          const cols = ['#fb7185', '#38bdf8', '#facc15', '#c084fc', '#4ade80'];
-          spawnFirework((Math.random() - 0.5) * 18, -8 - Math.random() * 8, cols[Math.floor(Math.random() * cols.length)]);
+      // 5. מופע זיקוקים ב-3D בסיום
+      if (fireworksMode) {
+        burstClock += dt;
+        if (burstClock > 0.8) {
+          burstClock = 0;
+          const palette = ['#fb7185', '#38bdf8', '#facc15', '#c084fc', '#4ade80'];
+          launchBurst((Math.random() - 0.5) * 16, -8 - Math.random() * 8, palette[Math.floor(Math.random() * palette.length)]);
         }
 
-        for (let f = fireworks.length - 1; f >= 0; f--) {
-          const spList = fireworks[f];
-          let alive = false;
-          for (const sp of spList) {
-            if (sp.life <= 0) continue;
-            alive = true;
-            sp.x += sp.vx * dt;
-            sp.y += sp.vy * dt;
-            sp.z += sp.vz * dt;
-            sp.vy -= 2.4 * dt;
-            sp.life -= dt * 0.65;
+        for (let b = bursts.length - 1; b >= 0; b--) {
+          const group = bursts[b];
+          let anyAlive = false;
+          for (const p of group) {
+            if (p.alpha <= 0) continue;
+            anyAlive = true;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.z += p.vz * dt;
+            p.vy -= 2.3 * dt;
+            p.alpha -= dt * 0.62;
 
-            const p = project3D(sp.x, sp.y, sp.z, vw, vh);
-            if (p && sp.life > 0) {
-              ctx.globalAlpha = Math.max(0, sp.life);
-              ctx.fillStyle = sp.color;
+            const scr = projectPoint(p.x, p.y, p.z, vw, vh);
+            if (scr && p.alpha > 0) {
+              ctx.globalAlpha = Math.max(0, p.alpha);
+              ctx.fillStyle = p.color;
               ctx.beginPath();
-              ctx.arc(p.sx, p.sy, Math.max(2, p.scale * 0.14), 0, Math.PI * 2);
+              ctx.arc(scr.sx, scr.sy, Math.max(2, scr.scale * 0.12), 0, Math.PI * 2);
               ctx.fill();
               ctx.globalAlpha = 1;
             }
           }
-          if (!alive) fireworks.splice(f, 1);
+          if (!anyAlive) bursts.splice(b, 1);
         }
       }
 
-      drawMinimap();
-      requestAnimationFrame(loop);
+      requestAnimationFrame(render);
     }
 
-    requestAnimationFrame(loop);
+    requestAnimationFrame(render);
   </script>
 </body>
 </html>
