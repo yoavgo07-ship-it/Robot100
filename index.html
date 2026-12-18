@@ -1,96 +1,123 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CorePulse — כלים קומפקטיים ואמינים ליומיום</title>
-  <meta name="description" content="חנות קטלוג מצומצמת לכלי עבודה וטכנולוגיה קומפקטית: מפוח טורבו 130,000 RPM, משאבה ניידת וערכות אחסון עם משלוח לאזורים נתמכים." />
+  <title>KILN &amp; FORGE — Precision Kitchen &amp; Prep Hardware</title>
+  <meta name="description" content="Built-to-last kitchen tools, magnetic prep gear, and thermal accessories with complimentary shipping to supported regions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #182235;
-      --text: #f3f6fb;
-      --muted: #b6c2d6;
-      --border: #2a3954;
-      --accent: #38bdf8;
-      --accent-strong: #0284c7;
-      --accent-ink: #06131f;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --radius: 14px;
-      --focus: 0 0 0 3px rgba(56, 189, 248, 0.55);
+      --bg: #0c0a09;
+      --surface: #161210;
+      --surface-2: #201a17;
+      --ivory: #f5efe6;
+      --muted: #b8aba0;
+      --border: #332923;
+      --copper: #d48c52;
+      --copper-bright: #eab07d;
+      --ink-on-copper: #140d07;
+      --sage: #78a890;
+      --radius: 18px;
+      --focus: 0 0 0 3px rgba(212, 140, 82, 0.55);
     }
 
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Heebo", Arial, sans-serif;
-      background: radial-gradient(1200px 600px at 80% -10%, rgba(56, 189, 248, 0.14), transparent 60%), var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 520px at 85% -8%, rgba(212, 140, 82, 0.16), transparent 60%),
+        radial-gradient(700px 420px at 10% 25%, rgba(120, 168, 144, 0.07), transparent 65%),
+        var(--bg);
+      color: var(--ivory);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
     }
 
-    a { color: var(--accent); }
-    :focus-visible { outline: none; box-shadow: var(--focus); border-radius: 8px; }
+    a { color: var(--copper-bright); }
+    :focus-visible { outline: none; box-shadow: var(--focus); border-radius: 10px; }
 
     .skip-link {
       position: absolute;
       top: -120px;
-      right: 16px;
-      background: var(--accent);
-      color: var(--accent-ink);
+      left: 16px;
+      background: var(--copper);
+      color: var(--ink-on-copper);
       padding: 10px 16px;
       border-radius: 10px;
-      font-weight: 700;
+      font-weight: 800;
       z-index: 1000;
       text-decoration: none;
     }
     .skip-link:focus { top: 16px; }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
 
+    /* Top banner */
+    .topbar {
+      background: #1a130f;
+      border-bottom: 1px solid var(--border);
+      color: var(--copper-bright);
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 9px 16px;
+      font-weight: 700;
+    }
+
+    /* Header */
     header {
       position: sticky;
       top: 0;
-      z-index: 50;
-      backdrop-filter: blur(10px);
-      background: rgba(11, 15, 23, 0.88);
+      z-index: 60;
+      backdrop-filter: blur(14px);
+      background: rgba(12, 10, 9, 0.86);
       border-bottom: 1px solid var(--border);
     }
     .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      min-height: 68px;
+      gap: 20px;
+      min-height: 74px;
       flex-wrap: wrap;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      color: var(--text);
+      gap: 12px;
       text-decoration: none;
-      font-size: 1.15rem;
+      color: var(--ivory);
     }
-    .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 140, 82, 0.55);
+      background: linear-gradient(145deg, #2a1d15, #140f0c);
       display: grid;
       place-items: center;
-      background: linear-gradient(135deg, var(--accent), #22d3ee);
-      color: var(--accent-ink);
-      font-weight: 900;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--copper-bright);
     }
+    .brand-name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
     nav ul {
       list-style: none;
       display: flex;
-      gap: 18px;
+      gap: 24px;
       margin: 0;
       padding: 0;
       flex-wrap: wrap;
@@ -98,217 +125,348 @@
     nav a {
       color: var(--muted);
       text-decoration: none;
+      font-size: 0.9rem;
       font-weight: 600;
-      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+      transition: color 0.15s ease;
     }
-    nav a:hover, nav a:focus-visible { color: var(--text); }
+    nav a:hover, nav a:focus-visible { color: var(--ivory); }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 11px 18px;
-      border-radius: 11px;
+      padding: 12px 20px;
+      border-radius: 12px;
       border: 1px solid transparent;
+      font-family: inherit;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
       text-decoration: none;
-      transition: transform 0.12s ease, background 0.15s ease;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
     }
     .btn:active { transform: translateY(1px); }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); }
-    .btn-primary:hover { background: #7dd3fc; }
-    .btn-ghost {
+    .btn-copper {
+      background: linear-gradient(135deg, var(--copper-bright), var(--copper));
+      color: var(--ink-on-copper);
+    }
+    .btn-copper:hover { filter: brightness(1.06); }
+    .btn-outline {
       background: transparent;
-      color: var(--text);
+      color: var(--ivory);
       border-color: var(--border);
     }
-    .btn-ghost:hover { background: var(--surface-2); }
+    .btn-outline:hover { background: var(--surface-2); border-color: rgba(212, 140, 82, 0.45); }
 
+    /* Hero */
     .hero {
-      padding: 56px 0 36px;
+      padding: 68px 0 44px;
       display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 28px;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 36px;
       align-items: center;
     }
-    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding-top: 36px; } }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding-top: 42px; } }
 
-    .eyebrow {
+    .kicker {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px;
+      padding: 6px 14px;
       border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--accent);
-      font-size: 0.85rem;
+      border: 1px solid rgba(212, 140, 82, 0.35);
+      background: rgba(212, 140, 82, 0.08);
+      color: var(--copper-bright);
+      font-size: 0.78rem;
       font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
     }
     h1 {
-      margin: 14px 0 12px;
-      font-size: clamp(2rem, 4vw, 3rem);
-      line-height: 1.15;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(2.6rem, 5vw, 4.1rem);
+      line-height: 1.03;
+      margin: 18px 0 16px;
+      letter-spacing: -0.01em;
     }
-    .lead { color: var(--muted); font-size: 1.08rem; margin: 0 0 22px; }
+    h1 em {
+      font-style: italic;
+      color: var(--copper-bright);
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1.06rem;
+      max-width: 56ch;
+      margin: 0 0 26px;
+    }
 
-    .trust-strip {
+    .hero-card {
+      background: linear-gradient(165deg, #241c17, #130f0d 70%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 90% 10%, rgba(212, 140, 82, 0.18), transparent 55%);
+    }
+    .hero-visual {
+      height: 210px;
+      border-radius: 16px;
+      border: 1px solid rgba(212, 140, 82, 0.25);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(212, 140, 82, 0.05) 0,
+          rgba(212, 140, 82, 0.05) 2px,
+          transparent 2px,
+          transparent 14px
+        ),
+        #18120f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 18px;
+      padding: 16px;
+      text-align: center;
+    }
+    .hero-visual strong {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.55rem;
+      color: var(--ivory);
+    }
+    .hero-visual span { color: var(--muted); font-size: 0.85rem; }
+
+    .metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 22px;
+      gap: 14px;
+      margin-top: 28px;
     }
-    @media (max-width: 640px) { .trust-strip { grid-template-columns: 1fr; } }
-    .trust-card {
+    @media (max-width: 640px) { .metrics { grid-template-columns: 1fr; } }
+    .metric {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
+      border-radius: 14px;
+      padding: 16px;
     }
-    .trust-card strong { display: block; font-size: 0.98rem; color: var(--ok); }
-    .trust-card span { font-size: 0.88rem; color: var(--muted); }
+    .metric strong { display: block; color: var(--ivory); font-size: 0.98rem; }
+    .metric span { color: var(--muted); font-size: 0.84rem; }
 
-    .hero-panel {
-      background: linear-gradient(180deg, var(--surface-2), var(--surface));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-    }
-    .spec-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
-    .spec-list li {
+    section { padding: 56px 0; }
+    .section-head {
       display: flex;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      font-size: 0.93rem;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
     }
-    .spec-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2rem, 3.4vw, 2.75rem);
+      line-height: 1.08;
+      margin: 0;
+    }
+    .sub { color: var(--muted); margin: 8px 0 0; max-width: 56ch; }
 
-    section { padding: 44px 0; }
-    h2 { margin: 0 0 10px; font-size: 1.65rem; }
-    .section-sub { color: var(--muted); margin: 0 0 24px; }
+    /* Filters */
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .chip[aria-pressed="true"] {
+      background: var(--copper);
+      color: var(--ink-on-copper);
+      border-color: transparent;
+    }
 
+    /* Catalog grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
+      gap: 20px;
     }
-    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 16px;
+      gap: 18px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
-    .media-box {
-      height: 160px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #162238, #0e1624);
-      border: 1px dashed rgba(56, 189, 248, 0.35);
-      display: grid;
-      place-items: center;
-      text-align: center;
-      padding: 12px;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-    .tag {
-      align-self: flex-start;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-    }
-    .price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-    .price { font-size: 1.45rem; font-weight: 800; }
-    .margin-note { font-size: 0.82rem; color: var(--muted); }
+    .card:hover { transform: translateY(-3px); border-color: rgba(212, 140, 82, 0.5); }
 
-    .policy-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--warn);
-      border-radius: var(--radius);
-      padding: 20px;
-    }
-
-    details {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin-bottom: 10px;
-    }
-    summary { cursor: pointer; font-weight: 700; }
-    details p { color: var(--muted); margin: 10px 0 0; }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 0 44px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .drawer {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 8, 15, 0.72);
-      display: none;
+    .thumb {
+      height: 176px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: linear-gradient(150deg, #251c17, #120e0c);
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 200;
+      text-align: center;
+      gap: 6px;
     }
-    .drawer[aria-hidden="false"] { display: flex; }
-    .modal {
-      width: min(540px, 100%);
+    .thumb .code {
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--copper-bright);
+      font-weight: 700;
+    }
+    .thumb .hint { color: var(--muted); font-size: 0.82rem; }
+
+    .cat-tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--copper-bright);
+      font-weight: 700;
+    }
+    .card h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.5rem;
+      margin: 6px 0 6px;
+      line-height: 1.15;
+    }
+    .card p { color: var(--muted); margin: 0; font-size: 0.92rem; }
+
+    .price-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .price { font-size: 1.45rem; font-weight: 800; color: var(--ivory); }
+    .ship-badge { font-size: 0.8rem; color: var(--sage); font-weight: 700; }
+
+    /* Editorial standards */
+    .standards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 860px) { .standards { grid-template-columns: 1fr; } }
+    .std-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: var(--radius);
       padding: 22px;
+    }
+    .std-box h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.4rem;
+      margin: 0 0 8px;
+      color: var(--copper-bright);
+    }
+    .std-box p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+
+    /* FAQ */
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+    summary { cursor: pointer; font-weight: 700; color: var(--ivory); }
+    details p { color: var(--muted); margin: 10px 0 0; font-size: 0.94rem; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 34px 0 54px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* Cart modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 3, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 300;
+    }
+    .backdrop[aria-hidden="false"] { display: flex; }
+    .dialog {
+      width: min(560px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
       max-height: 90vh;
       overflow: auto;
     }
-    .cart-item {
+    .cart-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 10px 0;
+      gap: 12px;
+      padding: 12px 0;
       border-bottom: 1px solid var(--border);
     }
-    .sr-live { position: relative; min-height: 1.2em; color: var(--ok); font-size: 0.9rem; margin-top: 8px; }
+    .confirm-box {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-top: 16px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .live { min-height: 1.3em; margin-top: 10px; color: var(--copper-bright); font-size: 0.9rem; }
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#main">דלג לתוכן המרכזי</a>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="topbar">
+    Complimentary shipping to all supported regions &nbsp;&bull;&nbsp; Direct PayPal Checkout
+  </div>
 
   <header>
     <div class="container nav">
       <a class="brand" href="#">
-        <span class="brand-badge" aria-hidden="true">CP</span>
-        <span>CorePulse</span>
+        <span class="brand-mark" aria-hidden="true">K&amp;F</span>
+        <span class="brand-name">KILN &amp; FORGE</span>
       </a>
-      <nav aria-label="ניווט ראשי">
+      <nav aria-label="Primary navigation">
         <ul>
-          <li><a href="#catalog">קטלוג</a></li>
-          <li><a href="#shipping">משלוח ואזורים</a></li>
-          <li><a href="#policy">אחריות ומחלוקות</a></li>
-          <li><a href="#faq">שאלות נפוצות</a></li>
+          <li><a href="#collection">Collection</a></li>
+          <li><a href="#standards">Craft &amp; Policy</a></li>
+          <li><a href="#faq">FAQ</a></li>
         </ul>
       </nav>
-      <button type="button" class="btn btn-ghost" id="openCartBtn" aria-haspopup="dialog">
-        סל (<span id="cartCount">0</span>)
+      <button type="button" class="btn btn-outline" id="openCart" aria-haspopup="dialog">
+        Bag (<span id="bagCount">0</span>)
       </button>
     </div>
   </header>
@@ -316,238 +474,269 @@
   <main id="main">
     <section class="hero container">
       <div>
-        <span class="eyebrow">הנדסה קומפקטית • מפרט שקוף</span>
-        <h1>כלים חזקים ליומיום — בלי ניחושים ובלי גימיקים</h1>
+        <span class="kicker">Architectural Kitchen Hardware</span>
+        <h1>Countertop tools built with <em>quiet authority</em>.</h1>
         <p class="lead">
-          קטלוג מצומצם של 3 פריטים מבוססי שימוש אמיתי: מפוח טורבו מנוע Brushless, משאבת אוויר ניידת לרכב, וערכת אחסון תואמת. משלוח חינם לאזורים הנתמכים.
+          A tight edit of weighted prep instruments, precision thermometers, and magnetic organization designed to stay on the counter—never buried in a drawer.
         </p>
         <div style="display:flex; gap:12px; flex-wrap:wrap;">
-          <a class="btn btn-primary" href="#catalog">לצפייה בקטלוג</a>
-          <a class="btn btn-ghost" href="#policy">מדיניות אימות ואחריות</a>
+          <a class="btn btn-copper" href="#collection">Explore Collection</a>
+          <a class="btn btn-outline" href="#standards">Shipping &amp; Care</a>
         </div>
 
-        <div class="trust-strip" role="region" aria-label="יתרונות שירות">
-          <div class="trust-card">
-            <strong>משלוח חינם</strong>
-            <span>לאזורים הנתמכים ע״י הספק</span>
+        <div class="metrics">
+          <div class="metric">
+            <strong>Free Shipping</strong>
+            <span>All supported destinations</span>
           </div>
-          <div class="trust-card">
-            <strong>PayPal מאובטח</strong>
-            <span>תשלום ישיר עם תיעוד הזמנה</span>
+          <div class="metric">
+            <strong>Zero Fluff</strong>
+            <span>Verified dimensions &amp; finishes</span>
           </div>
-          <div class="trust-card">
-            <strong>תיאום ציפיות</strong>
-            <span>מפרט תואם לסרטוני ההדגמה</span>
+          <div class="metric">
+            <strong>PayPal Protected</strong>
+            <span>Tracked dispatch confirmation</span>
           </div>
         </div>
       </div>
 
-      <aside class="hero-panel" aria-label="מפרט מוצר מוביל">
-        <div class="tag">מוצר מוביל</div>
-        <h2 style="margin-top:10px;">TurboJet Mini 130K</h2>
-        <p class="section-sub" style="margin-bottom:6px;">ניקוי אבק למחשבים, ייבוש נקודתי לרכב והדלקת אש ממוקדת.</p>
-        <ul class="spec-list">
-          <li><span>מנוע</span><strong>Brushless עד 130,000 RPM</strong></li>
-          <li><span>טעינה</span><strong>USB-C (יש לעדכן לפי דגם ספק)</strong></li>
-          <li><span>מרווח יעד פנימי</span><strong>~$18–$20 (לעדכון)</strong></li>
-        </ul>
+      <aside class="hero-card" aria-label="Signature piece">
+        <div class="hero-visual">
+          <span class="code">SIGNATURE EDITION</span>
+          <strong>AetherCore Digital Probe</strong>
+          <span>Replace with verified studio render or product photo</span>
+        </div>
+        <p style="margin:0 0 14px; color:var(--muted); font-size:0.94rem;">
+          Instant-read stainless core, magnetic dock, and sealed housing built for daily sear and bake cycles.
+        </p>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:1.35rem; font-weight:800;">$54.00</span>
+          <button type="button" class="btn btn-copper" data-add="probe-x1">Add to Bag</button>
+        </div>
       </aside>
     </section>
 
-    <section id="catalog" class="container">
-      <h2>קטלוג נבחר (3 פריטים)</h2>
-      <p class="section-sub">מחירים מותאמים ליעד רווח של כ-15$–20$ ליחידה לאחר עלות ספק ועמלות משוערות — עדכן את <code>cost</code> ו-<code>price</code> בקוד לפי הספק שלך.</p>
+    <section id="collection" class="container">
+      <div class="section-head">
+        <div>
+          <h2>The Countertop Edit</h2>
+          <p class="sub">Six essentials engineered for high-repetition prep, clean plating, and zero drawer clutter.</p>
+        </div>
+        <div class="filters" role="group" aria-label="Filter collection">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-filter="prep" aria-pressed="false">Prep</button>
+          <button type="button" class="chip" data-filter="heat" aria-pressed="false">Heat</button>
+          <button type="button" class="chip" data-filter="storage" aria-pressed="false">Storage</button>
+        </div>
+      </div>
 
-      <div class="grid" id="productGrid"></div>
+      <div class="grid" id="catalogGrid"></div>
     </section>
 
-    <section id="shipping" class="container">
-      <h2>משלוח חינם ואזורים נתמכים</h2>
-      <p class="section-sub">
-        המשלוח כלול במחיר עבור מדינות/אזורים שבהם הספק מבצע שילוח פעיל ללא הגבלת סוללה או מכס חריג. כתובות תיבת דואר (PO Box) או אזורים מוגבלים עשויים לדרוש ביטול/עדכון הזמנה לפני שליחה.
-      </p>
-    </section>
+    <section id="standards" class="container">
+      <div class="section-head">
+        <div>
+          <h2>Standards, Dispatch &amp; Resolution</h2>
+          <p class="sub">Clear expectations before checkout keep every order smooth for both you and your buyers.</p>
+        </div>
+      </div>
 
-    <section id="policy" class="container">
-      <h2>מדיניות אחריות, החזרות ומניעת מחלוקות</h2>
-      <div class="policy-box">
-        <p style="margin:0 0 10px;">
-          <strong>חשוב לתפעול מול PayPal:</strong> לא ניתן להבטיח חסינות מוחלטת מ-Chargebacks בהצהרת "אין החזרות". כדי לצמצם מחלוקות:
-        </p>
-        <ul style="margin:0; padding-right:20px; color:var(--muted);">
-          <li>סרטוני ה-AI מציגים את המוצר בפועל (גוף, צבע, פיות) ללא אפקטים מטעים.</li>
-          <li>החלפה או זיכוי מוגדרים עבור <strong>פגם ייצור מוכח או נזק בהגעה</strong> בליווי וידאו קצר של פתיחת החבילה.</li>
-          <li>מוצרים שנפתחו והופעלו ללא תקלה אינם זכאים להחזר כספי רגיל.</li>
-        </ul>
+      <div class="standards">
+        <article class="std-box">
+          <h3>Complimentary Global Dispatch</h3>
+          <p>Free shipping applies automatically to every country and region supported by our fulfillment lanes. Restricted PO boxes or battery-limited zones are flagged prior to dispatch.</p>
+        </article>
+        <article class="std-box">
+          <h3>Accurate Visuals</h3>
+          <p>Every showcase clip reflects real materials, proportions, and included accessories—no fabricated attachments or exaggerated claims.</p>
+        </article>
+        <article class="std-box">
+          <h3>Damage &amp; Defect Coverage</h3>
+          <p>Opened, used items without faults are final sale. Verified transit damage or manufacturing defects qualify for fast replacement or credit with a short unboxing video.</p>
+        </article>
       </div>
     </section>
 
     <section id="faq" class="container">
-      <h2>שאלות נפוצות</h2>
+      <h2>Questions</h2>
       <details>
-        <summary>האם המפוח מחליף מפוח עלים חקלאי?</summary>
-        <p>לא. זהו כלי קומפקטי ללחץ אוויר ממוקד (מחשבים, מקלדות, מראות רכב, חול וגחלים), לא לניקוי חצר גדולה.</p>
+        <summary>Is shipping really free?</summary>
+        <p>Yes—shipping is included at checkout for all supported regions, with tracking provided once dispatched.</p>
       </details>
       <details>
-        <summary>איך מחברים תשלום PayPal אמיתי?</summary>
-        <p>החלף את הקישור/מזהה ב-<code>checkoutWithPayPal</code> ל-PayPal Checkout SDK או קישור תשלום מאומת, ושמור תיעוד מספר מעקב לכל הזמנה.</p>
+        <summary>What if my order arrives damaged?</summary>
+        <p>Contact support with your order ID and a brief clip showing the outer parcel and item condition so we can arrange a replacement or resolution.</p>
+      </details>
+      <details>
+        <summary>How do I connect live PayPal payments?</summary>
+        <p>Replace the placeholder handler in <code>checkoutBtn</code> with your verified PayPal Checkout SDK order creation flow.</p>
       </details>
     </section>
   </main>
 
   <footer>
-    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-      <span>CorePulse • תמיכה: <a href="mailto:support@example.com">support@example.com</a></span>
-      <span>המחירים והמפרטים להמחשה — יש לאמת מול הספק לפני פרסום.</span>
+    <div class="container" style="display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <span>KILN &amp; FORGE &bull; Concierge: <a href="mailto:hello@kilnandforge.example">hello@kilnandforge.example</a></span>
+      <span>Verify supplier SKUs, dimensions, and shipping lanes before going live.</span>
     </div>
   </footer>
 
-  <div class="drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
-    <div class="modal">
+  <div class="backdrop" id="bagModal" role="dialog" aria-modal="true" aria-labelledby="bagTitle" aria-hidden="true">
+    <div class="dialog">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 id="cartTitle" style="margin:0; font-size:1.3rem;">הסל שלך</h2>
-        <button type="button" class="btn btn-ghost" id="closeCartBtn">סגור</button>
+        <h2 id="bagTitle" style="font-size:1.75rem;">Your Bag</h2>
+        <button type="button" class="btn btn-outline" id="closeBag">Close</button>
       </div>
-      <div id="cartItems" style="margin-top:12px;"></div>
-      <p id="cartTotal" style="font-weight:800; font-size:1.1rem; margin:14px 0 6px;">סה"כ: $0.00</p>
-      <button type="button" class="btn btn-primary" style="width:100%;" id="paypalCheckoutBtn">המשך לתשלום ב-PayPal</button>
-      <div class="sr-live" id="cartStatus" aria-live="polite"></div>
+      <div id="bagList" style="margin-top:12px;"></div>
+      <div style="display:flex; justify-content:space-between; margin-top:16px; font-weight:800; font-size:1.1rem;">
+        <span>Shipping</span>
+        <span style="color:var(--sage);">FREE</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-top:6px; font-weight:800; font-size:1.25rem;">
+        <span>Total</span>
+        <span id="bagTotal">$0.00</span>
+      </div>
+
+      <label class="confirm-box">
+        <input type="checkbox" id="confirmSpecs" />
+        <span>I have reviewed the item dimensions, supported shipping region, and defect-replacement terms.</span>
+      </label>
+
+      <button type="button" class="btn btn-copper" style="width:100%; margin-top:16px;" id="checkoutBtn">
+        Checkout with PayPal
+      </button>
+      <div class="live" id="bagStatus" aria-live="polite"></div>
     </div>
   </div>
 
   <script>
-    // עדכן את עלות הספק (cost) ומחיר המכירה (price) לפי הנתונים האמיתיים שלך
-    const PRODUCTS = [
-      {
-        id: 'jet-fan',
-        tag: 'Hero • יעד רווח ~$18',
-        name: 'TurboJet Mini 130K',
-        desc: 'מפוח טורבו נטען לניקוי חומרה, ייבוש מראות ודיטיילינג נקודתי.',
-        mediaHint: 'הדבק כאן תמונה/וידאו מאומת של המפוח',
-        cost: 27,
-        price: 49.99
-      },
-      {
-        id: 'air-pump',
-        tag: 'רכב ושטח • יעד רווח ~$17',
-        name: 'קומפרסור נייד דיגיטלי',
-        desc: 'ניפוח צמיגים, אופניים וכדורים עם כיבוי אוטומטי לפי PSI.',
-        mediaHint: 'הדבק כאן תמונה מאומתת של המשאבה',
-        cost: 25,
-        price: 46.99
-      },
-      {
-        id: 'kit-bundle',
-        tag: 'באנדל • יעד רווח ~$20',
-        name: 'ערכת אחסון ופיות תואמות',
-        desc: 'תיק קשיח, פיות מיקוד וכבל USB-C קלוע לשמירה על הציוד.',
-        mediaHint: 'הדבק כאן תמונה מאומתת של התיק והפיות',
-        cost: 12,
-        price: 34.99
-      }
+    const ITEMS = [
+      { id: 'probe-x1', cat: 'heat', code: 'KF-01', name: 'AetherCore Digital Probe', desc: 'Sealed stainless core thermometer with magnetic dock and rapid readout.', price: 54.00, hint: 'Studio shot: stainless probe on dark stone' },
+      { id: 'scale-m2', cat: 'prep', code: 'KF-02', name: 'Monolith Espresso & Prep Scale', desc: 'Low-profile matte scale with 0.1g precision and recessed silicone pad.', price: 48.00, hint: 'Studio shot: matte scale + pour-over carafe' },
+      { id: 'mill-v3', cat: 'prep', code: 'KF-03', name: 'TorqueBurr Salt & Pepper Mill', desc: 'Weighted aluminum body with external coarseness dial and zero-spill base.', price: 46.00, hint: 'Studio shot: twin mills in copper/charcoal' },
+      { id: 'rail-s4', cat: 'storage', code: 'KF-04', name: 'MagRail Knife & Utensil Bar', desc: 'High-pull neodymium mount with anodized finish for clean wall or backsplash lines.', price: 42.00, hint: 'Studio shot: chef knives mounted on rail' },
+      { id: 'mat-h5', cat: 'heat', code: 'KF-05', name: 'ThermalSlab Trivet Set (2-Pack)', desc: 'Heat-resistant silicone-core trivets that protect marble and butcher block.', price: 36.00, hint: 'Studio shot: cast-iron pot resting on trivet' },
+      { id: 'caddy-c6', cat: 'storage', code: 'KF-06', name: 'DrainedTool Counter Caddy', desc: 'Weighted utensil cylinder with concealed evaporation tray and divider.', price: 39.00, hint: 'Studio shot: whisks & spatulas in caddy' }
     ];
 
-    const cart = new Map();
-    const grid = document.getElementById('productGrid');
-    const drawer = document.getElementById('cartDrawer');
-    const cartItemsEl = document.getElementById('cartItems');
-    const cartTotalEl = document.getElementById('cartTotal');
-    const cartCountEl = document.getElementById('cartCount');
-    const cartStatusEl = document.getElementById('cartStatus');
+    const bag = new Map();
+    let activeFilter = 'all';
 
-    function renderProducts() {
-      grid.innerHTML = PRODUCTS.map(p => {
-        const estMargin = (p.price - p.cost - p.price * 0.04).toFixed(2);
-        return `
-          <article class="card">
-            <div>
-              <div class="media-box">${p.mediaHint}</div>
-              <div style="margin-top:12px;" class="tag">${p.tag}</div>
-              <h3 style="margin:10px 0 6px;">${p.name}</h3>
-              <p style="margin:0; color:var(--muted); font-size:0.94rem;">${p.desc}</p>
+    const grid = document.getElementById('catalogGrid');
+    const modal = document.getElementById('bagModal');
+    const bagList = document.getElementById('bagList');
+    const bagTotal = document.getElementById('bagTotal');
+    const bagCount = document.getElementById('bagCount');
+    const bagStatus = document.getElementById('bagStatus');
+    const confirmSpecs = document.getElementById('confirmSpecs');
+
+    function renderGrid() {
+      const visible = activeFilter === 'all' ? ITEMS : ITEMS.filter(i => i.cat === activeFilter);
+      grid.innerHTML = visible.map(item => `
+        <article class="card">
+          <div>
+            <div class="thumb">
+              <span class="code">${item.code}</span>
+              <span class="hint">${item.hint}</span>
             </div>
-            <div>
-              <div class="price-row">
-                <span class="price">$${p.price.toFixed(2)}</span>
-                <span class="margin-note">משלוח חינם* • רווח משוער: ~$${estMargin}</span>
-              </div>
-              <button type="button" class="btn btn-primary" style="width:100%; margin-top:12px;" data-add="${p.id}">
-                הוסף לסל
-              </button>
+            <div style="margin-top:14px;" class="cat-tag">${item.cat}</div>
+            <h3>${item.name}</h3>
+            <p>${item.desc}</p>
+          </div>
+          <div>
+            <div class="price-line">
+              <span class="price">$${item.price.toFixed(2)}</span>
+              <span class="ship-badge">Free Shipping</span>
             </div>
-          </article>
-        `;
-      }).join('');
+            <button type="button" class="btn btn-copper" style="width:100%;" data-add="${item.id}">
+              Add to Bag
+            </button>
+          </div>
+        </article>
+      `).join('');
     }
 
-    function renderCart() {
-      let count = 0;
-      let total = 0;
+    function renderBag() {
+      let qtyTotal = 0;
+      let priceTotal = 0;
       const rows = [];
-      for (const [id, qty] of cart.entries()) {
-        const p = PRODUCTS.find(item => item.id === id);
-        if (!p) continue;
-        count += qty;
-        total += p.price * qty;
+      for (const [id, qty] of bag.entries()) {
+        const item = ITEMS.find(x => x.id === id);
+        if (!item) continue;
+        qtyTotal += qty;
+        priceTotal += item.price * qty;
         rows.push(`
-          <div class="cart-item">
+          <div class="cart-row">
             <div>
-              <strong>${p.name}</strong>
-              <div style="color:var(--muted); font-size:0.85rem;">כמות: ${qty} × $${p.price.toFixed(2)}</div>
+              <strong>${item.name}</strong>
+              <div style="color:var(--muted); font-size:0.85rem;">Qty ${qty} &times; $${item.price.toFixed(2)}</div>
             </div>
-            <button type="button" class="btn btn-ghost" data-remove="${id}">הסר</button>
+            <button type="button" class="btn btn-outline" data-remove="${id}">Remove</button>
           </div>
         `);
       }
-      cartCountEl.textContent = String(count);
-      cartTotalEl.textContent = `סה"כ: $${total.toFixed(2)}`;
-      cartItemsEl.innerHTML = rows.length ? rows.join('') : '<p style="color:var(--muted);">הסל ריק.</p>';
+      bagCount.textContent = String(qtyTotal);
+      bagTotal.textContent = `$${priceTotal.toFixed(2)}`;
+      bagList.innerHTML = rows.length ? rows.join('') : '<p style="color:var(--muted);">Your bag is empty.</p>';
     }
 
-    function toggleDrawer(open) {
-      drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    function setModal(open) {
+      modal.setAttribute('aria-hidden', open ? 'false' : 'true');
       if (open) {
-        renderCart();
-        document.getElementById('closeCartBtn').focus();
+        renderBag();
+        document.getElementById('closeBag').focus();
       } else {
-        document.getElementById('openCartBtn').focus();
+        document.getElementById('openCart').focus();
       }
     }
 
-    grid.addEventListener('click', (e) => {
-      const id = e.target.closest('[data-add]')?.dataset.add;
-      if (!id) return;
-      cart.set(id, (cart.get(id) || 0) + 1);
-      renderCart();
-      cartStatusEl.textContent = 'הפריט נוסף לסל.';
-      toggleDrawer(true);
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === btn)));
+        renderGrid();
+      });
     });
 
-    cartItemsEl.addEventListener('click', (e) => {
-      const id = e.target.closest('[data-remove]')?.dataset.remove;
-      if (!id) return;
-      cart.delete(id);
-      renderCart();
+    document.addEventListener('click', (e) => {
+      const addId = e.target.closest('[data-add]')?.dataset.add;
+      if (addId) {
+        bag.set(addId, (bag.get(addId) || 0) + 1);
+        renderBag();
+        bagStatus.textContent = 'Added to your bag.';
+        setModal(true);
+      }
     });
 
-    document.getElementById('openCartBtn').addEventListener('click', () => toggleDrawer(true));
-    document.getElementById('closeCartBtn').addEventListener('click', () => toggleDrawer(false));
-    drawer.addEventListener('click', (e) => { if (e.target === drawer) toggleDrawer(false); });
+    bagList.addEventListener('click', (e) => {
+      const remId = e.target.closest('[data-remove]')?.dataset.remove;
+      if (!remId) return;
+      bag.delete(remId);
+      renderBag();
+    });
+
+    document.getElementById('openCart').addEventListener('click', () => setModal(true));
+    document.getElementById('closeBag').addEventListener('click', () => setModal(false));
+    modal.addEventListener('click', (e) => { if (e.target === modal) setModal(false); });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && drawer.getAttribute('aria-hidden') === 'false') toggleDrawer(false);
+      if (e.key === 'Escape' && modal.getAttribute('aria-hidden') === 'false') setModal(false);
     });
 
-    document.getElementById('paypalCheckoutBtn').addEventListener('click', () => {
-      if (!cart.size) {
-        cartStatusEl.textContent = 'הוסף פריט לפני מעבר לתשלום.';
+    document.getElementById('checkoutBtn').addEventListener('click', () => {
+      if (!bag.size) {
+        bagStatus.textContent = 'Add at least one item before checkout.';
         return;
       }
-      // כאן מחברים PayPal Checkout SDK או שרת אימות הזמנות
-      cartStatusEl.textContent = 'מוכן לחיבור PayPal SDK / כתובת תשלום מאומתת.';
+      if (!confirmSpecs.checked) {
+        bagStatus.textContent = 'Please confirm the item specs and shipping terms first.';
+        return;
+      }
+      // Connect PayPal Checkout SDK / server-verified order flow here
+      bagStatus.textContent = 'Ready for live PayPal Checkout integration.';
     });
 
-    renderProducts();
-    renderCart();
+    renderGrid();
+    renderBag();
   </script>
 </body>
 </html>
