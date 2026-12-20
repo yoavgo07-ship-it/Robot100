@@ -71,7 +71,7 @@ h1,h2{font-family:'Suez One','Rubik',serif;font-weight:400;margin:0}
 <div id="stick"><div id="knob"></div></div>
 <div id="mobileBtns">
   <button class="btn" id="mHit">⛏️ שבירה / פתיחה</button>
-  <button class="btn ghost" id="mUse">🚪 דלת / מערה</button>
+  <button class="btn ghost" id="mUse">🚪 דלת / מערה / ליטוף</button>
 </div>
 <div id="toast"></div>
 <div id="modal"><div id="box"></div></div>
@@ -93,11 +93,11 @@ const CFG = {
   endTitle: "מצאת את כל הזיכרונות",
   intro:
 `ברוכה הבאה לאי שלנו — בגוף ראשון ובבלוקים.
-יש כאן בית מלא (סלון, מטבח, חדר שינה ודלת לשירותים), חווה עם גדר, ומערה סודית שאפשר לפתוח.
-חלק מהפריטים מוסתרים בתוך בלוקים — החזיקי מקש שמאלי / E / כפתור שבירה כדי לשבור אותם.
-לא יהיה קשה מדי: בלוק שמסתיר זיכרון פולט ניצוצות ורמז עדין ביומן.
+יש כאן בית מלא (סלון, מטבח, חדר שינה ודלת לשירותים), חווה עם גדר וחיות, ומערה סודית שאפשר לפתוח.
+חלק מהפריטים מוסתרים בתוך בלוקים — החזיקי מקש שמאלי / כפתור שבירה כדי לשבור אותם.
+לא יהיה קשה מדי: בלוק שמסתיר זיכרון מנצנץ ויש רמזים ביומן.
 
-שליטה: WASD / חצים לתזוזה, גרירה או נעילת עכבר למבט, E / קליק לפתיחה, החזקה לשבירה.`,
+שליטה: WASD / חצים לתזוזה, גרירה או נעילת עכבר למבט, E / כפתור פעולה לדלתות וליטוף, החזקה לשבירה.`,
   letter:
 `{her},
 
@@ -111,13 +111,41 @@ const CFG = {
 };
 
 const ITEMS = [
-  {id:"neck",  e:"💝", n:"שרשרת פנדורה עם לב", hint:"בבית, בחדר השינה — ליד המיטה או השידה.", mem:"✏️ כתוב/י כאן את הסיפור של השרשרת."},
-  {id:"crate", e:"🧺", n:"ארגז אוכל",           hint:"במטבח של הבית או בחווה ליד החציר.",        mem:"✏️ כתוב/י כאן על ארגז האוכל."},
-  {id:"capy",  e:"🦫", n:"בובת קאפיברה",        hint:"ליד הגדר של החווה או בפינת הישיבה.",         mem:"✏️ כתוב/י כאן על הקאפיברה."},
-  {id:"thread",e:"🧵", n:"חוט שחור",           hint:"בתוך המערה (אחרי שפותחים את הסלע/שער).",    mem:"✏️ כתוב/י כאן על החוט השחור."},
-  {id:"stitch",e:"🧸", n:"סטיץ׳ הכחול",         hint:"ליד המים הכחולים של החוף/האגם.",            mem:"✏️ כתוב/י כאן את הסיפור של סטיץ׳."},
-  {id:"flow",  e:"💐", n:"לגו פרחים",          hint:"בערוגת הפרחים מחוץ לבית.",                  mem:"✏️ כתוב/י כאן על בניית הפרחים."},
-  {id:"cars",  e:"🚗", n:"לגו מכוניות",         hint:"מאחורי הדלת של השירותים/חדר העבודה.",        mem:"✏️ כתוב/י כאן על מכוניות הלגו."}
+  {
+    id: "neck", e: "💝", n: "שרשרת פנדורה עם לב",
+    hint: "בבית, בחדר השינה — ליד המיטה או השידה.",
+    mem: "מגיע לך הכי בעולם. שכל בוקר שתסתכלי על הלב הזה תזכרי כמה את יפה, מיוחדת ואהובה."
+  },
+  {
+    id: "crate", e: "🧺", n: "ארגז אוכל",
+    hint: "במטבח של הבית או בחווה ליד החציר.",
+    mem: "חחחחחח איזה שמנים אנחנו 😂 מגיע לנו כל ביס, ובעיקר לך — כי אין כמו הרגעים שאנחנו אוכלים וצוחקים בלי סוף."
+  },
+  {
+    id: "capy", e: "🦫", n: "בובת קאפיברה",
+    hint: "ליד הגדר של החווה או בפינת הישיבה.",
+    mem: "הכי רגועה בעולם, בדיוק כמו האנרגיה שאני מאחל לך תמיד. מגיע לך שיהיה לך לידך משהו שמוציא חיוך בשנייה."
+  },
+  {
+    id: "thread", e: "🧵", n: "חוט שחור",
+    hint: "בתוך המערה (אחרי שפותחים את הסלע/שער).",
+    mem: "גם ברגעים הכי קטנים או מפתיעים, תמיד יש חוט שמחבר בין כל מה שעברנו. מגיע לך את כל הטוב שבעולם."
+  },
+  {
+    id: "stitch", e: "🧸", n: "סטיץ׳ הכחול",
+    hint: "ליד המים הכחולים של החוף/האגם.",
+    mem: "קצת בלאגן, מלא אופי והמון לב — בדיוק השילוב הכי חמוד שיש. מגיע לך כל פינוק קטן שבעולם."
+  },
+  {
+    id: "flow", e: "💐", n: "לגו פרחים",
+    hint: "בערוגת הפרחים מחוץ לבית.",
+    mem: "פרחים שלא נובלים אף פעם, כי ככה מגיע לך שיאהבו ויעריכו אותך — כל יום מחדש."
+  },
+  {
+    id: "cars", e: "🚗", n: "לגו מכוניות",
+    hint: "מאחורי הדלת של השירותים/חדר העבודה.",
+    mem: "לכל הנסיעות, ההרפתקאות והצחוקים שלנו ביחד. מגיע לך הכי טוב שיש, תמיד."
+  }
 ];
 
 const $ = s => document.querySelector(s);
@@ -158,7 +186,6 @@ const dir = new THREE.DirectionalLight(0xffe7c2, 1.25);
 dir.position.set(28, 42, 20);
 scene.add(dir);
 
-// טקסטורת פיקסלים פשוטה לבלוקים
 function makeBlockTex(baseHex, noiseHex = "#00000022", border = true) {
   const c = document.createElement("canvas");
   c.width = c.height = 16;
@@ -188,15 +215,14 @@ const MAT = {
   wall:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#efe5d2", "#d6c8b044") }),
   bath:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#cfe8ef", "#9ec6d444") }),
   stone: new THREE.MeshLambertMaterial({ map: makeBlockTex("#7c7e87", "#4f525c55") }),
-  rockH: new THREE.MeshLambertMaterial({ map: makeBlockTex("#5b5466", "#f4a26144") }), // בלוק מערה שאפשר לפתוח
+  rockH: new THREE.MeshLambertMaterial({ map: makeBlockTex("#5b5466", "#f4a26144") }),
   roof:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#b84a5a", "#7f2d3a44") }),
   door:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#6f4527", "#492b1544") }),
   gold:  new THREE.MeshLambertMaterial({ color: 0xffd166, emissive: 0x5c3d00 })
 };
 
 const colliders = [];
-const interactables = []; // { type: 'block'|'door'|'cave'|'bench', mesh, ... }
-const blockMeshes = [];
+const interactables = [];
 
 function addBox(x, y, z, w, h, d, mat, opts = {}) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -204,7 +230,6 @@ function addBox(x, y, z, w, h, d, mat, opts = {}) {
   scene.add(m);
   if (opts.collide !== false) colliders.push(m);
   if (opts.interact) interactables.push({ mesh: m, ...opts.interact });
-  if (opts.breakable) blockMeshes.push(m);
   return m;
 }
 
@@ -218,7 +243,7 @@ sea.rotation.x = -Math.PI / 2;
 sea.position.y = -0.35;
 scene.add(sea);
 
-// חול וחוף/אגם
+// חוף ובריכה
 for (let x = -34; x <= 34; x += 2) {
   for (let z = -34; z <= 34; z += 2) {
     const r = Math.hypot(x, z);
@@ -229,68 +254,155 @@ for (let x = -34; x <= 34; x += 2) {
     }
   }
 }
-// בריכת מים בצד המזרחי
 const pool = new THREE.Mesh(new THREE.BoxGeometry(10, 0.3, 8), MAT.water);
 pool.position.set(22, 0.08, 12);
 scene.add(pool);
 
-// --- בית (סלון, מטבח, חדר שינה, דלת לשירותים) ---
-// רצפה
+// --- בית: סלון, מטבח, חדר שינה, דלת לשירותים ---
 const floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.2, 14), MAT.plank);
 floor.position.set(-6, 0.06, -6);
 scene.add(floor);
 
-// קירות חיצוניים עם פתח כניסה
 addBox(-14, 2, -6, 0.6, 4, 14, MAT.wall);
 addBox(-6, 2, -13, 16, 4, 0.6, MAT.wall);
 addBox(2, 2, -6, 0.6, 4, 14, MAT.wall);
 addBox(-10.5, 2, 1, 7, 4, 0.6, MAT.wall);
 addBox(-1.5, 2, 1, 7, 4, 0.6, MAT.wall);
 
-// קירות פנימיים (חדר שינה משמאל, מטבח למעלה, שירותים בפינה)
 addBox(-8.5, 2, -6, 0.4, 4, 6, MAT.wall);
 addBox(-10.5, 2, -3, 4, 4, 0.4, MAT.wall);
 addBox(-3.5, 2, -8, 0.4, 4, 10, MAT.wall);
 
-// דלת שירותים (נפתחת בלחיצה / E)
-const toiletDoor = addBox(-3.5, 1.3, -2.2, 0.5, 2.6, 1.6, MAT.door, {
+addBox(-3.5, 1.3, -2.2, 0.5, 2.6, 1.6, MAT.door, {
   collide: true,
   interact: { type: "door", label: "דלת השירותים", open: false }
 });
 
-// גג משופע פשוט
 const roof = new THREE.Mesh(new THREE.ConeGeometry(13.5, 3.2, 4), MAT.roof);
 roof.rotation.y = Math.PI / 4;
 roof.position.set(-6, 5.6, -6);
 scene.add(roof);
 
-// ריהוט בבית
 addBox(-12.2, 0.6, -10.5, 2.4, 1.1, 3.2, MAT.plank); // מיטה
 addBox(-12.4, 0.9, -7.2, 1.1, 1.6, 1.1, MAT.wood);  // שידה
 addBox(-6.2, 0.85, -11.4, 4.2, 1.6, 1.1, MAT.stone); // שיש מטבח
-addBox(-1.2, 1.2, -1.8, 1.4, 2.2, 1.2, MAT.bath);   // כיור/אמבטיה בשירותים
+addBox(-1.2, 1.2, -1.8, 1.4, 2.2, 1.2, MAT.bath);   // כיור/אמבטיה
 
-// --- חווה עם גדר ---
+// --- חווה עם גדר ושער ---
 const fenceZ = 12;
 for (let x = -18; x <= -4; x += 2.2) {
-  if (Math.abs(x + 11) < 1.6) continue; // שער כניסה
+  if (Math.abs(x + 11) < 1.6) continue;
   addBox(x, 0.7, fenceZ, 2.0, 1.3, 0.35, MAT.wood);
 }
-const gate = addBox(-11, 0.7, fenceZ, 2.6, 1.3, 0.35, MAT.plank, {
+addBox(-11, 0.7, fenceZ, 2.6, 1.3, 0.35, MAT.plank, {
   collide: true,
   interact: { type: "door", label: "שער החווה", open: false }
 });
-// חציר בחווה
 addBox(-14, 0.8, 17, 2.2, 1.5, 2.2, MAT.gold);
 
 // --- מערה שאפשר לפתוח ---
 addBox(12, 3.5, -14, 12, 7, 10, MAT.stone);
-const caveSeal = addBox(12, 1.6, -8.8, 4.4, 3.2, 1.4, MAT.rockH, {
+addBox(12, 1.6, -8.8, 4.4, 3.2, 1.4, MAT.rockH, {
   collide: true,
   interact: { type: "cave", label: "סלע המערה (החזיקי לשבירה)", hp: 1.1, maxHp: 1.1, opened: false }
 });
 
-// --- ערוגת פרחים + מודלים תלת־ממדיים ריאליים לפריטים ---
+// --- חיות בלוקים: סוס, פרה, תרנגול, כלבים ---
+const animals = [];
+function makeAnimal(kind, x, z, rotY = 0) {
+  const g = new THREE.Group();
+  const mat = hex => new THREE.MeshLambertMaterial({ color: hex });
+
+  if (kind === "horse") {
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.0, 2.1), mat(0x7a4b2a));
+    body.position.set(0, 1.35, 0);
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.05, 0.7), mat(0x6b4023));
+    neck.position.set(0, 1.95, -0.85); neck.rotation.x = 0.35;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 1.05), mat(0x7a4b2a));
+    head.position.set(0, 2.35, -1.35);
+    const mane = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.95, 0.55), mat(0x231914));
+    mane.position.set(0, 2.15, -0.78);
+    g.add(body, neck, head, mane);
+  } else if (kind === "cow") {
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.15, 2.1), mat(0xf6f3ec));
+    body.position.set(0, 1.35, 0);
+    const spot1 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.55, 0.75), mat(0x2b2623));
+    spot1.position.set(0, 1.55, 0.25);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.72, 0.8), mat(0xf6f3ec));
+    head.position.set(0, 1.65, -1.3);
+    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.36, 0.25), mat(0xe3a8a8));
+    snout.position.set(0, 1.46, -1.72);
+    g.add(body, spot1, head, snout);
+  } else if (kind === "chicken") {
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.52, 0.72), mat(0xffffff));
+    body.position.set(0, 0.55, 0);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.36), mat(0xffffff));
+    head.position.set(0, 0.98, -0.28);
+    const comb = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.26), mat(0xd9383a));
+    comb.position.set(0, 1.24, -0.26);
+    const beak = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.22), mat(0xf4b41a));
+    beak.position.set(0, 0.94, -0.52);
+    g.add(body, head, comb, beak);
+  } else {
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 1.25), mat(0xc68b59));
+    body.position.set(0, 0.76, 0);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.54, 0.58), mat(0xb57a49));
+    head.position.set(0, 1.15, -0.72);
+    const earL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.2), mat(0x5c3820));
+    earL.position.set(-0.34, 1.12, -0.72);
+    const earR = earL.clone(); earR.position.x = 0.34;
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 0.16), mat(0x5c3820));
+    tail.position.set(0, 1.05, 0.68); tail.rotation.x = 0.5;
+    g.add(body, head, earL, earR, tail);
+  }
+
+  const legGeo =
+    kind === "horse" || kind === "cow" ? new THREE.BoxGeometry(0.26, 0.85, 0.26)
+    : kind === "dog" ? new THREE.BoxGeometry(0.16, 0.48, 0.16)
+    : new THREE.BoxGeometry(0.1, 0.32, 0.1);
+  const legMat = mat(kind === "chicken" ? 0xf4b41a : 0x3b2a1e);
+  const legY = kind === "horse" || kind === "cow" ? 0.42 : kind === "dog" ? 0.24 : 0.16;
+  const lx = kind === "horse" || kind === "cow" ? 0.36 : kind === "dog" ? 0.22 : 0.15;
+  const lz = kind === "horse" || kind === "cow" ? 0.72 : kind === "dog" ? 0.42 : 0.16;
+
+  const legs = [[-lx, legY, -lz], [lx, legY, -lz], [-lx, legY, lz], [lx, legY, lz]].map(([px, py, pz]) => {
+    const leg = new THREE.Mesh(legGeo, legMat);
+    leg.position.set(px, py, pz);
+    g.add(leg);
+    return leg;
+  });
+
+  g.position.set(x, 0, z);
+  g.rotation.y = rotY;
+  scene.add(g);
+
+  const label =
+    kind === "horse" ? "🐴 סוס" :
+    kind === "cow" ? "🐄 פרה" :
+    kind === "chicken" ? "🐓 תרנגול" : "🐕 כלב";
+
+  const petMsg =
+    kind === "horse" ? "הסוס נושף בעדינות ונותן לך ללטף אותו 🐴" :
+    kind === "cow" ? "מווו! הפרה הכי רגועה באי 🐄" :
+    kind === "chicken" ? "קוקוריקו! התרנגול מנפנף בכנפיים 🐓" :
+    "הכלב מכשכש בזנב בטירוף ומבקש עוד ליטוף 🐕";
+
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.2, 2.2), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.position.set(0, 1.1, 0);
+  g.add(hit);
+
+  const entry = { kind, group: g, legs, hit, label, petMsg, cx: x, cz: z, phase: Math.random() * 6.28 };
+  animals.push(entry);
+  interactables.push({ mesh: hit, type: "animal", animal: entry });
+}
+
+makeAnimal("horse", -15.5, 15.5, 0.4);
+makeAnimal("cow", -7.5, 16.5, -0.5);
+makeAnimal("chicken", -11.2, 19.0, 1.1);
+makeAnimal("dog", -2.5, 4.5, 0.6);
+makeAnimal("dog", 6.5, 7.5, -0.8);
+
+// --- מודלים תלת־ממדיים לפריטים ---
 function buildItemModel(id) {
   const g = new THREE.Group();
   if (id === "neck") {
@@ -332,7 +444,7 @@ function buildItemModel(id) {
   return g;
 }
 
-// בלוקים מוסתרים שאפשר לשבור כדי לקבל פריטים (חלקם כבר עם רמז ויזואלי עדין)
+// --- בלוקים מוסתרים ---
 const hiddenSpots = [
   { id: "neck",   pos: [-12.3, 1.8, -9.5], mat: MAT.wood },
   { id: "crate",  pos: [-6.2, 2.1, -11.4], mat: MAT.plank },
@@ -344,27 +456,26 @@ const hiddenSpots = [
 ];
 
 const hiddenBlocks = hiddenSpots.map(s => {
+  const already = found.includes(s.id);
   const mesh = addBox(s.pos[0], s.pos[1], s.pos[2], 1.15, 1.15, 1.15, s.mat, {
-    collide: !found.includes(s.id),
-    breakable: !found.includes(s.id),
-    interact: { type: "block", itemId: s.id, hp: 0.75, maxHp: 0.75, broken: found.includes(s.id) }
+    collide: !already,
+    interact: { type: "block", itemId: s.id, hp: 0.75, maxHp: 0.75, broken: already }
   });
-  if (found.includes(s.id)) mesh.visible = false;
-  // נצנוץ רמז כדי שלא יהיה קשה מדי
+  if (already) mesh.visible = false;
   const glow = new THREE.Mesh(new THREE.BoxGeometry(1.24, 1.24, 1.24), new THREE.MeshBasicMaterial({ color: 0xffd166, wireframe: true, transparent: true, opacity: 0.35 }));
-  glow.visible = !found.includes(s.id);
+  glow.visible = !already;
   mesh.add(glow);
-  return { id: s.id, mesh, glow, broken: found.includes(s.id) };
+  return { id: s.id, mesh, glow, broken: already };
 });
 
-// ספסל סיום (נפתח אחרי מציאת כל 7 הפריטים)
+// ספסל סיום
 const bench = addBox(0, 0.6, 26, 3.2, 0.9, 1.1, MAT.gold, {
   collide: true,
   interact: { type: "bench", label: "הספסל של הסוף 💌" }
 });
 bench.visible = false;
 
-// --- שחקן ומבט גוף ראשון ---
+// --- שחקן גוף ראשון ---
 const yawObj = new THREE.Object3D();
 const pitchObj = new THREE.Object3D();
 yawObj.position.set(0, 1.75, 9);
@@ -377,7 +488,6 @@ const keys = {};
 addEventListener("keydown", e => { keys[e.code] = 1; if (e.code === "KeyE") useInteract(); });
 addEventListener("keyup", e => keys[e.code] = 0);
 
-// נעילת עכבר + גרירה כגיבוי
 renderer.domElement.addEventListener("click", () => {
   if (playing && !modalOn && document.pointerLockElement !== renderer.domElement) {
     renderer.domElement.requestPointerLock?.();
@@ -405,7 +515,6 @@ renderer.domElement.addEventListener("pointermove", e => {
 });
 renderer.domElement.addEventListener("pointerup", e => { if (e.pointerId === dragId) dragId = null; });
 
-// ג׳ויסטיק מובייל
 const isTouch = matchMedia("(pointer:coarse)").matches;
 let jx = 0, jy = 0, jid = null;
 const st = $("#stick"), kn = $("#knob");
@@ -423,7 +532,6 @@ if (isTouch) {
   st.addEventListener("pointerup", endJ); st.addEventListener("pointercancel", endJ);
 }
 
-// שבירה בהחזקה
 let holdingBreak = false;
 addEventListener("mousedown", e => { if (e.button === 0 && playing && !modalOn) holdingBreak = true; });
 addEventListener("mouseup", () => holdingBreak = false);
@@ -431,9 +539,8 @@ $("#mHit").addEventListener("pointerdown", () => holdingBreak = true);
 $("#mHit").addEventListener("pointerup", () => holdingBreak = false);
 $("#mUse").addEventListener("click", useInteract);
 
-// Raycast ממרכז המסך
 const ray = new THREE.Raycaster();
-ray.far = 5.2;
+ray.far = 5.4;
 
 function getAimed() {
   ray.setFromCamera(new THREE.Vector2(0, 0), camera);
@@ -462,7 +569,7 @@ function closeModal() {
 function showMemory(item, again = false) {
   openModal(`
     <div style="font-size:64px">${item.e}</div>
-    <h2>${again ? "" : "נמצא: "}${item.n}</h2>
+    <h2>${again ? "" : "הפתעה שמגיעה לך: "}${item.n}</h2>
     <div class="mem">${item.mem}</div>
     <button class="btn" id="okBtn">${again ? "סגירה" : "ממשיכים"}</button>
   `);
@@ -506,6 +613,8 @@ function useInteract() {
     aim.mesh.position.y = aim.open ? 3.5 : 1.3;
     aim.mesh.visible = !aim.open;
     toast(aim.open ? `${aim.label} נפתחה` : `${aim.label} נסגרה`);
+  } else if (aim.type === "animal") {
+    toast(aim.animal.petMsg);
   } else if (aim.type === "bench") {
     playing = false;
     document.exitPointerLock?.();
@@ -530,7 +639,6 @@ function collectItem(itemId) {
     hb.broken = true;
     hb.mesh.visible = false;
     hb.glow.visible = false;
-    // הצגת מודל תלת־ממדי מרחף לכמה שניות
     const model = buildItemModel(itemId);
     model.position.copy(hb.mesh.position);
     model.scale.setScalar(1.8);
@@ -582,9 +690,19 @@ function loop(now) {
   const dt = Math.min(0.05, (now - prev) / 1000);
   prev = now;
 
-  // אנימציה עדינה לנצנוץ הרמזים
   for (const hb of hiddenBlocks) {
     if (!hb.broken) hb.glow.rotation.y += dt * 1.4;
+  }
+
+  for (const a of animals) {
+    a.phase += dt * (a.kind === "chicken" ? 3.2 : 1.4);
+    const r = a.kind === "dog" ? 2.4 : 1.3;
+    a.group.position.x = a.cx + Math.cos(a.phase * 0.45) * r;
+    a.group.position.z = a.cz + Math.sin(a.phase * 0.45) * r;
+    a.group.rotation.y = -a.phase * 0.45 + Math.PI / 2;
+    a.legs.forEach((leg, i) => {
+      leg.rotation.x = Math.sin(a.phase * 2.2 + i * Math.PI) * 0.35;
+    });
   }
 
   if (playing && !modalOn) {
@@ -644,6 +762,9 @@ function loop(now) {
       } else if (aim.type === "door") {
         bw.style.display = "none";
         prompt.textContent = `E / לחיצה: ${aim.label}`;
+      } else if (aim.type === "animal") {
+        bw.style.display = "none";
+        prompt.textContent = `E / לחיצה: ללטף ${aim.animal.label}`;
       } else if (aim.type === "bench") {
         bw.style.display = "none";
         prompt.textContent = aim.label;
