@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -71,13 +70,8 @@ h1,h2{font-family:'Suez One','Rubik',serif;font-weight:400;margin:0}
   <div id="prompt"></div>
 </div>
 
-<div id="sitBar">
-  <button class="btn" id="sitBtn">🪑 שבי על הספסל</button>
-</div>
-
-<div id="standBar">
-  <button class="btn ghost" id="standBtn">לקום מהספסל</button>
-</div>
+<div id="sitBar"><button class="btn" id="sitBtn">🪑 שבי על הספסל</button></div>
+<div id="standBar"><button class="btn ghost" id="standBtn">לקום מהספסל</button></div>
 
 <div id="stick"><div id="knob"></div></div>
 <div id="mobileBtns">
@@ -130,10 +124,8 @@ const toast = msg => {
   toastTimer = setTimeout(() => el.classList.remove("on"), 3600);
 };
 
-// --- Three.js Setup ---
 const scene = new THREE.Scene();
-const DAY_BG = 0x6fb7d6;
-const NIGHT_BG = 0x0b0918;
+const DAY_BG = 0x6fb7d6, NIGHT_BG = 0x0b0918;
 scene.background = new THREE.Color(DAY_BG);
 scene.fog = new THREE.FogExp2(DAY_BG, 0.009);
 
@@ -150,22 +142,11 @@ dirLight.position.set(28, 42, 20);
 scene.add(dirLight);
 
 function makeBlockTex(baseHex, noiseHex = "#00000022", border = true) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 16;
-  const g = c.getContext("2d");
-  g.fillStyle = baseHex;
-  g.fillRect(0, 0, 16, 16);
-  for (let i = 0; i < 36; i++) {
-    g.fillStyle = noiseHex;
-    g.fillRect((i * 7) % 16, (i * 11) % 16, 2, 2);
-  }
-  if (border) {
-    g.strokeStyle = "#00000026";
-    g.strokeRect(0.5, 0.5, 15, 15);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
+  const c = document.createElement("canvas"); c.width = c.height = 16;
+  const g = c.getContext("2d"); g.fillStyle = baseHex; g.fillRect(0, 0, 16, 16);
+  for (let i = 0; i < 36; i++) { g.fillStyle = noiseHex; g.fillRect((i * 7) % 16, (i * 11) % 16, 2, 2); }
+  if (border) { g.strokeStyle = "#00000026"; g.strokeRect(0.5, 0.5, 15, 15); }
+  const tex = new THREE.CanvasTexture(c); tex.magFilter = tex.minFilter = THREE.NearestFilter;
   return tex;
 }
 
@@ -185,185 +166,96 @@ const MAT = {
   locked: new THREE.MeshLambertMaterial({ color: 0x4b4658, emissive: 0x161220 })
 };
 
-const colliders = [];
-const interactables = [];
-
+const colliders = [], interactables = [];
 function addBox(x, y, z, w, h, d, mat, opts = {}) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  m.position.set(x, y, z);
-  scene.add(m);
+  m.position.set(x, y, z); scene.add(m);
   if (opts.collide !== false) colliders.push(m);
   if (opts.interact) interactables.push({ mesh: m, ...opts.interact });
   return m;
 }
 
-const ground = new THREE.Mesh(new THREE.BoxGeometry(92, 1, 92), MAT.grass);
-ground.position.set(0, -0.5, 0);
-scene.add(ground);
-
-const sea = new THREE.Mesh(new THREE.PlaneGeometry(360, 360), MAT.water);
-sea.rotation.x = -Math.PI / 2;
-sea.position.y = -0.35;
-scene.add(sea);
-
-for (let x = -34; x <= 34; x += 2) {
-  for (let z = -34; z <= 34; z += 2) {
-    const r = Math.hypot(x, z);
-    if (r > 29 && r < 35) {
-      const s = new THREE.Mesh(new THREE.BoxGeometry(2, 0.25, 2), MAT.sand);
-      s.position.set(x, 0.05, z);
-      scene.add(s);
-    }
-  }
+const ground = new THREE.Mesh(new THREE.BoxGeometry(92, 1, 92), MAT.grass); ground.position.set(0, -0.5, 0); scene.add(ground);
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(360, 360), MAT.water); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.35; scene.add(sea);
+for (let x = -34; x <= 34; x += 2) for (let z = -34; z <= 34; z += 2) {
+  const r = Math.hypot(x, z);
+  if (r > 29 && r < 35) { const s = new THREE.Mesh(new THREE.BoxGeometry(2, 0.25, 2), MAT.sand); s.position.set(x, 0.05, z); scene.add(s); }
 }
-const pool = new THREE.Mesh(new THREE.BoxGeometry(10, 0.3, 8), MAT.water);
-pool.position.set(22, 0.08, 12);
-scene.add(pool);
+const pool = new THREE.Mesh(new THREE.BoxGeometry(10, 0.3, 8), MAT.water); pool.position.set(22, 0.08, 12); scene.add(pool);
 
-// בית
-const floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.2, 14), MAT.plank);
-floor.position.set(-6, 0.06, -6);
-scene.add(floor);
+const floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.2, 14), MAT.plank); floor.position.set(-6, 0.06, -6); scene.add(floor);
+addBox(-14, 2, -6, 0.6, 4, 14, MAT.wall); addBox(-6, 2, -13, 16, 4, 0.6, MAT.wall);
+addBox(2, 2, -6, 0.6, 4, 14, MAT.wall); addBox(-10.5, 2, 1, 7, 4, 0.6, MAT.wall);
+addBox(-1.5, 2, 1, 7, 4, 0.6, MAT.wall); addBox(-8.5, 2, -6, 0.4, 4, 6, MAT.wall);
+addBox(-10.5, 2, -3, 4, 4, 0.4, MAT.wall); addBox(-3.5, 2, -8, 0.4, 4, 10, MAT.wall);
+addBox(-3.5, 1.3, -2.2, 0.5, 2.6, 1.6, MAT.door, { collide: true, interact: { type: "door", label: "דלת השירותים", open: false } });
+const roof = new THREE.Mesh(new THREE.ConeGeometry(13.5, 3.2, 4), MAT.roof); roof.rotation.y = Math.PI / 4; roof.position.set(-6, 5.6, -6); scene.add(roof);
+addBox(-12.2, 0.6, -10.5, 2.4, 1.1, 3.2, MAT.plank); addBox(-12.4, 0.9, -7.2, 1.1, 1.6, 1.1, MAT.wood);
+addBox(-6.2, 0.85, -11.4, 4.2, 1.6, 1.1, MAT.stone); addBox(-1.2, 1.2, -1.8, 1.4, 2.2, 1.2, MAT.bath);
 
-addBox(-14, 2, -6, 0.6, 4, 14, MAT.wall);
-addBox(-6, 2, -13, 16, 4, 0.6, MAT.wall);
-addBox(2, 2, -6, 0.6, 4, 14, MAT.wall);
-addBox(-10.5, 2, 1, 7, 4, 0.6, MAT.wall);
-addBox(-1.5, 2, 1, 7, 4, 0.6, MAT.wall);
-addBox(-8.5, 2, -6, 0.4, 4, 6, MAT.wall);
-addBox(-10.5, 2, -3, 4, 4, 0.4, MAT.wall);
-addBox(-3.5, 2, -8, 0.4, 4, 10, MAT.wall);
-
-addBox(-3.5, 1.3, -2.2, 0.5, 2.6, 1.6, MAT.door, {
-  collide: true,
-  interact: { type: "door", label: "דלת השירותים", open: false }
-});
-
-const roof = new THREE.Mesh(new THREE.ConeGeometry(13.5, 3.2, 4), MAT.roof);
-roof.rotation.y = Math.PI / 4;
-roof.position.set(-6, 5.6, -6);
-scene.add(roof);
-
-addBox(-12.2, 0.6, -10.5, 2.4, 1.1, 3.2, MAT.plank);
-addBox(-12.4, 0.9, -7.2, 1.1, 1.6, 1.1, MAT.wood);
-addBox(-6.2, 0.85, -11.4, 4.2, 1.6, 1.1, MAT.stone);
-addBox(-1.2, 1.2, -1.8, 1.4, 2.2, 1.2, MAT.bath);
-
-// חווה + גדר + שער
 const fenceZ = 12;
-for (let x = -18; x <= -4; x += 2.2) {
-  if (Math.abs(x + 11) < 1.6) continue;
-  addBox(x, 0.7, fenceZ, 2.0, 1.3, 0.35, MAT.wood);
-}
-addBox(-11, 0.7, fenceZ, 2.6, 1.3, 0.35, MAT.plank, {
-  collide: true,
-  interact: { type: "door", label: "שער החווה", open: false }
-});
+for (let x = -18; x <= -4; x += 2.2) { if (Math.abs(x + 11) < 1.6) continue; addBox(x, 0.7, fenceZ, 2.0, 1.3, 0.35, MAT.wood); }
+addBox(-11, 0.7, fenceZ, 2.6, 1.3, 0.35, MAT.plank, { collide: true, interact: { type: "door", label: "שער החווה", open: false } });
 addBox(-14, 0.8, 17, 2.2, 1.5, 2.2, MAT.gold);
 
-// מערה
 addBox(12, 3.5, -14, 12, 7, 10, MAT.stone);
-addBox(12, 1.6, -8.8, 4.4, 3.2, 1.4, MAT.rockH, {
-  collide: true,
-  interact: { type: "cave", label: "סלע המערה (החזיקי לשבירה)", hp: 1.1, maxHp: 1.1, opened: false }
-});
+addBox(12, 1.6, -8.8, 4.4, 3.2, 1.4, MAT.rockH, { collide: true, interact: { type: "cave", label: "סלע המערה (החזיקי לשבירה)", hp: 1.1, maxHp: 1.1, opened: false } });
 
-// חיות
 const animals = [];
 function makeAnimal(kind, x, z, rotY = 0) {
-  const g = new THREE.Group();
-  const mat = hex => new THREE.MeshLambertMaterial({ color: hex });
-
+  const g = new THREE.Group(), mat = hex => new THREE.MeshLambertMaterial({ color: hex });
   if (kind === "horse") {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.0, 2.1), mat(0x7a4b2a)); body.position.set(0, 1.35, 0);
-    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.05, 0.7), mat(0x6b4023)); neck.position.set(0, 1.95, -0.85); neck.rotation.x = 0.35;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 1.05), mat(0x7a4b2a)); head.position.set(0, 2.35, -1.35);
-    const mane = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.95, 0.55), mat(0x231914)); mane.position.set(0, 2.15, -0.78);
-    g.add(body, neck, head, mane);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.0, 2.1), mat(0x7a4b2a)); b.position.set(0, 1.35, 0);
+    const n = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.05, 0.7), mat(0x6b4023)); n.position.set(0, 1.95, -0.85); n.rotation.x = 0.35;
+    const h = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 1.05), mat(0x7a4b2a)); h.position.set(0, 2.35, -1.35);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.95, 0.55), mat(0x231914)); m.position.set(0, 2.15, -0.78);
+    g.add(b, n, h, m);
   } else if (kind === "cow") {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.15, 2.1), mat(0xf6f3ec)); body.position.set(0, 1.35, 0);
-    const spot1 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.55, 0.75), mat(0x2b2623)); spot1.position.set(0, 1.55, 0.25);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.72, 0.8), mat(0xf6f3ec)); head.position.set(0, 1.65, -1.3);
-    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.36, 0.25), mat(0xe3a8a8)); snout.position.set(0, 1.46, -1.72);
-    g.add(body, spot1, head, snout);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.15, 2.1), mat(0xf6f3ec)); b.position.set(0, 1.35, 0);
+    const s = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.55, 0.75), mat(0x2b2623)); s.position.set(0, 1.55, 0.25);
+    const h = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.72, 0.8), mat(0xf6f3ec)); h.position.set(0, 1.65, -1.3);
+    const sn = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.36, 0.25), mat(0xe3a8a8)); sn.position.set(0, 1.46, -1.72);
+    g.add(b, s, h, sn);
   } else if (kind === "chicken") {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.52, 0.72), mat(0xffffff)); body.position.set(0, 0.55, 0);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.36), mat(0xffffff)); head.position.set(0, 0.98, -0.28);
-    const comb = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.26), mat(0xd9383a)); comb.position.set(0, 1.24, -0.26);
-    const beak = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.22), mat(0xf4b41a)); beak.position.set(0, 0.94, -0.52);
-    g.add(body, head, comb, beak);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.52, 0.72), mat(0xffffff)); b.position.set(0, 0.55, 0);
+    const h = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.36), mat(0xffffff)); h.position.set(0, 0.98, -0.28);
+    const c = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.26), mat(0xd9383a)); c.position.set(0, 1.24, -0.26);
+    const bk = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.22), mat(0xf4b41a)); bk.position.set(0, 0.94, -0.52);
+    g.add(b, h, c, bk);
   } else {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 1.25), mat(0xc68b59)); body.position.set(0, 0.76, 0);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.54, 0.58), mat(0xb57a49)); head.position.set(0, 1.15, -0.72);
-    const earL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.2), mat(0x5c3820)); earL.position.set(-0.34, 1.12, -0.72);
-    const earR = earL.clone(); earR.position.x = 0.34;
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 0.16), mat(0x5c3820)); tail.position.set(0, 1.05, 0.68); tail.rotation.x = 0.5;
-    g.add(body, head, earL, earR, tail);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 1.25), mat(0xc68b59)); b.position.set(0, 0.76, 0);
+    const h = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.54, 0.58), mat(0xb57a49)); h.position.set(0, 1.15, -0.72);
+    const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.2), mat(0x5c3820)); e1.position.set(-0.34, 1.12, -0.72);
+    const e2 = e1.clone(); e2.position.x = 0.34;
+    const t = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 0.16), mat(0x5c3820)); t.position.set(0, 1.05, 0.68); t.rotation.x = 0.5;
+    g.add(b, h, e1, e2, t);
   }
-
-  const legGeo =
-    kind === "horse" || kind === "cow" ? new THREE.BoxGeometry(0.26, 0.85, 0.26)
-    : kind === "dog" ? new THREE.BoxGeometry(0.16, 0.48, 0.16)
-    : new THREE.BoxGeometry(0.1, 0.32, 0.1);
+  const legGeo = kind === "horse" || kind === "cow" ? new THREE.BoxGeometry(0.26, 0.85, 0.26) : kind === "dog" ? new THREE.BoxGeometry(0.16, 0.48, 0.16) : new THREE.BoxGeometry(0.1, 0.32, 0.1);
   const legMat = mat(kind === "chicken" ? 0xf4b41a : 0x3b2a1e);
   const legY = kind === "horse" || kind === "cow" ? 0.42 : kind === "dog" ? 0.24 : 0.16;
   const lx = kind === "horse" || kind === "cow" ? 0.36 : kind === "dog" ? 0.22 : 0.15;
   const lz = kind === "horse" || kind === "cow" ? 0.72 : kind === "dog" ? 0.42 : 0.16;
-  const legs = [[-lx, legY, -lz], [lx, legY, -lz], [-lx, legY, lz], [lx, legY, lz]].map(([px, py, pz]) => {
-    const leg = new THREE.Mesh(legGeo, legMat); leg.position.set(px, py, pz); g.add(leg); return leg;
-  });
-
+  const legs = [[-lx, legY, -lz], [lx, legY, -lz], [-lx, legY, lz], [lx, legY, lz]].map(([px, py, pz]) => { const l = new THREE.Mesh(legGeo, legMat); l.position.set(px, py, pz); g.add(l); return l; });
   g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
   const label = kind === "horse" ? "🐴 סוס" : kind === "cow" ? "🐄 פרה" : kind === "chicken" ? "🐓 תרנגול" : "🐕 כלב";
-  const petMsg =
-    kind === "horse" ? "הסוס נושף בעדינות ונותן לך ללטף אותו 🐴" :
-    kind === "cow" ? "מווו! הפרה הכי רגועה באי 🐄" :
-    kind === "chicken" ? "קוקוריקו! התרנגול מנפנף בכנפיים 🐓" :
-    "הכלב מכשכש בזנב בטירוף ומבקש עוד ליטוף 🐕";
-
+  const petMsg = kind === "horse" ? "הסוס נושף בעדינות 🐴" : kind === "cow" ? "מווו! 🐄" : kind === "chicken" ? "קוקוריקו! 🐓" : "הכלב מכשכש בזנב 🐕";
   const hit = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.2, 2.2), new THREE.MeshBasicMaterial({ visible: false }));
   hit.position.set(0, 1.1, 0); g.add(hit);
-  const entry = { kind, group: g, legs, hit, label, petMsg, cx: x, cz: z, phase: Math.random() * 6.28 };
-  animals.push(entry);
-  interactables.push({ mesh: hit, type: "animal", animal: entry });
+  const entry = { kind, group: g, legs, label, petMsg, cx: x, cz: z, phase: Math.random() * 6.28 };
+  animals.push(entry); interactables.push({ mesh: hit, type: "animal", animal: entry });
 }
-makeAnimal("horse", -15.5, 15.5, 0.4);
-makeAnimal("cow", -7.5, 16.5, -0.5);
-makeAnimal("chicken", -11.2, 19.0, 1.1);
-makeAnimal("dog", -2.5, 4.5, 0.6);
-makeAnimal("dog", 6.5, 7.5, -0.8);
+makeAnimal("horse", -15.5, 15.5, 0.4); makeAnimal("cow", -7.5, 16.5, -0.5);
+makeAnimal("chicken", -11.2, 19.0, 1.1); makeAnimal("dog", -2.5, 4.5, 0.6); makeAnimal("dog", 6.5, 7.5, -0.8);
 
 function buildItemModel(id) {
   const g = new THREE.Group();
-  if (id === "neck") {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.05, 8, 18), MAT.gold);
-    const heart = new THREE.Mesh(new THREE.OctahedronGeometry(0.18), new THREE.MeshLambertMaterial({ color: 0xe8607a }));
-    heart.position.y = -0.34; g.add(ring, heart);
-  } else if (id === "crate") {
-    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 0.65), MAT.wood));
-    const loaf = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 0.3), new THREE.MeshLambertMaterial({ color: 0xd99b52 }));
-    loaf.position.y = 0.34; g.add(loaf);
-  } else if (id === "capy") {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.45, 0.45), new THREE.MeshLambertMaterial({ color: 0x9e714c }));
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.38), new THREE.MeshLambertMaterial({ color: 0x8b613f }));
-    head.position.set(0.46, 0.14, 0); g.add(body, head);
-  } else if (id === "thread") {
-    const spool = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.55, 12), new THREE.MeshLambertMaterial({ color: 0x222028 }));
-    spool.rotation.z = Math.PI / 2; g.add(spool);
-  } else if (id === "stitch") {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.55, 0.42), new THREE.MeshLambertMaterial({ color: 0x3b78d8 }));
-    const earL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.12), new THREE.MeshLambertMaterial({ color: 0x2654a8 }));
-    earL.position.set(-0.26, 0.32, 0); const earR = earL.clone(); earR.position.x = 0.26;
-    g.add(body, earL, earR);
-  } else if (id === "flow") {
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.18, 0.38, 8), new THREE.MeshLambertMaterial({ color: 0xc96a4b }));
-    const bloom = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28), new THREE.MeshLambertMaterial({ color: 0xff85a1 }));
-    bloom.position.y = 0.38; g.add(pot, bloom);
-  } else {
-    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.28, 0.4), new THREE.MeshLambertMaterial({ color: 0xd9383a }));
-    const top = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.36), new THREE.MeshLambertMaterial({ color: 0xf4d35e }));
-    top.position.set(-0.06, 0.22, 0); g.add(ch, top);
-  }
+  if (id === "neck") { const r = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.05, 8, 18), MAT.gold); const h = new THREE.Mesh(new THREE.OctahedronGeometry(0.18), new THREE.MeshLambertMaterial({ color: 0xe8607a })); h.position.y = -0.34; g.add(r, h); }
+  else if (id === "crate") { g.add(new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 0.65), MAT.wood)); const l = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 0.3), new THREE.MeshLambertMaterial({ color: 0xd99b52 })); l.position.y = 0.34; g.add(l); }
+  else if (id === "capy") { g.add(new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.45, 0.45), new THREE.MeshLambertMaterial({ color: 0x9e714c }))); const h = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.38), new THREE.MeshLambertMaterial({ color: 0x8b613f })); h.position.set(0.46, 0.14, 0); g.add(h); }
+  else if (id === "thread") { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.55, 12), new THREE.MeshLambertMaterial({ color: 0x222028 })); s.rotation.z = Math.PI / 2; g.add(s); }
+  else if (id === "stitch") { const b = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.55, 0.42), new THREE.MeshLambertMaterial({ color: 0x3b78d8 })); const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.12), new THREE.MeshLambertMaterial({ color: 0x2654a8 })); e1.position.set(-0.26, 0.32, 0); const e2 = e1.clone(); e2.position.x = 0.26; g.add(b, e1, e2); }
+  else if (id === "flow") { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.18, 0.38, 8), new THREE.MeshLambertMaterial({ color: 0xc96a4b })); const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28), new THREE.MeshLambertMaterial({ color: 0xff85a1 })); b.position.y = 0.38; g.add(p, b); }
+  else { const c = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.28, 0.4), new THREE.MeshLambertMaterial({ color: 0xd9383a })); const t = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.36), new THREE.MeshLambertMaterial({ color: 0xf4d35e })); t.position.set(-0.06, 0.22, 0); g.add(c, t); }
   return g;
 }
 
@@ -379,194 +271,91 @@ const hiddenSpots = [
 
 const hiddenBlocks = hiddenSpots.map(s => {
   const already = found.includes(s.id);
-  const mesh = addBox(s.pos[0], s.pos[1], s.pos[2], 1.15, 1.15, 1.15, s.mat, {
-    collide: !already,
-    interact: { type: "block", itemId: s.id, hp: 0.75, maxHp: 0.75, broken: already }
-  });
+  const mesh = addBox(s.pos[0], s.pos[1], s.pos[2], 1.15, 1.15, 1.15, s.mat, { collide: !already, interact: { type: "block", itemId: s.id, hp: 0.75, maxHp: 0.75, broken: already } });
   if (already) mesh.visible = false;
   const glow = new THREE.Mesh(new THREE.BoxGeometry(1.24, 1.24, 1.24), new THREE.MeshBasicMaterial({ color: 0xffd166, wireframe: true, transparent: true, opacity: 0.35 }));
-  glow.visible = !already;
-  mesh.add(glow);
+  glow.visible = !already; mesh.add(glow);
   return { id: s.id, mesh, glow, broken: already };
 });
 
-// ספסל סיום — נעול עד שלוקחים את כל 7 הפריטים, ואז זוהר + רמז/קרן
 const benchUnlocked = () => found.length === ITEMS.length;
-const bench = addBox(0, 0.6, 26, 3.6, 0.9, 1.2, benchUnlocked() ? MAT.gold : MAT.locked, {
-  collide: true,
-  interact: { type: "bench", label: "הספסל" }
-});
+const bench = addBox(0, 0.6, 26, 3.6, 0.9, 1.2, benchUnlocked() ? MAT.gold : MAT.locked, { collide: true, interact: { type: "bench", label: "הספסל" } });
 const benchGlow = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.4, 1.6), new THREE.MeshBasicMaterial({ color: 0xffe680, wireframe: true, transparent: true, opacity: 0.85 }));
 const benchBeacon = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.6, 28, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.25, side: THREE.DoubleSide }));
 benchBeacon.position.set(0, 14, 26);
-const benchLight = new THREE.PointLight(0xffd166, 0, 18);
-benchLight.position.set(0, 2.5, 26);
-scene.add(benchBeacon, benchLight);
-bench.add(benchGlow);
+const benchLight = new THREE.PointLight(0xffd166, 0, 18); benchLight.position.set(0, 2.5, 26);
+scene.add(benchBeacon, benchLight); bench.add(benchGlow);
 
 let announcedBench = false;
 function refreshBenchState() {
   const open = benchUnlocked();
   bench.material = open ? MAT.gold : MAT.locked;
-  benchGlow.visible = open;
-  benchBeacon.visible = open;
+  benchGlow.visible = benchBeacon.visible = open;
   benchLight.intensity = open ? 6 : 0;
-  if (open && !announcedBench) {
-    announcedBench = true;
-    toast("✨ כל הפריטים נאספו! הספסל הזוהר בחוף הדרומי מחכה לך — לכי לשבת");
-  }
+  if (open && !announcedBench) { announcedBench = true; toast("✨ כל הפריטים נאספו! הספסל הזוהר בחוף הדרומי מחכה לך"); }
 }
 
-// --- זיקוקי טקסט בשמיים + זיקוקי פיצוץ ---
 function buildTextFireworkPoints(text) {
-  const c = document.createElement("canvas");
-  c.width = 1200; c.height = 240;
-  const g = c.getContext("2d");
-  g.fillStyle = "#000";
-  g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = "#fff";
-  g.font = "bold 76px Rubik, Arial, sans-serif";
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.direction = "rtl";
+  const c = document.createElement("canvas"); c.width = 1200; c.height = 240;
+  const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#fff"; g.font = "bold 76px Rubik, Arial, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl";
   g.fillText(text, c.width / 2, c.height / 2);
-
-  const img = g.getImageData(0, 0, c.width, c.height).data;
-  const pts = [];
-  for (let y = 0; y < c.height; y += 5) {
-    for (let x = 0; x < c.width; x += 5) {
-      if (img[(y * c.width + x) * 4] > 140) {
-        const wx = ((c.width / 2 - x) / c.width) * 58;
-        const wy = 24 + ((c.height / 2 - y) / c.height) * 12;
-        pts.push(wx, wy, -28);
-      }
-    }
+  const img = g.getImageData(0, 0, c.width, c.height).data, pts = [];
+  for (let y = 0; y < c.height; y += 5) for (let x = 0; x < c.width; x += 5) {
+    if (img[(y * c.width + x) * 4] > 140) pts.push(((c.width / 2 - x) / c.width) * 58, 24 + ((c.height / 2 - y) / c.height) * 12, -28);
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-  const mat = new THREE.PointsMaterial({ color: 0xffd6e7, size: 0.95, transparent: true, opacity: 0.95 });
-  const mesh = new THREE.Points(geo, mat);
-  mesh.visible = false;
-  scene.add(mesh);
-  return mesh;
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  const mesh = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffd6e7, size: 0.95, transparent: true, opacity: 0.95 }));
+  mesh.visible = false; scene.add(mesh); return mesh;
 }
-
 const skyTextMesh = buildTextFireworkPoints(CFG.skyMessage);
 
-const fireworks = [];
-const fwColors = [0xff6b8b, 0xffd166, 0x72efdd, 0xb5179e, 0xffffff, 0xff9f1c];
+const fireworks = [], fwColors = [0xff6b8b, 0xffd166, 0x72efdd, 0xb5179e, 0xffffff, 0xff9f1c];
 function spawnFirework() {
-  const origin = new THREE.Vector3(
-    (Math.random() - 0.5) * 54,
-    13 + Math.random() * 14,
-    -12 + (Math.random() - 0.5) * 36
-  );
-  const color = fwColors[Math.floor(Math.random() * fwColors.length)];
-  const count = 42;
-  const pos = new Float32Array(count * 3);
-  const vel = [];
+  const origin = new THREE.Vector3((Math.random() - 0.5) * 54, 13 + Math.random() * 14, -12 + (Math.random() - 0.5) * 36);
+  const color = fwColors[Math.floor(Math.random() * fwColors.length)], count = 42, pos = new Float32Array(count * 3), vel = [];
   for (let i = 0; i < count; i++) {
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
-    const spd = 4 + Math.random() * 6.5;
-    vel.push(new THREE.Vector3(
-      Math.sin(phi) * Math.cos(theta) * spd,
-      Math.cos(phi) * spd,
-      Math.sin(phi) * Math.sin(theta) * spd
-    ));
+    const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), spd = 4 + Math.random() * 6.5;
+    vel.push(new THREE.Vector3(Math.sin(ph) * Math.cos(th) * spd, Math.cos(ph) * spd, Math.sin(ph) * Math.sin(th) * spd));
     pos[i * 3] = origin.x; pos[i * 3 + 1] = origin.y; pos[i * 3 + 2] = origin.z;
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  const mat = new THREE.PointsMaterial({ color, size: 0.8, transparent: true, opacity: 1 });
-  const pts = new THREE.Points(geo, mat);
-  scene.add(pts);
-  fireworks.push({ pts, vel, age: 0, maxAge: 1.9 });
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size: 0.8, transparent: true, opacity: 1 }));
+  scene.add(pts); fireworks.push({ pts, vel, age: 0, maxAge: 1.9 });
 }
 
 let sitting = false, fwTimer = 0;
 function sitOnBench() {
-  if (!benchUnlocked()) {
-    toast(`הספסל נעול 🔒 אספת ${found.length} מתוך ${ITEMS.length} פריטים`);
-    return;
-  }
-  sitting = true;
-  document.exitPointerLock?.();
-  scene.background = new THREE.Color(NIGHT_BG);
-  scene.fog.color.setHex(NIGHT_BG);
-  hemiLight.intensity = 0.35;
-  dirLight.intensity = 0.35;
-  skyTextMesh.visible = true;
-
-  yawObj.position.set(0, 1.05, 25.4);
-  yaw = Math.PI;
-  pitch = 0.34;
-  $("#hud").style.display = "none";
-  $("#cross").style.display = "none";
-  $("#sitBar").style.display = "none";
-  $("#stick").style.display = "none";
-  $("#mobileBtns").style.display = "none";
+  if (!benchUnlocked()) { toast(`הספסל נעול 🔒 אספת ${found.length} מתוך ${ITEMS.length} פריטים`); return; }
+  sitting = true; document.exitPointerLock?.();
+  scene.background = new THREE.Color(NIGHT_BG); scene.fog.color.setHex(NIGHT_BG);
+  hemiLight.intensity = 0.35; dirLight.intensity = 0.35; skyTextMesh.visible = true;
+  yawObj.position.set(0, 1.05, 25.4); yaw = Math.PI; pitch = 0.34;
+  $("#hud").style.display = $("#cross").style.display = $("#sitBar").style.display = $("#stick").style.display = $("#mobileBtns").style.display = "none";
   $("#standBar").style.display = "block";
   spawnFirework(); spawnFirework(); spawnFirework();
 }
-
 function standUp() {
-  sitting = false;
-  skyTextMesh.visible = false;
-  scene.background = new THREE.Color(DAY_BG);
-  scene.fog.color.setHex(DAY_BG);
-  hemiLight.intensity = 1.15;
-  dirLight.intensity = 1.25;
-  $("#standBar").style.display = "none";
-  $("#hud").style.display = "flex";
-  $("#cross").style.display = "flex";
-  if (isTouch) {
-    $("#stick").style.display = "block";
-    $("#mobileBtns").style.display = "flex";
-  }
-  yawObj.position.set(0, 1.75, 23.2);
-  yaw = Math.PI;
-  pitch = 0;
+  sitting = false; skyTextMesh.visible = false;
+  scene.background = new THREE.Color(DAY_BG); scene.fog.color.setHex(DAY_BG);
+  hemiLight.intensity = 1.15; dirLight.intensity = 1.25;
+  $("#standBar").style.display = "none"; $("#hud").style.display = "flex"; $("#cross").style.display = "flex";
+  if (isTouch) { $("#stick").style.display = "block"; $("#mobileBtns").style.display = "flex"; }
+  yawObj.position.set(0, 1.75, 23.2); yaw = Math.PI; pitch = 0;
 }
 
-// --- שחקן גוף ראשון ---
-const yawObj = new THREE.Object3D();
-const pitchObj = new THREE.Object3D();
-yawObj.position.set(0, 1.75, 9);
-yawObj.add(pitchObj);
-pitchObj.add(camera);
-scene.add(yawObj);
-
+const yawObj = new THREE.Object3D(), pitchObj = new THREE.Object3D();
+yawObj.position.set(0, 1.75, 9); yawObj.add(pitchObj); pitchObj.add(camera); scene.add(yawObj);
 let yaw = 0, pitch = 0, playing = false, modalOn = false;
 const keys = {};
 addEventListener("keydown", e => { keys[e.code] = 1; if (e.code === "KeyE") useInteract(); });
 addEventListener("keyup", e => keys[e.code] = 0);
-
-renderer.domElement.addEventListener("click", () => {
-  if (playing && !sitting && !modalOn && document.pointerLockElement !== renderer.domElement) {
-    renderer.domElement.requestPointerLock?.();
-  }
-});
-addEventListener("mousemove", e => {
-  if (!playing || sitting || modalOn) return;
-  if (document.pointerLockElement === renderer.domElement) {
-    yaw -= e.movementX * 0.0024;
-    pitch = Math.max(-1.35, Math.min(1.35, pitch - e.movementY * 0.0024));
-  }
-});
+renderer.domElement.addEventListener("click", () => { if (playing && !sitting && !modalOn && document.pointerLockElement !== renderer.domElement) renderer.domElement.requestPointerLock?.(); });
+addEventListener("mousemove", e => { if (!playing || sitting || modalOn) return; if (document.pointerLockElement === renderer.domElement) { yaw -= e.movementX * 0.0024; pitch = Math.max(-1.35, Math.min(1.35, pitch - e.movementY * 0.0024)); } });
 let dragId = null, lx = 0, ly = 0;
-renderer.domElement.addEventListener("pointerdown", e => {
-  if (e.target.closest("#stick,#mobileBtns,#sitBar,#standBar")) return;
-  if (document.pointerLockElement !== renderer.domElement) {
-    dragId = e.pointerId; lx = e.clientX; ly = e.clientY;
-  }
-});
-renderer.domElement.addEventListener("pointermove", e => {
-  if (e.pointerId !== dragId || !playing || sitting || modalOn) return;
-  yaw -= (e.clientX - lx) * 0.0055;
-  pitch = Math.max(-1.35, Math.min(1.35, pitch - (e.clientY - ly) * 0.0055));
-  lx = e.clientX; ly = e.clientY;
-});
+renderer.domElement.addEventListener("pointerdown", e => { if (e.target.closest("#stick,#mobileBtns,#sitBar,#standBar")) return; if (document.pointerLockElement !== renderer.domElement) { dragId = e.pointerId; lx = e.clientX; ly = e.clientY; } });
+renderer.domElement.addEventListener("pointermove", e => { if (e.pointerId !== dragId || !playing || sitting || modalOn) return; yaw -= (e.clientX - lx) * 0.0055; pitch = Math.max(-1.35, Math.min(1.35, pitch - (e.clientY - ly) * 0.0055)); lx = e.clientX; ly = e.clientY; });
 renderer.domElement.addEventListener("pointerup", e => { if (e.pointerId === dragId) dragId = null; });
 
 const isTouch = matchMedia("(pointer:coarse)").matches;
@@ -574,14 +363,7 @@ let jx = 0, jy = 0, jid = null;
 const st = $("#stick"), kn = $("#knob");
 if (isTouch) {
   st.addEventListener("pointerdown", e => { jid = e.pointerId; st.setPointerCapture(e.pointerId); });
-  st.addEventListener("pointermove", e => {
-    if (e.pointerId !== jid) return;
-    const r = st.getBoundingClientRect();
-    const dx = Math.max(-42, Math.min(42, e.clientX - (r.left + 62)));
-    const dy = Math.max(-42, Math.min(42, e.clientY - (r.top + 62)));
-    jx = dx / 42; jy = dy / 42;
-    kn.style.transform = `translate(${dx}px,${dy}px)`;
-  });
+  st.addEventListener("pointermove", e => { if (e.pointerId !== jid) return; const r = st.getBoundingClientRect(), dx = Math.max(-42, Math.min(42, e.clientX - (r.left + 62))), dy = Math.max(-42, Math.min(42, e.clientY - (r.top + 62))); jx = dx / 42; jy = dy / 42; kn.style.transform = `translate(${dx}px,${dy}px)`; });
   const endJ = () => { jid = null; jx = jy = 0; kn.style.transform = ""; };
   st.addEventListener("pointerup", endJ); st.addEventListener("pointercancel", endJ);
 }
@@ -595,260 +377,105 @@ $("#mUse").addEventListener("click", useInteract);
 $("#sitBtn").addEventListener("click", sitOnBench);
 $("#standBtn").addEventListener("click", standUp);
 
-const ray = new THREE.Raycaster();
-ray.far = 5.4;
-
-function getAimed() {
-  ray.setFromCamera(new THREE.Vector2(0, 0), camera);
-  const targets = interactables.filter(x => x.mesh.visible);
-  const hits = ray.intersectObjects(targets.map(x => x.mesh), false);
-  if (!hits.length) return null;
-  return targets.find(x => x.mesh === hits[0].object) || null;
-}
-
-function openModal(html) {
-  $("#box").innerHTML = html;
-  $("#modal").classList.add("on");
-  modalOn = true;
-  document.exitPointerLock?.();
-}
-function closeModal() {
-  $("#modal").classList.remove("on");
-  modalOn = false;
-  renderHud();
-  refreshBenchState();
-}
-
-function showMemory(item, again = false) {
-  openModal(`
-    <div style="font-size:64px">${item.e}</div>
-    <h2>${again ? "" : "הפתעה שמגיעה לך: "}${item.n}</h2>
-    <div class="mem">${item.mem}</div>
-    <button class="btn" id="okBtn">${again ? "סגירה" : "ממשיכים"}</button>
-  `);
-  $("#okBtn").onclick = closeModal;
-}
-
+const ray = new THREE.Raycaster(); ray.far = 5.4;
+function getAimed() { ray.setFromCamera(new THREE.Vector2(0, 0), camera); const t = interactables.filter(x => x.mesh.visible); const h = ray.intersectObjects(t.map(x => x.mesh), false); return h.length ? t.find(x => x.mesh === h[0].object) || null : null; }
+function openModal(html) { $("#box").innerHTML = html; $("#modal").classList.add("on"); modalOn = true; document.exitPointerLock?.(); }
+function closeModal() { $("#modal").classList.remove("on"); modalOn = false; renderHud(); refreshBenchState(); }
+function showMemory(item, again = false) { openModal(`<div style="font-size:64px">${item.e}</div><h2>${again ? "" : "הפתעה שמגיעה לך: "}${item.n}</h2><div class="mem">${item.mem}</div><button class="btn" id="okBtn">${again ? "סגירה" : "ממשיכים"}</button>`); $("#okBtn").onclick = closeModal; }
 function renderHud() {
   $("#count").textContent = `${found.length} / ${ITEMS.length}`;
-  $("#inv").innerHTML = ITEMS.map(it => {
-    const got = found.includes(it.id);
-    return `<button type="button" class="slot ${got ? "got" : ""}" data-id="${it.id}" ${got ? "" : "disabled"} title="${got ? it.n : ""}">${it.e}</button>`;
-  }).join("");
-  $("#inv").querySelectorAll(".slot.got").forEach(b => {
-    b.onclick = () => {
-      const it = ITEMS.find(x => x.id === b.dataset.id);
-      if (it) showMemory(it, true);
-    };
-  });
+  $("#inv").innerHTML = ITEMS.map(it => { const got = found.includes(it.id); return `<button type="button" class="slot ${got ? "got" : ""}" data-id="${it.id}" ${got ? "" : "disabled"} title="${got ? it.n : ""}">${it.e}</button>`; }).join("");
+  $("#inv").querySelectorAll(".slot.got").forEach(b => { b.onclick = () => { const it = ITEMS.find(x => x.id === b.dataset.id); if (it) showMemory(it, true); }; });
 }
-
-$("#jb").onclick = () => {
-  openModal(`
-    <h2>יומן רמזים 📜</h2>
-    <div style="margin:12px 0">${ITEMS.map(i => `<div class="hint ${found.includes(i.id) ? "ok" : ""}"><span>${i.e}</span><span>${i.hint}</span></div>`).join("")}</div>
-    <button class="btn" id="closeJ">סגירה</button>
-  `);
-  $("#closeJ").onclick = closeModal;
-};
-
-$("#rst").onclick = () => {
-  localStorage.removeItem("mc_island_v1");
-  location.reload();
-};
+$("#jb").onclick = () => { openModal(`<h2>יומן רמזים 📜</h2><div style="margin:12px 0">${ITEMS.map(i => `<div class="hint ${found.includes(i.id) ? "ok" : ""}"><span>${i.e}</span><span>${i.hint}</span></div>`).join("")}</div><button class="btn" id="closeJ">סגירה</button>`); $("#closeJ").onclick = closeModal; };
+$("#rst").onclick = () => { localStorage.removeItem("mc_island_v1"); location.reload(); };
 
 function useInteract() {
   if (!playing || sitting || modalOn) return;
-  const aim = getAimed();
-  if (!aim) return;
-  if (aim.type === "door") {
-    aim.open = !aim.open;
-    aim.mesh.position.y = aim.open ? 3.5 : 1.3;
-    aim.mesh.visible = !aim.open;
-    toast(aim.open ? `${aim.label} נפתחה` : `${aim.label} נסגרה`);
-  } else if (aim.type === "animal") {
-    toast(aim.animal.petMsg);
-  } else if (aim.type === "bench") {
-    sitOnBench();
-  }
+  const aim = getAimed(); if (!aim) return;
+  if (aim.type === "door") { aim.open = !aim.open; aim.mesh.position.y = aim.open ? 3.5 : 1.3; aim.mesh.visible = !aim.open; toast(aim.open ? `${aim.label} נפתחה` : `${aim.label} נסגרה`); }
+  else if (aim.type === "animal") toast(aim.animal.petMsg);
+  else if (aim.type === "bench") sitOnBench();
 }
-
 function collectItem(itemId) {
-  if (!found.includes(itemId)) {
-    found.push(itemId);
-    save();
-    renderHud();
-    refreshBenchState();
-  }
-  const item = ITEMS.find(x => x.id === itemId);
-  const hb = hiddenBlocks.find(x => x.id === itemId);
-  if (hb) {
-    hb.broken = true;
-    hb.mesh.visible = false;
-    hb.glow.visible = false;
-    const model = buildItemModel(itemId);
-    model.position.copy(hb.mesh.position);
-    model.scale.setScalar(1.8);
-    scene.add(model);
-    setTimeout(() => scene.remove(model), 2200);
-  }
+  if (!found.includes(itemId)) { found.push(itemId); save(); renderHud(); refreshBenchState(); }
+  const item = ITEMS.find(x => x.id === itemId), hb = hiddenBlocks.find(x => x.id === itemId);
+  if (hb) { hb.broken = true; hb.mesh.visible = hb.glow.visible = false; const m = buildItemModel(itemId); m.position.copy(hb.mesh.position); m.scale.setScalar(1.8); scene.add(m); setTimeout(() => scene.remove(m), 2200); }
   if (item) showMemory(item, false);
 }
-
 function canMoveTo(x, z) {
   const r = 0.65;
-  for (const c of colliders) {
-    if (!c.visible) continue;
-    const box = new THREE.Box3().setFromObject(c);
-    if (x + r > box.min.x && x - r < box.max.x && z + r > box.min.z && z - r < box.max.z) {
-      return false;
-    }
-  }
+  for (const c of colliders) { if (!c.visible) continue; const b = new THREE.Box3().setFromObject(c); if (x + r > b.min.x && x - r < b.max.x && z + r > b.min.z && z - r < b.max.z) return false; }
   return Math.hypot(x, z) < 33;
 }
 
 $("#start").onclick = () => {
-  $("#intro").classList.remove("on");
-  $("#hud").style.display = "flex";
-  $("#cross").style.display = "flex";
-  if (isTouch) {
-    $("#stick").style.display = "block";
-    $("#mobileBtns").style.display = "flex";
-  }
-  playing = true;
-  renderHud();
-  refreshBenchState();
+  $("#intro").classList.remove("on"); $("#hud").style.display = "flex"; $("#cross").style.display = "flex";
+  if (isTouch) { $("#stick").style.display = "block"; $("#mobileBtns").style.display = "flex"; }
+  playing = true; renderHud(); refreshBenchState();
   toast("התקרבי לבלוקים המנצנצים והחזיקי שבירה כדי לגלות זיכרונות");
 };
 
 let prev = performance.now();
 function loop(now) {
   requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now - prev) / 1000);
-  prev = now;
-
-  for (const hb of hiddenBlocks) {
-    if (!hb.broken) hb.glow.rotation.y += dt * 1.4;
-  }
-  if (benchGlow.visible) {
-    benchGlow.rotation.y += dt * 0.9;
-    benchLight.intensity = 5 + Math.sin(now * 0.006) * 2.5;
-  }
-
+  const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+  for (const hb of hiddenBlocks) if (!hb.broken) hb.glow.rotation.y += dt * 1.4;
+  if (benchGlow.visible) { benchGlow.rotation.y += dt * 0.9; benchLight.intensity = 5 + Math.sin(now * 0.006) * 2.5; }
   for (const a of animals) {
-    a.phase += dt * (a.kind === "chicken" ? 3.2 : 1.4);
-    const r = a.kind === "dog" ? 2.4 : 1.3;
-    a.group.position.x = a.cx + Math.cos(a.phase * 0.45) * r;
-    a.group.position.z = a.cz + Math.sin(a.phase * 0.45) * r;
+    a.phase += dt * (a.kind === "chicken" ? 3.2 : 1.4); const r = a.kind === "dog" ? 2.4 : 1.3;
+    a.group.position.x = a.cx + Math.cos(a.phase * 0.45) * r; a.group.position.z = a.cz + Math.sin(a.phase * 0.45) * r;
     a.group.rotation.y = -a.phase * 0.45 + Math.PI / 2;
-    a.legs.forEach((leg, i) => {
-      leg.rotation.x = Math.sin(a.phase * 2.2 + i * Math.PI) * 0.35;
-    });
+    a.legs.forEach((l, i) => { l.rotation.x = Math.sin(a.phase * 2.2 + i * Math.PI) * 0.35; });
   }
-
   if (sitting) {
     skyTextMesh.position.y = Math.sin(now * 0.0015) * 0.7;
     skyTextMesh.material.size = 0.95 + Math.sin(now * 0.009) * 0.22;
-    fwTimer -= dt;
-    if (fwTimer <= 0) {
-      spawnFirework();
-      fwTimer = 0.55 + Math.random() * 0.45;
-    }
+    fwTimer -= dt; if (fwTimer <= 0) { spawnFirework(); fwTimer = 0.55 + Math.random() * 0.45; }
   }
   for (let i = fireworks.length - 1; i >= 0; i--) {
-    const fw = fireworks[i];
-    fw.age += dt;
-    const arr = fw.pts.geometry.attributes.position.array;
-    for (let j = 0; j < fw.vel.length; j++) {
-      fw.vel[j].y -= 3.2 * dt;
-      arr[j * 3] += fw.vel[j].x * dt;
-      arr[j * 3 + 1] += fw.vel[j].y * dt;
-      arr[j * 3 + 2] += fw.vel[j].z * dt;
-    }
-    fw.pts.geometry.attributes.position.needsUpdate = true;
-    fw.pts.material.opacity = Math.max(0, 1 - fw.age / fw.maxAge);
-    if (fw.age >= fw.maxAge) {
-      scene.remove(fw.pts);
-      fw.pts.geometry.dispose();
-      fw.pts.material.dispose();
-      fireworks.splice(i, 1);
-    }
+    const fw = fireworks[i]; fw.age += dt; const arr = fw.pts.geometry.attributes.position.array;
+    for (let j = 0; j < fw.vel.length; j++) { fw.vel[j].y -= 3.2 * dt; arr[j * 3] += fw.vel[j].x * dt; arr[j * 3 + 1] += fw.vel[j].y * dt; arr[j * 3 + 2] += fw.vel[j].z * dt; }
+    fw.pts.geometry.attributes.position.needsUpdate = true; fw.pts.material.opacity = Math.max(0, 1 - fw.age / fw.maxAge);
+    if (fw.age >= fw.maxAge) { scene.remove(fw.pts); fw.pts.geometry.dispose(); fw.pts.material.dispose(); fireworks.splice(i, 1); }
   }
-
   if (playing && !modalOn) {
-    yawObj.rotation.y = yaw;
-    pitchObj.rotation.x = pitch;
-
+    yawObj.rotation.y = yaw; pitchObj.rotation.x = pitch;
     if (!sitting) {
       let fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - jy;
       let right = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + jx;
-      const len = Math.hypot(fwd, right);
-      if (len > 1) { fwd /= len; right /= len; }
-
-      const speed = 7.5 * dt;
-      const sin = Math.sin(yaw), cos = Math.cos(yaw);
-      const dx = (-sin * fwd + cos * right) * speed;
-      const dz = (-cos * fwd - sin * right) * speed;
-
+      const len = Math.hypot(fwd, right); if (len > 1) { fwd /= len; right /= len; }
+      const sp = 7.5 * dt, sin = Math.sin(yaw), cos = Math.cos(yaw);
+      const dx = (-sin * fwd + cos * right) * sp, dz = (-cos * fwd - sin * right) * sp;
       if (canMoveTo(yawObj.position.x + dx, yawObj.position.z)) yawObj.position.x += dx;
       if (canMoveTo(yawObj.position.x, yawObj.position.z + dz)) yawObj.position.z += dz;
+      $("#sitBar").style.display = Math.hypot(yawObj.position.x, yawObj.position.z - 26) < 4.5 && benchUnlocked() ? "block" : "none";
 
-      const nearBench = Math.hypot(yawObj.position.x, yawObj.position.z - 26) < 4.5;
-      $("#sitBar").style.display = nearBench && benchUnlocked() ? "block" : "none";
-
-      const aim = getAimed();
-      const prompt = $("#prompt"), bw = $("#breakWrap"), bb = $("#breakBar");
+      const aim = getAimed(), prompt = $("#prompt"), bw = $("#breakWrap"), bb = $("#breakBar");
       if (aim) {
         prompt.style.display = "block";
-        if (aim.type === "block") {
-          prompt.textContent = "⛏️ החזיקי לשבירת בלוק זיכרון";
+        if (aim.type === "block" || aim.type === "cave") {
+          prompt.textContent = aim.type === "block" ? "⛏️ החזיקי לשבירת בלוק זיכרון" : aim.label;
           bw.style.display = "block";
           if (holdingBreak) {
-            aim.hp -= dt;
-            bb.style.width = `${Math.max(0, (1 - aim.hp / aim.maxHp) * 100)}%`;
+            aim.hp -= dt; bb.style.width = `${Math.max(0, (1 - aim.hp / aim.maxHp) * 100)}%`;
             if (aim.hp <= 0) {
               bw.style.display = "none"; bb.style.width = "0%"; holdingBreak = false;
-              collectItem(aim.itemId);
+              if (aim.type === "block") collectItem(aim.itemId);
+              else { aim.opened = true; aim.mesh.visible = false; toast("המערה נפתחה!"); }
             }
           } else { aim.hp = aim.maxHp; bb.style.width = "0%"; }
-        } else if (aim.type === "cave") {
-          prompt.textContent = aim.label;
-          bw.style.display = "block";
-          if (holdingBreak) {
-            aim.hp -= dt;
-            bb.style.width = `${Math.max(0, (1 - aim.hp / aim.maxHp) * 100)}%`;
-            if (aim.hp <= 0) {
-              aim.opened = true; aim.mesh.visible = false; bw.style.display = "none"; bb.style.width = "0%"; holdingBreak = false;
-              toast("המערה נפתחה! אפשר להיכנס פנימה");
-            }
-          } else { aim.hp = aim.maxHp; bb.style.width = "0%"; }
-        } else if (aim.type === "door") {
+        } else {
           bw.style.display = "none";
-          prompt.textContent = `E / לחיצה: ${aim.label}`;
-        } else if (aim.type === "animal") {
-          bw.style.display = "none";
-          prompt.textContent = `E / לחיצה: ללטף ${aim.animal.label}`;
-        } else if (aim.type === "bench") {
-          bw.style.display = "none";
-          prompt.textContent = benchUnlocked()
-            ? "E / לחיצה: שבי על הספסל 🪑"
-            : `🔒 ספסל נעול (${found.length}/${ITEMS.length} פריטים)`;
+          prompt.textContent = aim.type === "door" ? `E / לחיצה: ${aim.label}` : aim.type === "animal" ? `E / לחיצה: ללטף ${aim.animal.label}` : benchUnlocked() ? "E / לחיצה: שבי על הספסל 🪑" : `🔒 ספסל נעול (${found.length}/${ITEMS.length})`;
         }
-      } else {
-        prompt.style.display = "none"; bw.style.display = "none"; bb.style.width = "0%";
-      }
+      } else { prompt.style.display = bw.style.display = "none"; bb.style.width = "0%"; }
     }
   }
-
   renderer.render(scene, camera);
 }
 requestAnimationFrame(loop);
-
-addEventListener("resize", () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 </script>
 </body>
 </html>
