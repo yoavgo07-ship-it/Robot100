@@ -1,295 +1,669 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>baddie | Luxury streetwear in 3D</title>
-<meta name="description" content="baddie – luxury clothing for women and men. Spin every piece in 3D, pick your color and size, and check out securely with PayPal.">
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,600;0,800;1,600;1,800&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>האי שלנו — גוף ראשון</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Suez+One&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#09090a;--panel:#111113;--line:#2b2a2e;--ivory:#f4efe6;--mute:#a49f96;--gold:#d8b46a;--rose:#ff3d7f;--ok:#7be0b0}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{background:var(--ink);color:var(--ivory);font:400 17px/1.7 Jost,sans-serif;overflow-x:hidden}
-h1,h2,h3,.logo,.btn{font-family:"Bodoni Moda",serif}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
-.skip{position:absolute;top:-60px;left:8px;background:var(--ok);color:#000;padding:10px 16px;z-index:99;border-radius:6px}.skip:focus{top:8px}
-.ticker{background:var(--gold);color:#000;font:500 13px Jost;letter-spacing:.18em;text-transform:uppercase;overflow:hidden;white-space:nowrap;padding:7px 0}
-.ticker div{display:inline-block;padding-left:100%;animation:tk 28s linear infinite}
-@keyframes tk{to{transform:translateX(-100%)}}
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px 5vw;background:#09090af0;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{font:italic 800 34px "Bodoni Moda";text-decoration:none;letter-spacing:.02em}.logo b{color:var(--rose)}
-nav{display:flex;gap:26px;align-items:center}nav a{text-decoration:none;color:var(--mute);letter-spacing:.06em}nav a:hover{color:var(--gold)}
-.cartbtn{background:none;border:1px solid var(--gold);color:var(--gold);padding:7px 18px;border-radius:999px;font:500 15px Jost;letter-spacing:.08em;cursor:pointer}
-.cartbtn span{background:var(--rose);color:#fff;border-radius:999px;padding:0 8px;margin-left:8px}
-section{padding:90px 5vw;max-width:1200px;margin:auto}
-.show{display:grid;grid-template-columns:1.45fr 1fr;max-width:none;padding:0;min-height:calc(100vh - 100px);background:radial-gradient(ellipse at 38% 50%,#2a1420 0,#09090a 62%)}
-.stagewrap{position:relative;min-height:62vh;overflow:hidden}
-.big{position:absolute;inset:0;display:grid;place-items:center;font:italic 800 clamp(120px,24vw,360px)/1 "Bodoni Moda";color:transparent;-webkit-text-stroke:1px #d8b46a55;pointer-events:none;user-select:none}
-#stage{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
-.hud{position:absolute;pointer-events:none;inset:18px;border:1px solid #d8b46a33}
-.hud::before,.hud::after{content:"";position:absolute;width:34px;height:34px;border:2px solid var(--gold)}
-.hud::before{top:-2px;left:-2px;border-right:0;border-bottom:0}.hud::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
-.tag{position:absolute;top:36px;left:38px;pointer-events:none;max-width:60%}
-.tag h1{font:800 clamp(30px,4.6vw,62px)/1.02 "Bodoni Moda";letter-spacing:-.01em}
-.tag h1 i{color:var(--rose)}
-.tag p{color:var(--mute);margin-top:8px;letter-spacing:.14em;font-size:13px;text-transform:uppercase}
-.hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--gold);pointer-events:none;letter-spacing:.2em;text-transform:uppercase}
-.panel{padding:44px 4vw;display:flex;flex-direction:column;gap:20px;background:#0c0c0ee6;border-left:1px solid var(--line);justify-content:center}
-.panel h2{font:800 clamp(30px,3.2vw,44px)/1.05 "Bodoni Moda"}
-.panel h3{font:500 13px Jost;color:var(--mute);margin-bottom:8px;letter-spacing:.18em;text-transform:uppercase}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opt{background:none;border:1px solid var(--line);color:var(--ivory);padding:9px 18px;border-radius:999px;font:500 15px Jost;cursor:pointer;transition:.15s}
-.opt:hover{border-color:var(--gold)}
-.opt[aria-pressed=true]{background:var(--gold);color:#000;border-color:var(--gold)}
-.sw{width:36px;height:36px;border-radius:50%;border:1px solid #fff4;cursor:pointer;padding:0}
-.sw[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:3px}
-.price{font:800 38px "Bodoni Moda"}
-.btn{display:inline-block;background:var(--rose);color:#fff;font-weight:800;font-size:17px;letter-spacing:.14em;text-transform:uppercase;padding:16px 38px;border-radius:0;border:0;cursor:pointer;transition:.2s;font-family:Jost}
-.btn:hover{background:var(--gold);color:#000;transform:translateY(-3px)}
-.desc{color:var(--mute);max-width:42ch}
-h2.t{font:800 clamp(32px,5vw,58px)/1.05 "Bodoni Moda";margin-bottom:12px}
-.sub{color:var(--mute);margin-bottom:36px;max-width:54ch}
-.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));border-block:1px solid var(--line)}
-.trust div{padding:28px 24px;border-left:1px solid var(--line)}.trust div:first-child{border-left:0}
-.trust strong{display:block;font:800 21px "Bodoni Moda";color:var(--gold)}.trust span{color:var(--mute);font-size:16px}
-.two{display:grid;grid-template-columns:1fr 1.2fr;gap:44px}
-form.rev{display:grid;gap:12px;background:var(--panel);padding:26px;border:1px solid var(--line);align-self:start}
-input[type=text],textarea{width:100%;background:var(--ink);border:1px solid var(--line);color:var(--ivory);padding:12px;font:inherit}
-.stars{border:0;padding:0;display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px}
-.stars input{position:absolute;opacity:0}.stars label{font-size:34px;color:var(--line);cursor:pointer;line-height:1}
-.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:var(--gold)}
-.stars input:focus-visible+label{outline:3px solid var(--ok)}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.rv{border-bottom:1px solid var(--line);padding:16px 0}.rv .s{color:var(--gold);letter-spacing:3px}
-.avg{font:800 60px "Bodoni Moda"}
-details{border-bottom:1px solid var(--line);padding:18px 0}
-summary{cursor:pointer;font:600 20px "Bodoni Moda";list-style:none}summary::after{content:"+";float:right;color:var(--gold);font-size:28px}
-details[open] summary::after{content:"–"}details p{color:var(--mute);margin-top:10px}
-#drawer{position:fixed;top:0;right:0;width:min(420px,100%);height:100%;background:var(--panel);border-left:1px solid var(--gold);z-index:70;transform:translateX(105%);transition:transform .35s;padding:24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
-#drawer.open{transform:none}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.ci{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
-.ci button{background:none;border:1px solid var(--line);color:var(--ivory);width:30px;height:30px;cursor:pointer}
-.note{font-size:14px;color:var(--mute)}
-footer{padding:40px 5vw;border-top:1px solid var(--line);color:var(--mute);text-align:center;font-size:15px}
-@media(max-width:850px){.show,.two{grid-template-columns:1fr}nav a{display:none}.stagewrap{min-height:68vh}.tag{max-width:80%}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:root{--rose:#e8607a;--ink:#23192b;--card:#fffaf0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:#1b2432;touch-action:none}
+h1,h2{font-family:'Suez One','Rubik',serif;font-weight:400;margin:0}
+#wrap{position:fixed;inset:0}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:auto;z-index:20}
+.screen.on{display:flex}
+#intro{background:linear-gradient(#1b1630,#5e355b 55%,#e8607a);color:#fff}
+#intro h1{font-size:clamp(42px,9vw,78px);text-shadow:0 4px 0 #7b263d}
+#intro p{max-width:34em;font-size:clamp(16px,3.2vw,20px);line-height:1.8;background:#1a1324cc;padding:18px 22px;border-radius:18px;margin:20px 0;white-space:pre-line;border:1px solid #ffffff33}
+.btn{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:12px;padding:13px 28px;background:var(--rose);color:#fff;box-shadow:0 4px 0 #9f324b;cursor:pointer}
+.btn:active{transform:translateY(2px)}
+.btn.ghost{background:#fffaf0;color:var(--ink);box-shadow:0 4px 0 #cbbda6}
+#hud{position:fixed;top:0;inset-inline:0;display:none;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));z-index:10;pointer-events:none}
+#hud>*{background:#1b1526cc;color:#fff;border:1px solid #ffffff2b;border-radius:12px;padding:6px 10px;backdrop-filter:blur(4px)}
+#inv{display:flex;gap:5px;pointer-events:auto}
+.slot{width:34px;height:34px;border-radius:8px;background:#2e253d;display:grid;place-items:center;font-size:18px;opacity:.42;border:1px solid #ffffff22;cursor:default}
+.slot.got{opacity:1;background:#fffaf0;color:var(--ink);border-color:var(--rose);cursor:pointer}
+#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;display:none;flex-direction:column;align-items:center;gap:8px}
+#dot{width:10px;height:10px;border:2px solid #fff;border-radius:2px;box-shadow:0 0 6px #000}
+#prompt{background:#161022d9;color:#fff;padding:6px 14px;border-radius:10px;font-size:15px;border:1px solid #ffffff33;white-space:nowrap}
+#breakWrap{width:140px;height:10px;background:#0008;border:2px solid #fff;border-radius:6px;overflow:hidden;display:none}
+#breakBar{height:100%;width:0;background:linear-gradient(90deg,#ffd166,#e8607a)}
+#stick{position:fixed;left:22px;bottom:max(24px,env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:#ffffff24;border:2px solid #ffffff77;z-index:10;display:none}
+#knob{position:absolute;left:34px;top:34px;width:56px;height:56px;border-radius:50%;background:#fffaf0e6;box-shadow:0 4px 10px #0006}
+#mobileBtns{position:fixed;right:20px;bottom:max(28px,env(safe-area-inset-bottom));z-index:10;display:none;gap:10px;flex-direction:column}
+#toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:#161022e8;color:#fff;padding:10px 20px;border-radius:12px;border:1px solid #ffffff33;z-index:15;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#modal{position:fixed;inset:0;background:#100b18cc;display:none;align-items:center;justify-content:center;padding:16px;z-index:25}
+#modal.on{display:flex}
+#box{background:var(--card);border-radius:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:24px;text-align:center}
+.mem{background:#fff;border-radius:14px;padding:14px 16px;line-height:1.8;font-size:17px;margin:12px 0;border-inline-start:5px solid var(--rose);text-align:start;white-space:pre-line}
+.hint{display:flex;gap:10px;text-align:start;padding:9px 4px;border-bottom:1px solid #e4d8bf;line-height:1.6}.hint.ok{opacity:.55;text-decoration:line-through}
+#end{background:linear-gradient(#1a1228,#5b2d56 58%,#e8607a);color:#fff;justify-content:flex-start;padding-top:8vh}
+#letter{max-width:34em;font-size:clamp(18px,3.4vw,22px);line-height:2;margin:18px 0;text-align:start;white-space:pre-line}
 </style>
 </head>
 <body>
-<a class="skip" href="#top">Skip to the shop</a>
-<div class="ticker" aria-hidden="true"><div>New drop is live &nbsp;·&nbsp; Free shipping over $75 &nbsp;·&nbsp; 14-day returns &nbsp;·&nbsp; Secure checkout with PayPal &nbsp;·&nbsp; New drop is live &nbsp;·&nbsp; Free shipping over $75 &nbsp;·&nbsp; 14-day returns</div></div>
-<header>
-  <a class="logo" href="#top" aria-label="baddie – home">badd<b>ie</b></a>
-  <nav aria-label="Main"><a href="#trust">Why baddie</a><a href="#reviews">Reviews</a><a href="#faq">FAQ</a>
-  <button class="cartbtn" id="openCart" aria-controls="drawer" aria-expanded="false">Cart<span id="cnt">0</span></button></nav>
-</header>
-<main>
-<section class="show" id="top" aria-label="Showroom">
-  <div class="stagewrap">
-    <div class="big" aria-hidden="true">baddie</div>
-    <canvas id="stage" role="img" aria-label="3D model of the selected garment. Drag to rotate, or use the left and right arrow keys."></canvas>
-    <div class="hud"></div>
-    <div class="tag"><h1>Dress like the <i>main character.</i></h1><p>Spin it. Pick it. Own it.</p></div>
-    <div class="hint" aria-hidden="true">Drag to rotate 360°</div>
+<div id="wrap"></div>
+
+<section id="intro" class="screen on">
+  <div style="font-size:62px">⛏️🏝️</div>
+  <h1 id="tTitle"></h1>
+  <p id="tIntro"></p>
+  <button class="btn" id="start">כניסה לעולם גוף ראשון</button>
+</section>
+
+<div id="hud">
+  <b id="count">0 / 7</b>
+  <div id="inv"></div>
+  <div style="display:flex;gap:6px;pointer-events:auto">
+    <button id="jb" class="btn ghost" style="padding:5px 12px;font-size:14px">📜 רמזים</button>
+    <button id="rst" class="btn ghost" style="padding:5px 10px;font-size:14px" title="איפוס">↺</button>
   </div>
-  <div class="panel">
-    <div><h3>Shop</h3><div class="opts" id="glist"></div></div>
-    <div><h3>Piece</h3><div class="opts" id="plist"></div></div>
-    <div><h2 id="pname"></h2><p class="desc" id="pdesc"></p></div>
-    <div><h3>Color: <span id="cname"></span></h3><div class="opts" id="clist"></div></div>
-    <div><h3>Size</h3><div class="opts" id="slist"></div></div>
-    <div class="price" id="pprice"></div>
-    <div><button class="btn" id="add">Add to cart</button></div>
-  </div>
+</div>
+
+<div id="cross">
+  <div id="dot"></div>
+  <div id="breakWrap"><div id="breakBar"></div></div>
+  <div id="prompt"></div>
+</div>
+
+<div id="stick"><div id="knob"></div></div>
+<div id="mobileBtns">
+  <button class="btn" id="mHit">⛏️ שבירה / פתיחה</button>
+  <button class="btn ghost" id="mUse">🚪 דלת / מערה</button>
+</div>
+<div id="toast"></div>
+<div id="modal"><div id="box"></div></div>
+
+<section id="end" class="screen">
+  <div style="font-size:74px">🌅</div>
+  <h1 id="eTitle"></h1>
+  <div id="letter"></div>
+  <button class="btn" id="again">חזרה לאי</button>
 </section>
 
-<section id="trust" aria-labelledby="th">
-  <h2 class="t" id="th">Shop with total peace of mind</h2>
-  <p class="sub">Everything is spelled out, including the parts most stores hide.</p>
-  <div class="trust">
-    <div><strong>Secure payment</strong><span>PayPal protects your purchase. Your card details never touch our site.</span></div>
-    <div><strong>14-day returns</strong><span>Not your fit? Send it back with the tags on for a full refund.</span></div>
-    <div><strong>Ships in 3–7 days</strong><span>You get a tracking number by email the moment it leaves us.</span></div>
-    <div><strong>Free size exchange</strong><span>Wrong size? We swap it at no extra cost.</span></div>
-  </div>
-</section>
+<script type="module">
+import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
 
-<section id="reviews" class="two" aria-labelledby="rh">
-  <div><h2 class="t" id="rh">What customers say</h2>
-    <p><span class="avg" id="avg">–</span> <span id="avgn" class="note"></span></p><div id="rlist" aria-live="polite"></div></div>
-  <form class="rev" id="rf"><h3 style="font:800 24px 'Bodoni Moda'">Write a review</h3>
-    <label>Name<input type="text" id="rn" required maxlength="40" autocomplete="name"></label>
-    <fieldset class="stars"><legend class="vh">Rating</legend>
-      <input type="radio" name="st" id="s5" value="5"><label for="s5"><span class="vh">5 stars</span>★</label>
-      <input type="radio" name="st" id="s4" value="4"><label for="s4"><span class="vh">4 stars</span>★</label>
-      <input type="radio" name="st" id="s3" value="3"><label for="s3"><span class="vh">3 stars</span>★</label>
-      <input type="radio" name="st" id="s2" value="2"><label for="s2"><span class="vh">2 stars</span>★</label>
-      <input type="radio" name="st" id="s1" value="1" required><label for="s1"><span class="vh">1 star</span>★</label></fieldset>
-    <label>How was your order?<textarea id="rt" rows="4" required maxlength="400"></textarea></label>
-    <button class="btn" type="submit">Post review</button></form>
-</section>
+const CFG = {
+  her: "שם שלה",
+  me: "השם שלך",
+  title: "האי שלנו",
+  endTitle: "מצאת את כל הזיכרונות",
+  intro:
+`ברוכה הבאה לאי שלנו — בגוף ראשון ובבלוקים.
+יש כאן בית מלא (סלון, מטבח, חדר שינה ודלת לשירותים), חווה עם גדר, ומערה סודית שאפשר לפתוח.
+חלק מהפריטים מוסתרים בתוך בלוקים — החזיקי מקש שמאלי / E / כפתור שבירה כדי לשבור אותם.
+לא יהיה קשה מדי: בלוק שמסתיר זיכרון פולט ניצוצות ורמז עדין ביומן.
 
-<section id="faq" aria-labelledby="fh"><h2 class="t" id="fh">Questions, answered</h2>
-  <details><summary>How do I pick my size?</summary><p>Our size guide will live here. Between two sizes? Email us and we'll help you choose.</p></details>
-  <details><summary>How long does shipping take?</summary><p>3 to 7 business days. A tracking number arrives by email.</p></details>
-  <details><summary>Can I return or exchange?</summary><p>Yes, within 14 days of delivery with the tags still attached. Refunds go back through PayPal.</p></details>
-  <details><summary>Is checkout safe?</summary><p>Payment happens on PayPal. We never see or store your card details.</p></details>
-  <details><summary>How do I contact you?</summary><p>Email <a href="mailto:hello@baddie.example">hello@baddie.example</a>. We reply within one business day.</p></details>
-</section>
-</main>
-<footer>© baddie · All rights reserved · <a href="#top">Back to top</a></footer>
+שליטה: WASD / חצים לתזוזה, גרירה או נעילת עכבר למבט, E / קליק לפתיחה, החזקה לשבירה.`,
+  letter:
+`{her},
 
-<aside id="drawer" aria-label="Shopping cart" aria-hidden="true">
-  <div class="row"><h2 style="font:800 30px 'Bodoni Moda'">Your cart</h2><button class="cartbtn" id="closeCart">Close</button></div>
-  <div id="items"></div>
-  <div class="row"><strong>Total</strong><span class="price" style="font-size:28px" id="total"></span></div>
-  <div id="pp"></div><p class="note" id="ppnote"></p>
-</aside>
+כשהתחלתי לחשוב על כל מה שקניתי לך, הבנתי משהו.
+לא קניתי דברים — קניתי רגעים קטנים של חיוך.
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-/* ====== SETTINGS – edit here ====== */
-const PAYPAL_CLIENT_ID="YOUR_PAYPAL_CLIENT_ID"; // from developer.paypal.com
-const CURRENCY="USD", SYM="$";
-const SIZES=["XS","S","M","L","XL"];
-const COLORS=[{n:"Onyx",h:"#0d0d10"},{n:"Ivory",h:"#efe9dd"},{n:"Rose",h:"#e0356f"},{n:"Champagne",h:"#c9a66b"},{n:"Crimson",h:"#8f1630"},{n:"Chrome",h:"#8d9097"}];
-/* shape: tee | long | tank | crop | shorts | skirt */
-const GROUPS=["Women","Men"];
-const PRODUCTS=[
- {g:0,name:"Muse Crop Tee",shape:"crop",price:48,desc:"Cropped, cut close, soft organic cotton."},
- {g:0,name:"Halo Long Sleeve",shape:"long",price:68,desc:"A fitted long sleeve that layers with everything."},
- {g:0,name:"Noir Tank",shape:"tank",price:38,desc:"Clean lines, stretch fabric, all-day comfort."},
- {g:0,name:"Siren Mini Skirt",shape:"skirt",price:58,desc:"High-rise mini with a flared hem."},
- {g:1,name:"Apex Tee",shape:"tee",price:52,desc:"Heavyweight cotton with a relaxed fit."},
- {g:1,name:"Reign Long Sleeve",shape:"long",price:72,desc:"Structured, soft and built to last."},
- {g:1,name:"Vanta Tank",shape:"tank",price:40,desc:"Breathable and sharp, from gym to street."},
- {g:1,name:"Rogue Shorts",shape:"shorts",price:62,desc:"Mid-length shorts with a stretch waistband."}
-];
-/* ================================== */
-const $=s=>document.querySelector(s),fmt=n=>SYM+n.toLocaleString("en-US",{minimumFractionDigits:0}),reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const SHAPES={
- tee:[[-.4,1.3],[-.15,1.15],[.15,1.15],[.4,1.3],[1,1.15],[1.6,.55],[1.25,.25],[.95,.5],[.95,-1.3],[-.95,-1.3],[-.95,.5],[-1.25,.25],[-1.6,.55],[-1,1.15]],
- crop:[[-.4,.8],[-.15,.65],[.15,.65],[.4,.8],[1,.65],[1.6,.05],[1.25,-.25],[.95,0],[.95,-.7],[-.95,-.7],[-.95,0],[-1.25,-.25],[-1.6,.05],[-1,.65]],
- long:[[-.4,1.3],[-.15,1.15],[.15,1.15],[.4,1.3],[1,1.15],[1.95,-.5],[1.6,-.7],[.95,.3],[.95,-1.3],[-.95,-1.3],[-.95,.3],[-1.6,-.7],[-1.95,-.5],[-1,1.15]],
- tank:[[-.4,1.3],[-.15,1.1],[.15,1.1],[.4,1.3],[.75,1.3],[.95,.4],[.9,-1.3],[-.9,-1.3],[-.95,.4],[-.75,1.3]],
- shorts:[[-1,.8],[1,.8],[1.05,-.8],[.08,-.8],[0,-.1],[-.08,-.8],[-1.05,-.8]],
- skirt:[[-.85,.6],[.85,.6],[1.5,-.9],[-1.5,-.9]]
+תודה על הצחוקים, על האוכל המטורף, ועל כל מה שאנחנו.
+האי הזה תמיד שלך.
+
+{me}`
 };
-let cur={g:0,p:0,c:0,s:"M"};
 
-/* ---- 3D stage ---- */
-const cv=$("#stage"),R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,100);
-cam.position.set(0,.3,9);
-sc.add(new THREE.AmbientLight(0xffffff,.7));
-const L1=new THREE.PointLight(0xffe2b0,2,40);L1.position.set(-5,4,6);const L2=new THREE.PointLight(0xff3d7f,2,40);L2.position.set(5,-1,5);sc.add(L1,L2);
-const ring=new THREE.Mesh(new THREE.TorusGeometry(2.5,.025,8,120),new THREE.MeshBasicMaterial({color:0xd8b46a}));ring.rotation.x=Math.PI/2;ring.position.y=-1.85;
-const ring2=new THREE.Mesh(new THREE.TorusGeometry(3.1,.012,8,120),new THREE.MeshBasicMaterial({color:0xff3d7f}));ring2.rotation.x=Math.PI/2;ring2.position.y=-1.85;
-const scan=new THREE.Mesh(new THREE.TorusGeometry(2.2,.018,8,100),new THREE.MeshBasicMaterial({color:0xff3d7f,transparent:true,opacity:.7}));scan.rotation.x=Math.PI/2;
-const pg=new THREE.BufferGeometry(),pp=[];for(let i=0;i<500;i++)pp.push((Math.random()-.5)*26,(Math.random()-.5)*16,(Math.random()-.5)*16);
-pg.setAttribute("position",new THREE.Float32BufferAttribute(pp,3));
-const dust=new THREE.Points(pg,new THREE.PointsMaterial({color:0xd8b46a,size:.05}));
-const holder=new THREE.Group();sc.add(ring,ring2,scan,dust,holder);
-let mesh,logo,pop=0;
-function logoTex(hex){const c=document.createElement("canvas");c.width=320;c.height=140;const x=c.getContext("2d"),k=new THREE.Color(hex),dark=(k.r*.3+k.g*.59+k.b*.11)>.5;
-  x.font="italic 800 84px 'Bodoni Moda',serif";x.textAlign="center";x.textBaseline="middle";x.fillStyle=dark?"#0d0d10":"#f4efe6";x.fillText("baddie",160,70);return new THREE.CanvasTexture(c)}
-function build(){
-  holder.clear();const shape=PRODUCTS[cur.p].shape;
-  const geo=new THREE.ExtrudeGeometry(new THREE.Shape(SHAPES[shape].map(p=>new THREE.Vector2(p[0],p[1]))),{depth:.35,bevelEnabled:true,bevelThickness:.07,bevelSize:.07,bevelSegments:4});
-  geo.center();
-  mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:COLORS[cur.c].h,roughness:.55,metalness:.15}));
-  const wire=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xd8b46a,wireframe:true,transparent:true,opacity:.09}));wire.scale.setScalar(1.01);
-  logo=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.48),new THREE.MeshBasicMaterial({map:logoTex(COLORS[cur.c].h),transparent:true}));
-  const lp={shorts:[.55,.3,.6],skirt:[0,.15,.9],crop:[0,.2,1],tee:[0,.55,1],long:[0,.55,1],tank:[0,.55,1]}[shape];
-  logo.position.set(lp[0],lp[1],.26);logo.scale.setScalar(lp[2]);
-  holder.add(mesh,wire,logo);pop=0;
-}
-let down=false,lx=0,ly=0,tilt=0;
-cv.addEventListener("pointerdown",e=>{down=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener("pointerup",()=>down=false);
-cv.addEventListener("pointermove",e=>{if(down){holder.rotation.y+=(e.clientX-lx)*.012;tilt=Math.max(-.6,Math.min(.6,tilt+(e.clientY-ly)*.006));lx=e.clientX;ly=e.clientY}});
-cv.tabIndex=0;cv.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")holder.rotation.y-=.2;if(e.key==="ArrowRight")holder.rotation.y+=.2});
-function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-addEventListener("resize",size);size();
-let t=0;(function loop(){t+=.016;
-  if(!down&&!reduce)holder.rotation.y+=.006;
-  holder.rotation.x+=(tilt-holder.rotation.x)*.1;
-  pop=Math.min(1,pop+.05);holder.scale.setScalar(.2+.8*(1-Math.pow(1-pop,3)));
-  holder.position.y=reduce?0:Math.sin(t*1.2)*.08;
-  scan.position.y=reduce?0:Math.sin(t*.9)*1.5;ring.rotation.z+=.004;ring2.rotation.z-=.003;dust.rotation.y+=.0006;
-  R.render(sc,cam);requestAnimationFrame(loop)})();
+const ITEMS = [
+  {id:"neck",  e:"💝", n:"שרשרת פנדורה עם לב", hint:"בבית, בחדר השינה — ליד המיטה או השידה.", mem:"✏️ כתוב/י כאן את הסיפור של השרשרת."},
+  {id:"crate", e:"🧺", n:"ארגז אוכל",           hint:"במטבח של הבית או בחווה ליד החציר.",        mem:"✏️ כתוב/י כאן על ארגז האוכל."},
+  {id:"capy",  e:"🦫", n:"בובת קאפיברה",        hint:"ליד הגדר של החווה או בפינת הישיבה.",         mem:"✏️ כתוב/י כאן על הקאפיברה."},
+  {id:"thread",e:"🧵", n:"חוט שחור",           hint:"בתוך המערה (אחרי שפותחים את הסלע/שער).",    mem:"✏️ כתוב/י כאן על החוט השחור."},
+  {id:"stitch",e:"🧸", n:"סטיץ׳ הכחול",         hint:"ליד המים הכחולים של החוף/האגם.",            mem:"✏️ כתוב/י כאן את הסיפור של סטיץ׳."},
+  {id:"flow",  e:"💐", n:"לגו פרחים",          hint:"בערוגת הפרחים מחוץ לבית.",                  mem:"✏️ כתוב/י כאן על בניית הפרחים."},
+  {id:"cars",  e:"🚗", n:"לגו מכוניות",         hint:"מאחורי הדלת של השירותים/חדר העבודה.",        mem:"✏️ כתוב/י כאן על מכוניות הלגו."}
+];
 
-/* ---- picker UI ---- */
-function ui(){
-  const p=PRODUCTS[cur.p];
-  $("#glist").innerHTML=GROUPS.map((x,i)=>`<button class="opt" data-g="${i}" aria-pressed="${i===cur.g}">${x}</button>`).join("");
-  $("#plist").innerHTML=PRODUCTS.map((x,i)=>x.g===cur.g?`<button class="opt" data-p="${i}" aria-pressed="${i===cur.p}">${x.name}</button>`:"").join("");
-  $("#clist").innerHTML=COLORS.map((x,i)=>`<button class="sw" data-c="${i}" style="background:${x.h}" aria-label="${x.n}" aria-pressed="${i===cur.c}"></button>`).join("");
-  $("#slist").innerHTML=SIZES.map(s=>`<button class="opt" data-s="${s}" aria-pressed="${s===cur.s}">${s}</button>`).join("");
-  $("#pname").textContent=p.name;$("#pdesc").textContent=p.desc;$("#cname").textContent=COLORS[cur.c].n;$("#pprice").textContent=fmt(p.price);
+const $ = s => document.querySelector(s);
+const fill = t => t.replaceAll("{her}", CFG.her).replaceAll("{me}", CFG.me);
+$("#tTitle").textContent = CFG.title;
+$("#tIntro").textContent = fill(CFG.intro);
+$("#eTitle").textContent = CFG.endTitle;
+
+let found = [];
+try {
+  const raw = JSON.parse(localStorage.getItem("mc_island_v1") || "[]");
+  if (Array.isArray(raw)) found = [...new Set(raw.filter(id => ITEMS.some(i => i.id === id)))];
+} catch {}
+const save = () => { try { localStorage.setItem("mc_island_v1", JSON.stringify(found)); } catch {} };
+
+let toastTimer;
+const toast = msg => {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 3200);
+};
+
+// --- Three.js Setup ---
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x6fb7d6);
+scene.fog = new THREE.FogExp2(0x6fb7d6, 0.011);
+
+const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 220);
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+$("#wrap").appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xfff4e0, 0x3b593f, 1.15));
+const dir = new THREE.DirectionalLight(0xffe7c2, 1.25);
+dir.position.set(28, 42, 20);
+scene.add(dir);
+
+// טקסטורת פיקסלים פשוטה לבלוקים
+function makeBlockTex(baseHex, noiseHex = "#00000022", border = true) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 16;
+  const g = c.getContext("2d");
+  g.fillStyle = baseHex;
+  g.fillRect(0, 0, 16, 16);
+  for (let i = 0; i < 36; i++) {
+    g.fillStyle = noiseHex;
+    g.fillRect((i * 7) % 16, (i * 11) % 16, 2, 2);
+  }
+  if (border) {
+    g.strokeStyle = "#00000026";
+    g.strokeRect(0.5, 0.5, 15, 15);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  return tex;
 }
-document.addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.g!==undefined){cur.g=+d.g;cur.p=PRODUCTS.findIndex(x=>x.g===cur.g);build();ui()}
-  if(d.p!==undefined){cur.p=+d.p;build();ui()}
-  if(d.c!==undefined){cur.c=+d.c;mesh.material.color.set(COLORS[cur.c].h);logo.material.map=logoTex(COLORS[cur.c].h);logo.material.needsUpdate=true;ui()}
-  if(d.s){cur.s=d.s;ui()}
-  if(d.plus){cart[d.plus]++;renderCart()}
-  if(d.minus){if(--cart[d.minus]<=0)delete cart[d.minus];renderCart()}
+
+const MAT = {
+  grass: new THREE.MeshLambertMaterial({ map: makeBlockTex("#5aa84f", "#3e7d3644") }),
+  sand:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#e5cf94", "#c8af7044") }),
+  water: new THREE.MeshLambertMaterial({ color: 0x2f88b8, transparent: true, opacity: 0.82 }),
+  wood:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#9c6b43", "#6d462844") }),
+  plank: new THREE.MeshLambertMaterial({ map: makeBlockTex("#cfa06b", "#9f744544") }),
+  wall:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#efe5d2", "#d6c8b044") }),
+  bath:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#cfe8ef", "#9ec6d444") }),
+  stone: new THREE.MeshLambertMaterial({ map: makeBlockTex("#7c7e87", "#4f525c55") }),
+  rockH: new THREE.MeshLambertMaterial({ map: makeBlockTex("#5b5466", "#f4a26144") }), // בלוק מערה שאפשר לפתוח
+  roof:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#b84a5a", "#7f2d3a44") }),
+  door:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#6f4527", "#492b1544") }),
+  gold:  new THREE.MeshLambertMaterial({ color: 0xffd166, emissive: 0x5c3d00 })
+};
+
+const colliders = [];
+const interactables = []; // { type: 'block'|'door'|'cave'|'bench', mesh, ... }
+const blockMeshes = [];
+
+function addBox(x, y, z, w, h, d, mat, opts = {}) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  scene.add(m);
+  if (opts.collide !== false) colliders.push(m);
+  if (opts.interact) interactables.push({ mesh: m, ...opts.interact });
+  if (opts.breakable) blockMeshes.push(m);
+  return m;
+}
+
+// קרקע וים
+const ground = new THREE.Mesh(new THREE.BoxGeometry(92, 1, 92), MAT.grass);
+ground.position.set(0, -0.5, 0);
+scene.add(ground);
+
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(340, 340), MAT.water);
+sea.rotation.x = -Math.PI / 2;
+sea.position.y = -0.35;
+scene.add(sea);
+
+// חול וחוף/אגם
+for (let x = -34; x <= 34; x += 2) {
+  for (let z = -34; z <= 34; z += 2) {
+    const r = Math.hypot(x, z);
+    if (r > 29 && r < 35) {
+      const s = new THREE.Mesh(new THREE.BoxGeometry(2, 0.25, 2), MAT.sand);
+      s.position.set(x, 0.05, z);
+      scene.add(s);
+    }
+  }
+}
+// בריכת מים בצד המזרחי
+const pool = new THREE.Mesh(new THREE.BoxGeometry(10, 0.3, 8), MAT.water);
+pool.position.set(22, 0.08, 12);
+scene.add(pool);
+
+// --- בית (סלון, מטבח, חדר שינה, דלת לשירותים) ---
+// רצפה
+const floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.2, 14), MAT.plank);
+floor.position.set(-6, 0.06, -6);
+scene.add(floor);
+
+// קירות חיצוניים עם פתח כניסה
+addBox(-14, 2, -6, 0.6, 4, 14, MAT.wall);
+addBox(-6, 2, -13, 16, 4, 0.6, MAT.wall);
+addBox(2, 2, -6, 0.6, 4, 14, MAT.wall);
+addBox(-10.5, 2, 1, 7, 4, 0.6, MAT.wall);
+addBox(-1.5, 2, 1, 7, 4, 0.6, MAT.wall);
+
+// קירות פנימיים (חדר שינה משמאל, מטבח למעלה, שירותים בפינה)
+addBox(-8.5, 2, -6, 0.4, 4, 6, MAT.wall);
+addBox(-10.5, 2, -3, 4, 4, 0.4, MAT.wall);
+addBox(-3.5, 2, -8, 0.4, 4, 10, MAT.wall);
+
+// דלת שירותים (נפתחת בלחיצה / E)
+const toiletDoor = addBox(-3.5, 1.3, -2.2, 0.5, 2.6, 1.6, MAT.door, {
+  collide: true,
+  interact: { type: "door", label: "דלת השירותים", open: false }
 });
 
-/* ---- cart ---- */
-let cart={};try{cart=JSON.parse(localStorage.getItem("baddie_cart")||"{}")}catch(e){}
-const drawer=$("#drawer");
-const line=k=>{const [i,c,s]=k.split("|");return{p:PRODUCTS[+i],c:COLORS[+c],s}};
-const total=()=>Object.entries(cart).reduce((a,[k,q])=>a+line(k).p.price*q,0);
-function renderCart(){
-  try{localStorage.setItem("baddie_cart",JSON.stringify(cart))}catch(e){}
-  const n=Object.values(cart).reduce((a,b)=>a+b,0);$("#cnt").textContent=n;
-  $("#items").innerHTML=n?Object.entries(cart).map(([k,q])=>{const l=line(k);
-    return `<div class="ci"><span>${l.p.name} · ${l.c.n} · ${l.s} × ${q}</span><span><button data-minus="${k}" aria-label="Remove one ${l.p.name}">–</button> <button data-plus="${k}" aria-label="Add one ${l.p.name}">+</button></span></div>`}).join(""):"<p class='note'>Your cart is empty. Pick a piece, a color and a size.</p>";
-  $("#total").textContent=fmt(total());
-  if(drawer.classList.contains("open"))renderPayPal();
-}
-$("#add").onclick=()=>{const k=`${cur.p}|${cur.c}|${cur.s}`;cart[k]=(cart[k]||0)+1;renderCart();toggle(true)};
-function toggle(o){drawer.classList.toggle("open",o);drawer.setAttribute("aria-hidden",!o);$("#openCart").setAttribute("aria-expanded",o);if(o){renderPayPal();$("#closeCart").focus()}else $("#openCart").focus()}
-$("#openCart").onclick=()=>toggle(true);$("#closeCart").onclick=()=>toggle(false);
-addEventListener("keydown",e=>{if(e.key==="Escape")toggle(false)});
+// גג משופע פשוט
+const roof = new THREE.Mesh(new THREE.ConeGeometry(13.5, 3.2, 4), MAT.roof);
+roof.rotation.y = Math.PI / 4;
+roof.position.set(-6, 5.6, -6);
+scene.add(roof);
 
-/* ---- PayPal ---- */
-let ppLoaded=false;
-function renderPayPal(){
-  const box=$("#pp"),note=$("#ppnote");box.innerHTML="";
-  if(!total()){note.textContent="";return}
-  if(PAYPAL_CLIENT_ID.startsWith("YOUR")){note.textContent="Demo mode: add your PAYPAL_CLIENT_ID in the code to enable payments.";return}
-  note.textContent="Payment is processed securely by PayPal.";
-  const draw=()=>paypal.Buttons({style:{layout:"vertical",color:"gold",shape:"rect"},
-    createOrder:(d,a)=>a.order.create({purchase_units:[{amount:{currency_code:CURRENCY,value:total().toFixed(2)},description:"baddie order"}]}),
-    onApprove:(d,a)=>a.order.capture().then(()=>{cart={};renderCart();box.innerHTML="";note.textContent="Order received. A confirmation is on its way to your email. Thank you!"}),
-    onError:()=>{note.textContent="Payment failed. Please try again or email us."}}).render("#pp");
-  if(ppLoaded)return draw();
-  const s=document.createElement("script");s.src=`https://www.paypal.com/sdk/js?client-id=${PAYPAL_CLIENT_ID}&currency=${CURRENCY}`;
-  s.onload=()=>{ppLoaded=true;draw()};document.head.appendChild(s);
+// ריהוט בבית
+addBox(-12.2, 0.6, -10.5, 2.4, 1.1, 3.2, MAT.plank); // מיטה
+addBox(-12.4, 0.9, -7.2, 1.1, 1.6, 1.1, MAT.wood);  // שידה
+addBox(-6.2, 0.85, -11.4, 4.2, 1.6, 1.1, MAT.stone); // שיש מטבח
+addBox(-1.2, 1.2, -1.8, 1.4, 2.2, 1.2, MAT.bath);   // כיור/אמבטיה בשירותים
+
+// --- חווה עם גדר ---
+const fenceZ = 12;
+for (let x = -18; x <= -4; x += 2.2) {
+  if (Math.abs(x + 11) < 1.6) continue; // שער כניסה
+  addBox(x, 0.7, fenceZ, 2.0, 1.3, 0.35, MAT.wood);
+}
+const gate = addBox(-11, 0.7, fenceZ, 2.6, 1.3, 0.35, MAT.plank, {
+  collide: true,
+  interact: { type: "door", label: "שער החווה", open: false }
+});
+// חציר בחווה
+addBox(-14, 0.8, 17, 2.2, 1.5, 2.2, MAT.gold);
+
+// --- מערה שאפשר לפתוח ---
+addBox(12, 3.5, -14, 12, 7, 10, MAT.stone);
+const caveSeal = addBox(12, 1.6, -8.8, 4.4, 3.2, 1.4, MAT.rockH, {
+  collide: true,
+  interact: { type: "cave", label: "סלע המערה (החזיקי לשבירה)", hp: 1.1, maxHp: 1.1, opened: false }
+});
+
+// --- ערוגת פרחים + מודלים תלת־ממדיים ריאליים לפריטים ---
+function buildItemModel(id) {
+  const g = new THREE.Group();
+  if (id === "neck") {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.05, 8, 18), MAT.gold);
+    const heart = new THREE.Mesh(new THREE.OctahedronGeometry(0.18), new THREE.MeshLambertMaterial({ color: 0xe8607a }));
+    heart.position.y = -0.34;
+    g.add(ring, heart);
+  } else if (id === "crate") {
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 0.65), MAT.wood));
+    const loaf = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 0.3), new THREE.MeshLambertMaterial({ color: 0xd99b52 }));
+    loaf.position.y = 0.34;
+    g.add(loaf);
+  } else if (id === "capy") {
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.45, 0.45), new THREE.MeshLambertMaterial({ color: 0x9e714c }));
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.38), new THREE.MeshLambertMaterial({ color: 0x8b613f }));
+    head.position.set(0.46, 0.14, 0);
+    g.add(body, head);
+  } else if (id === "thread") {
+    const spool = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.55, 12), new THREE.MeshLambertMaterial({ color: 0x222028 }));
+    spool.rotation.z = Math.PI / 2;
+    g.add(spool);
+  } else if (id === "stitch") {
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.55, 0.42), new THREE.MeshLambertMaterial({ color: 0x3b78d8 }));
+    const earL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.12), new THREE.MeshLambertMaterial({ color: 0x2654a8 }));
+    earL.position.set(-0.26, 0.32, 0);
+    const earR = earL.clone(); earR.position.x = 0.26;
+    g.add(body, earL, earR);
+  } else if (id === "flow") {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.18, 0.38, 8), new THREE.MeshLambertMaterial({ color: 0xc96a4b }));
+    const bloom = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28), new THREE.MeshLambertMaterial({ color: 0xff85a1 }));
+    bloom.position.y = 0.38;
+    g.add(pot, bloom);
+  } else if (id === "cars") {
+    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.28, 0.4), new THREE.MeshLambertMaterial({ color: 0xd9383a }));
+    const top = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.36), new THREE.MeshLambertMaterial({ color: 0xf4d35e }));
+    top.position.set(-0.06, 0.22, 0);
+    g.add(ch, top);
+  }
+  return g;
 }
 
-/* ---- reviews (saved in this browser only; shared reviews need a backend) ---- */
-let revs=[];try{revs=JSON.parse(localStorage.getItem("baddie_reviews")||"[]")}catch(e){}
-function renderRevs(){
-  const l=$("#rlist");l.innerHTML="";
-  if(!revs.length){l.innerHTML="<p class='note'>No reviews yet. Be the first.</p>";$("#avg").textContent="–";$("#avgn").textContent="";return}
-  $("#avg").textContent=(revs.reduce((a,r)=>a+r.s,0)/revs.length).toFixed(1);$("#avgn").textContent=`out of 5, from ${revs.length} review${revs.length>1?"s":""}`;
-  revs.slice().reverse().forEach(r=>{const d=document.createElement("div");d.className="rv";
-    const s=document.createElement("div");s.className="s";s.textContent="★".repeat(r.s)+"☆".repeat(5-r.s);s.setAttribute("aria-label",`${r.s} out of 5`);
-    const n=document.createElement("strong");n.textContent=r.n;const t=document.createElement("p");t.textContent=r.t;d.append(s,n,t);l.append(d)})
-}
-$("#rf").addEventListener("submit",e=>{e.preventDefault();
-  revs.push({n:$("#rn").value.trim(),t:$("#rt").value.trim(),s:+document.querySelector("input[name=st]:checked").value});
-  try{localStorage.setItem("baddie_reviews",JSON.stringify(revs))}catch(x){}e.target.reset();renderRevs()});
+// בלוקים מוסתרים שאפשר לשבור כדי לקבל פריטים (חלקם כבר עם רמז ויזואלי עדין)
+const hiddenSpots = [
+  { id: "neck",   pos: [-12.3, 1.8, -9.5], mat: MAT.wood },
+  { id: "crate",  pos: [-6.2, 2.1, -11.4], mat: MAT.plank },
+  { id: "capy",   pos: [-11.5, 1.2, 16.5], mat: MAT.gold },
+  { id: "thread", pos: [12, 1.2, -13.5],  mat: MAT.rockH },
+  { id: "stitch", pos: [21, 0.7, 11],    mat: MAT.sand },
+  { id: "flow",   pos: [4.5, 0.7, 3.5],    mat: MAT.grass },
+  { id: "cars",   pos: [-1.2, 1.0, -3.6],  mat: MAT.bath }
+];
 
-build();ui();renderCart();renderRevs();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(logo){logo.material.map=logoTex(COLORS[cur.c].h);logo.material.needsUpdate=true}});
+const hiddenBlocks = hiddenSpots.map(s => {
+  const mesh = addBox(s.pos[0], s.pos[1], s.pos[2], 1.15, 1.15, 1.15, s.mat, {
+    collide: !found.includes(s.id),
+    breakable: !found.includes(s.id),
+    interact: { type: "block", itemId: s.id, hp: 0.75, maxHp: 0.75, broken: found.includes(s.id) }
+  });
+  if (found.includes(s.id)) mesh.visible = false;
+  // נצנוץ רמז כדי שלא יהיה קשה מדי
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(1.24, 1.24, 1.24), new THREE.MeshBasicMaterial({ color: 0xffd166, wireframe: true, transparent: true, opacity: 0.35 }));
+  glow.visible = !found.includes(s.id);
+  mesh.add(glow);
+  return { id: s.id, mesh, glow, broken: found.includes(s.id) };
+});
+
+// ספסל סיום (נפתח אחרי מציאת כל 7 הפריטים)
+const bench = addBox(0, 0.6, 26, 3.2, 0.9, 1.1, MAT.gold, {
+  collide: true,
+  interact: { type: "bench", label: "הספסל של הסוף 💌" }
+});
+bench.visible = false;
+
+// --- שחקן ומבט גוף ראשון ---
+const yawObj = new THREE.Object3D();
+const pitchObj = new THREE.Object3D();
+yawObj.position.set(0, 1.75, 9);
+yawObj.add(pitchObj);
+pitchObj.add(camera);
+scene.add(yawObj);
+
+let yaw = 0, pitch = 0, playing = false, modalOn = false;
+const keys = {};
+addEventListener("keydown", e => { keys[e.code] = 1; if (e.code === "KeyE") useInteract(); });
+addEventListener("keyup", e => keys[e.code] = 0);
+
+// נעילת עכבר + גרירה כגיבוי
+renderer.domElement.addEventListener("click", () => {
+  if (playing && !modalOn && document.pointerLockElement !== renderer.domElement) {
+    renderer.domElement.requestPointerLock?.();
+  }
+});
+addEventListener("mousemove", e => {
+  if (!playing || modalOn) return;
+  if (document.pointerLockElement === renderer.domElement) {
+    yaw -= e.movementX * 0.0024;
+    pitch = Math.max(-1.35, Math.min(1.35, pitch - e.movementY * 0.0024));
+  }
+});
+let dragId = null, lx = 0, ly = 0;
+renderer.domElement.addEventListener("pointerdown", e => {
+  if (e.target.closest("#stick,#mobileBtns")) return;
+  if (document.pointerLockElement !== renderer.domElement) {
+    dragId = e.pointerId; lx = e.clientX; ly = e.clientY;
+  }
+});
+renderer.domElement.addEventListener("pointermove", e => {
+  if (e.pointerId !== dragId || !playing || modalOn) return;
+  yaw -= (e.clientX - lx) * 0.0055;
+  pitch = Math.max(-1.35, Math.min(1.35, pitch - (e.clientY - ly) * 0.0055));
+  lx = e.clientX; ly = e.clientY;
+});
+renderer.domElement.addEventListener("pointerup", e => { if (e.pointerId === dragId) dragId = null; });
+
+// ג׳ויסטיק מובייל
+const isTouch = matchMedia("(pointer:coarse)").matches;
+let jx = 0, jy = 0, jid = null;
+const st = $("#stick"), kn = $("#knob");
+if (isTouch) {
+  st.addEventListener("pointerdown", e => { jid = e.pointerId; st.setPointerCapture(e.pointerId); });
+  st.addEventListener("pointermove", e => {
+    if (e.pointerId !== jid) return;
+    const r = st.getBoundingClientRect();
+    const dx = Math.max(-42, Math.min(42, e.clientX - (r.left + 62)));
+    const dy = Math.max(-42, Math.min(42, e.clientY - (r.top + 62)));
+    jx = dx / 42; jy = dy / 42;
+    kn.style.transform = `translate(${dx}px,${dy}px)`;
+  });
+  const endJ = () => { jid = null; jx = jy = 0; kn.style.transform = ""; };
+  st.addEventListener("pointerup", endJ); st.addEventListener("pointercancel", endJ);
+}
+
+// שבירה בהחזקה
+let holdingBreak = false;
+addEventListener("mousedown", e => { if (e.button === 0 && playing && !modalOn) holdingBreak = true; });
+addEventListener("mouseup", () => holdingBreak = false);
+$("#mHit").addEventListener("pointerdown", () => holdingBreak = true);
+$("#mHit").addEventListener("pointerup", () => holdingBreak = false);
+$("#mUse").addEventListener("click", useInteract);
+
+// Raycast ממרכז המסך
+const ray = new THREE.Raycaster();
+ray.far = 5.2;
+
+function getAimed() {
+  ray.setFromCamera(new THREE.Vector2(0, 0), camera);
+  const targets = interactables.filter(x => x.mesh.visible);
+  const hits = ray.intersectObjects(targets.map(x => x.mesh), false);
+  if (!hits.length) return null;
+  return targets.find(x => x.mesh === hits[0].object) || null;
+}
+
+function openModal(html) {
+  $("#box").innerHTML = html;
+  $("#modal").classList.add("on");
+  modalOn = true;
+  document.exitPointerLock?.();
+}
+function closeModal() {
+  $("#modal").classList.remove("on");
+  modalOn = false;
+  renderHud();
+  if (found.length === ITEMS.length && !bench.visible) {
+    bench.visible = true;
+    toast("מצאת את כל 7 הפריטים! הספסל הזוהר מחכה לך בחוף הדרומי 💌");
+  }
+}
+
+function showMemory(item, again = false) {
+  openModal(`
+    <div style="font-size:64px">${item.e}</div>
+    <h2>${again ? "" : "נמצא: "}${item.n}</h2>
+    <div class="mem">${item.mem}</div>
+    <button class="btn" id="okBtn">${again ? "סגירה" : "ממשיכים"}</button>
+  `);
+  $("#okBtn").onclick = closeModal;
+}
+
+function renderHud() {
+  $("#count").textContent = `${found.length} / ${ITEMS.length}`;
+  $("#inv").innerHTML = ITEMS.map(it => {
+    const got = found.includes(it.id);
+    return `<button type="button" class="slot ${got ? "got" : ""}" data-id="${it.id}" ${got ? "" : "disabled"} title="${got ? it.n : ""}">${it.e}</button>`;
+  }).join("");
+  $("#inv").querySelectorAll(".slot.got").forEach(b => {
+    b.onclick = () => {
+      const it = ITEMS.find(x => x.id === b.dataset.id);
+      if (it) showMemory(it, true);
+    };
+  });
+}
+
+$("#jb").onclick = () => {
+  openModal(`
+    <h2>יומן רמזים 📜</h2>
+    <div style="margin:12px 0">${ITEMS.map(i => `<div class="hint ${found.includes(i.id) ? "ok" : ""}"><span>${i.e}</span><span>${i.hint}</span></div>`).join("")}</div>
+    <button class="btn" id="closeJ">סגירה</button>
+  `);
+  $("#closeJ").onclick = closeModal;
+};
+
+$("#rst").onclick = () => {
+  localStorage.removeItem("mc_island_v1");
+  location.reload();
+};
+
+function useInteract() {
+  if (!playing || modalOn) return;
+  const aim = getAimed();
+  if (!aim) return;
+  if (aim.type === "door") {
+    aim.open = !aim.open;
+    aim.mesh.position.y = aim.open ? 3.5 : 1.3;
+    aim.mesh.visible = !aim.open;
+    toast(aim.open ? `${aim.label} נפתחה` : `${aim.label} נסגרה`);
+  } else if (aim.type === "bench") {
+    playing = false;
+    document.exitPointerLock?.();
+    $("#hud").style.display = "none";
+    $("#cross").style.display = "none";
+    $("#stick").style.display = "none";
+    $("#mobileBtns").style.display = "none";
+    $("#letter").textContent = fill(CFG.letter);
+    $("#end").classList.add("on");
+  }
+}
+
+function collectItem(itemId) {
+  if (!found.includes(itemId)) {
+    found.push(itemId);
+    save();
+    renderHud();
+  }
+  const item = ITEMS.find(x => x.id === itemId);
+  const hb = hiddenBlocks.find(x => x.id === itemId);
+  if (hb) {
+    hb.broken = true;
+    hb.mesh.visible = false;
+    hb.glow.visible = false;
+    // הצגת מודל תלת־ממדי מרחף לכמה שניות
+    const model = buildItemModel(itemId);
+    model.position.copy(hb.mesh.position);
+    model.scale.setScalar(1.8);
+    scene.add(model);
+    setTimeout(() => scene.remove(model), 2200);
+  }
+  if (item) showMemory(item, false);
+}
+
+function canMoveTo(x, z) {
+  const r = 0.65;
+  for (const c of colliders) {
+    if (!c.visible) continue;
+    const box = new THREE.Box3().setFromObject(c);
+    if (x + r > box.min.x && x - r < box.max.x && z + r > box.min.z && z - r < box.max.z) {
+      return false;
+    }
+  }
+  return Math.hypot(x, z) < 33;
+}
+
+$("#start").onclick = () => {
+  $("#intro").classList.remove("on");
+  $("#hud").style.display = "flex";
+  $("#cross").style.display = "flex";
+  if (isTouch) {
+    $("#stick").style.display = "block";
+    $("#mobileBtns").style.display = "flex";
+  }
+  playing = true;
+  renderHud();
+  if (found.length === ITEMS.length) bench.visible = true;
+  toast("התקרבי לבלוקים המנצנצים והחזיקי שבירה כדי לגלות זיכרונות");
+};
+$("#again").onclick = () => {
+  $("#end").classList.remove("on");
+  $("#hud").style.display = "flex";
+  $("#cross").style.display = "flex";
+  if (isTouch) {
+    $("#stick").style.display = "block";
+    $("#mobileBtns").style.display = "flex";
+  }
+  playing = true;
+};
+
+let prev = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - prev) / 1000);
+  prev = now;
+
+  // אנימציה עדינה לנצנוץ הרמזים
+  for (const hb of hiddenBlocks) {
+    if (!hb.broken) hb.glow.rotation.y += dt * 1.4;
+  }
+
+  if (playing && !modalOn) {
+    yawObj.rotation.y = yaw;
+    pitchObj.rotation.x = pitch;
+
+    let fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - jy;
+    let right = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + jx;
+    const len = Math.hypot(fwd, right);
+    if (len > 1) { fwd /= len; right /= len; }
+
+    const speed = 7.5 * dt;
+    const sin = Math.sin(yaw), cos = Math.cos(yaw);
+    const dx = (-sin * fwd + cos * right) * speed;
+    const dz = (-cos * fwd - sin * right) * speed;
+
+    if (canMoveTo(yawObj.position.x + dx, yawObj.position.z)) yawObj.position.x += dx;
+    if (canMoveTo(yawObj.position.x, yawObj.position.z + dz)) yawObj.position.z += dz;
+
+    const aim = getAimed();
+    const prompt = $("#prompt"), bw = $("#breakWrap"), bb = $("#breakBar");
+    if (aim) {
+      prompt.style.display = "block";
+      if (aim.type === "block") {
+        prompt.textContent = "⛏️ החזיקי לשבירת בלוק זיכרון";
+        bw.style.display = "block";
+        if (holdingBreak) {
+          aim.hp -= dt;
+          bb.style.width = `${Math.max(0, (1 - aim.hp / aim.maxHp) * 100)}%`;
+          if (aim.hp <= 0) {
+            bw.style.display = "none";
+            bb.style.width = "0%";
+            holdingBreak = false;
+            collectItem(aim.itemId);
+          }
+        } else {
+          aim.hp = aim.maxHp;
+          bb.style.width = "0%";
+        }
+      } else if (aim.type === "cave") {
+        prompt.textContent = aim.label;
+        bw.style.display = "block";
+        if (holdingBreak) {
+          aim.hp -= dt;
+          bb.style.width = `${Math.max(0, (1 - aim.hp / aim.maxHp) * 100)}%`;
+          if (aim.hp <= 0) {
+            aim.opened = true;
+            aim.mesh.visible = false;
+            bw.style.display = "none";
+            holdingBreak = false;
+            toast("המערה נפתחה! אפשר להיכנס פנימה");
+          }
+        } else {
+          aim.hp = aim.maxHp;
+          bb.style.width = "0%";
+        }
+      } else if (aim.type === "door") {
+        bw.style.display = "none";
+        prompt.textContent = `E / לחיצה: ${aim.label}`;
+      } else if (aim.type === "bench") {
+        bw.style.display = "none";
+        prompt.textContent = aim.label;
+      }
+    } else {
+      prompt.style.display = "none";
+      bw.style.display = "none";
+      bb.style.width = "0%";
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
 </script>
 </body>
 </html>
