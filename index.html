@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -31,6 +32,7 @@ h1,h2{font-family:'Suez One','Rubik',serif;font-weight:400;margin:0}
 #breakWrap{width:140px;height:10px;background:#0008;border:2px solid #fff;border-radius:6px;overflow:hidden;display:none}
 #breakBar{height:100%;width:0;background:linear-gradient(90deg,#ffd166,#e8607a)}
 #sitBar{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;display:none}
+#standBar{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:22;display:none}
 #stick{position:fixed;left:22px;bottom:max(24px,env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:#ffffff24;border:2px solid #ffffff77;z-index:10;display:none}
 #knob{position:absolute;left:34px;top:34px;width:56px;height:56px;border-radius:50%;background:#fffaf0e6;box-shadow:0 4px 10px #0006}
 #mobileBtns{position:fixed;right:20px;bottom:max(28px,env(safe-area-inset-bottom));z-index:10;display:none;gap:10px;flex-direction:column}
@@ -41,10 +43,6 @@ h1,h2{font-family:'Suez One','Rubik',serif;font-weight:400;margin:0}
 #box{background:var(--card);border-radius:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:24px;text-align:center}
 .mem{background:#fff;border-radius:14px;padding:14px 16px;line-height:1.8;font-size:17px;margin:12px 0;border-inline-start:5px solid var(--rose);text-align:start;white-space:pre-line}
 .hint{display:flex;gap:10px;text-align:start;padding:9px 4px;border-bottom:1px solid #e4d8bf;line-height:1.6}.hint.ok{opacity:.55;text-decoration:line-through}
-#end{background:radial-gradient(circle at top,#2a1642 0%,#120b1f 75%);color:#fff;justify-content:flex-start;padding-top:7vh;pointer-events:none}
-#end.on{pointer-events:auto}
-#end .cardEnd{background:#160f24c8;border:1px solid #ffffff2e;border-radius:22px;padding:26px;max-width:600px;backdrop-filter:blur(4px)}
-#letter{max-width:34em;font-size:clamp(18px,3.4vw,22px);line-height:2;margin:18px 0;text-align:start;white-space:pre-line}
 </style>
 </head>
 <body>
@@ -77,6 +75,10 @@ h1,h2{font-family:'Suez One','Rubik',serif;font-weight:400;margin:0}
   <button class="btn" id="sitBtn">🪑 שבי על הספסל</button>
 </div>
 
+<div id="standBar">
+  <button class="btn ghost" id="standBtn">לקום מהספסל</button>
+</div>
+
 <div id="stick"><div id="knob"></div></div>
 <div id="mobileBtns">
   <button class="btn" id="mHit">⛏️ שבירה / פתיחה</button>
@@ -85,40 +87,17 @@ h1,h2{font-family:'Suez One','Rubik',serif;font-weight:400;margin:0}
 <div id="toast"></div>
 <div id="modal"><div id="box"></div></div>
 
-<section id="end" class="screen">
-  <div class="cardEnd">
-    <div style="font-size:70px">🎆🌅</div>
-    <h1 id="eTitle"></h1>
-    <div id="letter"></div>
-    <button class="btn" id="again">לקום מהספסל / חזרה לאי</button>
-  </div>
-</section>
-
 <script type="module">
 import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
 
 const CFG = {
-  her: "שם שלה",
-  me: "השם שלך",
   title: "האי שלנו",
-  endTitle: "אני אוהב אותך ומצטער על הכל",
+  skyMessage: "אני אוהב אותך ומצטער על הכל",
   intro:
 `אנחנו אקסים, אז הכנתי משהו מגניב לסיום.
 היה לי קשה לבנות ולא שיפרתי או השקעתי ממש, אבל מקווה שתאהבי — מגיע לך, והתלבטתי אם לשלוח.
 
-שליטה: WASD / חצים לתזוזה, גרירה או נעילת עכבר למבט, E / כפתור פעולה לדלתות וליטוף, החזקה לשבירה.`,
-  letter:
-`{her},
-
-אני אוהב אותך ומצטער על הכל.
-
-כשהתחלתי לחשוב על כל מה שקניתי לך, הבנתי משהו.
-לא קניתי דברים — קניתי רגעים קטנים של חיוך.
-
-תודה על הצחוקים, על האוכל המטורף, ועל כל מה שאנחנו.
-האי הזה תמיד שלך.
-
-{me}`
+שליטה: WASD / חצים לתזוזה, גרירה או נעילת עכבר למבט, E / כפתור פעולה לדלתות וליטוף, החזקה לשבירה.`
 };
 
 const ITEMS = [
@@ -132,10 +111,8 @@ const ITEMS = [
 ];
 
 const $ = s => document.querySelector(s);
-const fill = t => t.replaceAll("{her}", CFG.her).replaceAll("{me}", CFG.me);
 $("#tTitle").textContent = CFG.title;
-$("#tIntro").textContent = fill(CFG.intro);
-$("#eTitle").textContent = CFG.endTitle;
+$("#tIntro").textContent = CFG.intro;
 
 let found = [];
 try {
@@ -150,24 +127,27 @@ const toast = msg => {
   el.textContent = msg;
   el.classList.add("on");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("on"), 3200);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 3600);
 };
 
 // --- Three.js Setup ---
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x6fb7d6);
-scene.fog = new THREE.FogExp2(0x6fb7d6, 0.01);
+const DAY_BG = 0x6fb7d6;
+const NIGHT_BG = 0x0b0918;
+scene.background = new THREE.Color(DAY_BG);
+scene.fog = new THREE.FogExp2(DAY_BG, 0.009);
 
-const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 260);
+const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 320);
 const renderer = new THREE.WebGLRenderer({ antialias: false });
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 $("#wrap").appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xfff4e0, 0x3b593f, 1.15));
-const dir = new THREE.DirectionalLight(0xffe7c2, 1.25);
-dir.position.set(28, 42, 20);
-scene.add(dir);
+const hemiLight = new THREE.HemisphereLight(0xfff4e0, 0x3b593f, 1.15);
+scene.add(hemiLight);
+const dirLight = new THREE.DirectionalLight(0xffe7c2, 1.25);
+dirLight.position.set(28, 42, 20);
+scene.add(dirLight);
 
 function makeBlockTex(baseHex, noiseHex = "#00000022", border = true) {
   const c = document.createElement("canvas");
@@ -190,19 +170,19 @@ function makeBlockTex(baseHex, noiseHex = "#00000022", border = true) {
 }
 
 const MAT = {
-  grass: new THREE.MeshLambertMaterial({ map: makeBlockTex("#5aa84f", "#3e7d3644") }),
-  sand:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#e5cf94", "#c8af7044") }),
-  water: new THREE.MeshLambertMaterial({ color: 0x2f88b8, transparent: true, opacity: 0.82 }),
-  wood:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#9c6b43", "#6d462844") }),
-  plank: new THREE.MeshLambertMaterial({ map: makeBlockTex("#cfa06b", "#9f744544") }),
-  wall:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#efe5d2", "#d6c8b044") }),
-  bath:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#cfe8ef", "#9ec6d444") }),
-  stone: new THREE.MeshLambertMaterial({ map: makeBlockTex("#7c7e87", "#4f525c55") }),
-  rockH: new THREE.MeshLambertMaterial({ map: makeBlockTex("#5b5466", "#f4a26144") }),
-  roof:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#b84a5a", "#7f2d3a44") }),
-  door:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#6f4527", "#492b1544") }),
-  gold:  new THREE.MeshLambertMaterial({ color: 0xffd166, emissive: 0x5c3d00 }),
-  locked:new THREE.MeshLambertMaterial({ color: 0x4b4658, emissive: 0x161220 })
+  grass:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#5aa84f", "#3e7d3644") }),
+  sand:   new THREE.MeshLambertMaterial({ map: makeBlockTex("#e5cf94", "#c8af7044") }),
+  water:  new THREE.MeshLambertMaterial({ color: 0x2f88b8, transparent: true, opacity: 0.82 }),
+  wood:   new THREE.MeshLambertMaterial({ map: makeBlockTex("#9c6b43", "#6d462844") }),
+  plank:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#cfa06b", "#9f744544") }),
+  wall:   new THREE.MeshLambertMaterial({ map: makeBlockTex("#efe5d2", "#d6c8b044") }),
+  bath:   new THREE.MeshLambertMaterial({ map: makeBlockTex("#cfe8ef", "#9ec6d444") }),
+  stone:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#7c7e87", "#4f525c55") }),
+  rockH:  new THREE.MeshLambertMaterial({ map: makeBlockTex("#5b5466", "#f4a26144") }),
+  roof:   new THREE.MeshLambertMaterial({ map: makeBlockTex("#b84a5a", "#7f2d3a44") }),
+  door:   new THREE.MeshLambertMaterial({ map: makeBlockTex("#6f4527", "#492b1544") }),
+  gold:   new THREE.MeshLambertMaterial({ color: 0xffd166, emissive: 0xffa62b, emissiveIntensity: 0.85 }),
+  locked: new THREE.MeshLambertMaterial({ color: 0x4b4658, emissive: 0x161220 })
 };
 
 const colliders = [];
@@ -221,7 +201,7 @@ const ground = new THREE.Mesh(new THREE.BoxGeometry(92, 1, 92), MAT.grass);
 ground.position.set(0, -0.5, 0);
 scene.add(ground);
 
-const sea = new THREE.Mesh(new THREE.PlaneGeometry(340, 340), MAT.water);
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(360, 360), MAT.water);
 sea.rotation.x = -Math.PI / 2;
 sea.position.y = -0.35;
 scene.add(sea);
@@ -353,7 +333,6 @@ makeAnimal("chicken", -11.2, 19.0, 1.1);
 makeAnimal("dog", -2.5, 4.5, 0.6);
 makeAnimal("dog", 6.5, 7.5, -0.8);
 
-// מודלים תלת־ממדיים לפריטים
 function buildItemModel(id) {
   const g = new THREE.Group();
   if (id === "neck") {
@@ -388,7 +367,6 @@ function buildItemModel(id) {
   return g;
 }
 
-// בלוקים מוסתרים
 const hiddenSpots = [
   { id: "neck",   pos: [-12.3, 1.8, -9.5], mat: MAT.wood },
   { id: "crate",  pos: [-6.2, 2.1, -11.4], mat: MAT.plank },
@@ -412,39 +390,85 @@ const hiddenBlocks = hiddenSpots.map(s => {
   return { id: s.id, mesh, glow, broken: already };
 });
 
-// ספסל סיום — נפתח רק כשכל 7 הפריטים נאספו
+// ספסל סיום — נעול עד שלוקחים את כל 7 הפריטים, ואז זוהר + רמז/קרן
 const benchUnlocked = () => found.length === ITEMS.length;
-const bench = addBox(0, 0.6, 26, 3.4, 0.9, 1.15, benchUnlocked() ? MAT.gold : MAT.locked, {
+const bench = addBox(0, 0.6, 26, 3.6, 0.9, 1.2, benchUnlocked() ? MAT.gold : MAT.locked, {
   collide: true,
-  interact: { type: "bench", label: "הספסל של הסוף" }
+  interact: { type: "bench", label: "הספסל" }
 });
-const benchGlow = new THREE.Mesh(new THREE.BoxGeometry(3.7, 1.25, 1.45), new THREE.MeshBasicMaterial({ color: 0xffd166, wireframe: true, transparent: true, opacity: 0.65 }));
-benchGlow.visible = benchUnlocked();
+const benchGlow = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.4, 1.6), new THREE.MeshBasicMaterial({ color: 0xffe680, wireframe: true, transparent: true, opacity: 0.85 }));
+const benchBeacon = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.6, 28, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.25, side: THREE.DoubleSide }));
+benchBeacon.position.set(0, 14, 26);
+const benchLight = new THREE.PointLight(0xffd166, 0, 18);
+benchLight.position.set(0, 2.5, 26);
+scene.add(benchBeacon, benchLight);
 bench.add(benchGlow);
 
+let announcedBench = false;
 function refreshBenchState() {
   const open = benchUnlocked();
   bench.material = open ? MAT.gold : MAT.locked;
   benchGlow.visible = open;
+  benchBeacon.visible = open;
+  benchLight.intensity = open ? 6 : 0;
+  if (open && !announcedBench) {
+    announcedBench = true;
+    toast("✨ כל הפריטים נאספו! הספסל הזוהר בחוף הדרומי מחכה לך — לכי לשבת");
+  }
 }
 
-// --- זיקוקים בתלת־ממד ---
+// --- זיקוקי טקסט בשמיים + זיקוקי פיצוץ ---
+function buildTextFireworkPoints(text) {
+  const c = document.createElement("canvas");
+  c.width = 1200; c.height = 240;
+  const g = c.getContext("2d");
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#fff";
+  g.font = "bold 76px Rubik, Arial, sans-serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.direction = "rtl";
+  g.fillText(text, c.width / 2, c.height / 2);
+
+  const img = g.getImageData(0, 0, c.width, c.height).data;
+  const pts = [];
+  for (let y = 0; y < c.height; y += 5) {
+    for (let x = 0; x < c.width; x += 5) {
+      if (img[(y * c.width + x) * 4] > 140) {
+        const wx = ((c.width / 2 - x) / c.width) * 58;
+        const wy = 24 + ((c.height / 2 - y) / c.height) * 12;
+        pts.push(wx, wy, -28);
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  const mat = new THREE.PointsMaterial({ color: 0xffd6e7, size: 0.95, transparent: true, opacity: 0.95 });
+  const mesh = new THREE.Points(geo, mat);
+  mesh.visible = false;
+  scene.add(mesh);
+  return mesh;
+}
+
+const skyTextMesh = buildTextFireworkPoints(CFG.skyMessage);
+
 const fireworks = [];
 const fwColors = [0xff6b8b, 0xffd166, 0x72efdd, 0xb5179e, 0xffffff, 0xff9f1c];
 function spawnFirework() {
   const origin = new THREE.Vector3(
-    (Math.random() - 0.5) * 44,
-    12 + Math.random() * 14,
-    18 + (Math.random() - 0.5) * 34
+    (Math.random() - 0.5) * 54,
+    13 + Math.random() * 14,
+    -12 + (Math.random() - 0.5) * 36
   );
   const color = fwColors[Math.floor(Math.random() * fwColors.length)];
-  const count = 48;
+  const count = 42;
   const pos = new Float32Array(count * 3);
   const vel = [];
   for (let i = 0; i < count; i++) {
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
-    const spd = 4 + Math.random() * 7;
+    const spd = 4 + Math.random() * 6.5;
     vel.push(new THREE.Vector3(
       Math.sin(phi) * Math.cos(theta) * spd,
       Math.cos(phi) * spd,
@@ -454,10 +478,10 @@ function spawnFirework() {
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  const mat = new THREE.PointsMaterial({ color, size: 0.75, transparent: true, opacity: 1 });
+  const mat = new THREE.PointsMaterial({ color, size: 0.8, transparent: true, opacity: 1 });
   const pts = new THREE.Points(geo, mat);
   scene.add(pts);
-  fireworks.push({ pts, vel, age: 0, maxAge: 2.0 });
+  fireworks.push({ pts, vel, age: 0, maxAge: 1.9 });
 }
 
 let sitting = false, fwTimer = 0;
@@ -468,17 +492,41 @@ function sitOnBench() {
   }
   sitting = true;
   document.exitPointerLock?.();
+  scene.background = new THREE.Color(NIGHT_BG);
+  scene.fog.color.setHex(NIGHT_BG);
+  hemiLight.intensity = 0.35;
+  dirLight.intensity = 0.35;
+  skyTextMesh.visible = true;
+
   yawObj.position.set(0, 1.05, 25.4);
   yaw = Math.PI;
-  pitch = 0.28;
+  pitch = 0.34;
   $("#hud").style.display = "none";
   $("#cross").style.display = "none";
   $("#sitBar").style.display = "none";
   $("#stick").style.display = "none";
   $("#mobileBtns").style.display = "none";
-  $("#letter").textContent = fill(CFG.letter);
-  $("#end").classList.add("on");
+  $("#standBar").style.display = "block";
   spawnFirework(); spawnFirework(); spawnFirework();
+}
+
+function standUp() {
+  sitting = false;
+  skyTextMesh.visible = false;
+  scene.background = new THREE.Color(DAY_BG);
+  scene.fog.color.setHex(DAY_BG);
+  hemiLight.intensity = 1.15;
+  dirLight.intensity = 1.25;
+  $("#standBar").style.display = "none";
+  $("#hud").style.display = "flex";
+  $("#cross").style.display = "flex";
+  if (isTouch) {
+    $("#stick").style.display = "block";
+    $("#mobileBtns").style.display = "flex";
+  }
+  yawObj.position.set(0, 1.75, 23.2);
+  yaw = Math.PI;
+  pitch = 0;
 }
 
 // --- שחקן גוף ראשון ---
@@ -508,7 +556,7 @@ addEventListener("mousemove", e => {
 });
 let dragId = null, lx = 0, ly = 0;
 renderer.domElement.addEventListener("pointerdown", e => {
-  if (e.target.closest("#stick,#mobileBtns,#sitBar")) return;
+  if (e.target.closest("#stick,#mobileBtns,#sitBar,#standBar")) return;
   if (document.pointerLockElement !== renderer.domElement) {
     dragId = e.pointerId; lx = e.clientX; ly = e.clientY;
   }
@@ -545,6 +593,7 @@ $("#mHit").addEventListener("pointerdown", () => holdingBreak = true);
 $("#mHit").addEventListener("pointerup", () => holdingBreak = false);
 $("#mUse").addEventListener("click", useInteract);
 $("#sitBtn").addEventListener("click", sitOnBench);
+$("#standBtn").addEventListener("click", standUp);
 
 const ray = new THREE.Raycaster();
 ray.far = 5.4;
@@ -568,9 +617,6 @@ function closeModal() {
   modalOn = false;
   renderHud();
   refreshBenchState();
-  if (benchUnlocked()) {
-    toast("אספת את כל 7 הפריטים! הספסל בחוף הדרומי נפתח — לכי לשבת 🎆");
-  }
 }
 
 function showMemory(item, again = false) {
@@ -674,20 +720,6 @@ $("#start").onclick = () => {
   refreshBenchState();
   toast("התקרבי לבלוקים המנצנצים והחזיקי שבירה כדי לגלות זיכרונות");
 };
-$("#again").onclick = () => {
-  sitting = false;
-  $("#end").classList.remove("on");
-  $("#hud").style.display = "flex";
-  $("#cross").style.display = "flex";
-  if (isTouch) {
-    $("#stick").style.display = "block";
-    $("#mobileBtns").style.display = "flex";
-  }
-  yawObj.position.set(0, 1.75, 23.5);
-  yaw = Math.PI;
-  pitch = 0;
-  playing = true;
-};
 
 let prev = performance.now();
 function loop(now) {
@@ -698,7 +730,10 @@ function loop(now) {
   for (const hb of hiddenBlocks) {
     if (!hb.broken) hb.glow.rotation.y += dt * 1.4;
   }
-  if (benchGlow.visible) benchGlow.rotation.y += dt * 0.7;
+  if (benchGlow.visible) {
+    benchGlow.rotation.y += dt * 0.9;
+    benchLight.intensity = 5 + Math.sin(now * 0.006) * 2.5;
+  }
 
   for (const a of animals) {
     a.phase += dt * (a.kind === "chicken" ? 3.2 : 1.4);
@@ -711,8 +746,9 @@ function loop(now) {
     });
   }
 
-  // עדכון זיקוקים
   if (sitting) {
+    skyTextMesh.position.y = Math.sin(now * 0.0015) * 0.7;
+    skyTextMesh.material.size = 0.95 + Math.sin(now * 0.009) * 0.22;
     fwTimer -= dt;
     if (fwTimer <= 0) {
       spawnFirework();
@@ -757,7 +793,7 @@ function loop(now) {
       if (canMoveTo(yawObj.position.x + dx, yawObj.position.z)) yawObj.position.x += dx;
       if (canMoveTo(yawObj.position.x, yawObj.position.z + dz)) yawObj.position.z += dz;
 
-      const nearBench = Math.hypot(yawObj.position.x - 0, yawObj.position.z - 26) < 4.5;
+      const nearBench = Math.hypot(yawObj.position.x, yawObj.position.z - 26) < 4.5;
       $("#sitBar").style.display = nearBench && benchUnlocked() ? "block" : "none";
 
       const aim = getAimed();
